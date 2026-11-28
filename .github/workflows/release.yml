@@ -65,11 +65,24 @@ jobs:
           python firmware/site_scons/tools/tests/test_hardware_wrapper.py
           python firmware/site_scons/tools/tests/test_hal_cleanup.py
           python firmware/site_scons/tools/tests/test_platform_v1.py
+          python firmware/site_scons/tools/tests/test_usb_cdc_lease.py
           python firmware/site_scons/tools/tests/test_ble_transport.py
           python firmware/site_scons/tools/tests/test_nfc_transport.py
           python firmware/site_scons/tools/tests/test_network_lifecycle.py
           python firmware/site_scons/tools/tests/test_hardware_policy.py
           python firmware/site_scons/tools/tests/test_build_inputs.py
+          python firmware/site_scons/tools/tests/test_otp_anchor.py
+          python firmware/site_scons/tools/tests/test_boot_update.py
+          python firmware/site_scons/tools/tests/test_boot_update.py --first-stage
+          python firmware/site_scons/tools/tests/test_thread_handles.py
+          python firmware/site_scons/tools/tests/test_thread_snapshot.py
+          python firmware/site_scons/tools/tests/test_mpu_context.py
+          python firmware/site_scons/tools/tests/test_dma_guard.py
+          python firmware/site_scons/tools/tests/test_svc_router.py
+          python firmware/site_scons/tools/tests/test_mpu_switch.py
+          python firmware/site_scons/tools/tests/test_loader_policy.py
+          python firmware/site_scons/tools/tests/test_fap_auth.py
+          python firmware/site_scons/tools/tests/test_fap_restricted.py
       - name: Restore firmware dependency cache
         id: firmware-deps
         uses: actions/cache/restore@v4
@@ -84,6 +97,8 @@ jobs:
         with:
           path: ~/.cache/weave/deps
           key: ${{ steps.firmware-deps.outputs.cache-primary-key }}
+      - name: Deferred local service regression
+        run: python firmware/site_scons/tools/tests/test_deferred_local.py
       - name: Build firmware only (no companion orchestration loop)
         run: python fbt.py build --firmware-only
       - name: Install and validate the generated SDK with uFBT

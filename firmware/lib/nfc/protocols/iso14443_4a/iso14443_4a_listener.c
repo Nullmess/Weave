@@ -85,6 +85,12 @@ static NfcCommand iso14443_4a_listener_run(NfcGenericEvent event, void* context)
                 if(iso14443_4a_listener_send_ats(instance, &instance->data->ats_data) ==
                    Iso14443_4aErrorNone) {
                     instance->state = Iso14443_4aListenerStateActive;
+                    if(instance->raw_blocks && instance->callback) {
+                        instance->iso14443_4a_event.type = Iso14443_4aListenerEventTypeActivated;
+                        instance->iso14443_4a_event.data->buffer = NULL;
+                        command = instance->callback(instance->generic_event, instance->context);
+                        if(command == NfcCommandSleep) iso14443_4a_listener_reset(instance);
+                    }
                     if(iso14443_4a_supports_frame_option(
                            instance->data, Iso14443_4aFrameOptionCid)) {
                         const uint8_t cid = bit_buffer_get_byte(rx_buffer, 1) &

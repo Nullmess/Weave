@@ -5,6 +5,7 @@
 #include <furi_hal_gpio.h>
 
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 #include <stm32wbxx_ll_dmamux.h>
 #include <stm32wbxx_ll_tim.h>
 #include <stm32wbxx_ll_exti.h>
@@ -282,15 +283,15 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
         furi_hal_sw_digital_pin_dma_rx_isr,
         instance);
 
-    LL_DMA_EnableChannel(SIGNAL_READER_DMA_CNT_SYNC_DEF);
+    weave_dma_enable_checked(SIGNAL_READER_DMA_CNT_SYNC_DEF);
 
-    LL_DMA_EnableChannel(SIGNAL_READER_DMA_GPIO_DEF);
+    weave_dma_enable_checked(SIGNAL_READER_DMA_GPIO_DEF);
     // Strat timer
     LL_TIM_SetCounter(SIGNAL_READER_CAPTURE_TIM, 0);
     if(instance->trigger == SignalReaderTriggerNone) {
         LL_TIM_EnableCounter(SIGNAL_READER_CAPTURE_TIM);
     } else {
-        LL_DMA_EnableChannel(SIGNAL_READER_DMA_TRIGGER_DEF);
+        weave_dma_enable_checked(SIGNAL_READER_DMA_TRIGGER_DEF);
     }
 
     LL_DMAMUX_EnableRequestGen(DMAMUX1, LL_DMAMUX_REQ_GEN_0);

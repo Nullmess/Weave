@@ -1,5 +1,6 @@
 #include "weave_permissions.h"
 #include "weave_security.h"
+#include "weave_crypto_cancel.h"
 #include "weave_internal.h"
 #include "weave_vault_journal.h"
 #include <furi.h>
@@ -16,6 +17,9 @@
 #define VAULT_HEADER_SIZE 52U /* magic4 + iter4 + salt16 + nonce12 + tag16 */
 #define VAULT_RECORD_MAX (VAULT_HEADER_SIZE + WEAVE_SECRET_MAX_SIZE)
 #define VAULT_ID_MAX 48U
+#define VAULT_OWNER_ROOT EXT_PATH(".weave/vault-apps")
+#define VAULT_OWNER_DIR_SIZE (sizeof(VAULT_OWNER_ROOT) + 65U)
+#define VAULT_PATH_SIZE (VAULT_OWNER_DIR_SIZE + 65U)
 #define VAULT_AAD_MAX (2 * VAULT_ID_MAX + 2 + 64 + 8)
 static FuriMutex* vault_mutex;
 
@@ -78,10 +82,11 @@ bool weave_security_aead_decrypt(
     return ok;
 }
 
-/* Filename is SHA-256(namespace NUL name), not user-provided path material.
+/* Filename is SHA-256(owner NUL namespace NUL name), not user-provided path material.
  * The full namespace/name also enter GCM AAD, preventing substitution. */
 static bool vault_identifiers(
-    bool keystore, const char* ns, const char* name, char path[sizeof(VAULT_DIR) + 68],
+    bool keystore, const char* ns, const char* name, char path[VAULT_PATH_SIZE],
+    char dir[VAULT_OWNER_DIR_SIZE], char legacy[sizeof(VAULT_DIR) + 65U],
     uint8_t aad[VAULT_AAD_MAX], size_t* aad_len) {
     if(!ns || !name) return false;
     /* Furi app ID is assigned by the loader (and inherited by child threads).
@@ -107,16 +112,25 @@ static bool vault_identifiers(
         *aad_len += 8;
     }
     uint8_t digest[32];
-    if(!weave_security_sha256(aad, *aad_len, digest)) return false;
     static const char hex[] = "0123456789abcdef";
-    size_t dir_len = strlen(VAULT_DIR);
-    memcpy(path, VAULT_DIR, dir_len);
-    path[dir_len++] = '/';
+    if(!weave_security_sha256((const uint8_t*)owner, owner_len, digest)) return false;
+    size_t root = strlen(VAULT_OWNER_ROOT);
+    memcpy(dir, VAULT_OWNER_ROOT, root);
+    dir[root++] = '/';
     for(size_t i = 0; i < 32; ++i) {
-        path[dir_len + i * 2] = hex[digest[i] >> 4];
-        path[dir_len + i * 2 + 1] = hex[digest[i] & 15];
+        dir[root + i * 2] = hex[digest[i] >> 4];
+        dir[root + i * 2 + 1] = hex[digest[i] & 15];
     }
-    path[dir_len + 64] = 0;
+    dir[root + 64] = 0;
+    if(!weave_security_sha256(aad, *aad_len, digest)) return false;
+    char label[65];
+    for(size_t i = 0; i < 32; ++i) {
+        label[i * 2] = hex[digest[i] >> 4];
+        label[i * 2 + 1] = hex[digest[i] & 15];
+    }
+    label[64] = 0;
+    snprintf(path, VAULT_PATH_SIZE, "%s/%s", dir, label);
+    snprintf(legacy, sizeof(VAULT_DIR) + 65U, "%s/%s", VAULT_DIR, label);
     weave_security_wipe(digest, sizeof(digest));
     return true;
 }
@@ -137,15 +151,36 @@ static uint8_t* vault_alloc(size_t size) {
     return data;
 }
 
+static bool vault_mkdir(Storage* storage, const char* path) {
+    FS_Error err = storage_common_mkdir(storage, path);
+    FileInfo info;
+    return (err == FSE_OK || err == FSE_EXIST) &&
+           storage_common_stat(storage, path, &info) == FSE_OK && file_info_is_dir(&info);
+}
+/* Old flat names are one-way hashes, so existing records cannot be enumerated
+ * by owner. Keep read/delete compatibility, never create new flat records. */
+static WeaveSecurityResult vault_legacy_absent(Storage* storage, const char* path) {
+    static const char* const suffixes[] = {"", ".bak", ".tmp", ".0", ".1"};
+    char candidate[sizeof(VAULT_DIR) + 70U];
+    for(size_t i=0; i<sizeof(suffixes)/sizeof(suffixes[0]); ++i) {
+        snprintf(candidate, sizeof(candidate), "%s%s", path, suffixes[i]);
+        FileInfo info;
+        FS_Error err = storage_common_stat(storage, candidate, &info);
+        if(err == FSE_OK) return WeaveSecurityInvalid;
+        if(err != FSE_NOT_EXIST) return WeaveSecurityStorageError;
+    }
+    return WeaveSecurityOk;
+}
+
 WeaveSecurityResult weave_vault_store_internal(
     bool keystore, bool create_only,
     const char* namespace_id, const char* name, const uint8_t* password,
     size_t password_size, const uint8_t* value, size_t value_size) {
     uint8_t aad[VAULT_AAD_MAX]; size_t aad_len;
-    char path[sizeof(VAULT_DIR) + 68];
+    char path[VAULT_PATH_SIZE], dir[VAULT_OWNER_DIR_SIZE], legacy[sizeof(VAULT_DIR) + 65U];
     if(!vault_mutex || !password || !password_size || (!value && value_size) ||
        value_size > WEAVE_SECRET_MAX_SIZE ||
-       !vault_identifiers(keystore, namespace_id, name, path, aad, &aad_len)) return WeaveSecurityInvalid;
+       !vault_identifiers(keystore, namespace_id, name, path, dir, legacy, aad, &aad_len)) return WeaveSecurityInvalid;
     if(!weave_permission_check(keystore ? WeavePermissionKeystore : WeavePermissionVault)) return WeaveSecurityDenied;
     uint8_t* record = vault_alloc(VAULT_HEADER_SIZE + value_size);
     if(!record) return WeaveSecurityStorageError;
@@ -159,22 +194,28 @@ WeaveSecurityResult weave_vault_store_internal(
                                     value, value_size, record + VAULT_HEADER_SIZE,
                                     record + 36);
     weave_security_wipe(key, sizeof(key));
-    if(!ok) {
+    if(!ok || !weave_deferred_crypto_commit()) {
         weave_security_wipe(record, VAULT_HEADER_SIZE + value_size); free(record);
         return WeaveSecurityCryptoError;
     }
     furi_mutex_acquire(vault_mutex, FuriWaitForever);
     Storage* storage = furi_record_open(RECORD_STORAGE);
-    storage_common_mkdir(storage, EXT_PATH(".weave"));
-    FS_Error mkdir_result = storage_common_mkdir(storage, VAULT_DIR);
-    /* Directory may already exist. Check it rather than trusting FSE_EXIST alone. */
-    FileInfo dir_info;
-    bool dir_ok = (mkdir_result == FSE_OK || mkdir_result == FSE_EXIST) &&
-       storage_common_stat(storage, VAULT_DIR, &dir_info) == FSE_OK &&
-       file_info_is_dir(&dir_info);
-    WeaveSecurityResult result = dir_ok ?
-        weave_vault_write(storage, path, record, VAULT_HEADER_SIZE + value_size, create_only) :
-        WeaveSecurityStorageError;
+    WeaveSecurityResult result = WeaveSecurityStorageError;
+    if(vault_mkdir(storage, EXT_PATH(".weave")) &&
+       vault_mkdir(storage, VAULT_OWNER_ROOT) && vault_mkdir(storage, dir)) {
+        result = WeaveSecurityOk;
+        if(create_only) result = vault_legacy_absent(storage, legacy);
+        if(result == WeaveSecurityOk) {
+            result = weave_vault_write_scoped(storage, dir, path, record,
+                VAULT_HEADER_SIZE + value_size, create_only);
+            if(result == WeaveSecurityOk) {
+                /* Never discard old data until the new journal slot is verified. */
+                WeaveSecurityResult removed = weave_vault_remove(storage, legacy);
+                if(removed != WeaveSecurityOk && removed != WeaveSecurityNotFound)
+                    result = removed;
+            }
+        }
+    }
     furi_record_close(RECORD_STORAGE);
     furi_mutex_release(vault_mutex);
     weave_security_wipe(record, VAULT_HEADER_SIZE + value_size);
@@ -187,10 +228,10 @@ WeaveSecurityResult weave_vault_load_internal(
     const char* namespace_id, const char* name, const uint8_t* password,
     size_t password_size, uint8_t* output, size_t capacity, size_t* output_size) {
     uint8_t aad[VAULT_AAD_MAX]; size_t aad_len;
-    char path[sizeof(VAULT_DIR) + 68];
+    char path[VAULT_PATH_SIZE], dir[VAULT_OWNER_DIR_SIZE], legacy[sizeof(VAULT_DIR) + 65U];
     if(output_size) *output_size = 0;
     if(!vault_mutex || !password || !password_size || !output_size ||
-       (!output && capacity) || !vault_identifiers(keystore, namespace_id, name, path, aad, &aad_len))
+       (!output && capacity) || !vault_identifiers(keystore, namespace_id, name, path, dir, legacy, aad, &aad_len))
        return WeaveSecurityInvalid;
     if(!weave_permission_check(keystore ? WeavePermissionKeystore : WeavePermissionVault)) return WeaveSecurityDenied;
     furi_mutex_acquire(vault_mutex, FuriWaitForever);
@@ -199,6 +240,8 @@ WeaveSecurityResult weave_vault_load_internal(
     size_t record_size = 0;
     WeaveSecurityResult result = record ? weave_vault_read(storage, path, record, &record_size) :
         WeaveSecurityStorageError;
+    if(result == WeaveSecurityNotFound && record)
+        result = weave_vault_read(storage, legacy, record, &record_size);
     furi_record_close(RECORD_STORAGE);
     furi_mutex_release(vault_mutex);
     if(result != WeaveSecurityOk) goto load_done;
@@ -236,13 +279,19 @@ load_done:
 
 WeaveSecurityResult weave_vault_delete_internal(bool keystore, const char* namespace_id, const char* name) {
     uint8_t aad[VAULT_AAD_MAX]; size_t aad_len;
-    char path[sizeof(VAULT_DIR) + 68];
-    if(!vault_mutex || !vault_identifiers(keystore, namespace_id, name, path, aad, &aad_len))
+    char path[VAULT_PATH_SIZE], dir[VAULT_OWNER_DIR_SIZE], legacy[sizeof(VAULT_DIR) + 65U];
+    if(!vault_mutex || !vault_identifiers(keystore, namespace_id, name, path, dir, legacy, aad, &aad_len))
         return WeaveSecurityInvalid;
     if(!weave_permission_check(keystore ? WeavePermissionKeystore : WeavePermissionVault)) return WeaveSecurityDenied;
     furi_mutex_acquire(vault_mutex, FuriWaitForever);
     Storage* storage = furi_record_open(RECORD_STORAGE);
-    WeaveSecurityResult result = weave_vault_remove(storage, path);
+    /* Delete legacy first, so it cannot reappear after deleting a scoped record. */
+    WeaveSecurityResult old = weave_vault_remove(storage, legacy);
+    WeaveSecurityResult result = old;
+    if(old == WeaveSecurityOk || old == WeaveSecurityNotFound) {
+        result = weave_vault_remove(storage, path);
+        if(result == WeaveSecurityNotFound && old == WeaveSecurityOk) result = WeaveSecurityOk;
+    }
     furi_record_close(RECORD_STORAGE);
     furi_mutex_release(vault_mutex);
     return result;

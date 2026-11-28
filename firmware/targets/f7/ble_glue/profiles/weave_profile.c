@@ -16,7 +16,7 @@ typedef struct {
     WeaveBleConfig config;
     uint16_t service, handles[WEAVE_BLE_CHAR_MAX];
     GapSvcEventHandler* handler;
-    bool active;
+    bool active, indication_pending;
     uint16_t connection_handle;
     WeaveBleQueue rx;
 } Profile;
@@ -26,6 +26,19 @@ static BleEventAckStatus on_event(void* packet, void* context) {
     const hci_event_pckt* hci = (const hci_event_pckt*)(((hci_uart_pckt*)packet)->data);
     if(hci->evt != HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE) return BleEventNotAck;
     const evt_blecore_aci* aci = (const evt_blecore_aci*)hci->data;
+    if(aci->ecode == ACI_GATT_SERVER_CONFIRMATION_VSEVT_CODE) {
+        if(hci->plen < 4U) return BleEventNotAck;
+        const uint16_t handle = (uint16_t)aci->data[0] | ((uint16_t)aci->data[1] << 8);
+        BleEventAckStatus ack = BleEventNotAck;
+        FURI_CRITICAL_ENTER();
+        if(profile.active && profile.rx.state.connected && handle == profile.connection_handle &&
+           profile.indication_pending) {
+            profile.indication_pending = false;
+            ack = BleEventAckFlowEnable;
+        }
+        FURI_CRITICAL_EXIT();
+        return ack;
+    }
     if(aci->ecode != ACI_GATT_ATTRIBUTE_MODIFIED_VSEVT_CODE) return BleEventNotAck;
     const aci_gatt_attribute_modified_event_rp0* event =
         (const aci_gatt_attribute_modified_event_rp0*)aci->data;
@@ -50,7 +63,7 @@ static BleEventAckStatus on_event(void* packet, void* context) {
     return result;
 }
 static void gap_config(GapConfig* config, FuriHalBleProfileParams params) {
-    const WeaveBleConfig* c = params;
+    const WeaveBleConfig* c = &((const WeaveBleProfileParams*)params)->config;
     memset(config, 0, sizeof(*config));
     config->adv_service.UUID_Type = c->service.size == 2 ? UUID_TYPE_16 : UUID_TYPE_128;
     if(c->service.size == 2) config->adv_service.Service_UUID_16 =
@@ -64,7 +77,9 @@ static void gap_config(GapConfig* config, FuriHalBleProfileParams params) {
     strlcpy(config->adv_name, furi_hal_version_get_ble_local_device_name_ptr(), sizeof(config->adv_name));
 }
 static FuriHalBleProfileBase* start(FuriHalBleProfileParams params) {
-    const WeaveBleConfig* c = params;
+    const WeaveBleProfileParams* initial = params;
+    if(!initial) return NULL;
+    const WeaveBleConfig* c = &initial->config;
     if(!weave_ble_config_valid(c)) return NULL;
     profile.base.config = weave_ble_profile;
     profile.config = *c;
@@ -85,7 +100,10 @@ static FuriHalBleProfileBase* start(FuriHalBleProfileParams params) {
             ch->uuid.size == 2 ? UUID_TYPE_16 : UUID_TYPE_128, &uuid, ch->max_size, props,
             ATTR_PERMISSION_AUTHEN_READ | ATTR_PERMISSION_AUTHEN_WRITE,
             GATT_NOTIFY_ATTRIBUTE_WRITE, 16, CHAR_VALUE_LEN_VARIABLE, &profile.handles[i]);
-        if(status != BLE_STATUS_SUCCESS) {
+        const WeaveBleInitialValue* value = &initial->values[i];
+        if(status != BLE_STATUS_SUCCESS || (value->size &&
+            aci_gatt_update_char_value(profile.service, profile.handles[i], 0,
+                value->size, value->data) != BLE_STATUS_SUCCESS)) {
             (void)ble_gatt_service_delete(profile.service);
             memset(profile.handles, 0, sizeof(profile.handles));
             profile.service = 0;
@@ -95,13 +113,14 @@ static FuriHalBleProfileBase* start(FuriHalBleProfileParams params) {
     profile.handler = ble_event_dispatcher_register_svc_handler(on_event, &profile);
     FURI_CRITICAL_ENTER();
     weave_ble_queue_connection(&profile.rx, false);
+    profile.indication_pending = false;
     profile.active = true;
     FURI_CRITICAL_EXIT();
     return &profile.base;
 }
 static void stop(FuriHalBleProfileBase* base) {
     furi_check(base == &profile.base);
-    { FURI_CRITICAL_ENTER(); profile.active = false;
+    { FURI_CRITICAL_ENTER(); profile.active = false; profile.indication_pending = false;
       weave_ble_queue_connection(&profile.rx, false); FURI_CRITICAL_EXIT(); }
     ble_event_dispatcher_unregister_svc_handler(profile.handler);
     (void)ble_gatt_service_delete(profile.service);
@@ -115,6 +134,7 @@ void weave_ble_profile_gap(GapEvent event) {
     if(event.type != GapEventTypeConnected && event.type != GapEventTypeDisconnected) return;
     FURI_CRITICAL_ENTER();
     if(profile.active) {
+        profile.indication_pending = false;
         profile.connection_handle = event.type == GapEventTypeConnected ? event.data.connection_handle : 0xFFFF;
         weave_ble_queue_connection(&profile.rx, event.type == GapEventTypeConnected);
     }
@@ -144,15 +164,30 @@ WeaveBleResult weave_ble_profile_update(uint32_t connection, uint8_t characteris
     const uint8_t properties = profile.config.characteristics[characteristic].properties;
     /* Readable values persist in the controller's GATT database. Only public
      * static metadata may be put in a READ characteristic. */
-    if(properties == WEAVE_BLE_READ && !state.connected && connection == 0) {
+    if((properties & WEAVE_BLE_READ) && !state.connected && connection == 0) {
         return aci_gatt_update_char_value(profile.service, profile.handles[characteristic],
             0, (uint8_t)size, data) == BLE_STATUS_SUCCESS ? WeaveBleOk : WeaveBleBusy;
     }
     if(!state.connected || connection != state.connection) return WeaveBleDisconnected;
     const uint8_t update_type = (properties & WEAVE_BLE_INDICATE) ? 0x02 :
         (properties & WEAVE_BLE_NOTIFY) ? 0x01 : 0x00;
+    if(update_type == 0x02) {
+        WeaveBleResult result = WeaveBleOk;
+        { FURI_CRITICAL_ENTER();
+          if(!profile.rx.state.connected || profile.rx.state.connection != connection)
+              result = WeaveBleDisconnected;
+          else if(profile.indication_pending) result = WeaveBleBusy;
+          else profile.indication_pending = true;
+          FURI_CRITICAL_EXIT(); }
+        if(result != WeaveBleOk) return result;
+    }
     const tBleStatus status = aci_gatt_update_char_value_ext(handle, profile.service,
         profile.handles[characteristic], update_type, size, 0, (uint8_t)size, (uint8_t*)data);
+    if(status != BLE_STATUS_SUCCESS && update_type == 0x02) {
+        FURI_CRITICAL_ENTER();
+        if(profile.rx.state.connection == connection) profile.indication_pending = false;
+        FURI_CRITICAL_EXIT();
+    }
     WeaveBleState after = weave_ble_profile_state();
     if(!after.connected || after.connection != connection) return WeaveBleDisconnected;
     return status == BLE_STATUS_SUCCESS ? WeaveBleOk : WeaveBleBusy;

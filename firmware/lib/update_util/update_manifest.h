@@ -8,6 +8,9 @@ extern "C" {
 #include <stdbool.h>
 #include <furi.h>
 #include <furi_hal_flash.h>
+#ifdef WEAVE_BOOT_OTP_AUTHENTICATION
+#include "weave_boot_policy.h"
+#endif
 
 /* Sans préfixe ext : SD montée comme racine au startup */
 #define UPDATE_MANIFEST_DEFAULT_NAME      "update.fuf"
@@ -42,6 +45,9 @@ typedef struct {
     FuriHalFlashRawOptionByteData ob_compare_mask;
     FuriHalFlashRawOptionByteData ob_write_mask;
     FuriString* splash_file;
+#ifdef WEAVE_BOOT_OTP_AUTHENTICATION
+    WeaveBootTable* boot_table;
+#endif
     bool valid;
 } UpdateManifest;
 
@@ -55,6 +61,10 @@ bool update_manifest_init_mem(
     UpdateManifest* update_manifest,
     const uint8_t* manifest_data,
     const uint16_t length);
+
+#ifdef WEAVE_BOOT_OTP_AUTHENTICATION
+bool update_manifest_boot_allowed(const UpdateManifest* manifest);
+#endif
 
 bool update_manifest_has_obdata(UpdateManifest* update_manifest);
 

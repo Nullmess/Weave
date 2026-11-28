@@ -1,5 +1,5 @@
 entry,status,name,type,params
-Version,+,89.4,,
+Version,+,89.6,,
 Header,+,applications/drivers/subghz/cc1101_ext/cc1101_ext_interconnect.h,,
 Header,+,applications/services/bt/bt_service/bt.h,,
 Header,+,applications/services/bt/bt_service/bt_keys_storage.h,,
@@ -1177,6 +1177,7 @@ Function,+,flipper_application_plugin_get_descriptor,const FlipperAppPluginDescr
 Function,+,flipper_application_preload,FlipperApplicationPreloadStatus,"FlipperApplication*, const char*"
 Function,+,flipper_application_preload_manifest,FlipperApplicationPreloadStatus,"FlipperApplication*, const char*"
 Function,+,flipper_application_preload_status_to_string,const char*,FlipperApplicationPreloadStatus
+Function,+,flipper_application_preload_verified,FlipperApplicationPreloadStatus,"FlipperApplication*, const char*, const uint8_t*"
 Function,+,flipper_format_buffered_file_alloc,FlipperFormat*,Storage*
 Function,+,flipper_format_buffered_file_close,_Bool,FlipperFormat*
 Function,+,flipper_format_buffered_file_open_always,_Bool,"FlipperFormat*, const char*"
@@ -1809,6 +1810,10 @@ Function,+,furi_hal_version_uid,const uint8_t*,
 Function,+,furi_hal_version_uid_size,size_t,
 Function,-,furi_hal_vibro_init,void,
 Function,+,furi_hal_vibro_on,void,_Bool
+Function,-,furi_hal_weave_cdc_connected,_Bool,
+Function,-,furi_hal_weave_cdc_receive,int32_t,"uint8_t*, size_t"
+Function,-,furi_hal_weave_cdc_transmit,int32_t,"const uint8_t*, size_t"
+Function,-,furi_hal_weave_usb_configure_ccid,_Bool,uint8_t
 Function,-,furi_hal_weave_usb_configure_hid,_Bool,"const uint8_t*, size_t, uint8_t"
 Function,-,furi_hal_weave_usb_connected,_Bool,
 Function,-,furi_hal_weave_usb_notify_card,_Bool,_Bool
@@ -3111,6 +3116,7 @@ Function,+,plugin_manager_get_count,uint32_t,PluginManager*
 Function,+,plugin_manager_get_ep,const void*,"PluginManager*, uint32_t"
 Function,+,plugin_manager_load_all,PluginManagerError,"PluginManager*, const char*"
 Function,+,plugin_manager_load_single,PluginManagerError,"PluginManager*, const char*"
+Function,+,plugin_manager_load_single_verified,PluginManagerError,"PluginManager*, const char*, const uint8_t*"
 Function,-,popen,FILE*,"const char*, const char*"
 Function,+,popup_alloc,Popup*,
 Function,+,popup_disable_timeout,void,Popup*
@@ -3900,6 +3906,7 @@ Function,-,vsscanf,int,"const char*, const char*, __gnuc_va_list"
 Function,-,wcstombs,size_t,"char*, const wchar_t*, size_t"
 Function,-,wctomb,int,"char*, wchar_t"
 Function,+,weave_ble_acquire,WeaveBleResult,"void*, const WeaveBleConfig*"
+Function,+,weave_ble_acquire_ex,WeaveBleResult,"void*, const WeaveBleConfig*, const WeaveBleInitialValue*, size_t"
 Function,+,weave_ble_receive,WeaveBleResult,"void*, uint32_t, uint8_t*, uint8_t*, size_t, size_t*"
 Function,+,weave_ble_release,WeaveBleResult,void*
 Function,+,weave_ble_state,WeaveBleResult,"void*, WeaveBleState*"
@@ -3922,8 +3929,10 @@ Function,+,weave_permission_has,_Bool,WeavePermission
 Function,+,weave_permission_revoke_self,void,
 Function,+,weave_nfc_acquire,WeaveNfcResult,void*
 Function,+,weave_nfc_receive,WeaveNfcResult,"void*, WeaveNfcRequest*, uint8_t*, size_t"
+Function,+,weave_nfc_receive_ex,WeaveNfcResult,"void*, WeaveNfcRequest*, WeaveNfcSession*, uint8_t*, size_t"
 Function,+,weave_nfc_release,WeaveNfcResult,void*
 Function,+,weave_nfc_respond,WeaveNfcResult,"void*, uint32_t, const uint8_t*, size_t"
+Function,+,weave_nfc_session,WeaveNfcResult,"void*, WeaveNfcSession*"
 Function,+,weave_platform_capabilities,uint32_t,
 Function,+,weave_platform_state,uint32_t,Weave*
 Function,+,weave_secret_delete,WeaveSecurityResult,"const char*, const char*"
@@ -3985,6 +3994,7 @@ Function,+,weave_socket_watch,WeaveStatus,"Weave*, WeaveSocketType, uint16_t, _B
 Function,+,weave_transport_subscribe,_Bool,"Weave*, WeaveTransportCallback, void*"
 Function,+,weave_transport_unsubscribe,void,"Weave*, WeaveTransportCallback, void*"
 Function,+,weave_usb_acquire,WeaveUsbResult,"void*, WeaveUsbMode"
+Function,+,weave_usb_acquire_config,WeaveUsbResult,"void*, WeaveUsbMode, const uint8_t*, size_t, uint8_t, uint8_t"
 Function,+,weave_usb_acquire_ex,WeaveUsbResult,"void*, WeaveUsbMode, const uint8_t*, size_t, uint8_t"
 Function,+,weave_usb_ccid_notify,WeaveUsbResult,"void*, _Bool"
 Function,+,weave_usb_cdc_available,_Bool,
@@ -4324,6 +4334,7 @@ Variable,+,usb_cdc_single,FuriHalUsbInterface,
 Variable,+,usb_hid,FuriHalUsbInterface,
 Variable,+,usb_hid_u2f,FuriHalUsbInterface,
 Variable,-,usb_weave_ccid,FuriHalUsbInterface,
+Variable,-,usb_weave_cdc,FuriHalUsbInterface,
 Variable,-,usb_weave_composite,FuriHalUsbInterface,
 Variable,-,usb_weave_hid,FuriHalUsbInterface,
 Variable,+,usbd_devfs,const usbd_driver,

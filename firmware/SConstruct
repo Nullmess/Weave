@@ -79,6 +79,8 @@ if GetOption("fullenv") or any(
         "${ROOT_DIR.abspath}/${COPRO_STACK_BIN_DIR}/${COPRO_STACK_BIN}",
         "--radiotype",
         "${COPRO_STACK_TYPE}",
+        "--radioaddr",
+        "${COPRO_STACK_ADDR}",
         "${COPRO_DISCLAIMER}",
         "--obdata",
         "${ROOT_DIR.abspath}/${COPRO_OB_DATA}",
@@ -333,7 +335,7 @@ firmware_env.Append(
 
         "SConstruct",
         "firmware.scons",
-        "fbt.py",
+        "../fbt.py",
     ],
     IMG_LINT_SOURCES=[
 

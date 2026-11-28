@@ -5,6 +5,7 @@
 #include <furi_hal_bus.h>
 
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 #include <stm32wbxx_ll_tim.h>
 
 /* Debug pin doit partager port GPIO principal */
@@ -130,8 +131,8 @@ static inline void digital_sequence_start_dma(DigitalSequence* sequence) {
     LL_DMA_Init(DMA1, LL_DMA_CHANNEL_1, &sequence->dma_config_gpio);
     LL_DMA_Init(DMA1, LL_DMA_CHANNEL_2, &sequence->dma_config_timer);
 
-    LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_1);
-    LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_2);
+    weave_dma_enable_checked(DMA1, LL_DMA_CHANNEL_1);
+    weave_dma_enable_checked(DMA1, LL_DMA_CHANNEL_2);
 }
 
 static inline void digital_sequence_stop_dma(void) {

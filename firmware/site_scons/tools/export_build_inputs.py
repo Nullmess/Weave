@@ -12,22 +12,32 @@ import weave_deps
 
 
 def dependency_files(root):
-    # The dependency root may be a managed cache link. Do not follow links
-    # inside the dependency tree (including links to files outside it).
+    # The root may be a managed cache link. Internal source symlinks (e.g.
+    # Nanopb's SwiftPM headers) are exported under their logical names, but
+    # only when their resolved targets remain inside this dependency.
     root = root.resolve(strict=True)
-    for directory, subdirs, files in os.walk(root, followlinks=False):
-        base = Path(directory)
-        subdirs[:] = sorted(name for name in subdirs if name != '.git')
-        for name in subdirs:
-            if (base / name).is_symlink():
-                raise RuntimeError(f'Nested directory link unsupported: {base / name}')
-        for name in sorted(files):
-            if name == '.git':
+
+    def visit(directory, relative, ancestors):
+        for entry in sorted(directory.iterdir(), key=lambda p: p.name):
+            if entry.name == '.git':
                 continue
-            file = base / name
-            if file.is_symlink() or not file.is_file():
-                raise RuntimeError(f'Non-regular dependency file: {file}')
-            yield file, file.relative_to(root)
+            logical = relative / entry.name
+            try:
+                target = entry.resolve(strict=True)
+            except (OSError, RuntimeError) as error:
+                raise RuntimeError(f'Invalid dependency link: {entry}: {error}') from error
+            if not target.is_relative_to(root) or '.git' in target.relative_to(root).parts:
+                raise RuntimeError(f'Dependency link outside permitted sources: {entry} -> {target}')
+            if target.is_dir():
+                if target in ancestors:
+                    raise RuntimeError(f'Dependency directory link cycle: {entry}')
+                yield from visit(target, logical, ancestors | {target})
+            elif target.is_file():
+                yield target, logical
+            else:
+                raise RuntimeError(f'Non-regular dependency file: {entry}')
+
+    yield from visit(root, Path(), {root})
 
 
 def export(output, roots):

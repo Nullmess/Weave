@@ -37,14 +37,26 @@ static bool restore_locked(void) {
     return true;
 }
 WeaveBleResult weave_ble_acquire(void* owner, const WeaveBleConfig* config) {
+    return weave_ble_acquire_ex(owner, config, NULL, 0);
+}
+WeaveBleResult weave_ble_acquire_ex(void* owner, const WeaveBleConfig* config,
+    const WeaveBleInitialValue* values, size_t count) {
     if(!mutex || !owner || !weave_ble_config_valid(config)) return WeaveBleInvalid;
+    WeaveBleProfileParams copy = {0};
+    copy.config = *config;
+    if(!weave_ble_config_valid(&copy.config) || (values ? count != copy.config.count : count != 0))
+        return WeaveBleInvalid;
+    for(size_t i = 0; i < count; i++) {
+        copy.values[i] = values[i];
+        if(copy.values[i].size > copy.config.characteristics[i].max_size ||
+           (copy.values[i].size && !(copy.config.characteristics[i].properties & WEAVE_BLE_READ)))
+            return WeaveBleInvalid;
+    }
     const char* id = weave_caller_appid();
     if(!id) return WeaveBleDenied;
     if(!furi_record_exists(RECORD_BT) || !furi_hal_bt_is_gatt_gap_supported())
         return WeaveBleUnavailable;
     if(!weave_permission_check(WeavePermissionBle)) return WeaveBleDenied;
-    WeaveBleConfig copy = *config;
-    if(!weave_ble_config_valid(&copy)) return WeaveBleInvalid;
     furi_mutex_acquire(mutex, FuriWaitForever);
     if(orphaned) (void)restore_locked();
     WeaveBleResult result = WeaveBleBusy;

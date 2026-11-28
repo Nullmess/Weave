@@ -57,8 +57,26 @@ if ENV["FIRMWARE_BUILD_CFG"] == "updater":
         LINKER_SCRIPT_PATH=ENV["TARGET_CFG"].linker_script_ram,
     )
 else:
+    from pathlib import Path
+    from flipper.assets.coprobin import cpu1_flash_end
+    from SCons.Errors import UserError
+
+    try:
+        radio = Path(ENV["ROOT_DIR"].abspath) / ENV["COPRO_STACK_BIN_DIR"] / ENV["COPRO_STACK_BIN"]
+        cpu1_end = cpu1_flash_end(str(radio), ENV["COPRO_STACK_ADDR"])
+    except (ValueError, OSError) as error:
+        raise UserError(f"Cannot determine safe CPU1 Flash boundary: {error}") from error
+    ENV.Prepend(LINKFLAGS=[f"-Wl,--defsym=_weave_cpu1_flash_end=0x{cpu1_end:08x}"])
     ENV.Append(
         IMAGE_BASE_ADDRESS="0x8000000",
         LINKER_SCRIPT_PATH=ENV["TARGET_CFG"].linker_script_flash,
         APP_LINKER_SCRIPT_PATH=ENV["TARGET_CFG"].linker_script_app,
     )
+
+# The boot verifier and its table occupy the first eleven Flash pages.
+if ENV["FIRMWARE_BUILD_CFG"] != "updater" and any(
+    isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_BOOT_FIRST_STAGE"
+    for define in ENV.get("CPPDEFINES", [])
+):
+    ENV.Replace(IMAGE_BASE_ADDRESS="0x0800B000")
+    ENV.Prepend(LINKFLAGS=["-Wl,--defsym=_weave_app_base=0x0800B000"])

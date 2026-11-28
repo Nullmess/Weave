@@ -128,6 +128,9 @@ def ApplyLibFlags(env):
 
     env.MergeFlags(flags_to_apply)
 
+    if env["IS_BASE_FIRMWARE"] and env["COMPACT"] and not env["DEBUG"]:
+        env.AppendUnique(CPPDEFINES=["WEAVE_COMPACT_LOGS"])
+
     # Cross-module optimization for higher-level libraries, without changing
     # the updater or HAL/RTOS and signal acquisition timing. Fat objects retain
     # ordinary machine code for any independently linked external application.
@@ -135,7 +138,7 @@ def ApplyLibFlags(env):
         "toolbox", "flipperformat", "flipper_application", "u8g2", "mjs",
         "nfc", "subghz", "lfrfid", "ibutton",
         "fatfs", "nanopb", "heatshrink", "microtar", "update_util",
-        "datetime", "bit_lib",
+        "datetime", "bit_lib", "ble_profile", "music_worker",
     }:
         env.AppendUnique(CCFLAGS=["-flto", "-ffat-lto-objects"])
         env.Replace(

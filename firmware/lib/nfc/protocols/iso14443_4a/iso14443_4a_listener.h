@@ -14,6 +14,7 @@ typedef enum {
     Iso14443_4aListenerEventTypeHalted,
     Iso14443_4aListenerEventTypeFieldOff,
     Iso14443_4aListenerEventTypeReceivedData,
+    Iso14443_4aListenerEventTypeActivated, /* raw mode only */
 } Iso14443_4aListenerEventType;
 
 typedef struct {

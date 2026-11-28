@@ -10,6 +10,7 @@
 #include <furi_hal_bus.h>
 
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 
 #include <furi.h>
 #include <cc1101.h>
@@ -731,7 +732,7 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
     furi_hal_interrupt_set_isr(SUBGHZ_DMA_CH1_IRQ, furi_hal_subghz_async_tx_dma_isr, NULL);
     LL_DMA_EnableIT_TC(SUBGHZ_DMA_CH1_DEF);
     LL_DMA_EnableIT_HT(SUBGHZ_DMA_CH1_DEF);
-    LL_DMA_EnableChannel(SUBGHZ_DMA_CH1_DEF);
+    weave_dma_enable_checked(SUBGHZ_DMA_CH1_DEF);
 
     furi_hal_bus_enable(FuriHalBusTIM2);
 
@@ -779,7 +780,7 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
         dma_config.Priority = LL_DMA_PRIORITY_HIGH; /* Actualiser après ARR */
         LL_DMA_Init(SUBGHZ_DMA_CH2_DEF, &dma_config);
         LL_DMA_SetDataLength(SUBGHZ_DMA_CH2_DEF, 2);
-        LL_DMA_EnableChannel(SUBGHZ_DMA_CH2_DEF);
+        weave_dma_enable_checked(SUBGHZ_DMA_CH2_DEF);
     }
 
 #ifdef FURI_HAL_SUBGHZ_TX_GPIO

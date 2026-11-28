@@ -47,13 +47,15 @@ void plugin_manager_free(PluginManager* manager) {
     free(manager);
 }
 
-PluginManagerError plugin_manager_load_single(PluginManager* manager, const char* path) {
+static PluginManagerError plugin_manager_load_single_internal(
+    PluginManager* manager, const char* path, const uint8_t* expected) {
     furi_check(manager);
     FlipperApplication* lib = flipper_application_alloc(manager->storage, manager->api_interface);
 
     PluginManagerError error = PluginManagerErrorNone;
     do {
-        FlipperApplicationPreloadStatus preload_res = flipper_application_preload(lib, path);
+        FlipperApplicationPreloadStatus preload_res = expected ?
+            flipper_application_preload_verified(lib, path, expected) : flipper_application_preload(lib, path);
 
         if(preload_res != FlipperApplicationPreloadStatusSuccess) {
             FURI_LOG_E(TAG, "Failed to preload %s", path);
@@ -103,6 +105,15 @@ PluginManagerError plugin_manager_load_single(PluginManager* manager, const char
     }
 
     return error;
+}
+
+PluginManagerError plugin_manager_load_single(PluginManager* manager, const char* path) {
+    return plugin_manager_load_single_internal(manager, path, NULL);
+}
+PluginManagerError plugin_manager_load_single_verified(
+    PluginManager* manager, const char* path, const uint8_t* expected) {
+    if(!manager || !path || !expected) return PluginManagerErrorLoaderError;
+    return plugin_manager_load_single_internal(manager, path, expected);
 }
 
 PluginManagerError plugin_manager_load_all(PluginManager* manager, const char* path) {

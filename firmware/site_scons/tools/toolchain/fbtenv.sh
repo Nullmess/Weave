@@ -126,7 +126,7 @@ fbtenv_set_shell_prompt()
 
 fbtenv_check_env_vars()
 {
-    if [ "$FBT_TOOLCHAIN_PATH_WAS_SET" -eq 0 ] && [ ! -f "$DEFAULT_SCRIPT_PATH/fbt.py" ] && [ ! -x "$DEFAULT_SCRIPT_PATH/ufbt" ] ; then
+    if [ "$FBT_TOOLCHAIN_PATH_WAS_SET" -eq 0 ] && [ ! -f "$DEFAULT_SCRIPT_PATH/fbt.py" ] && [ ! -f "$DEFAULT_SCRIPT_PATH/../fbt.py" ] && [ ! -x "$DEFAULT_SCRIPT_PATH/ufbt" ] ; then
         echo "WEAVE : lancer depuis la racine ou définir FBT_TOOLCHAIN_PATH"
         return 1;
     fi

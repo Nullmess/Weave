@@ -647,7 +647,7 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
                     LoaderStatusErrorAppStarted,
                     error_message,
                     "Loader is locked, please close the \"%s\" first",
-                    current_thread_name);
+                    current_thread_name ? current_thread_name : "application");
             }
             break;
         }
@@ -843,8 +843,11 @@ static bool loader_do_signal(Loader* loader, uint32_t signal, void* arg) {
 
 static bool loader_do_get_application_name(Loader* loader, FuriString* name) {
     if(loader_is_application_running(loader)) {
-        furi_string_set(name, furi_thread_get_name(furi_thread_get_id(loader->app.thread)));
-        return true;
+        const char* thread_name = furi_thread_get_name(furi_thread_get_id(loader->app.thread));
+        if(thread_name) {
+            furi_string_set(name, thread_name);
+            return true;
+        }
     }
 
     return false;

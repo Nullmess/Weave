@@ -6,6 +6,7 @@
 #include <stm32wbxx_ll_usart.h>
 #include <stm32wbxx_ll_rcc.h>
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 #include <furi_hal_resources.h>
 #include <furi_hal_interrupt.h>
 #include <furi_hal_bus.h>
@@ -228,7 +229,7 @@ static void furi_hal_serial_usart_init_dma_rx(void) {
     LL_DMA_EnableIT_TC(FURI_HAL_SERIAL_USART_DMA_INSTANCE, FURI_HAL_SERIAL_USART_DMA_CHANNEL);
     LL_DMA_EnableIT_HT(FURI_HAL_SERIAL_USART_DMA_INSTANCE, FURI_HAL_SERIAL_USART_DMA_CHANNEL);
 
-    LL_DMA_EnableChannel(FURI_HAL_SERIAL_USART_DMA_INSTANCE, FURI_HAL_SERIAL_USART_DMA_CHANNEL);
+    weave_dma_enable_checked(FURI_HAL_SERIAL_USART_DMA_INSTANCE, FURI_HAL_SERIAL_USART_DMA_CHANNEL);
     LL_USART_EnableDMAReq_RX(USART1);
 
     LL_USART_EnableIT_IDLE(USART1);
@@ -429,7 +430,7 @@ static void furi_hal_serial_lpuart_init_dma_rx(void) {
     LL_DMA_EnableIT_TC(FURI_HAL_SERIAL_LPUART_DMA_INSTANCE, FURI_HAL_SERIAL_LPUART_DMA_CHANNEL);
     LL_DMA_EnableIT_HT(FURI_HAL_SERIAL_LPUART_DMA_INSTANCE, FURI_HAL_SERIAL_LPUART_DMA_CHANNEL);
 
-    LL_DMA_EnableChannel(FURI_HAL_SERIAL_LPUART_DMA_INSTANCE, FURI_HAL_SERIAL_LPUART_DMA_CHANNEL);
+    weave_dma_enable_checked(FURI_HAL_SERIAL_LPUART_DMA_INSTANCE, FURI_HAL_SERIAL_LPUART_DMA_CHANNEL);
     LL_USART_EnableDMAReq_RX(LPUART1);
 
     LL_USART_EnableIT_IDLE(LPUART1);

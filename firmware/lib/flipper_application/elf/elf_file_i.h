@@ -30,13 +30,20 @@ struct ELFSection {
 DICT_DEF2(ELFSectionDict, const char*, M_CSTR_OPLIST, ELFSection, M_POD_OPLIST)
 
 struct ELFFile {
+    uint32_t file_size;
+    /* Per-block hashes bound to a caller-supplied full-file SHA-256. */
+    uint8_t* verification;
+    uint32_t verified_block;
+    bool verification_failed;
     size_t sections_count;
     off_t section_table;
     off_t section_table_strings;
+    uint32_t section_table_strings_size;
 
     size_t symbol_count;
     off_t symbol_table;
     off_t symbol_table_strings;
+    uint32_t symbol_table_strings_size;
     off_t entry;
     ELFSectionDict_t sections;
 

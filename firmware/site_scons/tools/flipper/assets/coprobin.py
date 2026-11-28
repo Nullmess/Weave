@@ -160,6 +160,23 @@ class CoproBinary:
         return self.img_sig.get_flash_base(self.binary_size)
 
 
+# The supported WB55 1 MiB layout reserves the light stack from 0x080D7000.
+# Never enlarge that CPU1 slot on the strength of a smaller or explicitly
+# relocated radio binary: the installed CPU2 may still use the stock layout.
+CPU1_DEFAULT_FLASH_END = 0x080D7000
+
+
+def cpu1_flash_end(binary_path, configured_address=0):
+    inferred = CoproBinary(binary_path).get_flash_load_addr()
+    configured = int(str(configured_address), 0)
+    if configured and (configured > inferred or configured % 4096):
+        raise CoproException("Configured radio address exceeds or misaligns the inferred safe address")
+    end = min(CPU1_DEFAULT_FLASH_END, inferred, configured or inferred)
+    if not 0x0800B000 < end <= CPU1_DEFAULT_FLASH_END or end % 4096:
+        raise CoproException("Invalid CPU1 Flash boundary")
+    return end
+
+
 def get_stack_type(typestr: str):
     stack_code = __STACK_TYPE_CODES.get(typestr.upper(), None)
     if stack_code is None:

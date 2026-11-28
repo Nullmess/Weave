@@ -3,7 +3,8 @@ ENTRY(Reset_Handler)
 /* Highest address of the user mode stack */
 _stack_end = 0x20030000;    /* end of RAM */
 /* Generate a link error if heap and stack don't fit into RAM */
-_stack_size = 0x400; /* required amount of stack */
+PROVIDE(_weave_exception_stack_size = 0x400);
+_stack_size = _weave_exception_stack_size; /* larger only for the experimental MPU build */
 
 MEMORY {
     FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 1024K

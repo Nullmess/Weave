@@ -55,6 +55,12 @@ ELFFile* elf_file_alloc(Storage* storage, const ElfApiInterface* api_interface);
 void elf_file_free(ELFFile* elf_file);
 
 bool elf_file_open(ELFFile* elf_file, const char* path);
+bool elf_file_open_verified(ELFFile* elf_file, const char* path, const uint8_t* expected);
+/* Return true only for a well-formed table with no section of this name. */
+bool elf_file_section_absent(ELFFile*, const char*);
+/* Read a bounded slice of a uniquely named section using authenticated block reads. */
+bool elf_file_read_verified_slice(ELFFile*, const char*, size_t offset, void*, size_t size, size_t* total);
+bool elf_file_read_section(ELFFile* elf_file, const char* name, void* output, size_t size);
 
 /* Chargement table sections ELF : étape 1 */
 

@@ -12,7 +12,8 @@ bool weave_ble_config_valid(const WeaveBleConfig* config) {
     for(size_t i = 0; i < config->count; i++) {
         const WeaveBleCharacteristic* c = &config->characteristics[i];
         if(!uuid_valid(&c->uuid) || !c->max_size || c->max_size > WEAVE_BLE_PACKET_MAX ||
-           ((c->properties & WEAVE_BLE_READ) && c->properties != WEAVE_BLE_READ) ||
+           ((c->properties & WEAVE_BLE_READ) &&
+            (c->properties & (WEAVE_BLE_NOTIFY | WEAVE_BLE_INDICATE))) ||
            ((c->properties & WEAVE_BLE_NOTIFY) && (c->properties & WEAVE_BLE_INDICATE)) ||
            !c->properties || (c->properties & ~(WEAVE_BLE_READ | WEAVE_BLE_WRITE |
              WEAVE_BLE_NOTIFY | WEAVE_BLE_WRITE_COMMAND | WEAVE_BLE_INDICATE))) return false;

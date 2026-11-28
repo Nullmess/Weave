@@ -5,6 +5,7 @@
 #include <furi_hal_interrupt.h>
 
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 #include <stm32wbxx_ll_spi.h>
 #include <stm32wbxx_ll_utils.h>
 #include <stm32wbxx_ll_cortex.h>
@@ -273,7 +274,7 @@ bool furi_hal_spi_bus_trx_dma(
         furi_check(furi_semaphore_acquire(spi_dma_completed, timeout_ms) == FuriStatusOk);
 
         LL_DMA_EnableIT_TC(SPI_DMA_TX_DEF);
-        LL_DMA_EnableChannel(SPI_DMA_TX_DEF);
+        weave_dma_enable_checked(SPI_DMA_TX_DEF);
 
         if(furi_semaphore_acquire(spi_dma_completed, timeout_ms) != FuriStatusOk) {
             ret = false;
@@ -352,8 +353,8 @@ bool furi_hal_spi_bus_trx_dma(
         furi_check(furi_semaphore_acquire(spi_dma_completed, timeout_ms) == FuriStatusOk);
 
         LL_DMA_EnableIT_TC(SPI_DMA_RX_DEF);
-        LL_DMA_EnableChannel(SPI_DMA_RX_DEF);
-        LL_DMA_EnableChannel(SPI_DMA_TX_DEF);
+        weave_dma_enable_checked(SPI_DMA_RX_DEF);
+        weave_dma_enable_checked(SPI_DMA_TX_DEF);
 
         if(furi_semaphore_acquire(spi_dma_completed, timeout_ms) != FuriStatusOk) {
             ret = false;

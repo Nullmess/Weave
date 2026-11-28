@@ -21,6 +21,12 @@ typedef enum {
 #define FURI_HAL_WEAVE_USB_CCID_SIZE 271U
 #define FURI_HAL_WEAVE_USB_HID_DESCRIPTOR_MAX 192U
 
+extern FuriHalUsbInterface usb_weave_cdc;
+/* Dedicated CDC mode only. -2 disconnected, -1 not ready, otherwise bytes.
+ * A zero-length RX packet is not data; the TX driver terminates full packets. */
+bool furi_hal_weave_cdc_connected(void);
+int32_t furi_hal_weave_cdc_receive(uint8_t* data, size_t capacity);
+int32_t furi_hal_weave_cdc_transmit(const uint8_t* data, size_t size);
 extern FuriHalUsbInterface usb_weave_hid;
 extern FuriHalUsbInterface usb_weave_ccid;
 extern FuriHalUsbInterface usb_weave_composite;
@@ -30,6 +36,8 @@ extern FuriHalUsbInterface usb_weave_composite;
  * Only callable by the firmware broker while no Weave lease exists. */
 bool furi_hal_weave_usb_configure_hid(
     const uint8_t* descriptor, size_t size, uint8_t packet_size);
+/* Private: only before switching into a Weave USB mode. */
+bool furi_hal_weave_usb_configure_ccid(uint8_t pin_support);
 bool furi_hal_weave_usb_notify_card(bool present);
 bool furi_hal_weave_usb_connected(void);
 /* Returns false if no frame available or capacity is too small. */

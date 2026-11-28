@@ -1,4 +1,5 @@
 #include "weave_hardware_policy.h"
+#include <openssl/sha.h>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -23,6 +24,50 @@ static bool advance(void* ctx,const uint8_t scope[32],const WeaveTrustAnchor* ol
     if(!m->no_write) m->anchor=*next;
     if(m->lose_read) m->available=false;
     return !m->lose_ack;
+}
+typedef struct { uint8_t bytes[65536]; unsigned reads,writes; bool mutate,fail_read,fail_write; } UserMemory;
+static bool user_read(void* ctx,uint32_t address,void* out,size_t len) {
+    UserMemory* m=ctx; ++m->reads;
+    assert(address>=0x20000000U && (uint64_t)address+len<=0x20010000U);
+    if(m->fail_read) return false;
+    memcpy(out,m->bytes+address-0x20000000U,len);
+    if(m->mutate && m->reads==1) memset(m->bytes+address-0x20000000U,0xff,len);
+    return true;
+}
+static bool user_write(void* ctx,uint32_t address,const void* in,size_t len) {
+    UserMemory* m=ctx; ++m->writes;
+    assert(address>=0x20002000U && (uint64_t)address+len<=0x20002800U);
+    if(m->fail_write) return false;
+    memcpy(m->bytes+address-0x20000000U,in,len); return true;
+}
+static bool user_hash(const uint8_t* data,size_t size,uint8_t out[32]) {return SHA256(data,size,out)!=NULL;}
+static void syscall_tests(const WeaveMpuLayout* l, WeaveMpuRange arena) {
+    UserMemory m={0}; WeaveMpuCallBackend backend={&m,user_read,user_write,user_hash,WEAVE_MPU_CAP_SHA256,NULL,NULL,NULL};
+    WeaveMpuCall req={WEAVE_MPU_CALL_SHA256,0x20001000U,3,0x20002100U,32};
+    memcpy(m.bytes+0x1000,"abc",3);memcpy(m.bytes+0x2000,&req,sizeof(req));
+    uint8_t expect[32];SHA256((const uint8_t*)"abc",3,expect);
+    m.mutate=true;
+    assert(weave_mpu_dispatch_call(l,arena,0x20002000U,&backend));
+    assert(m.reads==2 && m.writes==1 && !memcmp(m.bytes+0x2100,expect,32));
+    m.mutate=false;
+    const WeaveMpuCall invalid[]={
+        {2,0x20001000,3,0x20002100,32}, {1,0x40000000,3,0x20002100,32},
+        {1,0x20001000,257,0x20002100,32}, {1,0x20001000,3,0x20001000,32},
+        {1,0x20001000,3,0x200027f0,32}, {1,0x20001000,3,0x20002100,31},
+        {1,0x20001000,0,0x20002100,32}, {1,0x200013ff,2,0x20002100,32}};
+    for(size_t i=0;i<sizeof(invalid)/sizeof(invalid[0]);++i) {
+        memcpy(m.bytes+0x2000,&invalid[i],sizeof(req));m.reads=m.writes=0;
+        assert(!weave_mpu_dispatch_call(l,arena,0x20002000U,&backend) && m.reads==1 && !m.writes);
+    }
+    m.reads=m.writes=0;
+    assert(!weave_mpu_dispatch_call(l,arena,0x40000000U,&backend) && !m.reads);
+    assert(!weave_mpu_dispatch_call(l,arena,0x20002001U,&backend) && !m.reads);
+    assert(!weave_mpu_dispatch_call(l,arena,0x200027f0U,&backend) && !m.reads);
+    memcpy(m.bytes+0x2000,&req,sizeof(req));m.fail_read=true;
+    assert(!weave_mpu_dispatch_call(l,arena,0x20002000U,&backend) && !m.writes);
+    m.fail_read=false;m.fail_write=true;
+    assert(!weave_mpu_dispatch_call(l,arena,0x20002000U,&backend));
+    puts("MPU syscall: bounded real SHA-256, copy-once request, permission and range failures PASS");
 }
 int main(void) {
     uint8_t scope[32]={42}, wrong[32]={43};
@@ -71,6 +116,9 @@ int main(void) {
     assert(weave_mpu_layout_valid(&l,arena));
     assert(weave_mpu_buffer_valid(&l,0x20002000,2048,true));
     assert(weave_mpu_buffer_valid(&l,0x200033ff,1,true));
+    assert(!weave_mpu_buffer_valid(&l,0x20003000,1,false));
+    assert(!weave_mpu_buffer_valid(&l,0x2000301f,2,true));
+    assert(weave_mpu_buffer_valid(&l,0x20003020,1,true));
     assert(weave_mpu_buffer_valid(&l,0x20001000,1024,false));
     assert(!weave_mpu_buffer_valid(&l,0x20001000,1,true));
     assert(!weave_mpu_buffer_valid(&l,0x20000000,1,false));
@@ -100,6 +148,14 @@ int main(void) {
     assert(!weave_mpu_encode_layout(&l,arena,0,3,0,regs));
     assert(!weave_mpu_encode_layout(&l,arena,0,17,0,regs));
     assert(!weave_mpu_encode_layout(&bad,arena,4,8,0,regs));
+    WeaveMpuRegionRegisters task_regs[WEAVE_MPU_TASK_REGION_COUNT];
+    assert(weave_mpu_encode_task_layout(&l,arena,3,8,7,task_regs));
+    assert(task_regs[4].rbar==0x20003017U && task_regs[4].rasr==0x15070009U);
+    assert(!weave_mpu_encode_task_layout(&l,arena,3,8,0x80,task_regs));
+    for(unsigned i=0;i<WEAVE_MPU_TASK_REGION_COUNT;++i) assert(!task_regs[i].rasr);
+    assert(!weave_mpu_encode_task_layout(&l,arena,3,7,0,task_regs));
+    assert(!weave_mpu_encode_task_layout(&l,arena,4,8,0,task_regs));
+    syscall_tests(&l,arena);
     puts("MPU descriptors: RX/R-XN/RW-XN, size encoding, reserved regions and region budget PASS");
 
 }

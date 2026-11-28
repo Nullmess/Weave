@@ -3,6 +3,10 @@
 #include <FreeRTOS.h>
 #include <task.h>
 
+#if tskKERNEL_VERSION_MAJOR != 10 || tskKERNEL_VERSION_MINOR != 6 || tskKERNEL_VERSION_BUILD != 2
+#error "Weave requires the pinned FreeRTOS Kernel 10.6.2"
+#endif
+
 typedef struct {
     volatile StackType_t * pxTopOfStack; /* Pointeur sommet stack obligatoirement premier membre TCB */
 
@@ -46,19 +50,8 @@ typedef struct {
         configRUN_TIME_COUNTER_TYPE ulRunTimeCounter; /* Temps cumulé en état Running */
     #endif
 
-    #if ( configUSE_NEWLIB_REENTRANT == 1 )
-
-        /* Allocate a Newlib reent structure that is specific to this task.
-         * Note Newlib support has been included by popular demand, but is not
-         * used by the FreeRTOS maintainers themselves.  FreeRTOS is not
-         * responsible for resulting newlib operation.  User must be familiar with
-         * newlib and must provide system-wide implementations of the necessary
-         * stubs. Be warned that (at the time of writing) the current newlib design
-         * implements a system-wide malloc() that must be provided with locks.
-         *
-         * See the third party link http://www.nadler.com/embedded/newlibAndFreeRTOS.html
-         * for additional information. */
-        struct  _reent xNewLib_reent;
+    #if ( configUSE_C_RUNTIME_TLS_SUPPORT == 1 )
+        configTLS_BLOCK_TYPE xTLSBlock;
     #endif
 
     #if ( configUSE_TASK_NOTIFICATIONS == 1 )
@@ -80,3 +73,5 @@ typedef struct {
         int iTaskErrno;
     #endif
 } TaskControlBlock;
+
+_Static_assert(sizeof(TaskControlBlock) == sizeof(StaticTask_t), "FreeRTOS TCB layout mismatch");

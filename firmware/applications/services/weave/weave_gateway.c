@@ -1,6 +1,16 @@
 #include "weave_i.h"
 #include <string.h>
 #include <stdlib.h>
+#ifdef WEAVE_RESTRICTED_FAP
+#include "weave_deferred.h"
+#include <stdatomic.h>
+static _Atomic uint32_t deferred_transport=WeaveTransportNone;
+bool weave_deferred_network_status(uint32_t* status) {
+    if(!status) return false;
+    *status=atomic_load_explicit(&deferred_transport,memory_order_acquire);
+    return true;
+}
+#endif
 
 static bool session_operation(const char* method, const char* action,
                               WeaveSocketType* type) {
@@ -97,6 +107,9 @@ void weave_gateway_attach(Weave* weave, WeaveTransport transport) {
             if(listeners[i].callback) weave_callback_started_locked(weave, listeners[i].context, listeners[i].appid);
     }
     weave->transport = transport;
+#ifdef WEAVE_RESTRICTED_FAP
+    atomic_store_explicit(&deferred_transport,(uint32_t)transport,memory_order_release);
+#endif
     furi_mutex_release(weave->mutex);
     for(size_t i = 0; i < aborted_count; i++) {
         if(callbacks[i]) {

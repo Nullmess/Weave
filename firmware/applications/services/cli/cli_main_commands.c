@@ -5,7 +5,6 @@
 #include <core/thread.h>
 #include <furi_hal.h>
 #include <furi_hal_info.h>
-#include <task_control_block.h>
 #include <time.h>
 #include <notification/notification_messages.h>
 #include <notification/notification_app.h>

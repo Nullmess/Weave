@@ -6,7 +6,7 @@
 
 #define FURI_HAL_MPU_ATTRIBUTES                                                     \
     (LL_MPU_ACCESS_BUFFERABLE | LL_MPU_ACCESS_CACHEABLE | LL_MPU_ACCESS_SHAREABLE | \
-     LL_MPU_TEX_LEVEL1 | LL_MPU_INSTRUCTION_ACCESS_ENABLE)
+     LL_MPU_TEX_LEVEL1)
 
 #define FURI_HAL_MPU_STACK_PROTECT_REGION FuriHalMPURegionSize32B
 
@@ -58,7 +58,7 @@ static void furi_hal_mpu_configure(
 
 void furi_hal_mpu_protect_no_access(
     FuriHalMpuRegion region, uint32_t address, FuriHalMPURegionSize size) {
-    furi_hal_mpu_configure(region, address, size, LL_MPU_REGION_NO_ACCESS);
+    furi_hal_mpu_configure(region, address, size, LL_MPU_REGION_NO_ACCESS | MPU_RASR_XN_Msk);
 }
 
 void furi_hal_mpu_protect_read_only(
@@ -87,6 +87,7 @@ void furi_hal_mpu_set_stack_protection(uint32_t* stack) {
         stack_ptr += mask + 1U;
     }
 
-    furi_hal_mpu_protect_read_only(
-        FuriHalMpuRegionThreadStack, stack_ptr, FURI_HAL_MPU_STACK_PROTECT_REGION);
+    furi_hal_mpu_configure(
+        FuriHalMpuRegionThreadStack, stack_ptr, FURI_HAL_MPU_STACK_PROTECT_REGION,
+        LL_MPU_REGION_PRIV_RO | MPU_RASR_XN_Msk);
 }

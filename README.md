@@ -100,6 +100,9 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | Networking | `weave_socket_subscribe_events` | `weave, cb, ctx` | `bool` |
 | Networking | `weave_socket_unsubscribe_events` | `weave, cb, ctx` | `void` |
 | Networking | `weave_context_release` | `weave, context, timeout_ms` | `bool` |
+| Loader | `plugin_manager_load_single_verified` | `manager, path, expected_sha256` | `PluginManagerError` |
+| Loader | `flipper_application_preload_verified` | `app, path, expected_sha256` | `FlipperApplicationPreloadStatus` |
+| USB | `weave_usb_acquire_config` | `owner, mode, hid_report_descriptor, hid_descriptor_size, report_size, pin_support` | `WeaveUsbResult` |
 | USB | `weave_usb_acquire_ex` | `owner, mode, hid_report_descriptor, hid_descriptor_size, report_size` | `WeaveUsbResult` |
 | USB | `weave_usb_acquire` | `owner, mode` | `WeaveUsbResult` |
 | USB | `weave_usb_release` | `owner` | `WeaveUsbResult` |
@@ -108,6 +111,7 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | USB | `weave_usb_ccid_notify` | `owner, present` | `WeaveUsbResult` |
 | USB | `weave_usb_connected` | `owner` | `bool` |
 | USB | `weave_usb_cdc_available` | — | `bool` |
+| BLE GATT | `weave_ble_acquire_ex` | `owner, config, values, count` | `WeaveBleResult` |
 | BLE GATT | `weave_ble_acquire` | `owner, config` | `WeaveBleResult` |
 | BLE GATT | `weave_ble_release` | `owner` | `WeaveBleResult` |
 | BLE GATT | `weave_ble_state` | `owner, state` | `WeaveBleResult` |
@@ -116,6 +120,8 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | NFC ISO-DEP | `weave_nfc_acquire` | `owner` | `WeaveNfcResult` |
 | NFC ISO-DEP | `weave_nfc_release` | `owner` | `WeaveNfcResult` |
 | NFC ISO-DEP | `weave_nfc_receive` | `owner, request, data, capacity` | `WeaveNfcResult` |
+| NFC ISO-DEP | `weave_nfc_session` | `owner, session` | `WeaveNfcResult` |
+| NFC ISO-DEP | `weave_nfc_receive_ex` | `owner, request, session, data, capacity` | `WeaveNfcResult` |
 | NFC ISO-DEP | `weave_nfc_respond` | `owner, id, data, size` | `WeaveNfcResult` |
 | Security | `weave_security_random` | `out, size` | `bool` |
 | Security | `weave_security_wipe` | `data, size` | `void` |

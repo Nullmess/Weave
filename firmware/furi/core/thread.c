@@ -1,5 +1,4 @@
 #include "thread_i.h"
-#include "thread_list_i.h"
 #include "kernel.h"
 #include "message_queue.h"
 #include "memmgr.h"
@@ -16,7 +15,6 @@
 #include <stdint.h>
 #include <task.h>
 
-#include <task_control_block.h>
 
 #define TAG "FuriThread"
 
@@ -40,6 +38,7 @@ typedef struct {
 
 struct FuriThread {
     StaticTask_t container;
+    TaskHandle_t volatile task_handle;
     StackType_t* stack_buffer;
 
     volatile FuriThreadState state;
@@ -71,11 +70,8 @@ struct FuriThread {
     bool heap_trace_enabled;
 };
 
-/* Container obligatoirement premier membre */
-static_assert(offsetof(FuriThread, container) == 0);
-
 /* Priorité Idle identique à celle de FreeRTOS */
-static_assert(FuriThreadPriorityIdle == tskIDLE_PRIORITY);
+static_assert(FuriThreadPriorityIdle == tskIDLE_PRIORITY, "Furi idle priority mismatch");
 
 static FuriMessageQueue* furi_thread_scrub_message_queue = NULL;
 
@@ -103,21 +99,21 @@ static void furi_thread_body(void* context) {
     furi_check(context);
     FuriThread* thread = context;
 
-    furi_check(pvTaskGetThreadLocalStoragePointer(NULL, 0) == NULL);
-    vTaskSetThreadLocalStoragePointer(NULL, 0, thread);
+    furi_check(pvTaskGetThreadLocalStoragePointer(NULL, 0) == thread);
 
     furi_check(thread->state == FuriThreadStateStarting);
+    furi_check(thread->task_handle == xTaskGetCurrentTaskHandle());
     furi_thread_set_state(thread, FuriThreadStateRunning);
 
     if(thread->heap_trace_enabled == true) {
-        memmgr_heap_enable_thread_trace((FuriThreadId)thread);
+        memmgr_heap_enable_thread_trace(furi_thread_get_id(thread));
     }
 
     thread->ret = thread->callback(thread->context);
 
     furi_check(!thread->is_service, "Service threads MUST NOT return");
 
-    size_t stack_watermark = furi_thread_get_stack_space(thread);
+    size_t stack_watermark = furi_thread_get_stack_space(furi_thread_get_id(thread));
     if(stack_watermark < THREAD_STACK_WATERMARK_MIN) {
 #ifdef FURI_DEBUG
         furi_crash("Stack watermark is dangerously low");
@@ -131,14 +127,14 @@ static void furi_thread_body(void* context) {
 
     if(thread->heap_trace_enabled == true) {
         furi_delay_ms(33);
-        thread->heap_size = memmgr_heap_get_thread_memory((FuriThreadId)thread);
+        thread->heap_size = memmgr_heap_get_thread_memory(furi_thread_get_id(thread));
         furi_log_print_format(
             thread->heap_size ? FuriLogLevelError : FuriLogLevelInfo,
             TAG,
             "%s allocation balance: %zu",
             thread->name ? thread->name : "Thread",
             thread->heap_size);
-        memmgr_heap_disable_thread_trace((FuriThreadId)thread);
+        memmgr_heap_disable_thread_trace(furi_thread_get_id(thread));
     }
 
     furi_check(thread->state == FuriThreadStateRunning);
@@ -154,6 +150,7 @@ static void furi_thread_body(void* context) {
 }
 
 static void furi_thread_init_common(FuriThread* thread) {
+    thread->task_handle = NULL;
     thread->output.buffer = furi_string_alloc();
     thread->input.unread_buffer = furi_string_alloc();
 
@@ -188,6 +185,18 @@ void furi_thread_init(void) {
     furi_thread_scrub_message_queue = furi_message_queue_alloc(8, sizeof(FuriThread*));
 }
 
+static void furi_thread_scrub_task(FuriThread* thread) {
+    TaskHandle_t task = thread->task_handle;
+    furi_check(task);
+    furi_check(thread->state == FuriThreadStateStopping);
+    /* Stop publishing the handle before invalidating it in the kernel. */
+    thread->task_handle = NULL;
+    furi_check(pvTaskGetThreadLocalStoragePointer(task, 0) == thread);
+    vTaskSetThreadLocalStoragePointer(task, 0, NULL);
+    vTaskDelete(task);
+    furi_thread_set_state(thread, FuriThreadStateStopped);
+}
+
 void furi_thread_scrub(void) {
     FuriThread* thread_to_scrub = NULL;
     while(true) {
@@ -195,16 +204,7 @@ void furi_thread_scrub(void) {
             furi_message_queue_get(
                 furi_thread_scrub_message_queue, &thread_to_scrub, FuriWaitForever) ==
             FuriStatusOk);
-
-        TaskHandle_t task = (TaskHandle_t)thread_to_scrub;
-
-        /* Suppression des listes FreeRTOS lors de delete */
-        vTaskDelete(task);
-        /* Vérification ownership du stockage local avant effacement */
-        furi_check(pvTaskGetThreadLocalStoragePointer(task, 0) == thread_to_scrub);
-        vTaskSetThreadLocalStoragePointer(task, 0, NULL);
-
-        furi_thread_set_state(thread_to_scrub, FuriThreadStateStopped);
+        furi_thread_scrub_task(thread_to_scrub);
     }
 }
 
@@ -255,6 +255,7 @@ void furi_thread_free(FuriThread* thread) {
     furi_check(thread->is_service == false);
     /* Libération interdite avant join */
     furi_check(thread->state == FuriThreadStateStopped);
+    furi_check(thread->task_handle == NULL);
 
     furi_thread_set_name(thread, NULL);
     furi_thread_set_appid(thread, NULL);
@@ -328,8 +329,8 @@ void furi_thread_set_priority(FuriThread* thread, FuriThreadPriority priority) {
 
 FuriThreadPriority furi_thread_get_priority(FuriThread* thread) {
     furi_check(thread);
-    TaskHandle_t hTask = (TaskHandle_t)thread;
-    return (FuriThreadPriority)uxTaskPriorityGet(hTask);
+    TaskHandle_t hTask = thread->task_handle;
+    return hTask ? (FuriThreadPriority)uxTaskPriorityGet(hTask) : thread->priority;
 }
 
 void furi_thread_set_current_priority(FuriThreadPriority priority) {
@@ -392,20 +393,28 @@ void furi_thread_start(FuriThread* thread) {
     furi_check(thread->callback);
     furi_check(thread->state == FuriThreadStateStopped);
     furi_check(thread->stack_size > 0);
+    furi_check(thread->task_handle == NULL);
+    furi_check(!FURI_IS_IRQ_MODE());
 
     furi_thread_set_state(thread, FuriThreadStateStarting);
 
     uint32_t stack_depth = thread->stack_size / sizeof(StackType_t);
 
-    furi_check(
-        xTaskCreateStatic(
-            furi_thread_body,
-            thread->name,
-            stack_depth,
-            thread,
-            thread->priority,
-            thread->stack_buffer,
-            &thread->container) == (TaskHandle_t)thread);
+    /* Creation can unblock a higher-priority task immediately. Publish the
+       returned handle before allowing the new task to execute. */
+    const bool scheduler_started = xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED;
+    if(scheduler_started) vTaskSuspendAll();
+    thread->task_handle = xTaskCreateStatic(
+        furi_thread_body,
+        thread->name,
+        stack_depth,
+        thread,
+        thread->priority,
+        thread->stack_buffer,
+        &thread->container);
+    furi_check(thread->task_handle != NULL);
+    vTaskSetThreadLocalStoragePointer(thread->task_handle, 0, thread);
+    if(scheduler_started) (void)xTaskResumeAll();
 }
 
 bool furi_thread_join(FuriThread* thread) {
@@ -426,7 +435,7 @@ bool furi_thread_join(FuriThread* thread) {
 
 FuriThreadId furi_thread_get_id(FuriThread* thread) {
     furi_check(thread);
-    return (FuriThreadId)thread;
+    return (FuriThreadId)thread->task_handle;
 }
 
 void furi_thread_enable_heap_trace(FuriThread* thread) {
@@ -474,33 +483,31 @@ void furi_thread_yield(void) {
 #define EVENT_FLAGS_INVALID_BITS  (~((1UL << MAX_BITS_EVENT_GROUPS) - 1U))
 
 uint32_t furi_thread_flags_set(FuriThreadId thread_id, uint32_t flags) {
-    TaskHandle_t hTask = (TaskHandle_t)thread_id;
-    uint32_t rflags;
-    BaseType_t yield;
-
-    if((hTask == NULL) || ((flags & THREAD_FLAGS_INVALID_BITS) != 0U)) {
-        rflags = (uint32_t)FuriStatusErrorParameter;
-    } else {
-        rflags = (uint32_t)FuriStatusError;
-
-        if(FURI_IS_IRQ_MODE()) {
-            yield = pdFALSE;
-
-            (void)xTaskNotifyIndexedFromISR(hTask, THREAD_NOTIFY_INDEX, flags, eSetBits, &yield);
-            (void)xTaskNotifyAndQueryIndexedFromISR(
-                hTask, THREAD_NOTIFY_INDEX, 0, eNoAction, &rflags, NULL);
-
-            portYIELD_FROM_ISR(yield);
-        } else {
-            (void)xTaskNotifyIndexed(hTask, THREAD_NOTIFY_INDEX, flags, eSetBits);
-            (void)xTaskNotifyAndQueryIndexed(hTask, THREAD_NOTIFY_INDEX, 0, eNoAction, &rflags);
-        }
+    TaskHandle_t task = (TaskHandle_t)thread_id;
+    if(!task || (flags & THREAD_FLAGS_INVALID_BITS)) {
+        return (uint32_t)FuriStatusErrorParameter;
     }
 
-    furi_event_loop_thread_flag_callback(thread_id);
+    uint32_t previous = 0;
+    BaseType_t result;
+    /* Obtain the old value and set bits in one operation. Prevent the
+       receiver from running or being deleted before the event-loop wakeup. */
+    if(FURI_IS_IRQ_MODE()) {
+        BaseType_t yield = pdFALSE;
+        UBaseType_t mask = taskENTER_CRITICAL_FROM_ISR();
+        result = xTaskNotifyAndQueryIndexedFromISR(
+            task, THREAD_NOTIFY_INDEX, flags, eSetBits, &previous, &yield);
+        if(result == pdPASS) furi_event_loop_thread_flag_callback(thread_id);
+        taskEXIT_CRITICAL_FROM_ISR(mask);
+        portYIELD_FROM_ISR(yield);
+    } else {
+        taskENTER_CRITICAL();
+        result = xTaskNotifyAndQueryIndexed(task, THREAD_NOTIFY_INDEX, flags, eSetBits, &previous);
+        if(result == pdPASS) furi_event_loop_thread_flag_callback(thread_id);
+        taskEXIT_CRITICAL();
+    }
 
-    /* Retour flags après activation */
-    return rflags;
+    return result == pdPASS ? previous | flags : (uint32_t)FuriStatusError;
 }
 
 uint32_t furi_thread_flags_clear(uint32_t flags) {
@@ -619,72 +626,9 @@ uint32_t furi_thread_flags_wait(uint32_t flags, uint32_t options, uint32_t timeo
     return rflags;
 }
 
-static const char* furi_thread_state_name(eTaskState state) {
-    switch(state) {
-    case eRunning:
-        return "Running";
-    case eReady:
-        return "Ready";
-    case eBlocked:
-        return "Blocked";
-    case eSuspended:
-        return "Suspended";
-    case eDeleted:
-        return "Deleted";
-    case eInvalid:
-        return "Invalid";
-    default:
-        return "?";
-    }
-}
-
-bool furi_thread_enumerate(FuriThreadList* thread_list) {
-    furi_check(thread_list);
-    furi_check(!FURI_IS_IRQ_MODE());
-
-    bool result = false;
-
-    vTaskSuspendAll();
-    do {
-        uint32_t tick = furi_get_tick();
-        uint32_t count = uxTaskGetNumberOfTasks();
-
-        TaskStatus_t* task = pvPortMalloc(count * sizeof(TaskStatus_t));
-
-        if(!task) break;
-
-        configRUN_TIME_COUNTER_TYPE total_run_time;
-        count = uxTaskGetSystemState(task, count, &total_run_time);
-        for(uint32_t i = 0U; i < count; i++) {
-            TaskControlBlock* tcb = (TaskControlBlock*)task[i].xHandle;
-
-            FuriThreadListItem* item =
-                furi_thread_list_get_or_insert(thread_list, (FuriThread*)task[i].xHandle);
-
-            FuriThreadId thread_id = (FuriThreadId)task[i].xHandle;
-            item->thread = (FuriThread*)thread_id;
-            item->app_id = furi_thread_get_appid(thread_id);
-            item->name = task[i].pcTaskName;
-            item->priority = task[i].uxCurrentPriority;
-            item->stack_address = (uint32_t)tcb->pxStack;
-            size_t thread_heap = memmgr_heap_get_thread_memory(thread_id);
-            item->heap = thread_heap == MEMMGR_HEAP_UNKNOWN ? 0u : thread_heap;
-            item->stack_size = (tcb->pxEndOfStack - tcb->pxStack + 1) * sizeof(StackType_t);
-            item->stack_min_free = furi_thread_get_stack_space(thread_id);
-            item->state = furi_thread_state_name(task[i].eCurrentState);
-            item->counter_previous = item->counter_current;
-            item->counter_current = task[i].ulRunTimeCounter;
-            item->tick = tick;
-        }
-
-        vPortFree(task);
-        furi_thread_list_process(thread_list, total_run_time, tick);
-
-        result = true;
-    } while(false);
-    (void)xTaskResumeAll();
-
-    return result;
+size_t furi_thread_get_configured_stack_size(const FuriThread* thread) {
+    furi_check(thread);
+    return thread->stack_size;
 }
 
 const char* furi_thread_get_name(FuriThreadId thread_id) {
@@ -859,7 +803,7 @@ void furi_thread_resume(FuriThreadId thread_id) {
     TaskHandle_t hTask = (TaskHandle_t)thread_id;
 
     if(FURI_IS_IRQ_MODE()) {
-        xTaskResumeFromISR(hTask);
+        portYIELD_FROM_ISR(xTaskResumeFromISR(hTask));
     } else {
         vTaskResume(hTask);
     }

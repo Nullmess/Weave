@@ -10,7 +10,7 @@
 #define JOURNAL_HEADER 16U
 #define JOURNAL_DIGEST 32U
 #define JOURNAL_MAX (JOURNAL_HEADER + WEAVE_VAULT_RECORD_MAX + JOURNAL_DIGEST)
-#define JOURNAL_PATH_MAX 128U
+#define JOURNAL_PATH_MAX 192U
 
 typedef struct { bool valid; uint64_t generation; size_t size; } Slot;
 static bool path_suffix(char out[JOURNAL_PATH_MAX], const char* path, const char* suffix) {
@@ -132,8 +132,48 @@ static bool remove_if_present(Storage* storage, const char* path) {
     FS_Error result = storage_common_remove(storage, path);
     return result == FSE_OK || result == FSE_NOT_EXIST;
 }
-WeaveSecurityResult weave_vault_write(Storage* storage, const char* path,
-    const uint8_t* record, size_t size, bool create_only) {
+/* Recompute usage on every write; no mutable counter can be lost on reset.
+ * Charge all files (including torn writes) and the exact destination slot.
+ * A directory entry or unreadable listing fails closed. */
+static WeaveSecurityResult quota_check(Storage* storage, const char* dir,
+    const char* target, size_t length) {
+    File* file = storage_file_alloc(storage);
+    if(!file) return WeaveSecurityStorageError;
+    if(!storage_dir_open(file, dir)) {
+        storage_file_free(file);
+        return WeaveSecurityStorageError;
+    }
+    uint64_t bytes = 0;
+    unsigned files = 0;
+    FileInfo info;
+    WeaveSecurityResult result = WeaveSecurityOk;
+    while(storage_dir_read(file, &info, NULL, 0)) {
+        if(file_info_is_dir(&info)) { result = WeaveSecurityStorageError; break; }
+        if(++files > WEAVE_VAULT_APP_QUOTA_FILES ||
+           info.size > WEAVE_VAULT_APP_QUOTA_BYTES ||
+           bytes > WEAVE_VAULT_APP_QUOTA_BYTES - info.size) {
+            result = WeaveSecurityQuotaExceeded; break;
+        }
+        bytes += info.size;
+    }
+    if(result == WeaveSecurityOk && storage_file_get_error(file) != FSE_NOT_EXIST)
+        result = WeaveSecurityStorageError;
+    if(!storage_dir_close(file)) result = WeaveSecurityStorageError;
+    storage_file_free(file);
+    if(result != WeaveSecurityOk) return result;
+    FS_Error err = storage_common_stat(storage, target, &info);
+    if(err == FSE_OK) {
+        if(file_info_is_dir(&info) || !files || info.size > bytes)
+            return WeaveSecurityStorageError;
+        bytes -= info.size;
+    } else if(err == FSE_NOT_EXIST) {
+        if(files == WEAVE_VAULT_APP_QUOTA_FILES) return WeaveSecurityQuotaExceeded;
+    } else return WeaveSecurityStorageError;
+    if(length > WEAVE_VAULT_APP_QUOTA_BYTES - bytes) return WeaveSecurityQuotaExceeded;
+    return WeaveSecurityOk;
+}
+static WeaveSecurityResult vault_write(Storage* storage, const char* owner_dir,
+    const char* path, const uint8_t* record, size_t size, bool create_only) {
     if(size < 52U || size > WEAVE_VAULT_RECORD_MAX) return WeaveSecurityInvalid;
     uint8_t* buffer = journal_alloc();
     if(!buffer) return WeaveSecurityStorageError;
@@ -169,6 +209,10 @@ WeaveSecurityResult weave_vault_write(Storage* storage, const char* path,
         result = WeaveSecurityCryptoError; goto done;
     }
     length += JOURNAL_DIGEST;
+    if(owner_dir) {
+        result = quota_check(storage, owner_dir, target, length);
+        if(result != WeaveSecurityOk) goto done;
+    }
     File* file = storage_file_alloc(storage);
     bool ok = file && storage_file_open(file, target, FSAM_WRITE, FSOM_CREATE_ALWAYS);
     if(ok) ok = storage_file_write(file, buffer, length) == length && storage_file_sync(file);
@@ -193,6 +237,18 @@ WeaveSecurityResult weave_vault_write(Storage* storage, const char* path,
 done:
     journal_free(buffer);
     return result;
+}
+WeaveSecurityResult weave_vault_write(Storage* storage, const char* path,
+    const uint8_t* record, size_t size, bool create_only) {
+    return vault_write(storage, NULL, path, record, size, create_only);
+}
+WeaveSecurityResult weave_vault_write_scoped(Storage* storage, const char* owner_dir,
+    const char* path, const uint8_t* record, size_t size, bool create_only) {
+    if(!owner_dir || !path) return WeaveSecurityInvalid;
+    size_t n = strlen(owner_dir);
+    if(strncmp(path, owner_dir, n) || path[n] != '/' || !path[n+1] ||
+       strchr(path+n+1, '/')) return WeaveSecurityInvalid;
+    return vault_write(storage, owner_dir, path, record, size, create_only);
 }
 WeaveSecurityResult weave_vault_remove(Storage* storage, const char* path) {
     const char* suffixes[] = {".tmp", ".bak", "", ".0", ".1"};

@@ -10,7 +10,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define WEAVE_NFC_API_VERSION 1U
+#define WEAVE_NFC_API_VERSION 2U
 #define WEAVE_NFC_PACKET_MAX 1024U
 #define WEAVE_NFC_RESPONSE_MS 15000U
 typedef enum {
@@ -22,6 +22,16 @@ typedef struct {
     size_t size;
     size_t response_max;
 } WeaveNfcRequest;
+typedef struct {
+    uint32_t generation;
+    bool active;
+} WeaveNfcSession;
+/* Session generation is local to this firmware boot, not a peer identity.
+ * Reset protocol authorization on inactive or changed generation. */
+WeaveNfcResult weave_nfc_session(void* owner, WeaveNfcSession* session);
+/* Atomically snapshot the generation with the request. */
+WeaveNfcResult weave_nfc_receive_ex(void* owner, WeaveNfcRequest* request,
+    WeaveNfcSession* session, uint8_t* data, size_t capacity);
 /* A random non-unique 4-byte UID is generated per lease. */
 WeaveNfcResult weave_nfc_acquire(void* owner);
 WeaveNfcResult weave_nfc_release(void* owner);

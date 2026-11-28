@@ -1,5 +1,6 @@
 /* Generic crypto wrappers: no resident context or new worker. */
 #include "weave_security.h"
+#include "weave_crypto_cancel.h"
 #include <mbedtls/aes.h>
 #include <mbedtls/md.h>
 #include <mbedtls/ecp.h>
@@ -87,7 +88,7 @@ bool weave_security_aes_ecb(
 
 static int crypto_rng(void* context, unsigned char* out, size_t size) {
     (void)context;
-    return weave_security_random(out, size) ? 0 : -1;
+    return weave_deferred_crypto_checkpoint() && weave_security_random(out, size) ? 0 : -1;
 }
 
 static mbedtls_ecp_group_id curve_id(WeaveCurve curve) {

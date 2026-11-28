@@ -127,7 +127,7 @@ static struct WeaveHidConfig hid_cfg = {
     .config = WEAVE_CONFIG_INIT(struct WeaveHidConfig, 1),
     .hid = WEAVE_HID_DESC(0),
 };
-static const struct WeaveCcidConfig ccid_cfg = {
+static struct WeaveCcidConfig ccid_cfg = {
     .config = WEAVE_CONFIG_INIT(struct WeaveCcidConfig, 1),
     .ccid = WEAVE_CCID_DESC(0),
 };
@@ -239,6 +239,13 @@ bool furi_hal_weave_usb_configure_hid(
     return true;
 }
 
+bool furi_hal_weave_usb_configure_ccid(uint8_t pin_support) {
+    if(usb_device || (pin_support & ~3U)) return false;
+    ccid_cfg.ccid.ccid.pin_support = pin_support;
+    composite_cfg.ccid.ccid.pin_support = pin_support;
+    return true;
+}
+
 static void weave_usb_init(usbd_device* dev, FuriHalUsbInterface* intf, void* ctx);
 static void weave_usb_deinit(usbd_device* dev);
 static void weave_usb_wakeup(usbd_device* dev);
@@ -298,11 +305,10 @@ static void weave_usb_suspend(usbd_device* dev) {
     if(!usb_buffers) return;
     UNUSED(dev);
     usb_connected = false;
-    hid_pipe.tx_busy = false;
-    ccid_pipe.tx_busy = false;
-    hid_pipe.rx_ready = false;
-    ccid_pipe.rx_ready = false;
-    ccid_pipe.rx_accumulated = 0;
+    memset(&hid_pipe, 0, sizeof(hid_pipe));
+    memset(&ccid_pipe, 0, sizeof(ccid_pipe));
+    memset(hid_rx_frames, 0, sizeof(hid_rx_frames));
+    memset(hid_rx_sizes, 0, sizeof(hid_rx_sizes));
     ccid_notification_busy = false;
     hid_rx_head = hid_rx_tail = hid_rx_count = 0;
 }
@@ -359,6 +365,7 @@ static void weave_usb_tx_next(usbd_device* dev, WeaveUsbPipe* pipe, uint8_t endp
         pipe->tx_offset += size; /* advance before enabling the endpoint IRQ */
         usbd_ep_write(dev, endpoint, pipe->tx + offset, size);
     } else {
+        memset(pipe->tx, 0, sizeof(pipe->tx));
         pipe->tx_busy = false;
     }
 }
@@ -500,6 +507,7 @@ bool furi_hal_weave_usb_receive(
        hid_rx_count && capacity >= hid_rx_sizes[hid_rx_head]) {
         memcpy(data, hid_rx_frames[hid_rx_head], hid_rx_sizes[hid_rx_head]);
         *size = hid_rx_sizes[hid_rx_head];
+        memset(hid_rx_frames[hid_rx_head], 0, sizeof(hid_rx_frames[hid_rx_head]));
         hid_rx_head = (hid_rx_head + 1U) % HID_RX_QUEUE;
         hid_rx_count--;
         ok = true;
@@ -507,6 +515,7 @@ bool furi_hal_weave_usb_receive(
               pipe->rx_ready && capacity >= pipe->rx_length) {
         memcpy(data, pipe->rx, pipe->rx_length);
         *size = pipe->rx_length;
+        memset(pipe->rx, 0, sizeof(pipe->rx));
         pipe->rx_ready = false;
         ok = true;
     }
@@ -522,7 +531,7 @@ bool furi_hal_weave_usb_transmit(
     if(channel == FuriHalWeaveUsbCcid) {
         const uint32_t payload = (uint32_t)data[1] | ((uint32_t)data[2] << 8) |
             ((uint32_t)data[3] << 16) | ((uint32_t)data[4] << 24);
-        if(payload + 10U != size) return false;
+        if(payload != size - 10U) return false;
     }
     WeaveUsbPipe* pipe = channel == FuriHalWeaveUsbHid ? &hid_pipe : &ccid_pipe;
     uint8_t endpoint = channel == FuriHalWeaveUsbHid ? HID_IN : CCID_IN;

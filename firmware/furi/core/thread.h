@@ -35,6 +35,7 @@ typedef struct FuriThread FuriThread;
 
 typedef struct FuriThreadList FuriThreadList;
 
+/* Opaque task handle. Valid only for the lifetime of the running task. */
 typedef void* FuriThreadId;
 
 typedef int32_t (*FuriThreadCallback)(void* context);

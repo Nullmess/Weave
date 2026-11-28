@@ -86,6 +86,7 @@ typedef struct __attribute__((packed)) {uint16_t ecode;uint8_t data[];} evt_blec
 #define BLE_STATUS_SUCCESS 0
 #define HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE 255
 #define ACI_GATT_ATTRIBUTE_MODIFIED_VSEVT_CODE 12
+#define ACI_GATT_SERVER_CONFIRMATION_VSEVT_CODE 13
 typedef uint8_t tBleStatus;
 typedef union {uint16_t uuid16;uint8_t uuid128[16];} Service_UUID_t;
 typedef Service_UUID_t Char_UUID_t;

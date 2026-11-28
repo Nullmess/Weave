@@ -13,6 +13,23 @@
 #include CMSIS_device_header
 #include <stm32wb55_linker.h>
 
+/* Fail closed if a build bypasses the SCons profile selection. These options
+ * must never reach the RAM updater, which has a different stack budget. */
+#if defined(FURI_RAM_EXEC) && (defined(WEAVE_MPU_PRODUCTION) || \
+    defined(WEAVE_EXPERIMENTAL_MPU_TASKS) || defined(WEAVE_RESTRICTED_FAP) || \
+    defined(WEAVE_NATIVE_FAP_AUTH) || defined(WEAVE_NATIVE_FAP_ROOT_HEX))
+#error "Restricted MPU/FAP profile must not be compiled into the RAM updater"
+#endif
+#if defined(WEAVE_MPU_PRODUCTION)
+#if WEAVE_MPU_PRODUCTION != 1 || !defined(WEAVE_EXPERIMENTAL_MPU_TASKS) || \
+    !defined(WEAVE_NATIVE_FAP_AUTH) || !defined(WEAVE_RESTRICTED_FAP) || \
+    !defined(WEAVE_NATIVE_FAP_ROOT_HEX)
+#error "Production MPU requires the complete signed restricted FAP profile"
+#elif WEAVE_EXPERIMENTAL_MPU_TASKS != 1 || WEAVE_NATIVE_FAP_AUTH != 1 || WEAVE_RESTRICTED_FAP != 1
+#error "Production MPU profile selectors must be enabled"
+#endif
+#endif
+
 #define configENABLE_FPU 1
 #define configENABLE_MPU 0
 
@@ -128,10 +145,16 @@ extern __attribute__((__noreturn__)) void furi_thread_catch(void);
 
 /* Mapping handlers FreeRTOS vers noms standards CMSIS */
 
-#define vPortSVCHandler    SVC_Handler
+#define vPortSVCHandler    weave_port_start_svc
+#ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
+#define xPortPendSVHandler weave_port_legacy_pendsv
+#else
 #define xPortPendSVHandler PendSV_Handler
+#endif
 
 #define traceTASK_SWITCHED_IN()                                          \
+    extern void weave_port_svc_switch(void);                            \
+    weave_port_svc_switch();                                            \
     extern void furi_hal_mpu_set_stack_protection(uint32_t* stack);      \
     furi_hal_mpu_set_stack_protection((uint32_t*)pxCurrentTCB->pxStack); \
     errno = pxCurrentTCB->iTaskErrno

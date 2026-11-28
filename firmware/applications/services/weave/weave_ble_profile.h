@@ -1,6 +1,10 @@
 #pragma once
 #include "weave_ble.h"
 #include <furi_ble/profile_interface.h>
+typedef struct {
+    WeaveBleConfig config;
+    WeaveBleInitialValue values[WEAVE_BLE_CHAR_MAX];
+} WeaveBleProfileParams;
 extern const FuriHalBleProfileTemplate* const weave_ble_profile;
 void weave_ble_profile_gap(GapEvent event);
 WeaveBleState weave_ble_profile_state(void);

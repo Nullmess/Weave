@@ -3,16 +3,20 @@
 
 #include <storage/storage.h>
 #include <elf.h>
+#include <mbedtls/sha256.h>
 #include "elf_api_interface.h"
 #include "../api_hashtable/api_hashtable.h"
 
 #define TAG "Elf"
 
-#define ELF_NAME_BUFFER_LEN        32
+#define ELF_NAME_BUFFER_LEN        32U
 #define SECTION_OFFSET(e, n)       ((e)->section_table + (n) * sizeof(Elf32_Shdr))
 #define IS_FLAGS_SET(v, m)         (((v) & (m)) == (m))
 #define RESOLVER_THREAD_YIELD_STEP 30
 #define FAST_RELOCATION_VERSION    1
+#define ELF_VERIFY_BLOCK 1024U
+#define ELF_VERIFY_MAX_FILE (512U * 1024U)
+extern void* pvPortTryMalloc(size_t size, size_t reserve);
 
 // #define ELF_DEBUG_LOG 1
 
@@ -56,6 +60,8 @@ static void address_cache_put(AddressCache_t cache, int symEntry, Elf32_Addr sym
 /********************************************** ELF ***********************************************/
 
 static void elf_file_maybe_release_fd(ELFFile* elf) {
+    free(elf->verification);
+    elf->verification = NULL;
     if(elf->fd) {
         storage_file_free(elf->fd);
         elf->fd = NULL;
@@ -87,46 +93,124 @@ static ELFSection* elf_file_get_or_put_section(ELFFile* elf, const char* name) {
     return section_p;
 }
 
-static bool elf_read_string_from_offset(ELFFile* elf, off_t offset, FuriString* name) {
-    bool result = false;
+/* All offsets must lie inside the opened file. The subtraction avoids wrap. */
+static bool elf_file_range(uint32_t file_size, uint32_t offset, uint32_t size) {
+    return offset <= file_size && size <= file_size - offset;
+}
 
-    off_t old = storage_file_tell(elf->fd);
-
-    do {
-        if(!storage_file_seek(elf->fd, offset, true)) break;
-
-        char buffer[ELF_NAME_BUFFER_LEN + 1];
-        buffer[ELF_NAME_BUFFER_LEN] = 0;
-
-        while(true) {
-            size_t read = storage_file_read(elf->fd, buffer, ELF_NAME_BUFFER_LEN);
-            furi_string_cat(name, buffer);
-            if(strlen(buffer) < ELF_NAME_BUFFER_LEN) {
-                result = true;
-                break;
-            }
-
-            if(storage_file_get_error(elf->fd) != FSE_OK || read == 0) break;
+/* Verified loads do not trust a second read from SD. First bind a compact table
+ * of block digests to the caller's full-file digest. Later copy only from a
+ * block whose exact bytes match that table. The one-block cache is a verified
+ * snapshot, not a fresh unchecked read. This protects against file changes,
+ * not a privileged FAP capable of modifying the loader's RAM. */
+static uint32_t elf_verify_count(const ELFFile* elf) {
+    return (elf->file_size + ELF_VERIFY_BLOCK - 1U) / ELF_VERIFY_BLOCK;
+}
+static bool elf_prepare_verification(ELFFile* elf, const uint8_t* expected) {
+    if(!expected || !elf->file_size || elf->file_size > ELF_VERIFY_MAX_FILE) return false;
+    uint8_t digest[32], wanted[32];
+    memcpy(wanted, expected, sizeof(wanted));
+    const uint32_t blocks = elf_verify_count(elf);
+    elf->verification = pvPortTryMalloc(blocks * 32U + ELF_VERIFY_BLOCK, 1024U);
+    if(!elf->verification) return false;
+    uint8_t* data = elf->verification + blocks * 32U;
+    elf->verified_block = UINT32_MAX;
+    mbedtls_sha256_context hash;
+    mbedtls_sha256_init(&hash);
+    bool ok = mbedtls_sha256_starts(&hash, 0) == 0;
+    for(uint32_t i = 0; ok && i < blocks; i++) {
+        const uint32_t start = i * ELF_VERIFY_BLOCK;
+        const size_t n = MIN(ELF_VERIFY_BLOCK, elf->file_size - start);
+        ok = storage_file_seek(elf->fd, start, true) &&
+             storage_file_read(elf->fd, data, n) == n &&
+             mbedtls_sha256_update(&hash, data, n) == 0 &&
+             mbedtls_sha256(data, n, elf->verification + i * 32U, 0) == 0;
+    }
+    ok = ok && mbedtls_sha256_finish(&hash, digest) == 0 &&
+         memcmp(digest, wanted, sizeof(digest)) == 0;
+    mbedtls_sha256_free(&hash);
+    if(!ok) {
+        free(elf->verification);
+        elf->verification = NULL;
+    }
+    return ok;
+}
+static size_t elf_read(ELFFile* elf, void* output, size_t size) {
+    if(elf->verification_failed) return 0;
+    if(!elf->verification) return storage_file_read(elf->fd, output, size);
+    const uint64_t pos64 = storage_file_tell(elf->fd);
+    if(pos64 > elf->file_size || size > elf->file_size - pos64) goto fail;
+    uint32_t pos = (uint32_t)pos64;
+    uint8_t* out = output;
+    size_t left = size;
+    uint8_t* cache = elf->verification + elf_verify_count(elf) * 32U;
+    while(left) {
+        const uint32_t block = pos / ELF_VERIFY_BLOCK;
+        const uint32_t start = block * ELF_VERIFY_BLOCK;
+        const uint32_t within = pos - start;
+        const size_t n = MIN(ELF_VERIFY_BLOCK, elf->file_size - start);
+        if(elf->verified_block != block) {
+            uint8_t digest[32];
+            if(!storage_file_seek(elf->fd, start, true) ||
+               storage_file_read(elf->fd, cache, n) != n ||
+               mbedtls_sha256(cache, n, digest, 0) != 0 ||
+               memcmp(digest, elf->verification + block * 32U, sizeof(digest)) != 0) goto fail;
+            elf->verified_block = block;
         }
+        const size_t take = MIN(left, n - within);
+        memcpy(out, cache + within, take);
+        pos += take; out += take; left -= take;
+    }
+    if(!storage_file_seek(elf->fd, pos, true)) goto fail;
+    return size;
+fail:
+    elf->verification_failed = true;
+    return 0;
+}
 
-    } while(false);
-    storage_file_seek(elf->fd, old, true);
-
+static bool elf_read_string_from_offset(
+    ELFFile* elf, uint32_t table, uint32_t table_size, uint32_t offset, FuriString* name) {
+    if(offset >= table_size || !elf_file_range(elf->file_size, table, table_size)) return false;
+    bool result = false;
+    uint32_t remaining = table_size - offset;
+    uint32_t total = 0;
+    const uint64_t old = storage_file_tell(elf->fd);
+    if(storage_file_seek(elf->fd, table + offset, true)) {
+        char buffer[ELF_NAME_BUFFER_LEN + 1];
+        /* Limit pathological names before FuriString can exhaust the heap. */
+        while(remaining && total < 1024U) {
+            const size_t count = MIN(remaining, ELF_NAME_BUFFER_LEN);
+            if(elf_read(elf, buffer, count) != count) break;
+            buffer[count] = 0;
+            const size_t length = strlen(buffer);
+            furi_string_cat(name, buffer);
+            if(length < count) { result = true; break; }
+            remaining -= count;
+            total += count;
+        }
+    }
+    if(old > UINT32_MAX || !storage_file_seek(elf->fd, (uint32_t)old, true)) return false;
     return result;
 }
 
-static bool elf_read_section_name(ELFFile* elf, off_t offset, FuriString* name) {
-    return elf_read_string_from_offset(elf, elf->section_table_strings + offset, name);
+static bool elf_read_section_name(ELFFile* elf, uint32_t offset, FuriString* name) {
+    return elf_read_string_from_offset(elf, elf->section_table_strings,
+        elf->section_table_strings_size, offset, name);
 }
 
-static bool elf_read_symbol_name(ELFFile* elf, off_t offset, FuriString* name) {
-    return elf_read_string_from_offset(elf, elf->symbol_table_strings + offset, name);
+static bool elf_read_symbol_name(ELFFile* elf, uint32_t offset, FuriString* name) {
+    return elf_read_string_from_offset(elf, elf->symbol_table_strings,
+        elf->symbol_table_strings_size, offset, name);
 }
 
 static bool elf_read_section_header(ELFFile* elf, size_t section_idx, Elf32_Shdr* section_header) {
-    off_t offset = SECTION_OFFSET(elf, section_idx);
-    return storage_file_seek(elf->fd, offset, true) &&
-           storage_file_read(elf->fd, section_header, sizeof(Elf32_Shdr)) == sizeof(Elf32_Shdr);
+    if(section_idx >= elf->sections_count) return false;
+    const uint32_t offset = SECTION_OFFSET(elf, section_idx);
+    return elf_file_range(elf->file_size, offset, sizeof(*section_header)) &&
+           storage_file_seek(elf->fd, offset, true) &&
+           elf_read(elf, section_header, sizeof(*section_header)) == sizeof(*section_header) &&
+           (section_header->sh_type == SHT_NOBITS ||
+            elf_file_range(elf->file_size, section_header->sh_offset, section_header->sh_size));
 }
 
 static bool elf_read_section(
@@ -146,11 +230,12 @@ static bool elf_read_section(
 }
 
 static bool elf_read_symbol(ELFFile* elf, int n, Elf32_Sym* sym, FuriString* name) {
+    if(n < 0 || (size_t)n >= elf->symbol_count) return false;
     bool success = false;
     off_t old = storage_file_tell(elf->fd);
-    off_t pos = elf->symbol_table + n * sizeof(Elf32_Sym);
+    off_t pos = elf->symbol_table + (size_t)n * sizeof(Elf32_Sym);
     if(storage_file_seek(elf->fd, pos, true) &&
-       storage_file_read(elf->fd, sym, sizeof(Elf32_Sym)) == sizeof(Elf32_Sym)) {
+       elf_read(elf, sym, sizeof(Elf32_Sym)) == sizeof(Elf32_Sym)) {
         if(sym->st_name)
             success = elf_read_symbol_name(elf, sym->st_name, name);
         else {
@@ -352,7 +437,7 @@ static bool elf_relocate(ELFFile* elf, ELFSection* s) {
         Elf32_Rel rel;
         size_t relEntries = s->rel_count;
         size_t relCount;
-        (void)storage_file_seek(elf->fd, s->rel_offset, true);
+        if(!storage_file_seek(elf->fd, s->rel_offset, true)) return false;
         FURI_LOG_D(TAG, " Offset   Info     Type             Name");
 
         int relocate_result = true;
@@ -365,7 +450,7 @@ static bool elf_relocate(ELFFile* elf, ELFSection* s) {
                 furi_delay_tick(1);
             }
 
-            if(storage_file_read(elf->fd, &rel, sizeof(Elf32_Rel)) != sizeof(Elf32_Rel)) {
+            if(elf_read(elf, &rel, sizeof(Elf32_Rel)) != sizeof(Elf32_Rel)) {
                 FURI_LOG_E(TAG, "  reloc read fail");
                 furi_string_free(symbol_name);
                 return false;
@@ -375,6 +460,11 @@ static bool elf_relocate(ELFFile* elf, ELFSection* s) {
 
             int symEntry = ELF32_R_SYM(rel.r_info);
             int relType = ELF32_R_TYPE(rel.r_info);
+            if(relType == R_ARM_NONE) continue;
+            if(s->size < 4U || rel.r_offset > s->size - 4U) {
+                furi_string_free(symbol_name);
+                return false;
+            }
             Elf32_Addr relAddr = ((Elf32_Addr)s->data) + rel.r_offset;
 
             if(!address_cache_get(elf->relocation_cache, symEntry, &symAddr)) {
@@ -435,11 +525,14 @@ typedef enum {
 } SectionType;
 
 static bool elf_load_debug_link(ELFFile* elf, Elf32_Shdr* section_header) {
+    if(!section_header->sh_size || section_header->sh_size > 4096U ||
+       elf->debug_link_info.debug_link) return false;
+    elf->debug_link_info.debug_link = pvPortTryMalloc(section_header->sh_size, 1024U);
+    if(!elf->debug_link_info.debug_link) return false;
     elf->debug_link_info.debug_link_size = section_header->sh_size;
-    elf->debug_link_info.debug_link = malloc(section_header->sh_size);
 
     return storage_file_seek(elf->fd, section_header->sh_offset, true) &&
-           storage_file_read(elf->fd, elf->debug_link_info.debug_link, section_header->sh_size) ==
+           elf_read(elf, elf->debug_link_info.debug_link, section_header->sh_size) ==
                section_header->sh_size;
 }
 
@@ -458,6 +551,20 @@ typedef struct {
     ELFLoadSectionResult result;
 } SectionTypeInfo;
 
+/* Internal non-fatal heap allocation, with a total-heap reserve rather than
+ * demanding that every section have an extra contiguous KiB. */
+static void* elf_try_section_alloc(size_t size, size_t alignment) {
+    if(alignment && (alignment & (alignment - 1U))) return NULL;
+    if(alignment < sizeof(void*)) alignment = sizeof(void*);
+    const size_t overhead = alignment - 1U + sizeof(void*);
+    if(!size || size > SIZE_MAX - overhead) return NULL;
+    void* raw = pvPortTryMalloc(size + overhead, 1024U);
+    if(!raw) return NULL;
+    void** aligned = (void**)(((uintptr_t)raw + overhead) & ~(uintptr_t)(alignment - 1U));
+    aligned[-1] = raw;
+    return aligned;
+}
+
 static ELFLoadSectionResult
     elf_load_section_data(ELFFile* elf, ELFSection* section, Elf32_Shdr* section_header) {
     if(section_header->sh_size == 0) {
@@ -465,21 +572,15 @@ static ELFLoadSectionResult
         return ELFLoadSectionResultSuccess;
     }
 
-    size_t safe_size = section_header->sh_size + 1024;
-
-    const int32_t lock = furi_kernel_lock();
-
-    if(memmgr_heap_get_max_free_block() < safe_size) {
-        if(lock == 0) furi_kernel_unlock();
-        FURI_LOG_E(TAG, "FAP section OOM: requested=%zu, largest_free=%zu, free_total=%zu",
-            safe_size, memmgr_heap_get_max_free_block(), memmgr_get_free_heap());
+    const size_t alignment = section_header->sh_addralign;
+    if(alignment && (alignment & (alignment - 1U))) return ELFLoadSectionResultError;
+    section->data = elf_try_section_alloc(section_header->sh_size, alignment);
+    if(!section->data) {
+        FURI_LOG_E(TAG, "FAP section OOM: requested=%zu, alignment=%zu, largest_free=%zu, free_total=%zu",
+            (size_t)section_header->sh_size, alignment, memmgr_heap_get_max_free_block(), memmgr_get_free_heap());
         return ELFLoadSectionResultNoMemory;
     }
-
-    section->data = aligned_malloc(section_header->sh_size, section_header->sh_addralign);
     section->size = section_header->sh_size;
-
-    if(lock == 0) furi_kernel_unlock();
 
     if(section_header->sh_type == SHT_NOBITS) {
         /* Section BSS : aucune donnée à charger */
@@ -487,7 +588,7 @@ static ELFLoadSectionResult
     }
 
     if((!storage_file_seek(elf->fd, section_header->sh_offset, true)) ||
-       (storage_file_read(elf->fd, section->data, section_header->sh_size) !=
+       (elf_read(elf, section->data, section_header->sh_size) !=
         section_header->sh_size)) {
         FURI_LOG_E(TAG, "    seek/read fail");
         return ELFLoadSectionResultError;
@@ -548,6 +649,11 @@ static SectionTypeInfo elf_preload_section(
 
     if(section_header->sh_flags & SHF_ALLOC) {
         ELFSection* section_p = elf_file_get_or_put_section(elf, name);
+        if(section_p->sec_idx) {
+            info.type = SectionTypeData;
+            info.result = ELFLoadSectionResultError;
+            return info;
+        }
         section_p->sec_idx = section_idx;
 
         if(section_header->sh_type == SHT_PREINIT_ARRAY) {
@@ -621,6 +727,7 @@ static SectionTypeInfo elf_preload_section(
     if(strcmp(name, ".strtab") == 0) {
         FURI_LOG_D(TAG, "Found .strtab section");
         elf->symbol_table_strings = section_header->sh_offset;
+        elf->symbol_table_strings_size = section_header->sh_size;
 
         info.type = SectionTypeStrTab;
         info.result = ELFLoadSectionResultSuccess;
@@ -676,7 +783,7 @@ static bool elf_file_find_string_by_hash(ELFFile* elf, uint32_t hash, FuriString
 /* Bounded reader for the existing fastfap v1 wire format. Refill seeks
  * explicitly because symbol diagnostics may also read from the same ELF. */
 typedef struct {
-    File* file;
+    ELFFile* elf;
     uint32_t offset;
     uint32_t remaining;
     uint8_t data[128];
@@ -690,8 +797,8 @@ static bool elf_fast_read(FastRelReader* reader, size_t width, uint32_t* value) 
     for(size_t i = 0; i < width; ++i) {
         if(reader->pos == reader->end) {
             size_t count = MIN(sizeof(reader->data), reader->remaining);
-            if(!storage_file_seek(reader->file, reader->offset, true) ||
-               storage_file_read(reader->file, reader->data, count) != count) return false;
+            if(!storage_file_seek(reader->elf->fd, reader->offset, true) ||
+               elf_read(reader->elf, reader->data, count) != count) return false;
             reader->offset += count;
             reader->pos = 0;
             reader->end = count;
@@ -704,7 +811,7 @@ static bool elf_fast_read(FastRelReader* reader, size_t width, uint32_t* value) 
 
 static bool elf_relocate_fast(ELFFile* elf, ELFSection* s) {
     FastRelReader reader = {
-        .file = elf->fd, .offset = s->fast_rel_offset, .remaining = s->fast_rel_size,
+        .elf = elf, .offset = s->fast_rel_offset, .remaining = s->fast_rel_size,
     };
     uint32_t version, records_count;
     if(!elf_fast_read(&reader, 1, &version) || version != FAST_RELOCATION_VERSION ||
@@ -840,23 +947,42 @@ void elf_file_free(ELFFile* elf) {
     free(elf);
 }
 
-bool elf_file_open(ELFFile* elf, const char* path) {
+static bool elf_file_open_internal(ELFFile* elf, const char* path, const uint8_t* expected) {
     Elf32_Ehdr h;
     Elf32_Shdr sH;
 
-    if(!storage_file_open(elf->fd, path, FSAM_READ, FSOM_OPEN_EXISTING) ||
-       !storage_file_seek(elf->fd, 0, true) ||
-       storage_file_read(elf->fd, &h, sizeof(h)) != sizeof(h) ||
+    if(!storage_file_open(elf->fd, path, FSAM_READ, FSOM_OPEN_EXISTING)) return false;
+    const uint64_t size = storage_file_size(elf->fd);
+    if(size < sizeof(h) || size > INT32_MAX) return false;
+    elf->file_size = (uint32_t)size;
+    if(expected && !elf_prepare_verification(elf, expected)) return false;
+    if(!storage_file_seek(elf->fd, 0, true) ||
+       elf_read(elf, &h, sizeof(h)) != sizeof(h) ||
+       memcmp(h.e_ident, ELFMAG, SELFMAG) != 0 || h.e_ident[EI_CLASS] != ELFCLASS32 ||
+       h.e_ident[EI_DATA] != ELFDATA2LSB || h.e_ident[EI_VERSION] != EV_CURRENT ||
+       h.e_machine != EM_ARM || h.e_version != EV_CURRENT || h.e_ehsize != sizeof(h) ||
+       h.e_shentsize != sizeof(sH) || !h.e_shnum || !h.e_shstrndx || h.e_shstrndx >= h.e_shnum ||
+       !elf_file_range(elf->file_size, h.e_shoff, (uint32_t)h.e_shnum * sizeof(sH)) ||
        !storage_file_seek(elf->fd, h.e_shoff + h.e_shstrndx * sizeof(sH), true) ||
-       storage_file_read(elf->fd, &sH, sizeof(Elf32_Shdr)) != sizeof(Elf32_Shdr)) {
-        return false;
-    }
+       elf_read(elf, &sH, sizeof(sH)) != sizeof(sH) ||
+       sH.sh_type != SHT_STRTAB || !sH.sh_size ||
+       !elf_file_range(elf->file_size, sH.sh_offset, sH.sh_size)) return false;
 
     elf->entry = h.e_entry;
     elf->sections_count = h.e_shnum;
     elf->section_table = h.e_shoff;
     elf->section_table_strings = sH.sh_offset;
+    elf->section_table_strings_size = sH.sh_size;
     return true;
+}
+
+bool elf_file_open(ELFFile* elf, const char* path) {
+    return elf_file_open_internal(elf, path, NULL);
+}
+bool elf_file_open_verified(ELFFile* elf, const char* path, const uint8_t* expected) {
+    const bool ok = expected && elf_file_open_internal(elf, path, expected);
+    if(!ok) elf->verification_failed = true;
+    return ok;
 }
 
 ElfLoadSectionTableResult elf_file_load_section_table(ELFFile* elf) {
@@ -897,6 +1023,7 @@ ElfLoadSectionTableResult elf_file_load_section_table(ELFFile* elf) {
 
     furi_string_free(name);
 
+    if(elf->verification_failed) return ElfLoadSectionTableResultError;
     if(result != ElfLoadSectionTableResultSuccess) {
         return result;
     } else {
@@ -912,43 +1039,76 @@ ElfLoadSectionTableResult elf_file_load_section_table(ELFFile* elf) {
     }
 }
 
+/* Scan the entire table before consuming the named section. A duplicate or
+ * unreadable header is an error, not an absent section. */
+static ElfProcessSectionResult elf_find_unique_section(
+    ELFFile* elf, const char* name, Elf32_Shdr* found) {
+    if(elf->verification_failed) return ElfProcessSectionResultCannotProcess;
+    ElfProcessSectionResult result = ElfProcessSectionResultNotFound;
+    FuriString* section_name = furi_string_alloc();
+    for(size_t i = 1; i < elf->sections_count; i++) {
+        Elf32_Shdr header;
+        furi_string_reset(section_name);
+        if(!elf_read_section(elf, i, &header, section_name)) {
+            result = ElfProcessSectionResultCannotProcess;
+            break;
+        }
+        if(furi_string_cmp(section_name, name) == 0) {
+            if(result != ElfProcessSectionResultNotFound || header.sh_type == SHT_NOBITS) {
+                result = ElfProcessSectionResultCannotProcess;
+                break;
+            }
+            *found = header;
+            result = ElfProcessSectionResultSuccess;
+        }
+    }
+    furi_string_free(section_name);
+    return result;
+}
+
+bool elf_file_section_absent(ELFFile* elf, const char* name) {
+    Elf32_Shdr header;
+    return elf && name && elf_find_unique_section(elf,name,&header)==ElfProcessSectionResultNotFound;
+}
+
+bool elf_file_read_verified_slice(ELFFile* elf, const char* name, size_t offset,
+    void* output, size_t size, size_t* total) {
+    Elf32_Shdr header;
+    if(!elf || !elf->verification || !name || !output || !size ||
+       elf_find_unique_section(elf,name,&header)!=ElfProcessSectionResultSuccess ||
+       header.sh_type!=SHT_PROGBITS || offset>header.sh_size || size>header.sh_size-offset ||
+       (uint64_t)header.sh_offset+offset>UINT32_MAX ||
+       !storage_file_seek(elf->fd,header.sh_offset+offset,true) ||
+       elf_read(elf,output,size)!=size || elf->verification_failed) return false;
+    if(total) *total=header.sh_size;
+    return true;
+}
+
+bool elf_file_read_section(ELFFile* elf, const char* name, void* output, size_t size) {
+    Elf32_Shdr header;
+    return elf_find_unique_section(elf, name, &header) == ElfProcessSectionResultSuccess &&
+           header.sh_size == size && storage_file_seek(elf->fd, header.sh_offset, true) &&
+           elf_read(elf, output, size) == size;
+}
+
 ElfProcessSectionResult elf_process_section(
     ELFFile* elf,
     const char* name,
     ElfProcessSection* process_section,
     void* context) {
-    ElfProcessSectionResult result = ElfProcessSectionResultNotFound;
-    FuriString* section_name = furi_string_alloc();
-    Elf32_Shdr section_header;
-
-    // find section
-    for(size_t section_idx = 1; section_idx < elf->sections_count; section_idx++) {
-        furi_string_reset(section_name);
-        if(!elf_read_section(elf, section_idx, &section_header, section_name)) {
-            break;
-        }
-
-        if(furi_string_cmp(section_name, name) == 0) {
-            result = ElfProcessSectionResultCannotProcess;
-            break;
-        }
-    }
-
-    if(result != ElfProcessSectionResultNotFound) { //-V547
-        if(process_section(elf->fd, section_header.sh_offset, section_header.sh_size, context)) {
-            result = ElfProcessSectionResultSuccess;
-        } else {
-            result = ElfProcessSectionResultCannotProcess; //-V1048
-        }
-    }
-
-    furi_string_free(section_name);
-
-    return result;
+    Elf32_Shdr header;
+    const ElfProcessSectionResult result = elf_find_unique_section(elf, name, &header);
+    if(result != ElfProcessSectionResultSuccess) return result;
+    /* Raw callbacks are never permitted to bypass verified block reads. */
+    if(elf->verification || !process_section ||
+       !process_section(elf->fd, header.sh_offset, header.sh_size, context))
+        return ElfProcessSectionResultCannotProcess;
+    return ElfProcessSectionResultSuccess;
 }
 
 ELFFileLoadStatus elf_file_load_sections(ELFFile* elf) {
     furi_check(elf->fd != NULL);
+    if(elf->verification_failed) return ELFFileLoadStatusUnspecifiedError;
     ELFFileLoadStatus status = ELFFileLoadStatusSuccess;
     ELFSectionDict_it_t it;
 
@@ -967,7 +1127,8 @@ ELFFileLoadStatus elf_file_load_sections(ELFFile* elf) {
     if(status == ELFFileLoadStatusSuccess) {
         ELFSection* text_section = elf_file_get_section(elf, ".text");
 
-        if(text_section == NULL) {
+        if(text_section == NULL || !text_section->data ||
+           ((uint32_t)elf->entry & ~1U) >= text_section->size) {
             FURI_LOG_E(TAG, "No .text section found");
             status = ELFFileLoadStatusUnspecifiedError;
         } else {
@@ -989,6 +1150,7 @@ ELFFileLoadStatus elf_file_load_sections(ELFFile* elf) {
         FURI_LOG_I(TAG, "Total size of loaded sections: %zu", total_size);
     }
 
+    if(elf->verification_failed) status = ELFFileLoadStatusUnspecifiedError;
     elf_file_maybe_release_fd(elf);
     return status;
 }

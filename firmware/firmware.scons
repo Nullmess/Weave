@@ -98,6 +98,26 @@ else:
     )
 env.AppendUnique(CPPDEFINES=["FW_CFG_${FIRMWARE_APP_SET}"])
 
+# Explicit production profile: one selector enables the complete restricted
+# loader and port together. Do not silently fall back to the native ABI.
+from weave_mpu_profile import firmware_defines
+try:
+    effective_defines = firmware_defines(
+        env.get("CPPDEFINES", []), GetOption("extra_defines"), env["IS_BASE_FIRMWARE"])
+except ValueError as error:
+    raise UserError(str(error)) from error
+# Both the Flash application and RAM recovery image must agree on the
+# versioned layout and authentication. The first-stage build is independent.
+boot_flags = [d for d in effective_defines if isinstance(d, str) and
+              d.split("=", 1)[0] == "WEAVE_BOOT_FIRST_STAGE"]
+if boot_flags:
+    auth_flags = [d for d in effective_defines if isinstance(d, str) and
+                  d.split("=", 1)[0] == "WEAVE_BOOT_OTP_AUTHENTICATION"]
+    if (len(boot_flags) != 1 or boot_flags[0] not in ("WEAVE_BOOT_FIRST_STAGE", "WEAVE_BOOT_FIRST_STAGE=1") or
+        len(auth_flags) != 1 or auth_flags[0] not in ("WEAVE_BOOT_OTP_AUTHENTICATION", "WEAVE_BOOT_OTP_AUTHENTICATION=1")):
+        raise UserError("First-stage layout requires exactly one enabled OTP authentication selector")
+env.Replace(CPPDEFINES=effective_defines)
+
 env.ConfigureForTarget(env.subst("${TARGET_HW}"))
 
 Export("env")
@@ -227,10 +247,30 @@ if fwenv["IS_BASE_FIRMWARE"] and fwenv["COMPACT"]:
     if not fwenv["DEBUG"]:
         fwenv.AppendUnique(CPPDEFINES=["WEAVE_COMPACT_LOGS"])
 
+# Both the protected build and the older opt-in MPU smoke-test need the
+# larger exception stack; ordinary firmware keeps its existing RAM budget.
+if fwenv["IS_BASE_FIRMWARE"] and any(
+    isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_BOOT_OTP_AUTHENTICATION"
+    for define in effective_defines
+):
+    fwenv.AppendUnique(LINKFLAGS=["-Wl,--defsym=_weave_exception_stack_size=0x2000"])
+elif fwenv["IS_BASE_FIRMWARE"] and any(
+    isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_EXPERIMENTAL_MPU_TASKS"
+    for define in effective_defines
+):
+    fwenv.AppendUnique(LINKFLAGS=["-Wl,--defsym=_weave_exception_stack_size=0x1000"])
+
+# The authenticated RAM updater now references SHA-256 and Ed25519 from
+# update_util. Put their archives after it as well for one-pass static linking.
+linker_dependencies = list(fwenv["TARGET_CFG"].linker_dependencies)
+if any(isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_BOOT_OTP_AUTHENTICATION"
+       for define in effective_defines):
+    linker_dependencies.extend(["mbedtls", "monocypher"])
+
 fwelf = fwenv["FW_ELF"] = fwenv.Program(
     "${FIRMWARE_BUILD_CFG}",
     sources,
-    LIBS=fwenv["TARGET_CFG"].linker_dependencies,
+    LIBS=linker_dependencies,
 )
 Depends(fwelf, fwenv["LINKER_SCRIPT_PATH"])
 

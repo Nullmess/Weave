@@ -5,6 +5,7 @@
 #include <furi_hal_gpio.h>
 
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 #include <stm32wbxx_ll_dmamux.h>
 #include <stm32wbxx_ll_tim.h>
 #include <stm32wbxx_ll_exti.h>
@@ -176,8 +177,8 @@ void pulse_reader_start(PulseReader* signal) {
 
     LL_DMA_Init(DMA1, signal->dma_channel, &signal->dma_config_timer);
     LL_DMA_Init(DMA1, signal->dma_channel + 1, &signal->dma_config_gpio);
-    LL_DMA_EnableChannel(DMA1, signal->dma_channel);
-    LL_DMA_EnableChannel(DMA1, signal->dma_channel + 1);
+    weave_dma_enable_checked(DMA1, signal->dma_channel);
+    weave_dma_enable_checked(DMA1, signal->dma_channel + 1);
 }
 
 uint32_t pulse_reader_receive(PulseReader* signal, int timeout_us) {

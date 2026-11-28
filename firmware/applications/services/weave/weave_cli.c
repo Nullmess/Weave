@@ -26,6 +26,9 @@
 /* API interne au firmware, non exposée aux FAP. */
 extern void furi_hal_version_set_custom_name(const char* name);
 void weave_security_bench(bool full);
+#ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
+bool weave_mpu_selftest(void);
+#endif
 
 static const char	*weave_transport_name(WeaveTransport transport)
 {
@@ -51,6 +54,12 @@ static void	weave_cli(PipeSide *pipe, FuriString *args, void *context)
 
 	weave = context;
 	UNUSED(pipe);
+#ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
+	if (!furi_string_cmp_str(args, "mpu-selftest")) {
+		puts(weave_mpu_selftest() ? "MPU smoke: PASS" : "MPU smoke: FAIL");
+		return;
+	}
+#endif
 	if (!furi_string_cmp_str(args, "crypto-bench") ||
 	    !furi_string_cmp_str(args, "crypto-bench full")) {
 		weave_security_bench(!furi_string_cmp_str(args, "crypto-bench full"));
@@ -58,7 +67,11 @@ static void	weave_cli(PipeSide *pipe, FuriString *args, void *context)
 	}
 	if (furi_string_size(args) && furi_string_cmp_str(args, "status"))
 	{
+		#ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
+		puts("Usage: weave [status | crypto-bench [full] | mpu-selftest]");
+		#else
 		puts("Usage: weave [status | crypto-bench [full]]");
+		#endif
 		return ;
 	}
 	furi_mutex_acquire(weave->mutex, FuriWaitForever);

@@ -5,6 +5,7 @@
  * Compression core adapted from the project's FlipIAM implementation.
  */
 #include "weave_security.h"
+#include "weave_crypto_cancel.h"
 #include <string.h>
 static inline uint32_t r32(uint32_t x, unsigned n) { return (x >> n) | (x << (32 - n)); }
 static const uint32_t k256[64]={
@@ -289,8 +290,9 @@ bool weave_security_pbkdf2_sha256(const uint8_t* password, size_t password_size,
     WeaveSecurityJob job;
     if(!weave_security_job_begin_pbkdf2(&job, password, password_size, salt, salt_size,
                                         iterations, out_size)) return false;
-    while(weave_security_job_step(&job, 256) == WeaveSecurityJobRunning) {}
-    bool ok = weave_security_job_result(&job, out, out_size);
+    while(weave_deferred_crypto_checkpoint() &&
+          weave_security_job_step(&job, 256) == WeaveSecurityJobRunning) {}
+    bool ok = weave_deferred_crypto_checkpoint() && weave_security_job_result(&job, out, out_size);
     if(!ok) { weave_security_job_cancel(&job); weave_security_wipe(out, out_size); }
     return ok;
 }

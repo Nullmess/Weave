@@ -4,6 +4,8 @@
 import configparser
 import hashlib
 import tarfile
+import zipfile
+import re
 import urllib.request
 import os
 import shutil
@@ -19,6 +21,11 @@ CACHE_BASE = (Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / 
     if os.name == "nt" else (Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "weave")
 CACHE = Path(os.environ.get("WEAVE_CACHE_HOME", str(CACHE_BASE))).expanduser().resolve() / "deps"
 SOURCE = "https://github.com/flipperdevices/flipperzero-firmware.git"
+FREERTOS_VERSION = "10.6.2"
+FREERTOS = ROOT / "lib" / "FreeRTOS-Kernel"
+FREERTOS_SHA256 = "a3b1de0048ea57c0864fcf67552d6246ecc388a35332451ab8d865f768dea82f"
+FREERTOS_URL = (f"https://github.com/FreeRTOS/FreeRTOS-Kernel/releases/download/"
+                f"V{FREERTOS_VERSION}/FreeRTOS-KernelV{FREERTOS_VERSION}.zip")
 MONOCYPHER_VERSION = "4.0.3"
 MONOCYPHER = ROOT / "lib" / f"monocypher-{MONOCYPHER_VERSION}"
 MONOCYPHER_SHA512 = (
@@ -42,6 +49,16 @@ def sources():
 def ready(path):
     if not path.is_dir():
         return False
+    if path.name in (FREERTOS.name, f"FreeRTOS-Kernel-V{FREERTOS_VERSION}"):
+        try:
+            header = (path / "include/task.h").read_text()
+        except OSError:
+            return False
+        return (re.search(r'^#define\s+tskKERNEL_VERSION_NUMBER\s+"V' + re.escape(FREERTOS_VERSION) + r'"\s*$',
+                          header, re.MULTILINE) is not None and
+                all((path / name).is_file() for name in (
+                    "tasks.c", "queue.c", "portable/GCC/ARM_CM4F/port.c",
+                    "portable/GCC/ARM_CM4_MPU/port.c", "portable/Common/mpu_wrappers_v2.c")))
     if path.name == MONOCYPHER.name:
         return all((path / item).is_file() for item in MONOCYPHER_FILES)
     return any(item.is_file() and item.name != ".git" for item in path.rglob("*"))
@@ -69,13 +86,10 @@ def retry_git(args, *, cwd=None, label, cleanup=None):
 
 
 def fetch_dependency(upstream, relative):
-    # Fetch only the dependencies requested by Weave. The ARM_CM4F kernel
-    # port is in the FreeRTOS repository itself; unrelated third-party
-    # ports are not required by the F7 firmware build.
-    args = ["submodule", "update", "--init"]
-    if relative.as_posix() != "lib/FreeRTOS-Kernel":
-        args.append("--recursive")
-    args.extend(["--jobs", "2", "--", relative.as_posix()])
+    # FreeRTOS is supplied by a versioned, checksum-pinned release archive.
+    if relative.as_posix() == "lib/FreeRTOS-Kernel":
+        raise RuntimeError("FreeRTOS must use the pinned release archive")
+    args = ["submodule", "update", "--init", "--recursive", "--jobs", "2", "--", relative.as_posix()]
     retry_git(args, cwd=upstream, label=f"submodule {relative.as_posix()}")
 
 
@@ -89,6 +103,8 @@ def is_link(path):
 
 
 def cache_path(path):
+    if path == FREERTOS:
+        return CACHE / "releases" / f"FreeRTOS-Kernel-V{FREERTOS_VERSION}"
     return CACHE / path.relative_to(ROOT)
 
 
@@ -107,6 +123,11 @@ def previous_cache_link(path):
         return False
     relative = path.relative_to(ROOT)
     resolved = path.resolve(strict=False)
+    if path == FREERTOS and (
+        resolved == (CACHE / relative).resolve(strict=False) or
+        resolved.parts[-3:] == ("deps", "releases", f"FreeRTOS-Kernel-V{FREERTOS_VERSION}")
+    ):
+        return True
     # Cache locations from previous Weave versions, and the current cache
     # when the source tree is moved between machines (e.g. a GitHub runner).
     # Match whole path components, never a substring of an arbitrary target.
@@ -231,7 +252,61 @@ def bootstrap_monocypher():
         print(f"Weave: Monocypher {MONOCYPHER_VERSION} SHA-512 verified", flush=True)
 
 
+def bootstrap_freertos():
+    """Install the pinned official archive; never downgrade to the upstream submodule."""
+    cached = cache_path(FREERTOS)
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    if ready(cached):
+        link_cache(FREERTOS)
+        return
+    with tempfile.TemporaryDirectory(prefix=".freertos-", dir=cached.parent) as folder:
+        request = urllib.request.Request(FREERTOS_URL, headers={"User-Agent": "Weave-Build/1.0.4"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read(16 * 1024 * 1024 + 1)
+        if len(data) > 16 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != FREERTOS_SHA256:
+            raise RuntimeError("FreeRTOS release checksum mismatch")
+        archive = Path(folder) / "release.zip"
+        archive.write_bytes(data)
+        staged = Path(folder) / FREERTOS.name
+        staged.mkdir()
+        prefix = f"FreeRTOS-KernelV{FREERTOS_VERSION}/"
+        with zipfile.ZipFile(archive) as source:
+            for member in source.infolist():
+                if not member.filename.startswith(prefix):
+                    raise RuntimeError(f"Unexpected FreeRTOS archive entry: {member.filename}")
+                name = member.filename[len(prefix):]
+                if not name:
+                    continue
+                parts = name.rstrip("/").split("/")
+                if any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts):
+                    raise RuntimeError(f"Unsafe FreeRTOS archive entry: {name}")
+                if stat.S_ISLNK(member.external_attr >> 16):
+                    raise RuntimeError(f"Unexpected FreeRTOS link: {name}")
+                target = staged.joinpath(*parts)
+                if member.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with source.open(member) as inp, target.open("xb") as out:
+                        shutil.copyfileobj(inp, out)
+        if not ready(staged):
+            raise RuntimeError("Incomplete FreeRTOS release")
+        if cached.exists():
+            if ready(cached):
+                link_cache(FREERTOS)
+                return
+            if any(cached.iterdir()):
+                raise RuntimeError(f"Incomplete non-empty FreeRTOS cache: {cached}")
+            cached.rmdir()
+        staged.rename(cached)
+    link_cache(FREERTOS)
+    print(f"Weave: FreeRTOS {FREERTOS_VERSION} SHA-256 verified", flush=True)
+
+
 def bootstrap(missing):
+    if FREERTOS in missing:
+        bootstrap_freertos()
+        missing = [target for target in missing if target != FREERTOS]
     if MONOCYPHER in missing:
         bootstrap_monocypher()
         missing = [target for target in missing if target != MONOCYPHER]
@@ -284,6 +359,8 @@ def main():
             relocate_cache_link(path)
             if ready(path):
                 continue
+            if path == FREERTOS and path.exists() and not is_link(path) and any(path.iterdir()):
+                raise RuntimeError(f"Unsupported FreeRTOS source at {path}; expected {FREERTOS_VERSION}")
             if ready(cache_path(path)):
                 link_cache(path)
             else:
@@ -298,7 +375,7 @@ def main():
             print("Weave : dépendances absentes (bootstrap désactivé)", file=sys.stderr)
             return 1
         bootstrap(missing)
-    except (OSError, subprocess.CalledProcessError, RuntimeError, tarfile.TarError, KeyError) as error:
+    except (OSError, subprocess.CalledProcessError, RuntimeError, tarfile.TarError, zipfile.BadZipFile, KeyError) as error:
         print(f"Weave : dépendances indisponibles : {error}", file=sys.stderr)
         return 1
     return 0 if all(ready(path) for path in sources()) else 1

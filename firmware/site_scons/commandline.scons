@@ -280,10 +280,12 @@ vars.AddVariables(
     ),
 )
 
-import fbt
+from pathlib import Path
+from runpy import run_path
 
+weave_options = run_path(str(Path(Dir("#").abspath).parent / "fbt.py"))
 for option in vars.options:
-    if hasattr(fbt, option.key):
-        option.default = getattr(fbt, option.key)
+    if option.key in weave_options:
+        option.default = weave_options[option.key]
 
 Return("vars")

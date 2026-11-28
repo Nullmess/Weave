@@ -8,6 +8,7 @@
 #include <stm32wbxx_ll_tim.h>
 #include <stm32wbxx_ll_comp.h>
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 
 #define FURI_HAL_RFID_READ_TIMER                TIM1
 #define FURI_HAL_RFID_READ_TIMER_BUS            FuriHalBusTIM1
@@ -378,7 +379,7 @@ void furi_hal_rfid_tim_emulate_dma_start(
     dma_config.PeriphRequest = LL_DMAMUX_REQ_TIM2_UP;
     dma_config.Priority = LL_DMA_MODE_NORMAL;
     LL_DMA_Init(RFID_DMA_CH1_DEF, &dma_config);
-    LL_DMA_EnableChannel(RFID_DMA_CH1_DEF);
+    weave_dma_enable_checked(RFID_DMA_CH1_DEF);
 
     // configure DMA "mem -> CCR3" channel
 #if FURI_HAL_RFID_EMULATE_TIMER_CHANNEL == LL_TIM_CHANNEL_CH3
@@ -397,7 +398,7 @@ void furi_hal_rfid_tim_emulate_dma_start(
     dma_config.PeriphRequest = LL_DMAMUX_REQ_TIM2_UP;
     dma_config.Priority = LL_DMA_MODE_NORMAL;
     LL_DMA_Init(RFID_DMA_CH2_DEF, &dma_config);
-    LL_DMA_EnableChannel(RFID_DMA_CH2_DEF);
+    weave_dma_enable_checked(RFID_DMA_CH2_DEF);
 
     /* IRQ associée à un canal DMA */
     furi_hal_interrupt_set_isr(RFID_DMA_CH1_IRQ, furi_hal_rfid_dma_isr, NULL);
@@ -544,7 +545,7 @@ void furi_hal_rfid_field_detect_start(void) {
             LL_DMA_PRIORITY_MEDIUM);
     LL_DMA_SetDataLength(RFID_DMA_CH1_DEF, 1);
     LL_DMA_SetPeriphRequest(RFID_DMA_CH1_DEF, FURI_HAL_RFID_FIELD_DMAMUX_DMA);
-    LL_DMA_EnableChannel(RFID_DMA_CH1_DEF);
+    weave_dma_enable_checked(RFID_DMA_CH1_DEF);
 
     // configure DMA "mem -> TIM_COUNTER_CNT"
     LL_DMA_SetMemoryAddress(
@@ -558,7 +559,7 @@ void furi_hal_rfid_field_detect_start(void) {
             LL_DMA_PRIORITY_LOW);
     LL_DMA_SetDataLength(RFID_DMA_CH2_DEF, 1);
     LL_DMA_SetPeriphRequest(RFID_DMA_CH2_DEF, FURI_HAL_RFID_FIELD_DMAMUX_DMA);
-    LL_DMA_EnableChannel(RFID_DMA_CH2_DEF);
+    weave_dma_enable_checked(RFID_DMA_CH2_DEF);
 
     // start tim counter
     LL_TIM_EnableAllOutputs(FURI_HAL_RFID_FIELD_COUNTER_TIMER);

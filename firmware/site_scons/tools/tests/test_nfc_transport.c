@@ -54,6 +54,10 @@ static void test_chain(void) {
 int main(void) {
     WeaveNfcMailbox b={0}; WeaveNfcRequest r;
     uint8_t in[WEAVE_NFC_PACKET_MAX],out[WEAVE_NFC_PACKET_MAX];memset(in,0x71,sizeof(in));
+    assert(!weave_nfc_mailbox_begin(&b,in,1,1));
+    weave_nfc_mailbox_session(&b,true);
+    uint32_t generation=b.session.generation;
+    assert(b.session.active && generation);
     assert(!weave_nfc_mailbox_begin(&b,in,WEAVE_NFC_PACKET_MAX+1,240));
     assert(weave_nfc_mailbox_begin(&b,in,240,13));
     assert(!weave_nfc_mailbox_begin(&b,in,1,13));
@@ -72,6 +76,17 @@ int main(void) {
     assert(b.request.id!=id && weave_nfc_mailbox_respond(&b,id,in,1)==WeaveNfcExpired);
     weave_nfc_mailbox_clear(&b);
     assert(weave_nfc_mailbox_receive(&b,&r,out,240)==WeaveNfcNoData);
+    assert(b.session.active && b.session.generation==generation);
+    weave_nfc_mailbox_session(&b,false);
+    assert(!b.session.active && !weave_nfc_mailbox_begin(&b,in,1,1));
+    weave_nfc_mailbox_session(&b,true);
+    assert(b.session.generation!=generation && b.session.active);
+    assert(weave_nfc_mailbox_begin(&b,in,1,1));
+    assert(weave_nfc_mailbox_receive(&b,&r,out,1)==WeaveNfcOk);
+    weave_nfc_mailbox_session(&b,true);
+    assert(weave_nfc_mailbox_respond(&b,r.id,in,1)==WeaveNfcExpired);
+    b.session.generation=UINT32_MAX;weave_nfc_mailbox_session(&b,true);
+    assert(b.session.generation==1);
     b.sequence=UINT32_MAX;assert(weave_nfc_mailbox_begin(&b,in,1,1) && b.request.id==1);
     Iso14443_4Layer* l=iso14443_4_layer_alloc();
     BitBuffer* a=bit_buffer_alloc(256);BitBuffer* d=bit_buffer_alloc(256);

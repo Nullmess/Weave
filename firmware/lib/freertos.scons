@@ -17,6 +17,8 @@ libenv.ApplyLibFlags()
 sources = libenv.Glob("FreeRTOS-Kernel/*.c", source=True)
 sources += [
     "FreeRTOS-Kernel/portable/GCC/ARM_CM4F/port.c",
+    "FreeRTOS-glue/weave_svc_router.c",
+    "FreeRTOS-glue/weave_mpu_switch.c",
 ]
 
 lib = libenv.StaticLibrary("${FW_LIB_NAME}", sources)

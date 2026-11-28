@@ -29,6 +29,11 @@ PluginManager* plugin_manager_alloc(
 void plugin_manager_free(PluginManager* manager);
 
 PluginManagerError plugin_manager_load_single(PluginManager* manager, const char* path);
+/* Verify expected 32-byte SHA-256 before executing any plugin code, including
+ * constructors. No fallback. Files up to 512 KiB, without embedded assets.
+ * Integrity relative to caller's digest; not signature verification or sandbox. */
+PluginManagerError plugin_manager_load_single_verified(
+    PluginManager* manager, const char* path, const uint8_t* expected);
 
 PluginManagerError plugin_manager_load_all(PluginManager* manager, const char* path);
 

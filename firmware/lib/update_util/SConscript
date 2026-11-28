@@ -10,6 +10,17 @@ libenv = env.Clone(FW_LIB_NAME="update_util")
 libenv.ApplyLibFlags()
 
 sources = libenv.GlobRecursive("*.c")
+if not env["IS_BASE_FIRMWARE"] and any(
+    isinstance(d, str) and d.split("=", 1)[0] == "WEAVE_BOOT_OTP_AUTHENTICATION"
+    for d in env.get("CPPDEFINES", [])
+):
+    # The updater module uses a separate variant directory. Anchor the input
+    # at the firmware source root and explicitly place its object in this
+    # module's variant directory (never in the shared source tree).
+    sources.extend(libenv.StaticObject(
+        target=libenv["BUILD_DIR"].Dir("update_util").File("weave_otp_anchor.o"),
+        source=libenv.File("#/applications/services/weave/weave_otp_anchor.c"),
+    ))
 
 lib = libenv.StaticLibrary("${FW_LIB_NAME}", sources)
 libenv.Install("${LIB_DIST_DIR}", lib)

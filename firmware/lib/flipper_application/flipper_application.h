@@ -58,6 +58,11 @@ void flipper_application_free(FlipperApplication* app);
 FlipperApplicationPreloadStatus
     flipper_application_preload(FlipperApplication* app, const char* path);
 
+/* Verified plugin preload: expected SHA-256 comes from the trusted caller;
+ * max file 512 KiB, no embedded assets. Every subsequent file read is checked. */
+FlipperApplicationPreloadStatus flipper_application_preload_verified(
+    FlipperApplication* app, const char* path, const uint8_t* expected);
+
 FlipperApplicationPreloadStatus
     flipper_application_preload_manifest(FlipperApplication* app, const char* path);
 

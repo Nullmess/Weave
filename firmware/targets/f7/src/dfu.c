@@ -2,6 +2,7 @@
 #include <furi_hal.h>
 #include <flipper.h>
 #include <alt_boot.h>
+#include <update_util/weave_boot_layout.h>
 #include <assets_icons.h>
 #include <toolbox/compress.h>
 #include <gui/canvas.h>
@@ -23,6 +24,10 @@ void flipper_boot_dfu_show_splash(void) {
 }
 
 void flipper_boot_dfu_exec(void) {
+#ifdef WEAVE_BOOT_FIRST_STAGE
+    /* The system ROM loader does not enforce the Weave OTP image policy. */
+    return;
+#else
     // Show DFU splashscreen
     flipper_boot_dfu_show_splash();
 
@@ -34,4 +39,5 @@ void flipper_boot_dfu_exec(void) {
     LL_SYSCFG_SetRemapMemory(LL_SYSCFG_REMAP_SYSTEMFLASH);
     // Jump
     furi_hal_switch(0x0);
+#endif
 }

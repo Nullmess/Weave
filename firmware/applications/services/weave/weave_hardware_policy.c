@@ -63,7 +63,9 @@ bool weave_mpu_buffer_valid(const WeaveMpuLayout* l, uint32_t addr, size_t len, 
     if(!l || !len || len > UINT32_MAX) return false;
     const WeaveMpuRange buffer = {addr, (uint32_t)len};
     /* Only call with a previously validated, immutable layout. No code pointers. */
-    return contained(l->data, buffer) || contained(l->stack, buffer) ||
+    return contained(l->data, buffer) ||
+           (contained(l->stack, buffer) &&
+            (uint64_t)addr >= (uint64_t)l->stack.base + WEAVE_MPU_STACK_GUARD_SIZE) ||
            (!write && contained(l->readonly, buffer));
 }
 
@@ -87,4 +89,129 @@ bool weave_mpu_encode_layout(const WeaveMpuLayout* l, WeaveMpuRange arena,
                       (i == 0U ? 0U : UINT32_C(1) << 28);
     }
     return true;
+}
+
+bool weave_mpu_encode_task_layout(const WeaveMpuLayout* l, WeaveMpuRange arena,
+    unsigned first, unsigned region_count, uint32_t occupied,
+    WeaveMpuRegionRegisters out[WEAVE_MPU_TASK_REGION_COUNT]) {
+    if(!out) return false;
+    for(unsigned i=0;i<WEAVE_MPU_TASK_REGION_COUNT;++i) out[i]=(WeaveMpuRegionRegisters){0};
+    if(region_count<WEAVE_MPU_TASK_REGION_COUNT || region_count>16U ||
+       first>region_count-WEAVE_MPU_TASK_REGION_COUNT || !l ||
+       l->stack.size<128U || (occupied & (UINT32_C(31)<<first))) return false;
+    if(!weave_mpu_encode_layout(l,arena,first,region_count,occupied,out)) return false;
+    out[4].rbar=l->stack.base | UINT32_C(0x10) | (first+4U);
+    /* AP=5 (privileged read-only, user no access), XN, 32-byte region. */
+    out[4].rasr=UINT32_C(0x15070009);
+    return true;
+}
+
+static void wipe_bytes(void* p, size_t size) {
+    volatile uint8_t* bytes = p;
+    while(size--) *bytes++ = 0;
+}
+/* HMAC: [key length:u8][key][message]. HKDF: [IKM length:u8]
+ * [salt length:u8][IKM][salt][info]. All byte lengths are bounded by 256.
+ * Capability query returns the signed, implemented mask as a LE u32. */
+bool weave_mpu_dispatch_call(const WeaveMpuLayout* layout, WeaveMpuRange arena,
+    uint32_t request, const WeaveMpuCallBackend* backend) {
+    if(!backend || !backend->copy_from || !backend->copy_to ||
+       (backend->capabilities & ~WEAVE_MPU_CAP_ALL) ||
+       !weave_mpu_layout_valid(layout, arena) || (request & 3U) ||
+       !weave_mpu_buffer_valid(layout, request, sizeof(WeaveMpuCall), false)) return false;
+    WeaveMpuCall call = {0};
+    if(!backend->copy_from(backend->context, request, &call, sizeof(call))) return false;
+    uint32_t available=backend->capabilities;
+    if(!backend->sha256) available &= ~WEAVE_MPU_CAP_SHA256;
+    if(!backend->hmac) available &= ~WEAVE_MPU_CAP_HMAC_SHA256;
+    if(!backend->hkdf) available &= ~WEAVE_MPU_CAP_HKDF_SHA256;
+    if(!backend->deferred) available &= ~(WEAVE_MPU_CAP_NETWORK_STATUS | WEAVE_MPU_CAP_NETWORK_IO | WEAVE_MPU_CAP_LOCAL);
+    uint32_t required=0;
+    switch(call.operation) {
+    case WEAVE_MPU_CALL_SHA256:
+        required=WEAVE_MPU_CAP_SHA256;
+        if(call.output_size!=32U) return false;
+        break;
+    case WEAVE_MPU_CALL_HMAC_SHA256:
+        required=WEAVE_MPU_CAP_HMAC_SHA256;
+        if(call.input_size<1U || call.output_size!=32U) return false;
+        break;
+    case WEAVE_MPU_CALL_HKDF_SHA256:
+        required=WEAVE_MPU_CAP_HKDF_SHA256;
+        if(call.input_size<3U || !call.output_size || call.output_size>64U) return false;
+        break;
+    case WEAVE_MPU_CALL_DEFER_SUBMIT:
+        required=WEAVE_MPU_CAP_NETWORK_STATUS;
+        if(call.input_size!=4U || call.output || call.output_size) return false;
+        break;
+    case WEAVE_MPU_CALL_DEFER_POLL:
+        required=WEAVE_MPU_CAP_NETWORK_STATUS;
+        if(call.input || call.input_size || call.output_size!=WEAVE_MPU_DEFER_REPLY_SIZE) return false;
+        break;
+    case WEAVE_MPU_CALL_NET_HTTP:
+    case WEAVE_MPU_CALL_NET_SOCKET:
+        required=call.operation==WEAVE_MPU_CALL_NET_HTTP?WEAVE_MPU_CAP_HTTP:WEAVE_MPU_CAP_SOCKET;
+        if(call.input_size!=WEAVE_MPU_NET_REQUEST_SIZE || call.output || call.output_size) return false;
+        break;
+    case WEAVE_MPU_CALL_NET_POLL:
+        required=WEAVE_MPU_CAP_NETWORK_IO;
+        if((call.input_size!=0U && call.input_size!=4U) || call.output_size!=WEAVE_MPU_NET_REPLY_SIZE) return false;
+        break;
+    case WEAVE_MPU_CALL_NET_CANCEL:
+        required=WEAVE_MPU_CAP_NETWORK_IO;
+        if(call.input || call.input_size || call.output || call.output_size) return false;
+        break;
+    case WEAVE_MPU_CALL_CAPABILITIES:
+        if(call.input || call.input_size || call.output_size!=4U) return false;
+        break;
+    default:
+        if(call.operation<WEAVE_MPU_CALL_LOCAL_FIRST || call.operation>WEAVE_MPU_CALL_LOCAL_LAST) return false;
+        const uint32_t local=call.operation-WEAVE_MPU_CALL_LOCAL_FIRST;
+        required=UINT32_C(1)<<(6U+local/3U);
+        if(local%3U==0U) {
+            if(call.input_size!=WEAVE_MPU_LOCAL_COMMAND_SIZE || call.output || call.output_size) return false;
+        } else if(local%3U==1U) {
+            if(call.input_size!=4U || call.output_size!=WEAVE_MPU_LOCAL_REPLY_SIZE) return false;
+        } else if(call.input || call.input_size || call.output || call.output_size) return false;
+        break;
+    }
+    if((required && !(available & required)) || call.input_size>WEAVE_MPU_CALL_MAX_INPUT ||
+       (call.input_size && !weave_mpu_buffer_valid(layout,call.input,call.input_size,false)) ||
+       (!call.input_size && call.input) ||
+       (call.output_size && !weave_mpu_buffer_valid(layout,call.output,call.output_size,true))) return false;
+    uint8_t input[WEAVE_MPU_CALL_MAX_INPUT]={0}, output[64]={0};
+    bool ok=false;
+    if(call.input_size && !backend->copy_from(backend->context,call.input,input,call.input_size)) goto done;
+    switch(call.operation) {
+    case WEAVE_MPU_CALL_SHA256:
+        ok=backend->sha256(input,call.input_size,output); break;
+    case WEAVE_MPU_CALL_HMAC_SHA256: {
+        size_t key=input[0];
+        if(key<=call.input_size-1U)
+            ok=backend->hmac(input+1,key,input+1+key,call.input_size-1U-key,output);
+        break;
+    }
+    case WEAVE_MPU_CALL_HKDF_SHA256: {
+        size_t key=input[0], salt=input[1];
+        if(key && key+salt<=call.input_size-2U)
+            ok=backend->hkdf(input+2,key,input+2+key,salt,input+2+key+salt,
+                call.input_size-2U-key-salt,output,call.output_size);
+        break;
+    }
+    case WEAVE_MPU_CALL_DEFER_SUBMIT:
+    case WEAVE_MPU_CALL_DEFER_POLL:
+    case WEAVE_MPU_CALL_NET_HTTP:
+    case WEAVE_MPU_CALL_NET_SOCKET:
+    case WEAVE_MPU_CALL_NET_POLL:
+    case WEAVE_MPU_CALL_NET_CANCEL:
+        ok=backend->deferred(call.operation,input,output); break;
+    case WEAVE_MPU_CALL_CAPABILITIES:
+        for(unsigned i=0;i<4U;++i) output[i]=(uint8_t)(available>>(8U*i));
+        ok=true; break;
+    default: ok=backend->deferred(call.operation,input,output); break;
+    }
+    if(ok && call.output_size) ok=backend->copy_to(backend->context,call.output,output,call.output_size);
+done:
+    wipe_bytes(input,sizeof(input)); wipe_bytes(output,sizeof(output));
+    return ok;
 }

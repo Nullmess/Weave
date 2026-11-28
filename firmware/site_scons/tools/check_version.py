@@ -12,7 +12,7 @@ assert re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid version"
 if version != "1.0.4":
     raise SystemExit("Unsupported Weave release line")
 checks = {
-    "fbt.py": r'(?m)^DIST_SUFFIX\s*=\s*"([^"]+)"',
+    "../fbt.py": r'(?m)^DIST_SUFFIX\s*=\s*"([^"]+)"',
     "applications/services/weave/weave_cli.c": r'printf\("Weave ([0-9.]+)',
     "applications/settings/weave_settings/weave_settings.c": r'#define WEAVE_RELEASE "([^"]+)"',
     "../apps/desktop/package.json": r'"version"\s*:\s*"([^"]+)"',

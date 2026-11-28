@@ -3,10 +3,16 @@ ENTRY(Reset_Handler)
 /* Highest address of the user mode stack */
 _stack_end = 0x20030000;    /* end of RAM */
 /* Generate a link error if heap and stack don't fit into RAM */
-_stack_size = 0x400; /* required amount of stack */
+PROVIDE(_weave_exception_stack_size = 0x400);
+_stack_size = _weave_exception_stack_size; /* larger only for the experimental MPU build */
 
+/* The legacy image starts at zero; the first-stage build is explicitly
+ * relocated by the build system. Never link a legacy image into its slot. */
+PROVIDE(_weave_app_base = 0x08000000);
+/* Reserve the actual CPU2/FUS slot, not the whole physical Flash. */
+PROVIDE(_weave_cpu1_flash_end = 0x080D7000);
 MEMORY {
-    FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 1024K
+    FLASH (rx)  : ORIGIN = _weave_app_base, LENGTH = _weave_cpu1_flash_end - _weave_app_base
     RAM1  (xrw) : ORIGIN = 0x20000008, LENGTH = 0x2FFF8
     RAM2A (xrw) : ORIGIN = 0x20030000, LENGTH = 10K
     RAM2B (xrw) : ORIGIN = 0x20038000, LENGTH = 10K

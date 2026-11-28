@@ -49,6 +49,28 @@ libenv.AppendUnique(
 
 
 
+# Only restricted base firmware uses the cancellation-aware translation units.
+# Keep the cache pristine and reject a mismatched upstream source revision.
+restricted_crypto = env["IS_BASE_FIRMWARE"] and any(
+    define.split("=", 1)[0] == "WEAVE_RESTRICTED_FAP"
+    for define in GetOption("extra_defines")
+)
+if restricted_crypto:
+    import hashlib
+    from pathlib import Path
+
+    expected = {'bignum.c': '29672b7b935e882d4cafd01beadda22ff369c919a7659c655ace03ea7d039208', 'bignum_core.c': '3011f440af0b7795ccb892d0245c3f39598c626706e18f3b0ce833d31a2357bb', 'bignum_core.h': 'be1a848f03b1f4e85fc6da1f10cf7e173c204329f8c19c9f671967a901c2cba5', 'ecp.c': '6f0d776d61d6d410aaab3168d3319a25d004462e9993612638a480ea46ff9e42'}
+    for name, digest in expected.items():
+        upstream = Path(File("mbedtls/library/" + name).srcnode().abspath)
+        if hashlib.sha256(upstream.read_bytes()).hexdigest() != digest:
+            raise RuntimeError("Unsupported Mbed TLS cancellation overlay source: " + name)
+    libenv.AppendUnique(CPPPATH=[Dir("mbedtls/library"), Dir("../applications/services/weave")])
+
+
+def cancellable_source(name):
+    return File(("weave_mbedtls/" if restricted_crypto else "mbedtls/library/") + name)
+
+
 sources = [
     File("mbedtls/library/aes.c"),
     File("mbedtls/library/gcm.c"),
@@ -62,10 +84,10 @@ sources = [
     File("mbedtls/library/cipher.c"),
     File("mbedtls/library/cipher_wrap.c"),
     File("mbedtls/library/constant_time.c"),
-    File("mbedtls/library/bignum.c"),
-    File("mbedtls/library/bignum_core.c"),
+    cancellable_source("bignum.c"),
+    cancellable_source("bignum_core.c"),
     File("mbedtls/library/ecdsa.c"),
-    File("mbedtls/library/ecp.c"),
+    cancellable_source("ecp.c"),
     File("mbedtls/library/ecp_curves.c"),
     File("mbedtls/library/md.c"),
     File("mbedtls/library/md5.c"),

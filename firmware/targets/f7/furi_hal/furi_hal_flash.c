@@ -92,7 +92,7 @@ size_t furi_hal_flash_get_free_page_start_address(void) {
 size_t furi_hal_flash_get_free_page_count(void) {
     size_t end = (size_t)furi_hal_flash_get_free_end_address();
     size_t page_start = (size_t)furi_hal_flash_get_free_page_start_address();
-    return (end - page_start) / FURI_HAL_FLASH_PAGE_SIZE;
+    return end > page_start ? (end - page_start) / FURI_HAL_FLASH_PAGE_SIZE : 0;
 }
 
 void furi_hal_flash_init(void) {
@@ -418,7 +418,7 @@ void furi_hal_flash_program_page(const uint8_t page, const uint8_t* data, uint16
 int16_t furi_hal_flash_get_page_number(size_t address) {
     const size_t flash_base = furi_hal_flash_get_base();
     if((address < flash_base) ||
-       (address > flash_base + FURI_HAL_FLASH_TOTAL_PAGES * FURI_HAL_FLASH_PAGE_SIZE)) {
+       (address >= flash_base + FURI_HAL_FLASH_TOTAL_PAGES * FURI_HAL_FLASH_PAGE_SIZE)) {
         return -1;
     }
 
@@ -541,3 +541,38 @@ bool furi_hal_flash_ob_set_word(size_t word_idx, const uint32_t value) {
 const FuriHalFlashRawOptionByteData* furi_hal_flash_ob_get_raw_ptr(void) {
     return (const FuriHalFlashRawOptionByteData*)OPTION_BYTE_BASE;
 }
+
+#ifdef WEAVE_OTP_PROVISIONING_ENABLED
+/* Provisioning-only writer, intentionally not in the public HAL header or SDK.
+ * A physically approved window and exclusive privileged coordinator are
+ * prerequisites. Never call from an ISR or automatically during normal boot. */
+#if !defined(WEAVE_BOOT_OTP_OFFSET) || !defined(WEAVE_BOOT_OTP_SIZE)
+#error "Explicit OTP provisioning window required"
+#endif
+_Static_assert(WEAVE_BOOT_OTP_OFFSET >= 128U && !(WEAVE_BOOT_OTP_OFFSET & 7U) &&
+               WEAVE_BOOT_OTP_SIZE >= 144U && !(WEAVE_BOOT_OTP_SIZE & 7U) &&
+               WEAVE_BOOT_OTP_OFFSET + WEAVE_BOOT_OTP_SIZE <= 1024U, "OTP provisioning window");
+bool furi_hal_flash_program_weave_otp_word(size_t address, uint64_t word) {
+    const size_t base = OTP_AREA_BASE + WEAVE_BOOT_OTP_OFFSET;
+    if(__get_IPSR() || (__get_CONTROL() & CONTROL_nPRIV_Msk) ||
+       (address & 7U) || address < base || address - base > WEAVE_BOOT_OTP_SIZE - 8U ||
+       word == UINT64_MAX) return false;
+    volatile const uint32_t* const readback = (volatile const uint32_t*)address;
+    furi_hal_flash_begin(false);
+    bool ok = readback[0] == UINT32_MAX && readback[1] == UINT32_MAX;
+    if(ok && !(FLASH->SR & (FLASH_SR_BSY | FLASH_SR_CFGBSY | FURI_HAL_FLASH_SR_ERRORS))) {
+        SET_BIT(FLASH->CR, FLASH_CR_PG);
+        furi_hal_flash_write_dword_internal_nowait(address, &word);
+        /* Existing HAL timeout/crash policy is retained: a torn OTP slot must
+         * fail closed; do not attempt to rewrite it after an error. */
+        ok = furi_hal_flash_wait_last_operation(FURI_HAL_FLASH_TIMEOUT);
+        CLEAR_BIT(FLASH->CR, FLASH_CR_PG);
+        furi_hal_flush_cache();
+        ok = ok && readback[0] == (uint32_t)word && readback[1] == (uint32_t)(word >> 32U);
+    } else {
+        ok = false;
+    }
+    furi_hal_flash_end(false);
+    return ok;
+}
+#endif

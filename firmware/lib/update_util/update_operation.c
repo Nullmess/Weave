@@ -1,6 +1,7 @@
 #include "update_operation.h"
 
 #include "update_manifest.h"
+#include "update_path_policy.h"
 
 #include <furi.h>
 #include <furi_hal.h>
@@ -74,6 +75,12 @@ static bool update_operation_get_current_package_path_rtc(Storage* storage, Furi
 #define UPDATE_FILE_POINTER_FN       EXT_PATH(UPDATE_MANIFEST_POINTER_FILE_NAME)
 #define UPDATE_MANIFEST_MAX_PATH_LEN 256u
 
+static bool update_operation_manifest_path_valid(const char* path) {
+    const size_t prefix = strlen(STORAGE_EXT_PATH_PREFIX);
+    return path && !strncmp(path, STORAGE_EXT_PATH_PREFIX "/", prefix + 1U) &&
+           update_path_absolute_valid(path + prefix);
+}
+
 bool update_operation_get_current_package_manifest_path(Storage* storage, FuriString* out_path) {
     furi_string_reset(out_path);
     if(storage_common_stat(storage, UPDATE_FILE_POINTER_FN, NULL) == FSE_OK) {
@@ -87,10 +94,13 @@ bool update_operation_get_current_package_manifest_path(Storage* storage, FuriSt
             }
             size_t bytes_read =
                 storage_file_read(upd_file, manifest_name_buffer, UPDATE_MANIFEST_MAX_PATH_LEN);
-            if((bytes_read == 0) || (bytes_read == UPDATE_MANIFEST_MAX_PATH_LEN)) {
+            if((bytes_read == 0) || (bytes_read == UPDATE_MANIFEST_MAX_PATH_LEN) ||
+               memchr(manifest_name_buffer, 0, bytes_read)) {
                 break;
             }
-            if(storage_common_stat(storage, manifest_name_buffer, NULL) != FSE_OK) {
+            manifest_name_buffer[bytes_read] = '\0';
+            if(!update_operation_manifest_path_valid(manifest_name_buffer) ||
+               storage_common_stat(storage, manifest_name_buffer, NULL) != FSE_OK) {
                 break;
             }
             furi_string_set(out_path, manifest_name_buffer);
@@ -109,7 +119,11 @@ bool update_operation_get_current_package_manifest_path(Storage* storage, FuriSt
         } while(0);
         furi_string_free(rtcpath);
     }
-    return !furi_string_empty(out_path);
+    if(!update_operation_manifest_path_valid(furi_string_get_cstr(out_path))) {
+        furi_string_reset(out_path);
+        return false;
+    }
+    return true;
 }
 
 static bool update_operation_persist_manifest_path(Storage* storage, const char* manifest_path) {
@@ -137,6 +151,9 @@ static bool update_operation_persist_manifest_path(Storage* storage, const char*
 }
 
 UpdatePrepareResult update_operation_prepare(const char* manifest_file_path) {
+    if(!update_operation_manifest_path_valid(manifest_file_path) ||
+       strlen(manifest_file_path) >= UPDATE_OPERATION_MAX_MANIFEST_PATH_LEN)
+        return UpdatePrepareResultManifestPathInvalid;
     UpdatePrepareResult result = UpdatePrepareResultIntFull;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     UpdateManifest* manifest = update_manifest_alloc();

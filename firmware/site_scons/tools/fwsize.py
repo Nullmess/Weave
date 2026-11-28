@@ -77,27 +77,26 @@ class Main(App):
         return 0
 
     def _get_default_copro_bin(self):
-        sys.path.insert(0, str(FBT_ROOT_DIR))
-        import fbt
+        from runpy import run_path
 
-        return (
-            FBT_ROOT_DIR / fbt.COPRO_STACK_BIN_DIR / fbt.COPRO_STACK_BIN
-        )
+        options = run_path(str(FBT_ROOT_DIR.parent / "fbt.py"))
+        return FBT_ROOT_DIR / options["COPRO_STACK_BIN_DIR"] / options["COPRO_STACK_BIN"]
 
     def process_free(self):
-        from flipper.assets.coprobin import CoproBinary
+        from flipper.assets.coprobin import cpu1_flash_end
 
         sections = self._get_elf_sections(self.args.elfname)
         free_flash, free_flash_start = sections[".free_flash"]
         # free_flash DSECT couvre fin firmware jusqu’à fin FLASH
         # Voir targets/f7/stm32wb55xx_flash.ld
         flash_base = sections[".isr_vector"][1]
-        flash_top = free_flash_start + free_flash
+        flash_top = 0x08100000
+        linked_end = free_flash_start + free_flash
 
         # Core2 radio/FUS en haut flash : comptés libres par linker
         # Région inutilisable par processeur application
         copro_bin = self.args.copro_bin or self._get_default_copro_bin()
-        radio_addr = CoproBinary(str(copro_bin)).get_flash_load_addr()
+        radio_addr = min(linked_end, cpu1_flash_end(str(copro_bin)))
         reserved = flash_top - radio_addr
         free = radio_addr - free_flash_start
         used = free_flash_start - flash_base

@@ -1,6 +1,7 @@
 #include <stm32wb55_startup.h>
 #include <stm32wb55_linker.h>
 #include <stm32wbxx.h>
+#include <update_util/weave_boot_layout.h>
 
 /* CPU1 M4 démarre MSI4 MHz ; RCC LL HAL modifie clock */
 
@@ -33,7 +34,9 @@ const uint32_t MSIRangeTable[16UL] = {
 /* Init MCU requise par convention ST HAL */
 void SystemInit(void) {
 
-#if defined(VECT_TAB_SRAM)
+#if defined(WEAVE_BOOT_FIRST_STAGE) && !defined(FURI_RAM_EXEC)
+    SCB->VTOR = WEAVE_BOOT_APP_BASE;
+#elif defined(VECT_TAB_SRAM) || (defined(WEAVE_BOOT_FIRST_STAGE) && defined(FURI_RAM_EXEC))
     /* Vector ISR vers SRAM */
     SCB->VTOR = SRAM1_BASE;
 #else

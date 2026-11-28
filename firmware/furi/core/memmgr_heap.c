@@ -263,7 +263,9 @@ void memmgr_heap_printf_free_blocks(void) {
 
 }
 
-void* pvPortMalloc(size_t xWantedSize) {
+void* pvPortTryMalloc(size_t size, size_t reserve);
+
+static void* heap_malloc(size_t xWantedSize, bool fatal, size_t reserve) {
     BlockLink_t* pxBlock;
     BlockLink_t* pxPreviousBlock;
     BlockLink_t* pxNewBlockLink;
@@ -325,6 +327,29 @@ void* pvPortMalloc(size_t xWantedSize) {
                     heapVALIDATE_BLOCK_POINTER(pxBlock);
                 }
 
+                /* FAP sections: prefer the smallest adequate block to preserve
+                 * larger contiguous ranges for later code/stack allocations. */
+                if(!fatal && pxBlock != pxEnd) {
+                    BlockLink_t* best = pxEnd;
+                    BlockLink_t* best_prev = pxPreviousBlock;
+                    for(BlockLink_t* prev = pxPreviousBlock, *next = pxBlock;
+                        next != pxEnd;
+                        prev = next, next = heapPROTECT_BLOCK_POINTER(next->pxNextFreeBlock)) {
+                        heapVALIDATE_BLOCK_POINTER(next);
+                        if(next->xBlockSize < xWantedSize) continue;
+                        /* Include the entire block when the remainder cannot be split. */
+                        const size_t consumed = next->xBlockSize - xWantedSize > heapMINIMUM_BLOCK_SIZE ?
+                                                    xWantedSize : next->xBlockSize;
+                        if(consumed > xFreeBytesRemaining || reserve > xFreeBytesRemaining - consumed)
+                            continue;
+                        if(best == pxEnd || next->xBlockSize < best->xBlockSize) {
+                            best = next;
+                            best_prev = prev;
+                        }
+                    }
+                    pxBlock = best;
+                    pxPreviousBlock = best_prev;
+                }
                 /* Aucun bloc suffisamment grand */
                 if(pxBlock != pxEnd) {
                     /* Allocation après l’en-tête BlockLink_t */
@@ -377,7 +402,7 @@ void* pvPortMalloc(size_t xWantedSize) {
             mtCOVERAGE_TEST_MARKER();
         }
 
-        traceMALLOC(pvReturn, xAllocatedBlockSize);
+        if(pvReturn) traceMALLOC(pvReturn, xAllocatedBlockSize);
 
         (void)xAllocatedBlockSize;
     }
@@ -385,7 +410,7 @@ void* pvPortMalloc(size_t xWantedSize) {
 
 #if(configUSE_MALLOC_FAILED_HOOK == 1)
     {
-        if(pvReturn == NULL) {
+        if(pvReturn == NULL && fatal) {
             vApplicationMallocFailedHook();
         } else {
             mtCOVERAGE_TEST_MARKER();
@@ -395,9 +420,20 @@ void* pvPortMalloc(size_t xWantedSize) {
 
     configASSERT((((size_t)pvReturn) & (size_t)portBYTE_ALIGNMENT_MASK) == 0);
 
-    furi_check(pvReturn, xWantedSize ? "out of memory" : "malloc(0)");
-    pvReturn = memset(pvReturn, 0, xToWipe);
-    return pvReturn;
+    if(!pvReturn) {
+        if(fatal) furi_check(pvReturn, (xWantedSize ? "out of memory" : "malloc(0)"));
+        return NULL;
+    }
+    return memset(pvReturn, 0, xToWipe);
+}
+
+void* pvPortMalloc(size_t size) {
+    return heap_malloc(size, true, 0);
+}
+
+/* Internal loader path, not an SDK export. */
+void* pvPortTryMalloc(size_t size, size_t reserve) {
+    return heap_malloc(size, false, reserve);
 }
 
 void vPortFree(void* pv) {

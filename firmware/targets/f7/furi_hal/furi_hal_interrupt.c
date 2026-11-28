@@ -295,7 +295,31 @@ void HardFault_Handler(void) {
     furi_crash("HardFault");
 }
 
+#ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
+/* Capture EXC_RETURN before any compiler prologue; C runs on the MSP.
+ * Preserve PRIMASK and the exception LR, replace only the quarantined PSP. */
+__attribute__((used,noinline,__noreturn__)) static void memmanage_fatal(void);
+__attribute__((naked,used)) void MemManage_Handler(void) {
+    __asm volatile(
+        "mov r0, lr\n"
+        "mrs r1, control\n"
+        "push {r4, lr}\n"
+        "mrs r4, primask\n"
+        "cpsid i\n"
+        "bl weave_port_mpu_memmanage\n"
+        "cbz r0, 1f\n"
+        "msr psp, r0\n"
+        "dsb\n"
+        "isb\n"
+        "msr primask, r4\n"
+        "pop {r4, lr}\n"
+        "bx lr\n"
+        "1: b.w memmanage_fatal\n");
+}
+static void memmanage_fatal(void) {
+#else
 void MemManage_Handler(void) {
+#endif
     if(FURI_BIT(SCB->CFSR, SCB_CFSR_MMARVALID_Pos)) {
         uint32_t memfault_address = SCB->MMFAR;
         if(memfault_address < (1024 * 1024)) {

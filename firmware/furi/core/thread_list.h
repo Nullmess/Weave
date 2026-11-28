@@ -9,9 +9,9 @@ extern "C" {
 #endif
 
 typedef struct {
-    FuriThread* thread; /* Pointeur valide tant que le thread tourne */
-    const char* app_id; /* Appid valide tant que le thread tourne */
-    const char* name; /* Nom valide tant que le thread tourne */
+    FuriThread* thread; /* NULL pour une tâche interne au noyau. Non propriétaire. */
+    const char* app_id; /* Snapshot: valide jusqu’à la prochaine énumération. */
+    const char* name; /* Snapshot: valide jusqu’à la prochaine énumération. */
     FuriThreadPriority priority;
     uint32_t stack_address;
     size_t heap; /* Heap tracé en bytes ; 0 si traçage désactivé */

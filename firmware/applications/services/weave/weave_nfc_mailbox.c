@@ -7,8 +7,13 @@ void weave_nfc_mailbox_clear(WeaveNfcMailbox* box) {
     box->response_size = 0;
     box->active = box->delivered = box->ready = false;
 }
+void weave_nfc_mailbox_session(WeaveNfcMailbox* box, bool active) {
+    weave_nfc_mailbox_clear(box);
+    if(active && ++box->session.generation == 0) ++box->session.generation;
+    box->session.active = active;
+}
 bool weave_nfc_mailbox_begin(WeaveNfcMailbox* box, const uint8_t* data, size_t size, size_t response_max) {
-    if(box->active || !data || !size || size > WEAVE_NFC_PACKET_MAX ||
+    if(!box->session.active || box->active || !data || !size || size > WEAVE_NFC_PACKET_MAX ||
        !response_max || response_max > WEAVE_NFC_PACKET_MAX) return false;
     weave_nfc_mailbox_clear(box);
     if(++box->sequence == 0) ++box->sequence;

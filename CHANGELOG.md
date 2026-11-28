@@ -2,23 +2,17 @@
 
 ## [1.0.4]
 
-- USB and Permissions APIs v2 and SDK ABI 89.4.
-- Generic BLE GATT and NFC ISO-DEP APIs (experimental).
-- Software keystore, encrypted storage recovery and capability discovery.
-- Automatic resource cleanup and improved network lifecycle.
-- MPU and hardware anti-rollback groundwork.
+- USB API v3, Permissions API v2 and SDK ABI 89.6.
+- BLE GATT v3 and NFC ISO-DEP v2 (experimental).
+- Application isolation and hardware security (experimental).
+- Firmware, storage and build system improvements.
 
 ## [1.0.3]
 
 - Security API v4 and SDK ABI 89.3.
-- Optimized SHA-256, HMAC, HKDF and PBKDF2.
-- Cooperative cryptographic jobs with progress and cancellation.
-- Hardware AES-GCM support and secure resource management.
-- Cryptographic performance, RAM and stack benchmarks.
-- uFBT-compatible SDK packaging and dedicated build command.
-- Automated security, compatibility and firmware validation.
-- Android firmware updates over USB/Bluetooth.
-- Native Android APK update installation and complete Developer API reference.
+- Cryptographic optimizations and hardware AES-GCM.
+- SDK tooling and automated validation.
+- Android firmware and application updates.
 
 ## [1.0.2]
 

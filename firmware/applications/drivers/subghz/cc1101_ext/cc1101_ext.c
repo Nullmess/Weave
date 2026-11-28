@@ -10,6 +10,7 @@
 #include <furi_hal_bus.h>
 
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 #include <furi_hal_cortex.h>
 
 #include <furi.h>
@@ -749,7 +750,7 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
 
     LL_DMA_EnableIT_TC(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF);
     LL_DMA_EnableIT_HT(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF);
-    LL_DMA_EnableChannel(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF);
+    weave_dma_enable_checked(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF);
 
     furi_hal_interrupt_set_isr(
         SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_IRQ, subghz_device_cc1101_ext_async_tx_dma_isr, NULL);
@@ -787,7 +788,7 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
             LL_DMA_PRIORITY_HIGH);
     LL_DMA_SetDataLength(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH4_DEF, 2);
     LL_DMA_SetPeriphRequest(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH4_DEF, LL_DMAMUX_REQ_TIM17_UP);
-    LL_DMA_EnableChannel(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH4_DEF);
+    weave_dma_enable_checked(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH4_DEF);
 
     if(subghz_device_cc1101_ext_start_debug()) {
         gpio = subghz_device_cc1101_ext->async_mirror_pin;
@@ -806,7 +807,7 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
                 LL_DMA_PRIORITY_LOW);
         LL_DMA_SetDataLength(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH5_DEF, 2);
         LL_DMA_SetPeriphRequest(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH5_DEF, LL_DMAMUX_REQ_TIM17_UP);
-        LL_DMA_EnableChannel(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH5_DEF);
+        weave_dma_enable_checked(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH5_DEF);
     }
 
     LL_TIM_EnableDMAReq_UPDATE(TIM17);

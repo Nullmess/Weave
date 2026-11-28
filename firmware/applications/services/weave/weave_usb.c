@@ -18,6 +18,7 @@ static char usb_appid[64];
 static bool usb_orphaned;
 static WeaveUsbMode usb_mode;
 static uint8_t usb_hid_packet_size;
+static uint8_t usb_pin_support;
 static FuriHalUsbInterface* usb_previous;
 
 void weave_usb_broker_init(void) {
@@ -30,12 +31,14 @@ static FuriHalUsbInterface* weave_usb_interface(WeaveUsbMode mode) {
     case WeaveUsbModeHid: return &usb_weave_hid;
     case WeaveUsbModeCcid: return &usb_weave_ccid;
     case WeaveUsbModeHidCcid: return &usb_weave_composite;
+    case WeaveUsbModeCdc: return &usb_weave_cdc;
     default: return NULL;
     }
 }
 
 static bool weave_usb_has_channel(WeaveUsbMode mode, WeaveUsbChannel channel) {
-    return (channel == WeaveUsbChannelHid &&
+    return (channel == WeaveUsbChannelCdc && mode == WeaveUsbModeCdc) ||
+           (channel == WeaveUsbChannelHid &&
             (mode == WeaveUsbModeHid || mode == WeaveUsbModeHidCcid)) ||
            (channel == WeaveUsbChannelCcid &&
             (mode == WeaveUsbModeCcid || mode == WeaveUsbModeHidCcid));
@@ -49,12 +52,13 @@ static bool usb_is_owner(void* owner, const char* appid) {
 static WeaveUsbResult usb_release_locked(void) {
     if(!furi_hal_usb_release_config(weave_usb_interface(usb_mode), usb_previous))
         return WeaveUsbBusy;
-    weave_usb_buffers_release();
+    if(usb_mode != WeaveUsbModeCdc) weave_usb_buffers_release();
     usb_owner = NULL;
     usb_appid[0] = 0;
     usb_orphaned = false;
     usb_mode = 0;
     usb_hid_packet_size = 0;
+    usb_pin_support = 0;
     usb_previous = NULL;
     return WeaveUsbOk;
 }
@@ -83,8 +87,16 @@ void weave_usb_reap_orphan(void) {
 WeaveUsbResult weave_usb_acquire_ex(
     void* owner, WeaveUsbMode mode, const uint8_t* hid_descriptor,
     size_t descriptor_size, uint8_t report_size) {
+    return weave_usb_acquire_config(owner, mode, hid_descriptor, descriptor_size, report_size, 0);
+}
+
+WeaveUsbResult weave_usb_acquire_config(
+    void* owner, WeaveUsbMode mode, const uint8_t* hid_descriptor,
+    size_t descriptor_size, uint8_t report_size, uint8_t pin_support) {
     FuriHalUsbInterface* iface = weave_usb_interface(mode);
-    if(!usb_mutex || !owner || !iface ||
+    if(!usb_mutex || !owner || !iface || (pin_support & ~3U) ||
+       (pin_support && mode != WeaveUsbModeCcid && mode != WeaveUsbModeHidCcid) ||
+       (mode == WeaveUsbModeCdc && (hid_descriptor || descriptor_size || report_size)) ||
        (hid_descriptor == NULL && descriptor_size != 0) ||
        (hid_descriptor != NULL && (mode == WeaveUsbModeCcid ||
                                   !descriptor_size ||
@@ -105,22 +117,25 @@ WeaveUsbResult weave_usb_acquire_ex(
     WeaveUsbResult result = WeaveUsbBusy;
     if(usb_is_owner(owner, appid)) {
         /* Idempotent acquisition in the same mode, never silently switch. */
-        result = usb_mode == mode ? WeaveUsbOk : WeaveUsbBusy;
+        result = usb_mode == mode && usb_pin_support == pin_support ? WeaveUsbOk : WeaveUsbBusy;
     } else if(!usb_owner) {
         FuriHalUsbInterface* previous = furi_hal_usb_get_config();
-        bool descriptor_ok = mode == WeaveUsbModeCcid ||
+        const bool cdc = mode == WeaveUsbModeCdc;
+        bool descriptor_ok = cdc || mode == WeaveUsbModeCcid ||
             furi_hal_weave_usb_configure_hid(
                 hid_descriptor, descriptor_size, report_size);
-        const bool buffers_ready = descriptor_ok && previous && weave_usb_buffers_prepare();
+        const bool buffers_ready = descriptor_ok && previous &&
+            (cdc || (furi_hal_weave_usb_configure_ccid(pin_support) && weave_usb_buffers_prepare()));
         if(buffers_ready && furi_hal_usb_acquire_config(previous, iface, NULL)) {
             /* HAL atomically locks the USB interface during mode switching. */
             usb_previous = previous;
             usb_mode = mode;
             usb_hid_packet_size = hid_descriptor ? report_size : WEAVE_USB_HID_REPORT_SIZE;
+            usb_pin_support = pin_support;
             usb_owner = owner;
             strcpy(usb_appid, appid);
             result = WeaveUsbOk;
-        } else if(buffers_ready) {
+        } else if(buffers_ready && !cdc) {
             weave_usb_buffers_release();
         }
     }
@@ -150,7 +165,14 @@ WeaveUsbResult weave_usb_receive(
     WeaveUsbResult result = WeaveUsbNotOwner;
     if(usb_is_owner(owner, weave_caller_appid())) {
         result = WeaveUsbInvalid;
-        if(weave_usb_has_channel(usb_mode, channel)) {
+        if(weave_usb_has_channel(usb_mode, channel) && channel == WeaveUsbChannelCdc) {
+            if(capacity >= WEAVE_USB_CDC_PACKET_SIZE) {
+                int32_t n = furi_hal_weave_cdc_receive(buffer, capacity);
+                if(n == -2) result = WeaveUsbDisconnected;
+                else if(n <= 0) result = WeaveUsbNoData;
+                else if(n <= (int32_t)WEAVE_USB_CDC_PACKET_SIZE) { *size = n; result = WeaveUsbOk; }
+            }
+        } else if(weave_usb_has_channel(usb_mode, channel)) {
             if(capacity < (channel == WeaveUsbChannelHid ?
                            WEAVE_USB_HID_REPORT_SIZE : WEAVE_USB_CCID_FRAME_MAX))
                 result = WeaveUsbInvalid;
@@ -172,12 +194,18 @@ WeaveUsbResult weave_usb_transmit(
     WeaveUsbResult result = WeaveUsbNotOwner;
     if(usb_is_owner(owner, weave_caller_appid())) {
         result = WeaveUsbInvalid;
-        if(weave_usb_has_channel(usb_mode, channel)) {
+        if(weave_usb_has_channel(usb_mode, channel) && channel == WeaveUsbChannelCdc) {
+            if(size <= WEAVE_USB_CDC_PACKET_SIZE) {
+                int32_t n = furi_hal_weave_cdc_transmit(buffer, size);
+                result = n == -2 ? WeaveUsbDisconnected :
+                    (n == (int32_t)size ? WeaveUsbOk : WeaveUsbBusy);
+            }
+        } else if(weave_usb_has_channel(usb_mode, channel)) {
             if((channel == WeaveUsbChannelHid && size > usb_hid_packet_size) ||
                (channel == WeaveUsbChannelCcid &&
                 (size < 10 || size > WEAVE_USB_CCID_FRAME_MAX ||
                  ((uint32_t)buffer[1] | ((uint32_t)buffer[2] << 8) |
-                  ((uint32_t)buffer[3] << 16) | ((uint32_t)buffer[4] << 24)) + 10U != size)))
+                  ((uint32_t)buffer[3] << 16) | ((uint32_t)buffer[4] << 24)) != size - 10U)))
                 result = WeaveUsbInvalid;
             else if(!furi_hal_weave_usb_connected()) result = WeaveUsbDisconnected;
             else if(furi_hal_weave_usb_transmit(
@@ -209,7 +237,8 @@ WeaveUsbResult weave_usb_ccid_notify(void* owner, bool present) {
 bool weave_usb_connected(void* owner) {
     if(!usb_mutex || !owner) return false;
     furi_mutex_acquire(usb_mutex, FuriWaitForever);
-    bool result = usb_is_owner(owner, weave_caller_appid()) && furi_hal_weave_usb_connected();
+    bool result = usb_is_owner(owner, weave_caller_appid()) &&
+        (usb_mode == WeaveUsbModeCdc ? furi_hal_weave_cdc_connected() : furi_hal_weave_usb_connected());
     furi_mutex_release(usb_mutex);
     return result;
 }

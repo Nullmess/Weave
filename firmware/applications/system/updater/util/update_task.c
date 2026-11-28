@@ -425,7 +425,13 @@ UpdateTask* update_task_alloc(void) {
     update_task->update_path = furi_string_alloc();
 
     FuriThread* thread = update_task->thread =
-        furi_thread_alloc_ex("UpdateWorker", 5120, NULL, update_task);
+        furi_thread_alloc_ex("UpdateWorker",
+#ifdef WEAVE_BOOT_OTP_AUTHENTICATION
+            8192,
+#else
+            5120,
+#endif
+            NULL, update_task);
 
     furi_thread_set_state_callback(thread, update_task_worker_thread_cb);
 #ifdef FURI_RAM_EXEC

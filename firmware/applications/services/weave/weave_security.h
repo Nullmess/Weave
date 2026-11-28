@@ -16,6 +16,10 @@ extern "C" {
 #define WEAVE_SECURITY_NONCE_SIZE 12U
 #define WEAVE_SECURITY_TAG_SIZE 16U
 #define WEAVE_SECRET_MAX_SIZE 2048U
+/* Shared vault/keystore limit per loader app ID; counts on-disk file bytes
+ * including both journal slots, plus a bound on directory entries. */
+#define WEAVE_VAULT_APP_QUOTA_BYTES (64U * 1024U)
+#define WEAVE_VAULT_APP_QUOTA_FILES 64U
 
 typedef enum {
     WeaveSecurityOk = 0,
@@ -26,6 +30,7 @@ typedef enum {
     WeaveSecurityAuthenticationFailed,
     WeaveSecurityBufferTooSmall,
     WeaveSecurityDenied,
+    WeaveSecurityQuotaExceeded,
 } WeaveSecurityResult;
 
 /* No RNG state is exported; furi_hal_random supplies entropy. */

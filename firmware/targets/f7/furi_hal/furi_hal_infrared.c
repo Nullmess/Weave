@@ -6,6 +6,7 @@
 
 #include <stm32wbxx_ll_tim.h>
 #include <stm32wbxx_ll_dma.h>
+#include <weave_dma_guard_i.h>
 
 #include <furi.h>
 #include <math.h>
@@ -560,7 +561,7 @@ static void furi_hal_infrared_tx_dma_set_polarity(uint8_t buf_num, uint8_t polar
     LL_DMA_SetMemoryAddress(INFRARED_DMA_CH1_DEF, (uint32_t)buffer->polarity);
     LL_DMA_SetDataLength(INFRARED_DMA_CH1_DEF, buffer->size + polarity_shift);
     if(channel_enabled) {
-        LL_DMA_EnableChannel(INFRARED_DMA_CH1_DEF);
+        weave_dma_enable_checked(INFRARED_DMA_CH1_DEF);
     }
     FURI_CRITICAL_EXIT();
 }
@@ -580,7 +581,7 @@ static void furi_hal_infrared_tx_dma_set_buffer(uint8_t buf_num) {
     LL_DMA_SetMemoryAddress(INFRARED_DMA_CH2_DEF, (uint32_t)buffer->data);
     LL_DMA_SetDataLength(INFRARED_DMA_CH2_DEF, buffer->size);
     if(channel_enabled) {
-        LL_DMA_EnableChannel(INFRARED_DMA_CH2_DEF);
+        weave_dma_enable_checked(INFRARED_DMA_CH2_DEF);
     }
     FURI_CRITICAL_EXIT();
 }
@@ -648,8 +649,8 @@ void furi_hal_infrared_async_tx_start(uint32_t freq, float duty_cycle) {
     furi_hal_infrared_state = InfraredStateAsyncTx;
 
     LL_TIM_ClearFlag_UPDATE(INFRARED_DMA_TIMER);
-    LL_DMA_EnableChannel(INFRARED_DMA_CH1_DEF);
-    LL_DMA_EnableChannel(INFRARED_DMA_CH2_DEF);
+    weave_dma_enable_checked(INFRARED_DMA_CH1_DEF);
+    weave_dma_enable_checked(INFRARED_DMA_CH2_DEF);
     furi_delay_us(5);
     LL_TIM_GenerateEvent_UPDATE(INFRARED_DMA_TIMER); /* DMA -> TIMx_RCR */
     furi_delay_us(5);

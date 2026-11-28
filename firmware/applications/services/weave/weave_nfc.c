@@ -35,17 +35,25 @@ static bool expired(void) {
     return (uint32_t)(furi_get_tick()-deadline_start)>=furi_ms_to_ticks(WEAVE_NFC_RESPONSE_MS);
 }
 static void reset_exchange(void) {
-    FURI_CRITICAL_ENTER();weave_nfc_mailbox_clear(&mailbox);FURI_CRITICAL_EXIT();
+    FURI_CRITICAL_ENTER();weave_nfc_mailbox_session(&mailbox,false);FURI_CRITICAL_EXIT();
     weave_isodep_reset(isodep);
 }
 static NfcCommand exchange(NfcGenericEvent event, void* context) {
     (void)context;
     Iso14443_4aListenerEvent* e=event.event_data;
+    if(e->type==Iso14443_4aListenerEventTypeActivated) {
+        weave_isodep_reset(isodep);
+        FURI_CRITICAL_ENTER();
+        const bool active=!stopping;
+        weave_nfc_mailbox_session(&mailbox,active);
+        FURI_CRITICAL_EXIT();
+        return active?NfcCommandContinue:NfcCommandSleep;
+    }
     if(e->type!=Iso14443_4aListenerEventTypeReceivedData) {
         reset_exchange();return NfcCommandContinue;
     }
     bool stop;
-    { FURI_CRITICAL_ENTER();stop=stopping || (isodep->phase==WeaveIsoApp && expired());FURI_CRITICAL_EXIT(); }
+    { FURI_CRITICAL_ENTER();stop=stopping || !mailbox.session.active || (isodep->phase==WeaveIsoApp && expired());FURI_CRITICAL_EXIT(); }
     if(stop) { reset_exchange();return NfcCommandSleep; }
     const BitBuffer* rx=e->data->buffer;
     if(bit_buffer_get_size(rx)%8U) return NfcCommandContinue;
@@ -71,7 +79,7 @@ static NfcCommand exchange(NfcGenericEvent event, void* context) {
         uint8_t response[WEAVE_NFC_PACKET_MAX];size_t size=0;
         bool abort;
         for(;;) {
-            { FURI_CRITICAL_ENTER();abort=stopping||expired();
+            { FURI_CRITICAL_ENTER();abort=stopping||!mailbox.session.active||expired();
               if(!abort) size=weave_nfc_mailbox_take(&mailbox,response,sizeof(response));
               FURI_CRITICAL_EXIT(); }
             if(abort||size||(uint32_t)(furi_get_tick()-start)>=budget) break;
@@ -124,7 +132,7 @@ static int32_t worker_run(void* context) {
 }
 static void release_locked(void) {
     if(worker) {
-        { FURI_CRITICAL_ENTER();stopping=true;weave_nfc_mailbox_clear(&mailbox);FURI_CRITICAL_EXIT(); }
+        { FURI_CRITICAL_ENTER();stopping=true;weave_nfc_mailbox_session(&mailbox,false);FURI_CRITICAL_EXIT(); }
         furi_thread_join(worker);furi_thread_free(worker);worker=NULL;
     }
     lease_owner=NULL;memset(appid,0,sizeof(appid));
@@ -170,18 +178,43 @@ bool weave_nfc_release_app(const char* id) {
     if(lease_owner && !strcmp(id,appid)) release_locked();
     furi_mutex_release(mutex);return true;
 }
-WeaveNfcResult weave_nfc_receive(void* owner, WeaveNfcRequest* request, uint8_t* data, size_t capacity) {
+WeaveNfcResult weave_nfc_session(void* owner, WeaveNfcSession* session) {
+    if(!mutex || !owner || !session) return WeaveNfcInvalid;
+    *session=(WeaveNfcSession){0};
+    furi_mutex_acquire(mutex,FuriWaitForever);
+    const bool ok=owns(owner);
+    if(ok) {
+        FURI_CRITICAL_ENTER();
+        if(mailbox.active && expired()) weave_nfc_mailbox_session(&mailbox,false);
+        *session=mailbox.session;
+        FURI_CRITICAL_EXIT();
+    }
+    furi_mutex_release(mutex);
+    return ok?WeaveNfcOk:WeaveNfcNotOwner;
+}
+static WeaveNfcResult receive_request(void* owner, WeaveNfcRequest* request,
+    WeaveNfcSession* session, uint8_t* data, size_t capacity) {
     if(!mutex || !owner || !request || !data) return WeaveNfcInvalid;
     *request=(WeaveNfcRequest){0};
+    if(session) *session=(WeaveNfcSession){0};
     furi_mutex_acquire(mutex,FuriWaitForever);
     WeaveNfcResult result=WeaveNfcNotOwner;
     if(owns(owner)) {
         FURI_CRITICAL_ENTER();
-        if(mailbox.active && expired()) weave_nfc_mailbox_clear(&mailbox);
+        if(mailbox.active && expired()) weave_nfc_mailbox_session(&mailbox,false);
+        if(session) *session=mailbox.session;
         result=weave_nfc_mailbox_receive(&mailbox,request,data,capacity);
         FURI_CRITICAL_EXIT();
     }
     furi_mutex_release(mutex);return result;
+}
+WeaveNfcResult weave_nfc_receive(void* owner, WeaveNfcRequest* request, uint8_t* data, size_t capacity) {
+    return receive_request(owner,request,NULL,data,capacity);
+}
+WeaveNfcResult weave_nfc_receive_ex(void* owner, WeaveNfcRequest* request,
+    WeaveNfcSession* session, uint8_t* data, size_t capacity) {
+    if(!session) return WeaveNfcInvalid;
+    return receive_request(owner,request,session,data,capacity);
 }
 WeaveNfcResult weave_nfc_respond(void* owner, uint32_t id, const uint8_t* data, size_t size) {
     if(!mutex || !owner || !data || !id || !size) return WeaveNfcInvalid;
@@ -189,7 +222,7 @@ WeaveNfcResult weave_nfc_respond(void* owner, uint32_t id, const uint8_t* data, 
     WeaveNfcResult result=WeaveNfcNotOwner;
     if(owns(owner)) {
         FURI_CRITICAL_ENTER();
-        if(mailbox.active && expired()) weave_nfc_mailbox_clear(&mailbox);
+        if(mailbox.active && expired()) weave_nfc_mailbox_session(&mailbox,false);
         result=weave_nfc_mailbox_respond(&mailbox,id,data,size);
         FURI_CRITICAL_EXIT();
     }
