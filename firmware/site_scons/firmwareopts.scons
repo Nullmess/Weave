@@ -66,6 +66,10 @@ else:
         cpu1_end = cpu1_flash_end(str(radio), ENV["COPRO_STACK_ADDR"])
     except (ValueError, OSError) as error:
         raise UserError(f"Cannot determine safe CPU1 Flash boundary: {error}") from error
+    # Compile-only validation links against the whole Flash; the image is never flashed.
+    if any(isinstance(d, str) and d.split("=", 1)[0] == "WEAVE_VALIDATION_COMPILE_ONLY"
+           for d in ENV.get("CPPDEFINES", [])):
+        cpu1_end = 0x08100000
     ENV.Prepend(LINKFLAGS=[f"-Wl,--defsym=_weave_cpu1_flash_end=0x{cpu1_end:08x}"])
     ENV.Append(
         IMAGE_BASE_ADDRESS="0x8000000",

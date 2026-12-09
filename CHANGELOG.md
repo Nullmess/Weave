@@ -6,6 +6,7 @@
 - Safer vault deletion and wider permission mask.
 - Restricted upload paths and less idle SD polling.
 - Fewer built-in animations to fit flash.
+- Secure-boot CI profile is compile-only.
 
 ## [1.0.4]
 

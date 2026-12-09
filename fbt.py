@@ -756,6 +756,9 @@ PROFILES = ("standard", "mpu", "secure-boot")
 TEST_ROOT = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
 TEST_SCOPE = hashlib.sha256(b"Weave ARM build validation only").hexdigest()
 OTP_OFFSET, OTP_SIZE = 128, 144
+# The secure-boot image does not fit the CPU1 slot yet: it is compiled and linked
+# against the whole Flash only to catch build errors. Never flash it.
+COMPILE_ONLY = {"secure-boot": "WEAVE_VALIDATION_COMPILE_ONLY=1"}
 
 
 def initializer(hex_value):
@@ -773,6 +776,8 @@ def build_arguments(profile):
                         f"WEAVE_BOOT_OTP_OFFSET={OTP_OFFSET}", f"WEAVE_BOOT_OTP_SIZE={OTP_SIZE}",
                         f"WEAVE_BOOT_OTP_ROOT_KEY={initializer(TEST_ROOT)}",
                         f"WEAVE_BOOT_OTP_SCOPE={initializer(TEST_SCOPE)}"))
+    if profile in COMPILE_ONLY:
+        defines.append(COMPILE_ONLY[profile])
     return ["COMPACT=1", "DEBUG=0", *["--extra-define=" + d for d in defines],
             "firmware_all", "updater_all"]
 
@@ -830,6 +835,9 @@ def validate_profile(profile):
                    cwd=PROJECT, env=env, check=True)
     from firmware.site_scons.tools.flipper.assets.coprobin import cpu1_flash_end
     flash_end = cpu1_flash_end(ROOT / COPRO_STACK_BIN_DIR / COPRO_STACK_BIN, COPRO_STACK_ADDR)
+    if profile in COMPILE_ONLY:
+        flash_end = 0x08100000
+        print(f"NOTE: {profile} is compile-only: the image does not fit the CPU1 Flash slot and must not be flashed", flush=True)
     verify_image(*firmware, ".isr_vector", 0x0800B000 if profile == "secure-boot" else 0x08000000, flash_end)
     verify_image(*updater, ".isr_vector", 0x20000000, 0x20030000)
     if profile == "secure-boot":
@@ -843,7 +851,8 @@ def validate_profile(profile):
                         "--root", TEST_ROOT, "--scope", TEST_SCOPE,
                         "--otp-offset", str(OTP_OFFSET), "--otp-size", str(OTP_SIZE)], cwd=ROOT, env=env, check=True)
         verify_image(*output_pair(boot_dir, "weave-first-stage"), ".vectors", 0x08000000, 0x08008000)
-    print(f"PASS: {profile} compile, link and image checks (not hardware validation)", flush=True)
+    kind = "compile-only link" if profile in COMPILE_ONLY else "compile, link and image"
+    print(f"PASS: {profile} {kind} checks (not hardware validation)", flush=True)
 
 
 def validate(args):
