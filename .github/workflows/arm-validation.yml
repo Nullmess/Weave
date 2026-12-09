@@ -19,10 +19,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify version and build validation helpers
-        run: |
-          python firmware/site_scons/tools/check_version.py
-          python firmware/site_scons/tools/tests/test_build_inputs.py
       - name: Restore FBT toolchain and dependencies
         uses: actions/cache@v4
         with:
@@ -30,6 +26,12 @@ jobs:
             ~/.cache/weave/deps
             ~/.cache/weave/toolchain
           key: weave-arm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.gitmodules', 'firmware/site_scons/tools/weave_deps.py', 'firmware/site_scons/tools/toolchain/fbtenv.sh') }}
+      - name: Fetch dependencies
+        run: python firmware/site_scons/tools/weave_deps.py
+      - name: Verify version and build validation helpers
+        run: |
+          python firmware/site_scons/tools/check_version.py
+          python firmware/site_scons/tools/tests/test_build_inputs.py
       - name: Compile and link firmware and RAM updater
         shell: bash
         run: |
