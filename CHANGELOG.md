@@ -5,6 +5,7 @@
 - Safer SD animation loading.
 - Safer vault deletion and wider permission mask.
 - Restricted upload paths and less idle SD polling.
+- Fewer built-in animations to fit flash.
 
 ## [1.0.4]
 

@@ -15,8 +15,6 @@
 #define TAG "AnimationManager"
 
 #define HARDCODED_ANIMATION_NAME   "L1_Tv_128x47"
-#define NO_SD_ANIMATION_NAME       "L1_NoSd_128x49"
-#define BAD_BATTERY_ANIMATION_NAME "L1_BadBattery_128x47"
 
 #define NO_DB_ANIMATION_NAME    "L0_NoDb_128x51"
 #define BAD_SD_ANIMATION_NAME   "L0_SdBad_128x51"
@@ -363,20 +361,6 @@ static bool animation_manager_is_valid_idle_animation(
 
     bool result = true;
 
-    if(!strcmp(info->name, BAD_BATTERY_ANIMATION_NAME)) {
-        Power* power = furi_record_open(RECORD_POWER);
-        bool battery_is_well = power_is_battery_healthy(power);
-        furi_record_close(RECORD_POWER);
-
-        result = !battery_is_well;
-    }
-    if(!strcmp(info->name, NO_SD_ANIMATION_NAME)) {
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FS_Error sd_status = storage_sd_status(storage);
-        furi_record_close(RECORD_STORAGE);
-
-        result = (sd_status == FSE_NOT_READY);
-    }
     if((stats->butthurt < info->min_butthurt) || (stats->butthurt > info->max_butthurt)) {
         result = false;
     }
