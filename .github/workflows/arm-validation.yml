@@ -1,0 +1,44 @@
+name: Weave ARM Build Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arm-gcc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [standard, mpu, secure-boot]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify version and build validation helpers
+        run: |
+          python firmware/site_scons/tools/check_version.py
+          python firmware/site_scons/tools/tests/test_build_inputs.py
+      - name: Restore FBT toolchain and dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/weave/deps
+            ~/.cache/weave/toolchain
+          key: weave-arm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.gitmodules', 'firmware/site_scons/tools/weave_deps.py', 'firmware/site_scons/tools/toolchain/fbtenv.sh') }}
+      - name: Compile and link firmware and RAM updater
+        shell: bash
+        run: |
+          set -o pipefail
+          python fbt.py validate --profile '${{ matrix.profile }}' 2>&1 | tee arm-build.log
+      - name: Retain validation log, not test-key firmware
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm-${{ matrix.profile }}-log
+          path: arm-build.log
+          if-no-files-found: warn
