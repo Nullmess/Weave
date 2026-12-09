@@ -167,6 +167,9 @@ def desktop_native_build() -> tuple[list[str], str]:
     # electron-builder cache is also kept under build/. This can be reused.
     env['ELECTRON_CACHE'] = str(USER_CACHE / 'tools' / 'electron-cache')
     env['ELECTRON_BUILDER_CACHE'] = str(USER_CACHE / 'tools' / 'electron-builder-cache')
+    # npm 11.10+ refuses git dependencies by default. The lockfile pins one
+    # transitive electron-builder dependency to a commit, so allow it here only.
+    env['npm_config_allow_git'] = 'all'
     env['npm_config_fetch_retries'] = '5'
     env['npm_config_fetch_retry_mintimeout'] = '2500'
     env['npm_config_fetch_retry_maxtimeout'] = '10000'
