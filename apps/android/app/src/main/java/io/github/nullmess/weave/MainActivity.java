@@ -1078,7 +1078,7 @@ public final class MainActivity extends Activity {
                     if (selectedPage == FILES) updateFilesPanel();
                     break;
                 case WeaveService.EVENT_REMOTE_INPUT:
-                    if(appForeground) showRemoteInputIfPending();
+                    showRemoteInputIfPending();
                     break;
                 case WeaveService.EVENT_TEXT_INPUT:
                     if(intent.getBooleanExtra("visible", false)) {
@@ -6246,7 +6246,11 @@ public final class MainActivity extends Activity {
     private void showRemoteInputIfPending() {
         WeaveService service = WeaveService.current;
         RemoteInput.Prompt prompt = service == null ? null : service.pendingInput();
-        if(prompt == null || !appForeground) return;
+        if(prompt == null) {
+            if(remoteInputDialog != null && remoteInputDialog.isShowing()) remoteInputDialog.dismiss();
+            return;
+        }
+        if(!appForeground) return;
         if(remoteInputDialog != null && remoteInputDialog.isShowing()) {
             if(prompt.id.equals(remoteInputId)) return;
             remoteInputDialog.dismiss();

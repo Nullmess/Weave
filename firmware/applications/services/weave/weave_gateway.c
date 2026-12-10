@@ -145,6 +145,16 @@ bool weave_gateway_active(Weave* weave, uint32_t id) {
     furi_mutex_release(weave->mutex);
     return active;
 }
+#ifndef WEAVE_RESTRICTED_FAP
+bool weave_gateway_detached(Weave* weave, uint32_t id) {
+    if(!weave || !id) return false;
+    furi_mutex_acquire(weave->mutex, FuriWaitForever);
+    bool detached = weave->queue_count && weave->queue[0].dispatched &&
+        weave->queue[0].request.id == id && weave->queue[0].detached;
+    furi_mutex_release(weave->mutex);
+    return detached;
+}
+#endif
 bool weave_gateway_reply(Weave* weave, const WeaveResponse* response) {
     if(!weave || !response || response->size > WEAVE_RESPONSE_MAX ||
        response->total > WEAVE_STREAM_MAX ||

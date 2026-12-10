@@ -855,6 +855,8 @@ function App(){
     catch{notify('Clipboard unavailable: paste with Ctrl+V');}
   }
   useEffect(()=>{if(!connected&&remoteInput){setRemoteInput(null);setRemoteText('');}},[connected]);
+  // The Flipper gives up after 180 s: close the modal just before, so a late answer is never sent.
+  useEffect(()=>{if(!remoteInput)return;const timer=setTimeout(()=>{setRemoteInput(null);setRemoteText('');notify('Flipper input request expired');},170000);return()=>clearTimeout(timer);},[remoteInput]);
   async function findMyFlipper(){
     const client=bridge.current;
     if(!client){notify('Connect the Flipper before locating it');return;}

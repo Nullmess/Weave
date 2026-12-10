@@ -1251,6 +1251,9 @@ public final class WeaveService extends Service {
         @Override public void run() {
             if(stopping) return;
             if (firmwareActive()) { handler.postDelayed(this, 3000); return; }
+            if(pendingInput() != null && (!bleConfirmed || !prefs.getBoolean(KEY_GATEWAY, false) ||
+                    android.os.SystemClock.uptimeMillis() - pendingInputAt > INPUT_TIMEOUT_MS))
+                expireRemoteInput();
             // Un heartbeat ne doit pas bloquer un input ni saturer le RPC GUI.
             long now = android.os.SystemClock.uptimeMillis();
             boolean heartbeatDue = lastNetworkHeartbeatQueuedAt == 0 ||
@@ -1462,6 +1465,19 @@ public final class WeaveService extends Service {
     private static final int INPUT_NOTIFICATION_ID = 421;
     static volatile WeaveService current;
     private RemoteInput.Prompt pendingInput;
+    private long pendingInputAt;
+    private static final long INPUT_TIMEOUT_MS = 170000L; // the Flipper gives up at 180 s
+    /** Drop an unanswered prompt: link lost, gateway off or the Flipper timed out. */
+    private void expireRemoteInput() {
+        synchronized(this) {
+            if(pendingInput == null) return;
+            pendingInput = null;
+        }
+        networkRequestBusy = false;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if(manager != null) manager.cancel(INPUT_NOTIFICATION_ID);
+        sendBroadcast(new Intent(EVENT_REMOTE_INPUT).setPackage(getPackageName()));
+    }
     /** The prompt a Flipper app is waiting on, or null. */
     synchronized RemoteInput.Prompt pendingInput() { return pendingInput; }
     /** Called by the UI: text null means cancelled. The text is sealed here and
@@ -1491,7 +1507,7 @@ public final class WeaveService extends Service {
         });
     }
     private void offerRemoteInput(RemoteInput.Prompt prompt) {
-        synchronized(this) { pendingInput = prompt; }
+        synchronized(this) { pendingInput = prompt; pendingInputAt = android.os.SystemClock.uptimeMillis(); }
         sendBroadcast(new Intent(EVENT_REMOTE_INPUT).setPackage(getPackageName()));
         NotificationManager manager = getSystemService(NotificationManager.class);
         if(manager == null) return;

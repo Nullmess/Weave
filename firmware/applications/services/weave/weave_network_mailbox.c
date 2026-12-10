@@ -25,6 +25,12 @@
 #define WN_LINK_LIFETIME_MS 30000U
 #define WN_REQUEST_TIMEOUT_MS 1800000U
 #define WN_BUSY_LEASE_MS 90000U
+#define WN_INPUT_TIMEOUT_MS 180000U
+#ifndef WEAVE_RESTRICTED_FAP
+#define WN_TIMEOUT(w) ((w)->input ? WN_INPUT_TIMEOUT_MS : WN_REQUEST_TIMEOUT_MS)
+#else
+#define WN_TIMEOUT(w) WN_REQUEST_TIMEOUT_MS
+#endif
 #define WN_POLL_MS 200U
 #define WN_FAP_INDEX_REQ EXT_PATH(".weave/fap-index.req")
 #define WN_FAP_INDEX EXT_PATH(".weave/fap-index.txt")
@@ -44,6 +50,9 @@ typedef struct {
     uint32_t dispatched_at;
     uint32_t request_id;
     bool heartbeat_seen;
+#ifndef WEAVE_RESTRICTED_FAP
+    bool input;
+#endif
     bool sd_initialized;
     uint64_t response_size_seen;
 } WeaveNetworkWorker;
@@ -288,12 +297,15 @@ static void wn_send(WeaveNetworkWorker* worker, Storage* storage, uint32_t now) 
     worker->request_id = request.id;
     worker->response_size_seen = 0;
     worker->dispatched_at = now;
+#ifndef WEAVE_RESTRICTED_FAP
+    worker->input = !strcmp(request.method,"INPUT");
+#endif
     if(!wn_send_request(storage,&request)) wn_error(worker,WeaveStatusRemoteError);
     else worker->last_heartbeat = furi_get_tick();
 }
 static void wn_expire(WeaveNetworkWorker* worker, Storage* storage, uint32_t now) {
     if(worker->request_id &&
-        (uint32_t)(now-worker->dispatched_at) > furi_ms_to_ticks(WN_REQUEST_TIMEOUT_MS)) {
+        (uint32_t)(now-worker->dispatched_at) > furi_ms_to_ticks(WN_TIMEOUT(worker))) {
         wn_error(worker,WeaveStatusTimeout);
         storage_common_remove(storage,WN_REQUEST);
         storage_common_remove(storage,WN_RESPONSE);
@@ -428,6 +440,17 @@ static int32_t wn_thread(void* context) {
                 storage_common_remove(storage,WN_EVENT);
                 storage_common_remove(storage,WN_EVENT_READY);
             }
+#ifndef WEAVE_RESTRICTED_FAP
+            /* The app left (Back or exit) while the user was still typing:
+             * free the mailbox now instead of waiting for the timeout. */
+            if(worker.request_id && worker.input &&
+               weave_gateway_detached(worker.weave,worker.request_id)) {
+                wn_error(&worker,WeaveStatusDenied);
+                storage_common_remove(storage,WN_REQUEST);
+                storage_common_remove(storage,WN_RESPONSE);
+                storage_common_remove(storage,WN_READY);
+            }
+#endif
             if(worker.request_id) wn_reply(&worker,storage);
             wn_expire(&worker,storage,now);
             if(weave_get_transport(worker.weave) != WeaveTransportNone) {

@@ -76,6 +76,8 @@ void weave_flush_cleanup_locked(Weave* weave);
 void weave_gateway_attach(Weave* weave, WeaveTransport transport);
 bool weave_gateway_poll(Weave* weave, WeaveRequest* request);
 bool weave_gateway_active(Weave* weave, uint32_t id);
+/* True when the owner released the request while it was in flight. */
+bool weave_gateway_detached(Weave* weave, uint32_t id);
 void weave_gateway_socket_event(Weave* weave, const WeaveSocketEvent* event);
 bool weave_gateway_reply(Weave* weave, const WeaveResponse* response);
 #endif
