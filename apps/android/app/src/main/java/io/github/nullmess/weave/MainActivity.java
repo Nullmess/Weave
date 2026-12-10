@@ -1077,6 +1077,9 @@ public final class MainActivity extends Activity {
                     }
                     if (selectedPage == FILES) updateFilesPanel();
                     break;
+                case WeaveService.EVENT_REMOTE_INPUT:
+                    if(appForeground) showRemoteInputIfPending();
+                    break;
                 case WeaveService.EVENT_TEXT_INPUT:
                     if(intent.getBooleanExtra("visible", false)) {
                         if(appForeground) showFlipperKeyboardIfActive();
@@ -1397,6 +1400,7 @@ public final class MainActivity extends Activity {
         deviceFilter.addAction(WeaveService.EVENT_SHOP_PROGRESS);
         deviceFilter.addAction(WeaveService.EVENT_FIND_DEVICE);
         deviceFilter.addAction(WeaveService.EVENT_TEXT_INPUT);
+        deviceFilter.addAction(WeaveService.EVENT_REMOTE_INPUT);
         deviceFilter.addAction(WeaveService.EVENT_CLI);
         deviceFilter.addAction(WeaveService.EVENT_FILE_DATA);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(deviceEvents, deviceFilter, Context.RECEIVER_NOT_EXPORTED);
@@ -6235,6 +6239,70 @@ public final class MainActivity extends Activity {
 
     /** A single keyboard modal for every stock Flipper TextInput, on any page
      * within Weave. The original Flipper input remains the source of truth. */
+    private AlertDialog remoteInputDialog;
+    private String remoteInputId;
+    /** A Flipper app asked for text. The answer is encrypted for the Flipper
+     * in WeaveService; this dialog only collects it (keyboard or Paste). */
+    private void showRemoteInputIfPending() {
+        WeaveService service = WeaveService.current;
+        RemoteInput.Prompt prompt = service == null ? null : service.pendingInput();
+        if(prompt == null || !appForeground) return;
+        if(remoteInputDialog != null && remoteInputDialog.isShowing()) {
+            if(prompt.id.equals(remoteInputId)) return;
+            remoteInputDialog.dismiss();
+        }
+        remoteInputId = prompt.id;
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextColor(WHITE);
+        input.setHintTextColor(MUTED);
+        input.setHint("Type or paste (ASCII, max " + prompt.max + ")");
+        if(prompt.secret()) input.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
+                android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD |
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setFilters(new android.text.InputFilter[]{
+                new android.text.InputFilter.LengthFilter(prompt.max)});
+        LinearLayout content = new LinearLayout(this);
+        content.setPadding(dp(20), dp(5), dp(20), dp(5));
+        content.addView(input, new LinearLayout.LayoutParams(-1, -2));
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(prompt.text)
+                .setMessage(prompt.app + " on your Flipper asks for text. It is sent encrypted.")
+                .setView(content)
+                .setNeutralButton("Paste", null)
+                .setNegativeButton("Cancel", (d, w) -> {
+                    WeaveService s = WeaveService.current;
+                    if(s != null) s.completeRemoteInput(prompt.id, null);
+                })
+                .setPositiveButton("Send", null)
+                .setCancelable(false)
+                .create();
+        remoteInputDialog = dialog;
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                android.content.ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+                CharSequence pasted = clip == null || clip.getItemCount() == 0 ? null :
+                        clip.getItemAt(0).coerceToText(this);
+                if(pasted == null || pasted.length() == 0) { toast("Clipboard is empty"); return; }
+                input.setText(pasted.toString().trim());
+                input.setSelection(input.getText().length());
+            });
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String typed = input.getText().toString();
+                WeaveService s = WeaveService.current;
+                if(typed.isEmpty() || typed.length() > prompt.max || s == null) return;
+                for(int i = 0; i < typed.length(); i++) {
+                    char c = typed.charAt(i);
+                    if(c < 32 || c > 126) { toast("ASCII text only"); return; }
+                }
+                s.completeRemoteInput(prompt.id, typed);
+                dialog.dismiss();
+            });
+        });
+        dialog.show();
+    }
+
     private void showFlipperKeyboardIfActive() {
         // The bridge is always driven by a verified BLE request. A simultaneous
         // USB link must not suppress its modal just because USB has UI priority.
@@ -6367,6 +6435,7 @@ public final class MainActivity extends Activity {
         // This also covers any missed broadcasts and Activity recreation.
         showFindDeviceDialogIfRinging();
         showFlipperKeyboardIfActive();
+        showRemoteInputIfPending();
         // Existing installs may have Weave enabled without the new Nearby devices
         // grant; ask once per visible Activity instance, never in a loop.
         if (prefs.getBoolean(WeaveService.KEY_ENABLED, false) && !hasBlePermission()

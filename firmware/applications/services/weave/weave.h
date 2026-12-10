@@ -11,12 +11,14 @@
 #include <stdint.h>
 
 #define RECORD_WEAVE "weave"
-#define WEAVE_API_VERSION 3
+#define WEAVE_API_VERSION 4
 #define WEAVE_URL_MAX 384
 #define WEAVE_RESPONSE_MAX 512  /* Per callback / inline request chunk, not total download */
 #define WEAVE_STREAM_MAX (16UL * 1024UL * 1024UL)
 #define WEAVE_QUEUE_MAX 4
 #define WEAVE_HTTP_HEADERS_MAX 8
+#define WEAVE_INPUT_MAX 128U        /* Bytes of text returned by weave_input_request */
+#define WEAVE_INPUT_PROMPT_MAX 48U  /* Printable ASCII prompt shown on the companion */
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,6 +36,7 @@ typedef enum {
 typedef enum {
     WeaveSocketTcp, WeaveSocketUdp, WeaveSocketWebSocket
 } WeaveSocketType;
+typedef enum { WeaveInputText = 0, WeaveInputSecret = 1 } WeaveInputKind;
 
 typedef struct {
     uint32_t id;
@@ -116,6 +119,21 @@ void weave_socket_unsubscribe_events(Weave* weave, WeaveSocketEventCallback cb, 
  * submitting threads before explicit release and never block a callback on unload.
  */
 bool weave_context_release(Weave* weave, void* context, uint32_t timeout_ms);
+
+/* Remote text input: asks the connected companion (Android or desktop app) for
+ * a line of text typed or pasted by the user. The reply travels end to end
+ * encrypted (X25519 + HKDF-SHA256 + AES-256-GCM, fresh key per request) so the
+ * text never reaches the microSD in clear. The callback runs on the Weave
+ * worker once: status Ok with the text in `data` (not NUL terminated, 1 to
+ * `max_length` bytes, borrowed and wiped when the callback returns), Denied if
+ * the user cancelled, or an error status. Needs the "Remote input"
+ * permission and a stack large enough for one X25519 key generation (4 KiB).
+ * `prompt` is printable ASCII, 1..WEAVE_INPUT_PROMPT_MAX bytes. One request at
+ * a time per device: Busy while another is pending. The restricted MPU
+ * profile always returns Invalid. Always keep your own
+ * on-device keyboard as a fallback and validate the text yourself. */
+WeaveStatus weave_input_request(Weave* weave, const char* prompt, WeaveInputKind kind,
+    size_t max_length, WeaveCallback cb, void* ctx);
 
 #ifdef __cplusplus
 }

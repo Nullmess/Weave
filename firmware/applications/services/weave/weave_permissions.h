@@ -9,7 +9,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define WEAVE_PERMISSIONS_API_VERSION 2U
+#define WEAVE_PERMISSIONS_API_VERSION 3U
 typedef enum {
     WeavePermissionHttp = 0,
     WeavePermissionSocket,
@@ -19,6 +19,7 @@ typedef enum {
     WeavePermissionKeystore,
     WeavePermissionBle,
     WeavePermissionNfc,
+    WeavePermissionRemoteInput,
     WeavePermissionCount,
 } WeavePermission;
 /* Blocks for on-device consent if not yet granted. Returns false on Deny/Back,

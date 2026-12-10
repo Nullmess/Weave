@@ -70,7 +70,7 @@ bool weave_permission_check(WeavePermission capability) {
         furi_mutex_release(approval_mutex);
         return true;
     }
-    static const char* const captions[WeavePermissionCount] = {"HTTP requests", "Network sockets", "File uploads", "Secret vault", "USB device", "Key storage", "BLE GATT server", "NFC ISO-DEP"};
+    static const char* const captions[WeavePermissionCount] = {"HTTP requests", "Network sockets", "File uploads", "Secret vault", "USB device", "Key storage", "BLE GATT server", "NFC ISO-DEP", "Remote input"};
     char body[96];
     snprintf(body, sizeof(body), "App: %.32s\nAccess: %s\nUntil reboot", appid, captions[capability]);
     DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);

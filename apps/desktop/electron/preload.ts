@@ -5,6 +5,7 @@ const api = {
     sendUsb: (frame:number[]) => ipcRenderer.invoke('weave:usb:send', frame) as Promise<void>,
     disconnectUsb: () => ipcRenderer.invoke('weave:usb:close') as Promise<void>,
     network: (request:{id:string;verb:string;target:string;data:Uint8Array},approved:boolean) => ipcRenderer.invoke('weave:network',request,approved) as Promise<{status:number;code:number;data:Uint8Array}>,
+    sealInput: (id:string,key:Uint8Array,text:string,max:number) => ipcRenderer.invoke('weave:input:seal',id,key,text,max) as Promise<Uint8Array|null>,
     networkReset: () => ipcRenderer.invoke('weave:network:reset') as Promise<void>,
     networkEvent: () => ipcRenderer.invoke('weave:network:event') as Promise<{kind:'TCP'|'UDP'|'WS';session:number;data:Uint8Array}|null>,
     onUsb: (callback:(frame:number[])=>void) => { const listener = (_:Electron.IpcRendererEvent,data:number[])=>callback(data); ipcRenderer.on('weave:usb:data',listener); return () => ipcRenderer.off('weave:usb:data',listener); },

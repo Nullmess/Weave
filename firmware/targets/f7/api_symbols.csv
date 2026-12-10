@@ -1,5 +1,5 @@
 entry,status,name,type,params
-Version,+,89.6,,
+Version,+,89.7,,
 Header,+,applications/drivers/subghz/cc1101_ext/cc1101_ext_interconnect.h,,
 Header,+,applications/services/bt/bt_service/bt.h,,
 Header,+,applications/services/bt/bt_service/bt_keys_storage.h,,
@@ -3918,6 +3918,7 @@ Function,+,weave_http_request,WeaveStatus,"Weave*, const char*, const char*, con
 Function,+,weave_http_request_ex,WeaveStatus,"Weave*, const char*, const char*, const WeaveHttpHeader*, size_t, const uint8_t*, size_t, WeaveCallback, void*"
 Function,+,weave_http_upload_file,WeaveStatus,"Weave*, const char*, const char*, const char*, WeaveCallback, void*"
 Function,+,weave_http_upload_file_ex,WeaveStatus,"Weave*, const char*, const char*, const WeaveHttpHeader*, size_t, const char*, WeaveCallback, void*"
+Function,+,weave_input_request,WeaveStatus,"Weave*, const char*, WeaveInputKind, size_t, WeaveCallback, void*"
 Function,+,weave_keystore_decrypt_oaep,WeaveSecurityResult,"const char*, const char*, WeaveKeyAlgorithm, const uint8_t*, size_t, const uint8_t*, size_t, const uint8_t*, size_t, uint8_t*, size_t, size_t*"
 Function,+,weave_keystore_delete,WeaveSecurityResult,"const char*, const char*"
 Function,+,weave_keystore_derive,WeaveSecurityResult,"const char*, const char*, WeaveKeyAlgorithm, const uint8_t*, size_t, const uint8_t*, size_t, uint8_t*, size_t"

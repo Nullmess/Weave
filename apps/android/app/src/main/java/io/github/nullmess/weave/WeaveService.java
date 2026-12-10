@@ -1307,6 +1307,15 @@ public final class WeaveService extends Service {
         if(identity.equals(lastNetworkRequest)) return;
         lastNetworkRequest = identity;
         networkRequestBusy = true;
+        if(RemoteInput.VERB.equals(request.verb)) {
+            RemoteInput.Prompt prompt = RemoteInput.parse(request);
+            if(prompt != null) { offerRemoteInput(prompt); return; }
+            networkRequestBusy = false;
+            queueRingtoneTransfer("Net Reply", NetworkMailbox.RESPONSE,
+                    NetworkMailbox.result(request.id, new NetworkGateway.Result(7, 0, new byte[0])), null);
+            queueRingtoneTransfer("Net Ready", NetworkMailbox.READY, NetworkMailbox.ready(request.id), null);
+            return;
+        }
         network.execute(() -> {
             NetworkGateway.Result result;
             try { result = NetworkGateway.execute(request, true); }
@@ -1448,6 +1457,51 @@ public final class WeaveService extends Service {
         if(manager != null) manager.cancel(FIND_NOTIFICATION_ID);
         sendBroadcast(new Intent(EVENT_FIND_DEVICE).setPackage(getPackageName())
                 .putExtra("ringing", false));
+    }
+    static final String EVENT_REMOTE_INPUT = "io.github.nullmess.weave.REMOTE_INPUT";
+    private static final int INPUT_NOTIFICATION_ID = 421;
+    static volatile WeaveService current;
+    private RemoteInput.Prompt pendingInput;
+    /** The prompt a Flipper app is waiting on, or null. */
+    synchronized RemoteInput.Prompt pendingInput() { return pendingInput; }
+    /** Called by the UI: text null means cancelled. The text is sealed here and
+     * only the ciphertext is sent to the Flipper. */
+    void completeRemoteInput(String id, String text) {
+        final RemoteInput.Prompt prompt;
+        synchronized(this) {
+            prompt = pendingInput;
+            if(prompt == null || !prompt.id.equals(id)) return;
+        }
+        byte[] data = null;
+        try { if(text != null) data = RemoteInput.seal(prompt, text); }
+        catch(Exception ignored) { }
+        if(text != null && data == null) return; // invalid text: keep the prompt open
+        synchronized(this) { pendingInput = null; }
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if(manager != null) manager.cancel(INPUT_NOTIFICATION_ID);
+        final byte[] reply = NetworkMailbox.result(prompt.id,
+            new NetworkGateway.Result(data == null ? 7 : 0, 0, data == null ? new byte[0] : data));
+        handler.post(() -> {
+            networkRequestBusy = false;
+            if(!stopping && bleConfirmed && prefs.getBoolean(KEY_GATEWAY, false)) {
+                queueRingtoneTransfer("Net Reply", NetworkMailbox.RESPONSE, reply, null);
+                queueRingtoneTransfer("Net Ready", NetworkMailbox.READY,
+                        NetworkMailbox.ready(prompt.id), null);
+            }
+        });
+    }
+    private void offerRemoteInput(RemoteInput.Prompt prompt) {
+        synchronized(this) { pendingInput = prompt; }
+        sendBroadcast(new Intent(EVENT_REMOTE_INPUT).setPackage(getPackageName()));
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if(manager == null) return;
+        PendingIntent open = PendingIntent.getActivity(this, 22,
+                new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        manager.notify(INPUT_NOTIFICATION_ID, new Notification.Builder(this, SHOP_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_weave_notification)
+                .setContentTitle("Weave · Flipper input")
+                .setContentText(prompt.app + " asks: " + prompt.text)
+                .setContentIntent(open).setAutoCancel(true).build());
     }
     static final String EVENT_FIND_DEVICE = "io.github.nullmess.weave.FIND_DEVICE_STATE";
     private void soundFindDevice() {
@@ -2062,6 +2116,7 @@ public final class WeaveService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        current = this;
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         String previousFirmwarePhase = prefs.getString("firmware_update_phase", "");
         if (FirmwareUpdatePolicy.activePhase(previousFirmwarePhase))
@@ -3333,6 +3388,8 @@ public final class WeaveService extends Service {
     }
 
     @Override public void onDestroy() {
+        if(current == this) current = null;
+        synchronized(this) { pendingInput = null; }
         NetworkGateway.reset();
         handler.removeCallbacks(bridgePoll);
         handler.removeCallbacks(deliverScreenFrame);

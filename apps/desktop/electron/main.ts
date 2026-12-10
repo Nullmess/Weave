@@ -1,5 +1,6 @@
 import {app, BrowserWindow, ipcMain, session, dialog, shell} from 'electron';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import {promises as fs} from 'node:fs';
 import {SerialPort} from 'serialport';
 import {checkLatest,downloadLatest,cachedImage,type UpdateKind} from './updates';
@@ -87,6 +88,30 @@ ipcMain.handle('weave:network',async(_,raw:unknown,approved:unknown)=>{
     return networkEngine.execute(req,approved===true);
 });
 app.on('before-quit',()=>networkEngine.reset());
+
+// Remote input: the Flipper's one-use X25519 key seals the typed text
+// (X25519 + HKDF-SHA256 + AES-256-GCM, matching weave.c). Only ciphertext is returned.
+ipcMain.handle('weave:input:seal',(_,id:unknown,key:unknown,text:unknown,max:unknown)=>{
+    if(typeof id!=='string'||!/^[1-9][0-9]{0,9}$/.test(id)||Number(id)>0xffffffff||
+       !(key instanceof Uint8Array)||key.length!==32||typeof text!=='string'||
+       typeof max!=='number'||!Number.isInteger(max)||max<1||max>128)return null;
+    const plain=Buffer.from(text,'utf8');
+    if(plain.length<1||plain.length>max||plain.some(c=>c<0x20||c>0x7e))return null;
+    const mine=crypto.generateKeyPairSync('x25519');
+    const pub=Buffer.from(String(mine.publicKey.export({format:'jwk'}).x),'base64url');
+    const theirs=crypto.createPublicKey({key:{kty:'OKP',crv:'X25519',x:Buffer.from(key).toString('base64url')},format:'jwk'});
+    const shared=crypto.diffieHellman({privateKey:mine.privateKey,publicKey:theirs});
+    if(shared.every(v=>v===0))return null;
+    const flipper=Buffer.from(key);
+    const aeadKey=Buffer.from(crypto.hkdfSync('sha256',shared,Buffer.concat([flipper,pub]),'Weave remote input v1',32));
+    const nonce=crypto.randomBytes(12);
+    const aad=Buffer.alloc(39);aad.write('WI1',0,'ascii');aad.writeUInt32LE(Number(id),3);flipper.copy(aad,7);
+    const cipher=crypto.createCipheriv('aes-256-gcm',aeadKey,nonce);
+    cipher.setAAD(aad);
+    const sealed=Buffer.concat([cipher.update(plain),cipher.final(),cipher.getAuthTag()]);
+    aeadKey.fill(0);shared.fill(0);plain.fill(0);
+    return new Uint8Array(Buffer.concat([Buffer.from([1]),pub,nonce,sealed]));
+});
 
 // The OS save picker is used for one file or a verified ZIP. Electron never
 // accepts an arbitrary destination path from the untrusted renderer.

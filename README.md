@@ -100,6 +100,7 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | Networking | `weave_socket_subscribe_events` | `weave, cb, ctx` | `bool` |
 | Networking | `weave_socket_unsubscribe_events` | `weave, cb, ctx` | `void` |
 | Networking | `weave_context_release` | `weave, context, timeout_ms` | `bool` |
+| Networking | `weave_input_request` | `weave, prompt, kind, max_length, cb, ctx` | `WeaveStatus` |
 | Loader | `plugin_manager_load_single_verified` | `manager, path, expected_sha256` | `PluginManagerError` |
 | Loader | `flipper_application_preload_verified` | `app, path, expected_sha256` | `FlipperApplicationPreloadStatus` |
 | USB | `weave_usb_acquire_config` | `owner, mode, hid_report_descriptor, hid_descriptor_size, report_size, pin_support` | `WeaveUsbResult` |

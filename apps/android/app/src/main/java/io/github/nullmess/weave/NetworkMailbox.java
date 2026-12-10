@@ -20,7 +20,7 @@ final class NetworkMailbox {
         "TCP_OPEN","TCP_SEND","TCP_RECV","TCP_CLOSE",
         "UDP_OPEN","UDP_SEND","UDP_RECV","UDP_CLOSE",
         "WS_OPEN","WS_SEND","WS_RECV","WS_CLOSE",
-        "TCP_WATCH","UDP_WATCH","WS_WATCH"));
+        "TCP_WATCH","UDP_WATCH","WS_WATCH","INPUT"));
     static final class Request {
         final String id, verb, target;
         final byte[] data;
@@ -45,7 +45,7 @@ final class NetworkMailbox {
         if(id>0xffffffffL||length>MAX_BODY||newline+1+length!=bytes.length)return null;
         if(length>0&&(parts[2].equals("GET")||parts[2].equals("HEAD")||
             !(parts[2].endsWith("SEND")||parts[2].endsWith("WATCH")||parts[2].equals("HTTPX")||parts[2].equals("POST")||
-              parts[2].equals("PUT")||parts[2].equals("PATCH")||parts[2].equals("DELETE"))))return null;
+              parts[2].equals("PUT")||parts[2].equals("PATCH")||parts[2].equals("DELETE")||parts[2].equals("INPUT"))))return null;
         return new Request(parts[1],parts[2],parts[3],Arrays.copyOfRange(bytes,newline+1,bytes.length));
     }
     static byte[] heartbeat(String type,long sequence) {

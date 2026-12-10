@@ -290,16 +290,22 @@ void weave_socket_unsubscribe_events(Weave* weave, WeaveSocketEventCallback cb, 
             weave->socket_listeners[i] = (WeaveSocketEventListener){0};
     furi_mutex_release(weave->mutex);
 }
-static WeaveStatus submit(Weave* weave, const char* verb, const char* target,
-    const uint8_t* data, size_t size, const char* file_path, WeaveCallback cb, void* ctx) {
+static WeaveStatus submit_ex(Weave* weave, const char* verb, const char* target,
+    const uint8_t* data, size_t size, const char* file_path, WeaveCallback cb, void* ctx,
+    uint32_t* out_id) {
     if(!weave || !cb || !safe_field(verb, sizeof(((WeaveRequest*)0)->method)) ||
        !safe_field(target, WEAVE_URL_MAX) || size > WEAVE_RESPONSE_MAX || (size && !data))
         return WeaveStatusInvalid;
     /* Permission check is outside the queue mutex: user consent is blocking. */
     const bool socket = !strncmp(verb, "TCP_", 4) || !strncmp(verb, "UDP_", 4) ||
                         !strncmp(verb, "WS_", 3);
-    const WeavePermission permission = file_path ? WeavePermissionUpload :
-        socket ? WeavePermissionSocket : WeavePermissionHttp;
+#ifndef WEAVE_RESTRICTED_FAP
+    const bool input = !strcmp(verb, "INPUT");
+#else
+    const bool input = false;
+#endif
+    const WeavePermission permission = input ? WeavePermissionRemoteInput :
+        file_path ? WeavePermissionUpload : socket ? WeavePermissionSocket : WeavePermissionHttp;
     const char* appid = weave_caller_appid();
     if(!appid || !weave_permission_check(permission)) return WeaveStatusDenied;
     furi_mutex_acquire(weave->mutex, FuriWaitForever);
@@ -338,6 +344,7 @@ static WeaveStatus submit(Weave* weave, const char* verb, const char* target,
             WeaveOperation* op = &weave->queue[weave->queue_count++];
             memset(op,0,sizeof(*op));
             op->request.id = weave->next_id;
+            if(out_id) *out_id = op->request.id;
             strcpy(op->request.method, verb);
             strcpy(op->request.target, target);
             if(size) memcpy(op->request.body, data, size);
@@ -350,6 +357,10 @@ static WeaveStatus submit(Weave* weave, const char* verb, const char* target,
     }
     furi_mutex_release(weave->mutex);
     return status;
+}
+static WeaveStatus submit(Weave* weave, const char* verb, const char* target,
+    const uint8_t* data, size_t size, const char* file_path, WeaveCallback cb, void* ctx) {
+    return submit_ex(weave, verb, target, data, size, file_path, cb, ctx, NULL);
 }
 WeaveStatus weave_http_request(Weave* w, const char* method, const char* url,
     const uint8_t* body, size_t length, WeaveCallback cb, void* ctx) {
@@ -547,3 +558,98 @@ WeaveStatus weave_socket_watch(Weave* w, WeaveSocketType type,
     const uint8_t mode = enabled ? 1 : 0;
     return socket_op(w,type,"WATCH",session,&mode,1,cb,ctx);
 }
+
+#ifndef WEAVE_RESTRICTED_FAP
+/* Remote input. One request at a time; the X25519 secret lives only in this slot
+ * and is wiped as soon as the reply (or an error) is delivered or the request
+ * disappears from the queue. Reply: version 1, companion public key (32),
+ * nonce (12), AES-256-GCM ciphertext, tag (16). */
+#define INPUT_HEAD (1U + 32U + 12U)
+static struct {
+    uint32_t id;
+    WeaveCallback callback;
+    uint8_t secret[32], pub[32], max;
+    bool busy;
+} input_slot;
+static bool input_open(const WeaveResponse* r, uint8_t* plain, size_t* length) {
+    static const uint8_t info[] = "Weave remote input v1";
+    uint8_t shared[32], key[32], salt[64], aad[39];
+    const uint8_t zero[32] = {0};
+    bool ok = r->data && !r->more && !r->offset && r->size == r->total &&
+        r->size > INPUT_HEAD + 16U && r->size <= INPUT_HEAD + WEAVE_INPUT_MAX + 16U &&
+        r->data[0] == 1 && r->size - INPUT_HEAD - 16U <= input_slot.max &&
+        weave_security_ecdh(WeaveCurveX25519, input_slot.secret, 32, r->data + 1, 32, shared, 32) &&
+        !weave_security_equal(shared, zero, 32);
+    if(ok) {
+        memcpy(salt, input_slot.pub, 32);
+        memcpy(salt + 32, r->data + 1, 32);
+        memcpy(aad, "WI1", 3);
+        for(size_t i = 0; i < 4; i++) aad[3 + i] = (uint8_t)(r->id >> (8 * i));
+        memcpy(aad + 7, input_slot.pub, 32);
+        *length = r->size - INPUT_HEAD - 16U;
+        ok = weave_security_hkdf_sha256(shared, 32, salt, 64, info, sizeof(info) - 1, key, 32) &&
+            weave_security_aead_decrypt(key, r->data + 33, aad, sizeof(aad), r->data + INPUT_HEAD,
+                *length, r->data + r->size - 16U, plain);
+    }
+    weave_security_wipe(shared, sizeof(shared));
+    weave_security_wipe(key, sizeof(key));
+    return ok;
+}
+static void input_reply(const WeaveResponse* r, void* ctx) {
+    if(!r || !input_slot.busy || r->id != input_slot.id) return;
+    const WeaveCallback cb = input_slot.callback;
+    uint8_t plain[WEAVE_INPUT_MAX];
+    size_t length = 0;
+    WeaveResponse out = *r;
+    out.data = NULL; out.size = out.offset = out.total = 0; out.more = false;
+    if(r->status == WeaveStatusOk) {
+        if(input_open(r, plain, &length)) { out.data = plain; out.size = out.total = length; }
+        else out.status = WeaveStatusRemoteError;
+    }
+    weave_security_wipe(&input_slot, sizeof(input_slot));
+    cb(&out, ctx);
+    weave_security_wipe(plain, sizeof(plain));
+}
+WeaveStatus weave_input_request(Weave* weave, const char* prompt, WeaveInputKind kind,
+    size_t max_length, WeaveCallback cb, void* ctx) {
+    const char* appid = weave_caller_appid();
+    const size_t plen = prompt ? strnlen(prompt, WEAVE_INPUT_PROMPT_MAX + 1) : 0;
+    if(!weave || !cb || !appid || !plen || plen > WEAVE_INPUT_PROMPT_MAX ||
+       (kind != WeaveInputText && kind != WeaveInputSecret) ||
+       !max_length || max_length > WEAVE_INPUT_MAX) return WeaveStatusInvalid;
+    for(size_t i = 0; i < plen; i++)
+        if((unsigned char)prompt[i] < 0x20 || (unsigned char)prompt[i] > 0x7e) return WeaveStatusInvalid;
+    furi_mutex_acquire(weave->mutex, FuriWaitForever);
+    bool pending = false;
+    for(size_t i = 0; input_slot.busy && i < weave->queue_count; i++)
+        pending |= weave->queue[i].request.id == input_slot.id;
+    if(input_slot.busy && !pending) weave_security_wipe(&input_slot, sizeof(input_slot));
+    const bool free_slot = !input_slot.busy;
+    if(free_slot) input_slot.busy = true;
+    furi_mutex_release(weave->mutex);
+    if(!free_slot) return WeaveStatusBusy;
+    uint8_t body[3 + 32 + 1 + 63 + WEAVE_INPUT_PROMPT_MAX];
+    const size_t alen = strlen(appid);
+    WeaveStatus status = WeaveStatusInvalid;
+    if(weave_security_ec_generate(WeaveCurveX25519, input_slot.secret, 32, input_slot.pub, 32)) {
+        size_t n = 0;
+        body[n++] = 1; body[n++] = (uint8_t)kind; body[n++] = (uint8_t)max_length;
+        memcpy(body + n, input_slot.pub, 32); n += 32;
+        body[n++] = (uint8_t)alen; memcpy(body + n, appid, alen); n += alen;
+        memcpy(body + n, prompt, plen); n += plen;
+        input_slot.max = (uint8_t)max_length;
+        input_slot.callback = cb;
+        status = submit_ex(weave, "INPUT", "input", body, n, NULL, input_reply, ctx, &input_slot.id);
+    }
+    if(status != WeaveStatusOk) weave_security_wipe(&input_slot, sizeof(input_slot));
+    return status;
+}
+#else
+/* The restricted MPU profile has no spare flash for this API: it always
+ * answers Invalid there, so apps must keep their own keyboard. */
+WeaveStatus weave_input_request(Weave* weave, const char* prompt, WeaveInputKind kind,
+    size_t max_length, WeaveCallback cb, void* ctx) {
+    (void)weave; (void)prompt; (void)kind; (void)max_length; (void)cb; (void)ctx;
+    return WeaveStatusInvalid;
+}
+#endif

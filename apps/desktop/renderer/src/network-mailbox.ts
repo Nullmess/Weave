@@ -14,7 +14,7 @@ const asciiDecoder = new TextDecoder('ascii',{fatal:true});
 const VERBS = new Set(['GET','POST','PUT','PATCH','DELETE','HEAD','HTTPX',
   'TCP_OPEN','TCP_SEND','TCP_RECV','TCP_CLOSE','UDP_OPEN','UDP_SEND','UDP_RECV','UDP_CLOSE',
   'WS_OPEN','WS_SEND','WS_RECV','WS_CLOSE',
-  'TCP_WATCH','UDP_WATCH','WS_WATCH']);
+  'TCP_WATCH','UDP_WATCH','WS_WATCH','INPUT']);
 export type NetworkRequest={id:string;verb:string;target:string;data:Uint8Array};
 export type NetworkResult={status:number;code:number;data:Uint8Array};
 
@@ -29,7 +29,7 @@ export function parseNetworkRequest(bytes:Uint8Array):NetworkRequest|null {
     const length=Number(match[4]);
     if(length>NET_BODY_LIMIT || end+1+length!==bytes.length)return null;
     if(['GET','HEAD'].includes(match[2])&&length>0)return null;
-    if(!match[2].endsWith('SEND') && !match[2].endsWith('WATCH') && !['POST','PUT','PATCH','DELETE','HTTPX'].includes(match[2]) && length>0)return null;
+    if(!match[2].endsWith('SEND') && !match[2].endsWith('WATCH') && !['POST','PUT','PATCH','DELETE','HTTPX','INPUT'].includes(match[2]) && length>0)return null;
     return {id:match[1],verb:match[2],target:match[3],data:bytes.subarray(end+1)};
 }
 export function networkReply(id:string,result:NetworkResult):Uint8Array {
@@ -66,4 +66,16 @@ export function networkEvent(sequence:number,event:{kind:'TCP'|'UDP'|'WS';sessio
 export function networkEventReady(sequence:number):Uint8Array{
     if(!Number.isInteger(sequence)||sequence<1||sequence>0xffffffff)throw Error('Invalid event sequence');
     return ascii.encode(`WE3|${sequence}\n`);
+}
+
+export type RemoteInputPrompt={id:string;app:string;prompt:string;secret:boolean;max:number;key:Uint8Array};
+/** INPUT body: 1, kind, max, Flipper X25519 key[32], app length, app, prompt. */
+export function parseRemoteInput(request:NetworkRequest):RemoteInputPrompt|null{
+    const b=request.data;
+    if(request.verb!=='INPUT'||b.length<38||b[0]!==1||b[1]>1)return null;
+    const max=b[2],alen=b[35];
+    if(max<1||max>128||alen<1||alen>63||36+alen>=b.length||b.length-36-alen>48)return null;
+    for(let i=36;i<b.length;i++)if(b[i]<0x20||b[i]>0x7e)return null;
+    const text=(from:number,to:number)=>String.fromCharCode(...b.subarray(from,to));
+    return {id:request.id,app:text(36,36+alen),prompt:text(36+alen,b.length),secret:b[1]===1,max,key:b.slice(3,35)};
 }

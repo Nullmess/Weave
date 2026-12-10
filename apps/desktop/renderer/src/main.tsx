@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize,{defaultSchema} from 'rehype-sanitize';
 import {FlipperBridge} from './flipper-bridge';
-import {NET_REQUEST,NET_RESPONSE,NET_READY,NET_LINK,parseNetworkRequest,networkReply,networkReady,networkHeartbeat,NET_EVENT,NET_EVENT_READY,networkEvent,networkEventReady} from './network-mailbox';
+import {NET_REQUEST,NET_RESPONSE,NET_READY,NET_LINK,parseNetworkRequest,parseRemoteInput,type RemoteInputPrompt,networkReply,networkReady,networkHeartbeat,NET_EVENT,NET_EVENT_READY,networkEvent,networkEventReady} from './network-mailbox';
 import {screenPixels,type FileItem} from './flipper-rpc';
 import {createZip,type ArchiveItem} from './archive';
 import './theme.css';
@@ -833,6 +833,28 @@ function App(){
     }catch{/* Firmware check is optional until requested in Settings. */}
     finally{findBusy.current=false;}
   }
+  const [remoteInput,setRemoteInput]=useState<RemoteInputPrompt|null>(null);
+  const [remoteText,setRemoteText]=useState('');
+  async function answerRemoteInput(send:boolean){
+    const prompt=remoteInput,client=bridge.current;
+    if(!prompt)return;
+    try{
+      let data:Uint8Array|null=null;
+      if(send){
+        data=await window.weave.sealInput(prompt.id,prompt.key,remoteText,prompt.max);
+        if(!data){notify('Text must be ASCII, 1 to '+prompt.max+' characters');return;}
+      }
+      setRemoteInput(null);setRemoteText('');
+      if(!client)return;
+      await client.write(NET_RESPONSE,networkReply(prompt.id,{status:data?0:7,code:0,data:data||new Uint8Array()}),()=>{},false);
+      await client.write(NET_READY,networkReady(prompt.id),()=>{},false);
+    }catch(error){report(error);}
+  }
+  async function pasteRemoteInput(){
+    try{const text=await navigator.clipboard.readText();if(text)setRemoteText(text.trim().slice(0,remoteInput?.max||128));else notify('Clipboard is empty');}
+    catch{notify('Clipboard unavailable: paste with Ctrl+V');}
+  }
+  useEffect(()=>{if(!connected&&remoteInput){setRemoteInput(null);setRemoteText('');}},[connected]);
   async function findMyFlipper(){
     const client=bridge.current;
     if(!client){notify('Connect the Flipper before locating it');return;}
@@ -864,6 +886,16 @@ function App(){
         if(request){
           // Remove before processing so a crash cannot replay a completed request.
           try{await client.delete(NET_REQUEST,false);}catch{return;}
+          if(request.verb==='INPUT'){
+            // Answered later by the modal; heartbeats must keep running meanwhile.
+            const prompt=parseRemoteInput(request);
+            if(prompt)setRemoteInput(prompt);
+            else{
+              await client.write(NET_RESPONSE,networkReply(request.id,{status:7,code:0,data:new Uint8Array()}),()=>{},false);
+              await client.write(NET_READY,networkReady(request.id),()=>{},false);
+            }
+            return;
+          }
           const result=await window.weave.network(request,true);
           if(!cancelled&&bridge.current===client){
             await client.write(NET_RESPONSE,networkReply(request.id,result),()=>{},false);
@@ -1002,6 +1034,17 @@ function App(){
         <span className="update-action-label">{updateSymbol(state)}</span>
       </button>
     </div>)}</div></>:<div className="panel info"><button className="outline" onClick={()=>setPage('Settings')}>← Back</button><img className="info-logo" src="./weave.png" alt="Weave"/><h2>Weave</h2><p>Network API firmware for Flipper Zero applications.</p><div className="info-story"><h3>From FlipNet</h3><p>FlipNet was the prototype. Weave brings network access into the firmware for installed applications.</p></div><div className="author"><img src={authorAvatar||'./github-fallback.svg'} alt="Nullmess profile"/><div><b>Nullmess</b><small>Project Manager</small></div><button className="author-link" aria-label="GitHub" onClick={()=>void window.weave.openUrl('https://github.com/Nullmess').catch(report)}><img src={iconOf('ic_link_github')} alt=""/>GitHub</button><button className="author-link" aria-label="Ko-fi" onClick={()=>void window.weave.openUrl('https://ko-fi.com/macxzew').catch(report)}><img src={iconOf('ic_settings_kofi')} alt=""/>Ko-fi</button></div></div>}</div>}
+    {remoteInput&&<div className="finder-overlay" role="presentation">
+      <div className="finder-dialog" role="dialog" aria-modal="true" aria-label={remoteInput.prompt}>
+        <h2>{remoteInput.prompt}</h2>
+        <p>{remoteInput.app} on your Flipper asks for text. It is sent encrypted.</p>
+        <input autoFocus type={remoteInput.secret?'password':'text'} value={remoteText} maxLength={remoteInput.max} autoComplete="off" spellCheck={false}
+          onChange={e=>setRemoteText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&remoteText)void answerRemoteInput(true);}}
+          placeholder={'ASCII, max '+remoteInput.max} style={{width:'100%',boxSizing:'border-box',marginBottom:12}}/>
+        <button className="outline" onClick={()=>void pasteRemoteInput()}>Paste</button>
+        <button onClick={()=>void answerRemoteInput(true)} disabled={!remoteText} style={{marginTop:8}}>Send</button>
+        <button className="outline" onClick={()=>void answerRemoteInput(false)} style={{marginTop:8}}>Cancel</button>
+      </div></div>}
     {findingDevice&&<div className="finder-overlay" onClick={stopDesktopRing} role="presentation">
       <div className="finder-dialog" role="dialog" aria-modal="true" aria-label="Find my Device" onClick={event=>event.stopPropagation()}>
         <h2>Find my Device</h2><p>Your computer is ringing.</p>
