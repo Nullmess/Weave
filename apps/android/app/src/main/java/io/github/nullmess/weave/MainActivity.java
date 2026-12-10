@@ -179,9 +179,10 @@ public final class MainActivity extends Activity {
     private boolean screenAwaitingFreshFrame = true;
     private boolean screenWasLockedByInstall;
     private ImageView flipperScreenImage;
-    // Hidden in Light Bluetooth mode: no mirror session, no D-pad input packets.
-    private View homeMirrorHeading, homeMirrorScreen, homeMirrorControls;
-    private TextView homeMirrorOffNotice;
+    // D-pad hidden in Light Bluetooth mode: no mirror session, no input packets.
+    // The screen frame itself stays, showing a status line instead, same as
+    // it already does for "Flipper disconnected".
+    private View homeMirrorControls;
     private Bitmap lastScreenBitmap;
     // Alternate framebuffer objects. Updating pixels in-place on an attached
     // BitmapDrawable is not reliably invalidated by hardware-accelerated views.
@@ -1488,13 +1489,6 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(-1, -2);
         headingParams.bottomMargin = dp(compactHome ? 7 : 10);
         content.addView(screenHeading, headingParams);
-        homeMirrorHeading = screenHeading;
-
-        homeMirrorOffNotice = text("Live screen off in Light Bluetooth mode", 13, MUTED);
-        homeMirrorOffNotice.setGravity(Gravity.CENTER);
-        homeMirrorOffNotice.setPadding(dp(8), dp(18), dp(8), dp(18));
-        homeMirrorOffNotice.setVisibility(View.GONE);
-        content.addView(homeMirrorOffNotice, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout screen = new FlipperDisplay(this);
         screen.setBackground(rounded(0xff49300a, 0xffa37b37, 18));
@@ -1519,7 +1513,6 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams screenParams = new LinearLayout.LayoutParams(-1, -2);
         screenParams.gravity = Gravity.CENTER_HORIZONTAL;
         content.addView(screen, screenParams);
-        homeMirrorScreen = screen;
 
         // Center the *whole* controller, including Back and Screen. Centering only
         // the D-pad made the group visually off-axis on every phone size.
@@ -1607,16 +1600,18 @@ public final class MainActivity extends Activity {
         return scroll(root);
     }
 
-    // Light Bluetooth mode never mirrors the live screen or sends D-pad input: Home
-    // then only shows Battery/Bluetooth/USB, same as it already does for other apps.
+    // Light Bluetooth mode never mirrors the live screen or sends D-pad input.
+    // The frame stays; it just shows this status line instead of a live frame,
+    // the same frame that already shows "Flipper disconnected".
     private void applyLightBleHomeVisibility() {
-        if (homeMirrorScreen == null) return;
+        if (homeMirrorControls == null || flipperScreenStatus == null) return;
         boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true);
-        int mirrorVisibility = light ? View.GONE : View.VISIBLE;
-        homeMirrorHeading.setVisibility(mirrorVisibility);
-        homeMirrorScreen.setVisibility(mirrorVisibility);
-        homeMirrorControls.setVisibility(mirrorVisibility);
-        homeMirrorOffNotice.setVisibility(light ? View.VISIBLE : View.GONE);
+        homeMirrorControls.setVisibility(light ? View.GONE : View.VISIBLE);
+        if (light) {
+            if (flipperScreenImage != null) flipperScreenImage.setVisibility(View.GONE);
+            flipperScreenStatus.setText("Live screen off\nLight Bluetooth mode");
+            flipperScreenStatus.setVisibility(View.VISIBLE);
+        }
     }
 
     // Prevent giant elements on tablets while respecting the available width on phones.
@@ -6167,7 +6162,9 @@ public final class MainActivity extends Activity {
             screenAwaitingFreshFrame = true;
             screenRecoveryFailed = false;
         }
-        if (selectedPage == HOME && flipperScreenStatus != null) {
+        if (selectedPage == HOME) applyLightBleHomeVisibility();
+        if (selectedPage == HOME && flipperScreenStatus != null &&
+                !prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true)) {
             if (!connected) {
                 flipperScreenStatus.setText(lastScreenBitmap == null
                         ? "Flipper\ndisconnected" : "Flipper disconnected\nReconnecting…");
