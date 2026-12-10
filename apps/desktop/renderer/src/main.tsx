@@ -835,13 +835,14 @@ function App(){
   }
   const [remoteInput,setRemoteInput]=useState<RemoteInputPrompt|null>(null);
   const [remoteText,setRemoteText]=useState('');
-  async function answerRemoteInput(send:boolean){
+  const [sendOnCopy,setSendOnCopy]=useState(true);
+  async function answerRemoteInput(send:boolean,override?:string){
     const prompt=remoteInput,client=bridge.current;
     if(!prompt)return;
     try{
       let data:Uint8Array|null=null;
       if(send){
-        data=await window.weave.sealInput(prompt.id,prompt.key,remoteText,prompt.max);
+        data=await window.weave.sealInput(prompt.id,prompt.key,override??remoteText,prompt.max);
         if(!data){notify('Text must be ASCII, 1 to '+prompt.max+' characters');return;}
       }
       setRemoteInput(null);setRemoteText('');
@@ -855,6 +856,23 @@ function App(){
     catch{notify('Clipboard unavailable: paste with Ctrl+V');}
   }
   useEffect(()=>{if(!connected&&remoteInput){setRemoteInput(null);setRemoteText('');}},[connected]);
+  // Copy anywhere while the prompt is open and the text goes straight to the Flipper.
+  // Content copied before the prompt opened is never sent.
+  useEffect(()=>{
+    if(!remoteInput||!sendOnCopy)return;
+    const prompt=remoteInput;let stopped=false,baseline:string|null=null;
+    const timer=setInterval(async()=>{
+      try{
+        const value=await window.weave.inputClipboard();
+        if(stopped)return;
+        if(baseline===null){baseline=value;return;}
+        const text=value.trim();
+        if(value===baseline||!text||text.length>prompt.max||/[^\x20-\x7e]/.test(text))return;
+        stopped=true;clearInterval(timer);void answerRemoteInput(true,text);
+      }catch{/* clipboard unavailable */}
+    },500);
+    return()=>{stopped=true;clearInterval(timer);};
+  },[remoteInput,sendOnCopy]);
   // The Flipper gives up after 180 s: close the modal just before, so a late answer is never sent.
   useEffect(()=>{if(!remoteInput)return;const timer=setTimeout(()=>{setRemoteInput(null);setRemoteText('');notify('Flipper input request expired');},170000);return()=>clearTimeout(timer);},[remoteInput]);
   async function findMyFlipper(){
@@ -1043,6 +1061,7 @@ function App(){
         <input autoFocus type={remoteInput.secret?'password':'text'} value={remoteText} maxLength={remoteInput.max} autoComplete="off" spellCheck={false}
           onChange={e=>setRemoteText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&remoteText)void answerRemoteInput(true);}}
           placeholder={'ASCII, max '+remoteInput.max} style={{width:'100%',boxSizing:'border-box',marginBottom:12}}/>
+        <label style={{display:'block',margin:'0 0 12px',color:'#b6b6b6',fontSize:13}}><input type="checkbox" checked={sendOnCopy} onChange={e=>setSendOnCopy(e.target.checked)}/> Send automatically when I copy text</label>
         <button className="outline" onClick={()=>void pasteRemoteInput()}>Paste</button>
         <button onClick={()=>void answerRemoteInput(true)} disabled={!remoteText} style={{marginTop:8}}>Send</button>
         <button className="outline" onClick={()=>void answerRemoteInput(false)} style={{marginTop:8}}>Cancel</button>

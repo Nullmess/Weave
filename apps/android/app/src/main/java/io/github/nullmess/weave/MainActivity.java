@@ -4165,6 +4165,16 @@ public final class MainActivity extends Activity {
         alertSwitch.setChecked(prefs.getBoolean("alerts_bridge_enabled", false));
         syncing = false;
         divider(settings);
+        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_settings_power,
+                "Light Bluetooth mode", "Fewer background reads so Flipper apps keep more memory",
+                (button, on) -> {
+                    if (syncing) return;
+                    prefs.edit().putBoolean(WeaveService.KEY_LIGHT_BLE, on).apply();
+                });
+        syncing = true;
+        lightSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true));
+        syncing = false;
+        divider(settings);
         LinearLayout finder = new LinearLayout(this);
         finder.setGravity(Gravity.CENTER_VERTICAL);
         finder.setPadding(0, dp(15), 0, dp(15));

@@ -41,6 +41,8 @@ public final class WeaveService extends Service {
     static final String KEY_ENABLED = "enabled";
     static final String KEY_BOOT = "boot";
     static final String KEY_GATEWAY = "gateway";
+    /** Over Bluetooth, probe the Flipper SD far less so Flipper apps keep their RAM. */
+    static final String KEY_LIGHT_BLE = "light_ble";
     static final String KEY_MODE = "mode";
     static final String KEY_ACTIVE = "active";
     static final String KEY_CONNECTED = "connected";
@@ -1714,6 +1716,8 @@ public final class WeaveService extends Service {
      * previously raced on BleLink.readId and could starve the keyboard forever.
      * Alternate TextInput and FindDevice; keep firmware release checks alive. */
     private int bridgeProbeIndex;
+    private long lastLightExtraAt;
+    private boolean lightExtraShop;
     private long lastFirmwareProbeAt;
     private boolean firmwareProbeInstall;
     private long lastBridgeProbeAt;
@@ -1733,10 +1737,16 @@ public final class WeaveService extends Service {
             long minimumProbeGap = lastTextInputToken != null ?
                     (mirroring ? 1300L : 750L) : (mirroring ? 2300L : 750L);
             long userQuietTime = mirroring ? 2200L : 1200L;
+            // Light mode: every background read opens SD files and RPC buffers on the
+            // Flipper. Keep only the keyboard/input mailboxes lively; check the
+            // rest rarely. USB keeps the full speed.
+            final boolean light = prefs.getBoolean(KEY_LIGHT_BLE, true) && ble != null &&
+                    !ble.isUsbActive() && !mirroring;
+            if(light && lastTextInputToken == null) minimumProbeGap = Math.max(minimumProbeGap, 2000L);
             // Les deux mailboxes FW ont un créneau propre, même avec le CLI ou le gateway actifs.
             if (!firmwareActive() && pendingFirmwareReply == null && inFlightFirmwareReply == null &&
                     bleConfirmed && ble != null && ble.isIdleForShop() && !firmwareConflictingTransaction() &&
-                    now - lastFirmwareProbeAt >= 3500L) {
+                    now - lastFirmwareProbeAt >= (light ? 60000L : 3500L)) {
                 lastFirmwareProbeAt = now;
                 firmwareProbeInstall = !firmwareProbeInstall;
                 ble.readFile(firmwareProbeInstall ? FW_INSTALL_REQ : FW_CHECK_REQ);
@@ -1748,7 +1758,14 @@ public final class WeaveService extends Service {
                     pendingShopStatus == null && pendingShopFap == null &&
                     catalogQueue.isEmpty() && !shopVerifying && !bleCliActive) {
                 final int slot = bridgeProbeIndex++ % 8;
-                final String path = slot == 1 && networkEventPending &&
+                final boolean extra = light && now - lastLightExtraAt >= 12000L;
+                if(extra) lastLightExtraAt = now;
+                final String path = light && !extra ? (slot == 1 && networkEventPending &&
+                        now-networkEventQueuedAt>3500L && prefs.getBoolean(KEY_GATEWAY,false)
+                        ? NetworkMailbox.EVENT_READY : slot == 7 && prefs.getBoolean(KEY_GATEWAY, false)
+                        ? NetworkMailbox.REQUEST : TEXT_INPUT_REQUEST)
+                        : light ? ((lightExtraShop = !lightExtraShop) ? SHOP_REQUEST : FIND_DEVICE_FILE)
+                        : slot == 1 && networkEventPending &&
                         now-networkEventQueuedAt>3500L && prefs.getBoolean(KEY_GATEWAY,false)
                         ? NetworkMailbox.EVENT_READY : slot == 0 || slot == 2 || slot == 6
                         ? TEXT_INPUT_REQUEST : slot == 3 ? SHOP_REQUEST

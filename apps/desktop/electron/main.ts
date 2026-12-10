@@ -1,4 +1,4 @@
-import {app, BrowserWindow, ipcMain, session, dialog, shell} from 'electron';
+import {app, BrowserWindow, ipcMain, session, dialog, shell, clipboard} from 'electron';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {promises as fs} from 'node:fs';
@@ -89,6 +89,8 @@ ipcMain.handle('weave:network',async(_,raw:unknown,approved:unknown)=>{
 });
 app.on('before-quit',()=>networkEngine.reset());
 
+// Only read while a remote-input modal is open (renderer polls to detect a new copy).
+ipcMain.handle('weave:input:clipboard',()=>clipboard.readText().slice(0,512));
 // Remote input: the Flipper's one-use X25519 key seals the typed text
 // (X25519 + HKDF-SHA256 + AES-256-GCM, matching weave.c). Only ciphertext is returned.
 ipcMain.handle('weave:input:seal',(_,id:unknown,key:unknown,text:unknown,max:unknown)=>{
