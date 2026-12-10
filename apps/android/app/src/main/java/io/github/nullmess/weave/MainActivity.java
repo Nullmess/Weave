@@ -179,6 +179,9 @@ public final class MainActivity extends Activity {
     private boolean screenAwaitingFreshFrame = true;
     private boolean screenWasLockedByInstall;
     private ImageView flipperScreenImage;
+    // Hidden in Light Bluetooth mode: no mirror session, no D-pad input packets.
+    private View homeMirrorHeading, homeMirrorScreen, homeMirrorControls;
+    private TextView homeMirrorOffNotice;
     private Bitmap lastScreenBitmap;
     // Alternate framebuffer objects. Updating pixels in-place on an attached
     // BitmapDrawable is not reliably invalidated by hardware-accelerated views.
@@ -1485,6 +1488,13 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(-1, -2);
         headingParams.bottomMargin = dp(compactHome ? 7 : 10);
         content.addView(screenHeading, headingParams);
+        homeMirrorHeading = screenHeading;
+
+        homeMirrorOffNotice = text("Live screen off in Light Bluetooth mode", 13, MUTED);
+        homeMirrorOffNotice.setGravity(Gravity.CENTER);
+        homeMirrorOffNotice.setPadding(dp(8), dp(18), dp(8), dp(18));
+        homeMirrorOffNotice.setVisibility(View.GONE);
+        content.addView(homeMirrorOffNotice, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout screen = new FlipperDisplay(this);
         screen.setBackground(rounded(0xff49300a, 0xffa37b37, 18));
@@ -1509,6 +1519,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams screenParams = new LinearLayout.LayoutParams(-1, -2);
         screenParams.gravity = Gravity.CENTER_HORIZONTAL;
         content.addView(screen, screenParams);
+        homeMirrorScreen = screen;
 
         // Center the *whole* controller, including Back and Screen. Centering only
         // the D-pad made the group visually off-axis on every phone size.
@@ -1518,6 +1529,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams controlsParams = new LinearLayout.LayoutParams(-1, dp(homePadDp * 3));
         controlsParams.topMargin = dp(tinyHome ? 10 : compactHome ? 12 : 22);
         content.addView(controlRow, controlsParams);
+        homeMirrorControls = controlRow;
 
         LinearLayout pad = new LinearLayout(this);
         pad.setOrientation(LinearLayout.VERTICAL);
@@ -1591,7 +1603,20 @@ public final class MainActivity extends Activity {
         content.addView(statuses, statusesParams);
         btValueHome = statusTile(statuses, R.drawable.ic_home_bluetooth, "Bluetooth", 0xff72b4ff, false);
         usbValueHome = statusTile(statuses, R.drawable.ic_home_usb, "USB", 0xffc59bfa, true);
+        applyLightBleHomeVisibility();
         return scroll(root);
+    }
+
+    // Light Bluetooth mode never mirrors the live screen or sends D-pad input: Home
+    // then only shows Battery/Bluetooth/USB, same as it already does for other apps.
+    private void applyLightBleHomeVisibility() {
+        if (homeMirrorScreen == null) return;
+        boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true);
+        int mirrorVisibility = light ? View.GONE : View.VISIBLE;
+        homeMirrorHeading.setVisibility(mirrorVisibility);
+        homeMirrorScreen.setVisibility(mirrorVisibility);
+        homeMirrorControls.setVisibility(mirrorVisibility);
+        homeMirrorOffNotice.setVisibility(light ? View.VISIBLE : View.GONE);
     }
 
     // Prevent giant elements on tablets while respecting the available width on phones.
@@ -4165,11 +4190,14 @@ public final class MainActivity extends Activity {
         alertSwitch.setChecked(prefs.getBoolean("alerts_bridge_enabled", false));
         syncing = false;
         divider(settings);
-        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_settings_power,
-                "Light Bluetooth mode", "Fewer background reads so Flipper apps keep more memory",
+        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_home_bluetooth,
+                "Light Bluetooth mode", "No live screen; more Flipper memory",
                 (button, on) -> {
                     if (syncing) return;
                     prefs.edit().putBoolean(WeaveService.KEY_LIGHT_BLE, on).apply();
+                    applyLightBleHomeVisibility();
+                    updateScreenSubscription();
+                    if (!on) showMirrorMemoryGuidance();
                 });
         syncing = true;
         lightSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true));
@@ -5763,7 +5791,8 @@ public final class MainActivity extends Activity {
     }
 
     private void updateScreenSubscription() {
-        boolean wanted = appForeground && selectedPage == HOME;
+        boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true);
+        boolean wanted = appForeground && selectedPage == HOME && !light;
         boolean previous = prefs.getBoolean("screen_requested", false);
         if (wanted == previous) return;
         prefs.edit().putBoolean("screen_requested", wanted).apply();
@@ -5984,6 +6013,17 @@ public final class MainActivity extends Activity {
                         + "for Weave in your phone's battery settings.")
                 .setPositiveButton("Battery settings", (dialog, which) -> openBatterySettings())
                 .setNegativeButton("Later", null).show();
+    }
+
+    private void showMirrorMemoryGuidance() {
+        if (prefs.getBoolean("mirror_memory_guidance_shown", false)) return;
+        prefs.edit().putBoolean("mirror_memory_guidance_shown", true).apply();
+        new AlertDialog.Builder(this)
+                .setTitle("Live screen uses Flipper memory")
+                .setMessage("The live screen uses most of the Flipper's free memory while it's on. "
+                        + "Apps like FlipIAM may refuse to open memory-heavy screens (unlock, vault, backup) "
+                        + "until you turn it off, by switching Light Bluetooth mode back on.")
+                .setPositiveButton("Got it", null).show();
     }
 
     private void openBatterySettings() {
