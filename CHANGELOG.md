@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.6]
+
+- Remote text input from Android and desktop with encrypted reply.
+- Weave API v4 and SDK ABI 89.7.
+
 ## [1.0.5]
 
 - Safer SD animation loading.
@@ -7,8 +12,6 @@
 - Restricted upload paths and less idle SD polling.
 - Fewer built-in animations to fit flash.
 - Secure-boot CI profile is compile-only.
-- Remote text input from Android and desktop with encrypted reply.
-- Weave API v4 and SDK ABI 89.7.
 
 ## [1.0.4]
 
