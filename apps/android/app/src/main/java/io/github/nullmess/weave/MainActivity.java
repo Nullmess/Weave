@@ -179,10 +179,7 @@ public final class MainActivity extends Activity {
     private boolean screenAwaitingFreshFrame = true;
     private boolean screenWasLockedByInstall;
     private ImageView flipperScreenImage;
-    // D-pad hidden in Light Bluetooth mode: no mirror session, no input packets.
-    // The screen frame itself stays, showing a status line instead, same as
-    // it already does for "Flipper disconnected".
-    private View homeMirrorControls;
+
     private Bitmap lastScreenBitmap;
     // Alternate framebuffer objects. Updating pixels in-place on an attached
     // BitmapDrawable is not reliably invalidated by hardware-accelerated views.
@@ -1522,7 +1519,6 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams controlsParams = new LinearLayout.LayoutParams(-1, dp(homePadDp * 3));
         controlsParams.topMargin = dp(tinyHome ? 10 : compactHome ? 12 : 22);
         content.addView(controlRow, controlsParams);
-        homeMirrorControls = controlRow;
 
         LinearLayout pad = new LinearLayout(this);
         pad.setOrientation(LinearLayout.VERTICAL);
@@ -1600,13 +1596,13 @@ public final class MainActivity extends Activity {
         return scroll(root);
     }
 
-    // Light Bluetooth mode never mirrors the live screen or sends D-pad input.
-    // The frame stays; it just shows this status line instead of a live frame,
-    // the same frame that already shows "Flipper disconnected".
+    // Light Bluetooth mode never mirrors the live screen. The frame and the
+    // D-pad/Back/Capture row stay visible either way; the frame just shows
+    // this status line instead of a live frame, the same frame that already
+    // shows "Flipper disconnected".
     private void applyLightBleHomeVisibility() {
-        if (homeMirrorControls == null || flipperScreenStatus == null) return;
+        if (flipperScreenStatus == null) return;
         boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true);
-        homeMirrorControls.setVisibility(light ? View.GONE : View.VISIBLE);
         if (light) {
             if (flipperScreenImage != null) flipperScreenImage.setVisibility(View.GONE);
             flipperScreenStatus.setText("Live screen off\nLight Bluetooth mode");
