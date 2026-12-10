@@ -78,7 +78,7 @@ static void	weave_cli(PipeSide *pipe, FuriString *args, void *context)
 	transport = weave->transport;
 	pending = weave->queue_count != 0;
 	furi_mutex_release(weave->mutex);
-	printf("Weave 1.0.5\r\nGateway: %s\r\n",
+	printf("Weave 1.0.6\r\nGateway: %s\r\n",
 		weave_transport_name(transport));
 	printf("Request: %s\r\n", weave_request_name(pending));
 }

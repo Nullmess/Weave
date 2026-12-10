@@ -216,7 +216,7 @@ def bootstrap_monocypher():
         failures = []
         for url in urls:
             try:
-                request = urllib.request.Request(url, headers={"User-Agent": "Weave-Build/1.0.5"})
+                request = urllib.request.Request(url, headers={"User-Agent": "Weave-Build/1.0.6"})
                 with urllib.request.urlopen(request, timeout=60) as response:
                     data = response.read(8 * 1024 * 1024 + 1)
                 if len(data) > 8 * 1024 * 1024 or hashlib.sha512(data).hexdigest() != MONOCYPHER_SHA512:
@@ -260,7 +260,7 @@ def bootstrap_freertos():
         link_cache(FREERTOS)
         return
     with tempfile.TemporaryDirectory(prefix=".freertos-", dir=cached.parent) as folder:
-        request = urllib.request.Request(FREERTOS_URL, headers={"User-Agent": "Weave-Build/1.0.5"})
+        request = urllib.request.Request(FREERTOS_URL, headers={"User-Agent": "Weave-Build/1.0.6"})
         with urllib.request.urlopen(request, timeout=60) as response:
             data = response.read(16 * 1024 * 1024 + 1)
         if len(data) > 16 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != FREERTOS_SHA256:

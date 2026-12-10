@@ -72,7 +72,7 @@ Build outputs are available in `build/`.
 ### SDK Installation
 
 ```sh
-ufbt update --hw-target=f7 --local=build/Weave-1.0.5-sdk.zip
+ufbt update --hw-target=f7 --local=build/Weave-1.0.6-sdk.zip
 ```
 
 ---
