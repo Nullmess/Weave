@@ -12,7 +12,6 @@ const SESSION_IDLE_MS=5*60*1000;
 export type NetworkOperation={id:string;verb:string;target:string;data:Uint8Array};
 export type NetworkResult={status:number;code:number;data:Uint8Array};
 const respond=(status=0,code=0,data:Uint8Array=new Uint8Array()):NetworkResult=>({status,code,data});
-export const TIME_URL='https://weave.time/';
 const ASCII_HOST=/^(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i;
 const validHost=(host:string)=>net.isIP(host.replace(/^\[|\]$/g,''))!==0 || (ASCII_HOST.test(host)&&!host.includes('..'));
 type Session={kind:'TCP'|'UDP'|'WS';socket:net.Socket|dgram.Socket|WebSocket;queue:Buffer[];
@@ -223,11 +222,6 @@ export class NetworkEngine {
             typeof op.verb!=='string'||typeof op.target!=='string'||
             op.target.length>383||!(op.data instanceof Uint8Array)||op.data.length>NET_MAX_BYTES)
             return respond(3);
-        // Sentinel URL answered from this machine's own clock instead of the
-        // internet: an app (e.g. FlipIAM) needing real UTC asks for this and
-        // the companion, which already knows the correct time, replies directly.
-        if(op.target===TIME_URL)
-            return respond(0,200,new TextEncoder().encode(`{"unixtime":${Math.floor(Date.now()/1000)}}`));
         try {
             if(op.verb==='HTTPX') {
                 if(!op.target.startsWith('https://'))return respond(7);

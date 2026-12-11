@@ -5,9 +5,7 @@
 - Remote text input from Android and desktop with encrypted reply.
 - Weave API v4 and SDK ABI 89.7.
 - Light Bluetooth mode on Android for fewer SD reads.
-- Light Bluetooth mode hides the live screen to free Flipper memory.
 - Desktop sends copied text to the Flipper input.
-- Companion answers the weave.time URL from its own clock for app time sync.
 
 ## [1.0.5]
 

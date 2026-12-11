@@ -435,19 +435,9 @@ final class NetworkGateway {
         }
         throw new IllegalArgumentException("Operation");
     }
-    // Sentinel URL answered from this device's own clock instead of the
-    // internet: an app (e.g. FlipIAM) that needs real UTC asks for this and
-    // the companion, which already knows the correct time, replies directly.
-    static final String TIME_URL="https://weave.time/";
-
     static synchronized Result execute(NetworkMailbox.Request request,boolean approved){
         if(!approved)return result(7,0,new byte[0]);
         try {
-            if(request.target.equals(TIME_URL)) {
-                byte[] body=("{\"unixtime\":"+(System.currentTimeMillis()/1000L)+"}")
-                        .getBytes(java.nio.charset.StandardCharsets.US_ASCII);
-                return result(0,200,body);
-            }
             if(request.data.length>LIMIT)return result(4,0,new byte[0]);
             if(request.verb.equals("HTTPX")) {
                 if(!request.target.startsWith("https://"))return result(7,0,new byte[0]);
