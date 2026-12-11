@@ -404,7 +404,7 @@ def region(args):
     else:
         helper = helper_dir / "fbtenv.sh"
         command = ["sh", "-c", '. "$1" && shift && exec python3 "$@"',
-                   "weave", str(helper), str(script), *args]
+                   "fbt", str(helper), str(script), *args]
     if not helper.is_file():
         print(f"Weave region: missing toolchain helper: {helper}", file=sys.stderr)
         return 1
@@ -921,7 +921,7 @@ def _dispatch(args):
         else:
             setup = toolchain / "fbtenv.sh"
             launch = ["sh", "-c", '. "$1" && shift && exec python3 "$@"',
-                      "weave", str(setup), str(helper), args[0], *args[1:]]
+                      "fbt", str(setup), str(helper), args[0], *args[1:]]
         return _run_command(launch, cwd=ROOT, env=env, check=False).returncode
     if args and args[0] in ("dev", "app"):
         if len(args) != 1:

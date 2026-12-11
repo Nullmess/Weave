@@ -71,7 +71,7 @@ def list_directory(storage, path: str):
         if text.startswith('[D] '):
             directories.append(text[4:])
         elif text.startswith('[F] '):
-            match = re.fullmatch(r'(.+)\s+(\d+)', text[4:])
+            match = re.fullmatch(r'(.+)\s+(\d+)b?', text[4:])
             if not match:
                 raise RuntimeError(f'Unknown CLI file listing: {text!r}')
             files.append((match.group(1), int(match.group(2))))
