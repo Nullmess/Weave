@@ -32,6 +32,8 @@
 #define WN_TIMEOUT(w) WN_REQUEST_TIMEOUT_MS
 #endif
 #define WN_POLL_MS 200U
+/* Pic mesuré 3568 o avant sortie des tampons de la pile ; marge >= 1 Ko. */
+#define WN_STACK_SIZE 4608U
 #define WN_FAP_INDEX_REQ EXT_PATH(".weave/fap-index.req")
 #define WN_FAP_INDEX EXT_PATH(".weave/fap-index.txt")
 #define WN_FAP_INDEX_TMP EXT_PATH(".weave/fap-index.tmp")
@@ -55,7 +57,13 @@ typedef struct {
 #endif
     bool sd_initialized;
     uint64_t response_size_seen;
+    bool events_cleared;
 } WeaveNetworkWorker;
+
+/* Tampon transitoire sur le heap : la pile du service reste petite. */
+static void* wn_scratch(size_t size) {
+    return memmgr_heap_get_max_free_block() >= size + 64U ? malloc(size) : NULL;
+}
 
 static size_t wn_read(Storage* storage, const char* path, uint8_t* dst, size_t cap) {
     File* file = storage_file_alloc(storage);
@@ -149,13 +157,19 @@ static void wn_reply(WeaveNetworkWorker* worker, Storage* storage) {
         return;
     }
     bool matched = id == worker->request_id;
+    uint8_t* buffer = matched ? wn_scratch(WEAVE_RESPONSE_MAX) : NULL;
+    if(matched && !buffer) {
+        /* Heap saturé : réessai au prochain poll, marqueurs conservés. */
+        storage_file_close(file);
+        storage_file_free(file);
+        return;
+    }
     if(matched) {
-        uint8_t buffer[WEAVE_RESPONSE_MAX];
         uint32_t offset = 0;
         bool success = true;
         do {
             size_t take = length-offset;
-            if(take > sizeof(buffer)) take = sizeof(buffer);
+            if(take > WEAVE_RESPONSE_MAX) take = WEAVE_RESPONSE_MAX;
             if(take && storage_file_read(file, buffer, take) != take) {
                 success = false;
                 break;
@@ -170,6 +184,7 @@ static void wn_reply(WeaveNetworkWorker* worker, Storage* storage) {
         } while(offset < length);
         if(!success) wn_error(worker,WeaveStatusRemoteError);
         else worker->request_id = 0;
+        free(buffer);
     }
     storage_file_close(file);
     storage_file_free(file);
@@ -226,13 +241,19 @@ static void wn_socket_event(WeaveNetworkWorker* worker, Storage* storage) {
         else if(!strcmp(kind,"WS")) type = WeaveSocketWebSocket;
         else valid = false;
     }
+    uint8_t* bytes = valid ? wn_scratch(WEAVE_RESPONSE_MAX) : NULL;
+    if(valid && !bytes) {
+        /* Heap saturé : l'événement reste sur SD pour le prochain poll. */
+        storage_file_close(file);
+        storage_file_free(file);
+        return;
+    }
     if(valid) {
         worker->last_event_sequence = sequence;
-        uint8_t bytes[WEAVE_RESPONSE_MAX];
         uint32_t offset=0;
         while(offset < length) {
             size_t take = length-offset;
-            if(take > sizeof(bytes)) take=sizeof(bytes);
+            if(take > WEAVE_RESPONSE_MAX) take=WEAVE_RESPONSE_MAX;
             if(storage_file_read(file,bytes,take)!=take) break;
             const WeaveSocketEvent event = {
                 .type=type,.session=(uint16_t)session,.data=bytes,.size=take,
@@ -241,6 +262,7 @@ static void wn_socket_event(WeaveNetworkWorker* worker, Storage* storage) {
             weave_gateway_socket_event(worker->weave,&event);
             offset += take;
         }
+        free(bytes);
     }
     storage_file_close(file);
     storage_file_free(file);
@@ -250,18 +272,19 @@ static void wn_socket_event(WeaveNetworkWorker* worker, Storage* storage) {
 /* Appends a request body from SD without mapping it into SRAM. */
 static bool wn_send_file(Storage* storage, File* output, const char* path, uint32_t size) {
     File* input = storage_file_alloc(storage);
-    bool ok = storage_file_open(input,path,FSAM_READ,FSOM_OPEN_EXISTING);
-    uint8_t buffer[WEAVE_RESPONSE_MAX];
+    uint8_t* buffer = wn_scratch(WEAVE_RESPONSE_MAX);
+    bool ok = buffer && storage_file_open(input,path,FSAM_READ,FSOM_OPEN_EXISTING);
     uint32_t offset = 0;
     while(ok && offset < size) {
         size_t chunk = size-offset;
-        if(chunk > sizeof(buffer)) chunk = sizeof(buffer);
+        if(chunk > WEAVE_RESPONSE_MAX) chunk = WEAVE_RESPONSE_MAX;
         if(storage_file_read(input,buffer,chunk) != chunk ||
            storage_file_write(output,buffer,chunk) != chunk) ok = false;
         else offset += chunk;
     }
     if(storage_file_is_open(input)) storage_file_close(input);
     storage_file_free(input);
+    free(buffer);
     return ok;
 }
 static bool wn_send_request(Storage* storage, const WeaveRequest* r) {
@@ -273,10 +296,15 @@ static bool wn_send_request(Storage* storage, const WeaveRequest* r) {
         if(info.size > WEAVE_STREAM_MAX - body_length) return false;
         body_length += (uint32_t)info.size;
     }
-    char header[WEAVE_URL_MAX + 72];
-    int n = snprintf(header,sizeof(header),"WN2|%" PRIu32 "|%s|%s|%" PRIu32 "\n",
+    const size_t header_size = WEAVE_URL_MAX + 72U;
+    char* header = wn_scratch(header_size);
+    if(!header) return false;
+    int n = snprintf(header,header_size,"WN2|%" PRIu32 "|%s|%s|%" PRIu32 "\n",
         r->id,r->method,r->target,body_length);
-    if(n <= 0 || n >= (int)sizeof(header)) return false;
+    if(n <= 0 || n >= (int)header_size) {
+        free(header);
+        return false;
+    }
     File* output = storage_file_alloc(storage);
     bool ok = storage_file_open(output,WN_REQUEST,FSAM_WRITE,FSOM_CREATE_ALWAYS);
     if(ok) {
@@ -288,6 +316,7 @@ static bool wn_send_request(Storage* storage, const WeaveRequest* r) {
         storage_file_close(output);
     }
     storage_file_free(output);
+    free(header);
     if(!ok) storage_common_remove(storage,WN_REQUEST);
     return ok;
 }
@@ -312,15 +341,27 @@ static void wn_expire(WeaveNetworkWorker* worker, Storage* storage, uint32_t now
         storage_common_remove(storage,WN_READY);
     }
 }
+typedef struct {
+    char folder[96];
+    char filename[96];
+    char path[224];
+    char title[33];
+    char icon[65];
+    char line[400];
+} WnIndexScratch;
+
 /* L'index FAP est généré à la demande, jamais à chaque heartbeat. */
 static bool wn_index_faps(Storage* storage, const char* token) {
     static const char* dirs[] = {
         "USB", "GPIO", "Tools", "Bluetooth", "NFC", "RFID", "Sub-GHz",
         "Infrared", "iButton", "Games", "Other", "Others", "Media",
     };
+    WnIndexScratch* x = wn_scratch(sizeof(WnIndexScratch));
+    if(!x) return false;
     File* output = storage_file_alloc(storage);
     if(!storage_file_open(output, WN_FAP_INDEX_TMP, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         storage_file_free(output);
+        free(x);
         return false;
     }
     bool ok = token && strlen(token) > 0 && strlen(token) <= 18;
@@ -331,27 +372,30 @@ static bool wn_index_faps(Storage* storage, const char* token) {
             storage_file_write(output, header, n) == (size_t)n;
     }
     for(size_t i = 0; i < COUNT_OF(dirs) && ok; i++) {
-        char folder[96];
-        snprintf(folder, sizeof(folder), "/ext/apps/%s", dirs[i]);
+        char* folder = x->folder;
+        snprintf(folder, sizeof(x->folder), "/ext/apps/%s", dirs[i]);
         File* dir = storage_file_alloc(storage);
         if(storage_dir_open(dir, folder)) {
             FileInfo item;
-            char filename[96];
-            while(ok && storage_dir_read(dir, &item, filename, sizeof(filename))) {
+            char* filename = x->filename;
+            while(ok && storage_dir_read(dir, &item, filename, sizeof(x->filename))) {
                 size_t length = strlen(filename);
                 if(file_info_is_dir(&item) || length < 5 ||
                    strcmp(filename + length - 4, ".fap")) continue;
-                char path[224];
-                if(snprintf(path, sizeof(path), "%s/%s", folder, filename) >= (int)sizeof(path)) continue;
+                char* path = x->path;
+                if(snprintf(path, sizeof(x->path), "%s/%s", folder, filename) >= (int)sizeof(x->path)) continue;
                 FlipperApplication* fap = flipper_application_alloc(storage, firmware_api_interface);
                 const FlipperApplicationManifest* manifest = NULL;
                 if(fap && flipper_application_preload_manifest(fap, path) ==
                               FlipperApplicationPreloadStatusSuccess) {
                     manifest = flipper_application_get_manifest(fap);
                 }
-                char title[33] = {0};
+                char* title = x->title;
+                char* icon = x->icon;
+                memset(title, 0, sizeof(x->title));
+                memset(icon, 0, sizeof(x->icon));
+                icon[0] = '-';
                 uint32_t version = 0;
-                char icon[65] = "-";
                 if(manifest) {
                     memcpy(title, manifest->name, 32);
                     title[32] = 0;
@@ -369,10 +413,10 @@ static bool wn_index_faps(Storage* storage, const char* token) {
                     memcpy(title, filename, n);
                     title[n] = 0;
                 }
-                char line[400];
-                int n = snprintf(line, sizeof(line), "%s|%s|%" PRIu64 "|%" PRIu32 "|%s\n",
+                char* line = x->line;
+                int n = snprintf(line, sizeof(x->line), "%s|%s|%" PRIu64 "|%" PRIu32 "|%s\n",
                     path, title, (uint64_t)item.size, version, icon);
-                if(n <= 0 || n >= (int)sizeof(line) ||
+                if(n <= 0 || n >= (int)sizeof(x->line) ||
                    storage_file_write(output, line, n) != (size_t)n) ok = false;
                 if(fap) flipper_application_free(fap);
             }
@@ -382,6 +426,7 @@ static bool wn_index_faps(Storage* storage, const char* token) {
     }
     storage_file_close(output);
     storage_file_free(output);
+    free(x);
     if(ok) {
         storage_common_remove(storage, WN_FAP_INDEX);
         ok = storage_common_rename(storage, WN_FAP_INDEX_TMP, WN_FAP_INDEX) == FSE_OK;
@@ -434,11 +479,14 @@ static int32_t wn_thread(void* context) {
                 storage_common_remove(storage,WN_READY);
                 worker.request_id = 0;
             }
-            if(weave_get_transport(worker.weave) != WeaveTransportNone)
+            if(weave_get_transport(worker.weave) != WeaveTransportNone) {
+                worker.events_cleared = false;
                 wn_socket_event(&worker,storage);
-            else {
+            } else if(!worker.events_cleared) {
+                /* Purge unique à la perte du transport, pas à chaque poll. */
                 storage_common_remove(storage,WN_EVENT);
                 storage_common_remove(storage,WN_EVENT_READY);
+                worker.events_cleared = true;
             }
 #ifndef WEAVE_RESTRICTED_FAP
             /* The app left (Back or exit) while the user was still typing:
@@ -463,6 +511,7 @@ static int32_t wn_thread(void* context) {
             }
         } else {
             worker.sd_initialized = false;
+            worker.events_cleared = false;
             worker.heartbeat_seen = false;
             worker.request_id = 0;
             weave_gateway_attach(worker.weave,WeaveTransportNone);
@@ -480,7 +529,7 @@ void weave_network_mailbox_init(Weave* weave) {
      * falling back to the ordinary heap. Do not shrink the stack blindly. */
     const size_t heap_before = memmgr_get_free_heap();
     const size_t pool_before = memmgr_pool_get_free();
-    FuriThread* thread = furi_thread_alloc_service("WeaveNetwork",6144,wn_thread,weave);
+    FuriThread* thread = furi_thread_alloc_service("WeaveNetwork",WN_STACK_SIZE,wn_thread,weave);
     FURI_LOG_I("WeaveNetwork", "Worker heap %zu -> %zu, pool %zu -> %zu",
         heap_before, memmgr_get_free_heap(), pool_before, memmgr_pool_get_free());
     furi_thread_start(thread);
