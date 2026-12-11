@@ -119,7 +119,7 @@ async function fetchCompleteCatalog(onUpdate:(items:CatalogEntry[])=>void,alive:
   if(alive())onUpdate(complete);
   return complete;
 }
-const BUNDLED_FIRMWARE_VERSION='1.0.0';
+const BUNDLED_FIRMWARE_VERSION=__FIRMWARE_VERSION__;
 function formatFirmwareVersion(raw:string):string{
   const version=raw.match(/(?:^|\b)v?(\d+\.\d+\.\d+)(?:$|\b)/i)?.[1];
   const installed=version||(raw.toLowerCase().startsWith('source archive')?BUNDLED_FIRMWARE_VERSION:'');
@@ -282,6 +282,9 @@ function App(){
   const [appTransferProgress,setAppTransferProgress]=useState(0);
   const [service,setService]=useState(false);
   const [autostart,setAutostart]=useState(false);
+  // Light Bluetooth mode (default on): no live screen mirror, so the Flipper
+  // keeps that memory for its own apps. Mirrors the Android setting.
+  const [lightBle,setLightBle]=useState(()=>localStorage.getItem('weave.light')!=='off');
   const [findingDevice,setFindingDevice]=useState(false);
   const findingAudio=useRef<AudioContext|null>(null);
   const findingInterval=useRef<ReturnType<typeof setInterval>|null>(null);
@@ -348,6 +351,7 @@ function App(){
   useEffect(()=>{if(page==='Home'&&latestFrame.current)draw(latestFrame.current);},[page,draw]);
   function createBridge(send:(packet:Uint8Array)=>Promise<void>,chunkSize:number,activate=true){
     const client=new FlipperBridge(send,chunkSize);client.onScreen=(pixels)=>{draw(pixels);setScreenStatus('');};client.onWarning=notify;
+    client.screenEnabled=!lightBle;
     if(activate)bridge.current=client;return client;
   }
   async function initialize(client:FlipperBridge,knownInfo?:Record<string,string>){
@@ -356,13 +360,30 @@ function App(){
     setDeviceName(name);setFirmware(formatFirmwareVersion(info.firmware_version||info.firmware_name||''));
     if(/^\d+\.\d+$/.test(`${info.firmware_api_major||''}.${info.firmware_api_minor||''}`))
       setFirmwareApi(`${info.firmware_api_major}.${info.firmware_api_minor}`);
-    setConnected(true);setScreenStatus('Connecting to Flipper screen…');
+    setConnected(true);
+    setScreenStatus(lightBle?'Live screen off — Light Bluetooth mode':'Connecting to Flipper screen…');
     await client.startScreen();notify('Flipper protobuf RPC ready');
     // The native Flipper Shop reads this bounded catalog directly from SD.
     setTimeout(()=>{if(bridge.current===client)void syncNativeCatalog(client);},3000);
   }
+  const setLightMode=(on:boolean)=>{
+    setLightBle(on);
+    localStorage.setItem('weave.light',on?'on':'off');
+    const client=bridge.current;
+    if(client)client.screenEnabled=!on;
+    if(on){
+      setScreenStatus('Live screen off — Light Bluetooth mode');
+      if(client)void client.stopScreen().catch(()=>{});
+    } else {
+      if(!localStorage.getItem('weave.mirrorWarned')){
+        localStorage.setItem('weave.mirrorWarned','1');
+        notify('Live screen uses most of the Flipper memory while on. Apps like FlipIAM may refuse memory-heavy screens until you turn Light Bluetooth mode back on.');
+      }
+      if(connected&&client){setScreenStatus('Connecting to Flipper screen…');void client.startScreen().catch(report);}
+    }
+  };
   const installedUpdateVersion=(kind:UpdateKind):string=>{
-    if(kind==='app')return '1.0.0';
+    if(kind==='app')return __APP_VERSION__;
     if(!connected)return '';
     return firmware.match(/v?(\d+\.\d+\.\d+)/i)?.[1]||'';
   };
@@ -1041,7 +1062,7 @@ function App(){
         {fileBusy&&<div className="progress"><div style={{width:`${progress}%`}}/></div>}
         <div className="file-list">{filePath!==filesRoot&&<button className="file-row parent-folder-row" onClick={()=>setFilePath(filePath.substring(0,filePath.lastIndexOf('/'))||filesRoot)} aria-label="Go to parent folder"><span className="file-select parent-space"/><img className="file-kind-icon" src={iconOf('ic_files_folder')} alt=""/><span className="filename">..</span><small>Parent folder</small></button>}{entries.map(item=><div className={'file-row '+(selectedFiles.includes(item.name)?'picked':'')} key={item.name}><button className="file-select" onClick={()=>setSelectedFiles(current=>current.includes(item.name)?current.filter(n=>n!==item.name):[...current,item.name])}>{selectedFiles.includes(item.name)?'☑':'☐'}</button><img className="file-kind-icon" src={iconOf(item.directory?'ic_files_folder':'ic_files_document')} alt=""/><button className="filename" onClick={()=>item.directory?setFilePath(filePath+'/'+item.name):setSelectedFiles(current=>current.includes(item.name)?current.filter(n=>n!==item.name):[...current,item.name])}>{item.name}</button><small>{item.directory?'Folder':`${item.size} B`}</small></div>)}</div>
       </div></div>}
-    {(page==='Settings'||page==='Info')&&<div className="stack settings-page scroll-region">{page==='Settings'?<><div className="panel settings-list"><label><span><b>Service Weave</b><small>Enable the Flipper connection gateway</small></span><input type="checkbox" checked={service} onChange={e=>{setService(e.target.checked);if(!e.target.checked&&connected)void detach();}}/></label><label><span><b>Start on boot</b><small>Start the desktop companion when you sign in</small></span><input type="checkbox" checked={autostart} onChange={e=>{void window.weave.setStartOnBoot(e.target.checked).then(setAutostart).catch(report);}}/></label><button className="settings-link" disabled={!connected} aria-disabled={!connected} title={connected?"Ring your Flipper until OK / BACK":"Connect a Flipper first"} onClick={()=>void findMyFlipper()}><span className="settings-link-main"><img src={iconOf('ic_settings_find_flipper')} alt="" className="settings-link-icon"/>Find my Flipper</span><span>›</span></button><button className="settings-link" onClick={()=>setPage('Info')}><span className="settings-link-main"><img src={iconOf('ic_settings_info')} alt="" className="settings-link-icon"/>Info</span><span>›</span></button></div><div className="status-row update-status-row">{([['app',appUpdate],['firmware',firmwareUpdate]] as [UpdateKind,UpdateView][]).map(([kind,state])=><div className="status-card update-card" key={kind}>
+    {(page==='Settings'||page==='Info')&&<div className="stack settings-page scroll-region">{page==='Settings'?<><div className="panel settings-list"><label><span><b>Service Weave</b><small>Enable the Flipper connection gateway</small></span><input type="checkbox" checked={service} onChange={e=>{setService(e.target.checked);if(!e.target.checked&&connected)void detach();}}/></label><label><span><b>Start on boot</b><small>Start the desktop companion when you sign in</small></span><input type="checkbox" checked={autostart} onChange={e=>{void window.weave.setStartOnBoot(e.target.checked).then(setAutostart).catch(report);}}/></label><label><span><b>Light Bluetooth mode</b><small>No live screen; more Flipper memory</small></span><input type="checkbox" checked={lightBle} onChange={e=>setLightMode(e.target.checked)}/></label><button className="settings-link" disabled={!connected} aria-disabled={!connected} title={connected?"Ring your Flipper until OK / BACK":"Connect a Flipper first"} onClick={()=>void findMyFlipper()}><span className="settings-link-main"><img src={iconOf('ic_settings_find_flipper')} alt="" className="settings-link-icon"/>Find my Flipper</span><span>›</span></button><button className="settings-link" onClick={()=>setPage('Info')}><span className="settings-link-main"><img src={iconOf('ic_settings_info')} alt="" className="settings-link-icon"/>Info</span><span>›</span></button></div><div className="status-row update-status-row">{([['app',appUpdate],['firmware',firmwareUpdate]] as [UpdateKind,UpdateView][]).map(([kind,state])=><div className="status-card update-card" key={kind}>
       <img className="update-logo" src={kind==='app'?'./weave.png':(flipperLogo||'./flipper-fallback.svg')} alt={kind==='app'?'Weave':'qFlipper'} />
       <b>{kind==='app'?'Update App':'Update Firmware'}</b>
       <small>{updateLabel(kind,state)}</small>

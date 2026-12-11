@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+declare const __APP_VERSION__: string;
+declare const __FIRMWARE_VERSION__: string;
 interface WeaveApi {
  checkUpdate(kind:'app'|'firmware'):Promise<{version:string;name:string;size:number}>;
  downloadUpdate(kind:'app'|'firmware',version:string):Promise<string>;
