@@ -53,7 +53,7 @@ export class FlipperBridge {
             this.send(build(id)).catch(error=>{const item=this.pending.get(id);if(item){this.pending.delete(id);clearTimeout(item.timer);reject(error);}});
         });
     }
-    // Light Bluetooth mode leaves this false: the GUI RPC stream is never
+    // Light mode leaves this false: the GUI RPC stream is never
     // opened, so the Flipper keeps the memory it would spend mirroring its
     // screen. startScreen is then a no-op, including the pause/resume around
     // file writes, so nothing reopens the stream behind the setting.

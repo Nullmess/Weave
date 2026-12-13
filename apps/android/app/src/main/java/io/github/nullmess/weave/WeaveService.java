@@ -42,7 +42,8 @@ public final class WeaveService extends Service {
     static final String KEY_BOOT = "boot";
     static final String KEY_GATEWAY = "gateway";
     /** Over Bluetooth, probe the Flipper SD far less so Flipper apps keep their RAM. */
-    static final String KEY_LIGHT_BLE = "light_ble";
+    // Clé historique conservée : le réglage existant reste valable.
+    static final String KEY_LIGHT = "light_ble";
     static final String KEY_MODE = "mode";
     static final String KEY_ACTIVE = "active";
     static final String KEY_CONNECTED = "connected";
@@ -1739,9 +1740,8 @@ public final class WeaveService extends Service {
             long userQuietTime = mirroring ? 2200L : 1200L;
             // Light mode: every background read opens SD files and RPC buffers on the
             // Flipper. Keep only the keyboard/input mailboxes lively; check the
-            // rest rarely. USB keeps the full speed.
-            final boolean light = prefs.getBoolean(KEY_LIGHT_BLE, true) && ble != null &&
-                    !ble.isUsbActive() && !mirroring;
+            // rest rarely, over Bluetooth and USB alike.
+            final boolean light = prefs.getBoolean(KEY_LIGHT, true) && ble != null && !mirroring;
             if(light && lastTextInputToken == null) minimumProbeGap = Math.max(minimumProbeGap, 2000L);
             // Les deux mailboxes FW ont un créneau propre, même avec le CLI ou le gateway actifs.
             if (!firmwareActive() && pendingFirmwareReply == null && inFlightFirmwareReply == null &&

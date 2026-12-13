@@ -1592,20 +1592,20 @@ public final class MainActivity extends Activity {
         content.addView(statuses, statusesParams);
         btValueHome = statusTile(statuses, R.drawable.ic_home_bluetooth, "Bluetooth", 0xff72b4ff, false);
         usbValueHome = statusTile(statuses, R.drawable.ic_home_usb, "USB", 0xffc59bfa, true);
-        applyLightBleHomeVisibility();
+        applyLightHomeVisibility();
         return scroll(root);
     }
 
-    // Light Bluetooth mode never mirrors the live screen. The frame and the
+    // Light mode never mirrors the live screen. The frame and the
     // D-pad/Back/Capture row stay visible either way; the frame just shows
     // this status line instead of a live frame, the same frame that already
     // shows "Flipper disconnected".
-    private void applyLightBleHomeVisibility() {
+    private void applyLightHomeVisibility() {
         if (flipperScreenStatus == null) return;
-        boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true);
+        boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT, true);
         if (light) {
             if (flipperScreenImage != null) flipperScreenImage.setVisibility(View.GONE);
-            flipperScreenStatus.setText("Live screen off\nLight Bluetooth mode");
+            flipperScreenStatus.setText("Live screen off\nLight mode");
             flipperScreenStatus.setVisibility(View.VISIBLE);
         }
     }
@@ -4181,17 +4181,17 @@ public final class MainActivity extends Activity {
         alertSwitch.setChecked(prefs.getBoolean("alerts_bridge_enabled", false));
         syncing = false;
         divider(settings);
-        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_home_bluetooth,
-                "Light Bluetooth mode", "No live screen; more Flipper memory",
+        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_settings_flipper,
+                "Light mode", "No live screen; more Flipper memory",
                 (button, on) -> {
                     if (syncing) return;
-                    prefs.edit().putBoolean(WeaveService.KEY_LIGHT_BLE, on).apply();
-                    applyLightBleHomeVisibility();
+                    prefs.edit().putBoolean(WeaveService.KEY_LIGHT, on).apply();
+                    applyLightHomeVisibility();
                     updateScreenSubscription();
                     if (!on) showMirrorMemoryGuidance();
                 });
         syncing = true;
-        lightSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true));
+        lightSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT, true));
         syncing = false;
         divider(settings);
         LinearLayout finder = new LinearLayout(this);
@@ -5782,7 +5782,7 @@ public final class MainActivity extends Activity {
     }
 
     private void updateScreenSubscription() {
-        boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true);
+        boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT, true);
         boolean wanted = appForeground && selectedPage == HOME && !light;
         boolean previous = prefs.getBoolean("screen_requested", false);
         if (wanted == previous) return;
@@ -6013,7 +6013,7 @@ public final class MainActivity extends Activity {
                 .setTitle("Live screen uses Flipper memory")
                 .setMessage("The live screen uses most of the Flipper's free memory while it's on. "
                         + "Apps like FlipIAM may refuse to open memory-heavy screens (unlock, vault, backup) "
-                        + "until you turn it off, by switching Light Bluetooth mode back on.")
+                        + "until you turn it off, by switching Light mode back on.")
                 .setPositiveButton("Got it", null).show();
     }
 
@@ -6158,9 +6158,9 @@ public final class MainActivity extends Activity {
             screenAwaitingFreshFrame = true;
             screenRecoveryFailed = false;
         }
-        if (selectedPage == HOME) applyLightBleHomeVisibility();
+        if (selectedPage == HOME) applyLightHomeVisibility();
         if (selectedPage == HOME && flipperScreenStatus != null &&
-                !prefs.getBoolean(WeaveService.KEY_LIGHT_BLE, true)) {
+                !prefs.getBoolean(WeaveService.KEY_LIGHT, true)) {
             if (!connected) {
                 flipperScreenStatus.setText(lastScreenBitmap == null
                         ? "Flipper\ndisconnected" : "Flipper disconnected\nReconnecting…");
