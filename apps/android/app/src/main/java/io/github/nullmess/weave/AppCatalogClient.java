@@ -196,16 +196,17 @@ final class AppCatalogClient {
         } catch (Exception ignored) { /* An inaccessible cache must not break browsing. */ }
     }
 
-    /** Optional 11x10 monochrome artwork for the Flipper's 128x64 Shop. */
+    /** Optional 10x10 monochrome artwork for the Flipper's 128x64 Shop. */
     String cachedDeviceIconHex(Entry entry) {
         if (entry == null || entry.id == null) return null;
         Bitmap bitmap = appIcons.get(entry.id.toLowerCase(Locale.ROOT));
         if (bitmap == null && entry.iconUrl != null) bitmap = images.get(entry.iconUrl);
         if (bitmap == null) return null;
         byte[] data = new byte[20]; // 2 bytes per row, 10 rows.
-        for (int y = 0; y < 10; y++) for (int x = 0; x < 11; x++) {
-            int pixel = bitmap.getPixel(Math.min(bitmap.getWidth() - 1, x * bitmap.getWidth() / 11),
-                    Math.min(bitmap.getHeight() - 1, y * bitmap.getHeight() / 10));
+        // Échantillonne le centre de chaque pixel FAP 10x10, sans colonne dupliquée.
+        for (int y = 0; y < 10; y++) for (int x = 0; x < 10; x++) {
+            int pixel = bitmap.getPixel(Math.min(bitmap.getWidth() - 1, (2 * x + 1) * bitmap.getWidth() / 20),
+                    Math.min(bitmap.getHeight() - 1, (2 * y + 1) * bitmap.getHeight() / 20));
             int luma = (Color.red(pixel) * 299 + Color.green(pixel) * 587 +
                     Color.blue(pixel) * 114) / 1000;
             if (Color.alpha(pixel) >= 96 && luma < 156)

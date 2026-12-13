@@ -8,35 +8,35 @@ const char* const weave_fap_category_names[WEAVE_FAP_CATEGORY_COUNT] = {
     "Sub-GHz", "Infrared", "iButton", "Games", "Other",
 };
 
-/* The icons are all 16x16: consistent visual weight and true category meaning. */
+/* Icônes stock du firmware, jamais redimensionnées. */
 static const Icon* const weave_category_icons[WEAVE_FAP_CATEGORY_COUNT] = {
-    &I_weave_cat_usb_16x16,
-    &I_weave_cat_gpio_16x16,
-    &I_weave_cat_tools_16x16,
-    &I_weave_cat_bluetooth_16x16,
-    &I_weave_cat_nfc_16x16,
-    &I_weave_cat_rfid_16x16,
-    &I_weave_cat_subghz_16x16,
-    &I_weave_cat_infrared_16x16,
-    &I_weave_cat_ibutton_16x16,
-    &I_weave_cat_games_16x16,
-    &I_weave_cat_other_16x16,
+    &A_BadUsb_14,
+    &A_GPIO_14,
+    &A_Settings_14,
+    &I_Ble_disconnected_15x15,
+    &A_NFC_14,
+    &A_125khz_14,
+    &A_Sub1ghz_14,
+    &A_Infrared_14,
+    &A_iButton_14,
+    &I_GameMode_11x8,
+    &A_Plugins_14,
 };
 
-/* The native category menu uses 16x16 artwork; compact rows use 10x10.
+/* Compact rows center each stock icon in a 10x10 slot.
  * A catalog entry's remote category can contain aliases or mixed case. */
 static const Icon* const weave_compact_category_icons[WEAVE_FAP_CATEGORY_COUNT] = {
-    &I_weave_cat_usb_10x10,
-    &I_weave_cat_gpio_10x10,
-    &I_weave_cat_tools_10x10,
-    &I_weave_cat_bluetooth_10x10,
-    &I_weave_cat_nfc_10x10,
-    &I_weave_cat_rfid_10x10,
-    &I_weave_cat_subghz_10x10,
-    &I_weave_cat_infrared_10x10,
-    &I_weave_cat_ibutton_10x10,
-    &I_weave_cat_games_10x10,
-    &I_weave_cat_other_10x10,
+    &I_badusb_10px,
+    &I_Exp_module_connected_12x8,
+    &I_settings_10px,
+    &I_Bluetooth_Idle_5x8,
+    &I_Nfc_10px,
+    &I_125_10px,
+    &I_sub1_10px,
+    &I_ir_10px,
+    &I_ibutt_10px,
+    &I_GameMode_11x8,
+    &I_dir_10px,
 };
 
 static bool weave_category_contains(const char* text, const char* keyword) {
@@ -54,6 +54,11 @@ static bool weave_category_contains(const char* text, const char* keyword) {
         if(!*b) return true;
     }
     return false;
+}
+
+void weave_packages_draw_category_icon(Canvas* canvas, int32_t x, int32_t y, const Icon* icon) {
+    canvas_draw_icon(canvas, x + (10 - (int32_t)icon_get_width(icon)) / 2,
+        y + (10 - (int32_t)icon_get_height(icon)) / 2, icon);
 }
 
 const Icon* weave_packages_category_icon(const char* category) {

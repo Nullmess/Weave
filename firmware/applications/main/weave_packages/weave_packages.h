@@ -125,6 +125,7 @@ typedef struct {
 
 extern const char* const weave_fap_category_names[WEAVE_FAP_CATEGORY_COUNT];
 const Icon* weave_packages_category_icon(const char* category);
+void weave_packages_draw_category_icon(Canvas* canvas, int32_t x, int32_t y, const Icon* icon);
 
 void weave_packages_main(WeavePackageApp* app);
 void weave_packages_categories(WeavePackageApp* app, bool destination);

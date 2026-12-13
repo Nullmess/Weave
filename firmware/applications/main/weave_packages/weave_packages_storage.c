@@ -114,13 +114,13 @@ void weave_packages_list_draw(Canvas* canvas, void* context) {
         }
         if(show_categories) {
             const uint32_t category = weave_packages_browse_category(i);
-            canvas_draw_icon(canvas, 3, y + 1,
+            weave_packages_draw_category_icon(canvas, 3, y + 1,
                 weave_packages_category_icon(weave_fap_category_names[category]));
             canvas_draw_str(canvas, 18, y + 9,
                 category == 10 ? "Others" : weave_fap_category_names[category]);
         } else {
             if(app->icons[i]) canvas_draw_bitmap(canvas, 3, y + 1, 11, 10, app->icons[i]);
-            else canvas_draw_icon(canvas, 3, y + 1,
+            else weave_packages_draw_category_icon(canvas, 3, y + 1,
                 weave_packages_category_icon(weave_fap_category_names[app->entry_category[i]]));
             canvas_draw_str(canvas, 18, y + 9, furi_string_get_cstr(app->labels[i]));
         }

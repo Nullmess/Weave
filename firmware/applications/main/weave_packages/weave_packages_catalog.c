@@ -1050,8 +1050,8 @@ void weave_packages_catalog_draw(Canvas* canvas, void* model) {
                 "Search / change filter" : "Search applications");
         } else {
             uint32_t i = (uint32_t)app->catalog_scroll + row - 1;
-            if(app->icons[i]) canvas_draw_xbm(canvas, 3, y + 1, 11, 10, app->icons[i]);
-            else canvas_draw_icon(canvas, 3, y + 1, weave_shop_list_icon(app, i));
+            if(app->icons[i]) canvas_draw_xbm(canvas, 3, y + 1, 10, 10, app->icons[i]);
+            else weave_packages_draw_category_icon(canvas, 3, y + 1, weave_shop_list_icon(app, i));
             const char* label = furi_string_get_cstr(app->labels[i]);
             char shortened[24];
             snprintf(shortened, sizeof(shortened), "%.19s", label);
@@ -1191,8 +1191,8 @@ void weave_packages_catalog_detail_draw(Canvas* canvas, void* model) {
     memcpy(category,description,len);
     const char* details=strchr(description,'\n');
     details=details?details+1:description;
-    if(app->icons[index]) canvas_draw_xbm(canvas,3,3,11,10,app->icons[index]);
-    else canvas_draw_icon(canvas,3,3,weave_packages_category_icon(category));
+    if(app->icons[index]) canvas_draw_xbm(canvas,3,3,10,10,app->icons[index]);
+    else weave_packages_draw_category_icon(canvas,3,3,weave_packages_category_icon(category));
     canvas_set_font(canvas, FontPrimary);
     char title_line[20];
     snprintf(title_line,sizeof(title_line),"%.18s",title);
