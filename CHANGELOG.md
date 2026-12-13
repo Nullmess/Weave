@@ -4,7 +4,7 @@
 
 - Remote text input from Android and desktop with encrypted reply.
 - Weave API v4 and SDK ABI 89.7.
-- Light Bluetooth mode on Android for fewer SD reads.
+- Light mode over USB and Bluetooth to free Flipper RAM.
 - Desktop sends copied text to the Flipper input.
 
 ## [1.0.5]
