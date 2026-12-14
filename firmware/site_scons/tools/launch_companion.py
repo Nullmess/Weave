@@ -29,6 +29,8 @@ def node_environment():
     env = os.environ.copy()
     env['PATH'] = str(Path(node).parent) + os.pathsep + env.get('PATH','')
     env['npm_config_cache'] = str(BUILD / 'tools' / 'npm-cache')
+    # npm 12 bloque les deps git par défaut
+    env['npm_config_allow_git'] = 'all'
     env['ELECTRON_CACHE'] = str(BUILD / 'tools' / 'electron-cache')
     env['ELECTRON_BUILDER_CACHE'] = str(BUILD / 'tools' / 'electron-builder-cache')
     return npm, env

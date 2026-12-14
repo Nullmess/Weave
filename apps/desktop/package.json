@@ -68,5 +68,11 @@
       "executableName": "Weave",
       "icon": "assets/build/weave.icns"
     }
+  },
+  "allowScripts": {
+    "electron@37.10.3": true,
+    "esbuild@0.28.2": true,
+    "@serialport/bindings-cpp@12.0.1": true,
+    "electron-winstaller@5.4.0": true
   }
 }
