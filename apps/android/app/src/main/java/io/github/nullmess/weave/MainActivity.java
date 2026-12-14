@@ -4181,7 +4181,7 @@ public final class MainActivity extends Activity {
         alertSwitch.setChecked(prefs.getBoolean("alerts_bridge_enabled", false));
         syncing = false;
         divider(settings);
-        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_settings_flipper,
+        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_settings_light,
                 "Light mode", "No live screen; more Flipper memory",
                 (button, on) -> {
                     if (syncing) return;
