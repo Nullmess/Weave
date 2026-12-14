@@ -16,7 +16,7 @@ The existing HAL MPU code protects null access and stack guards, but does not is
 
 ## Validation
 
-Run `python firmware/site_scons/tools/tests/test_hardware_policy.py` from the repository root. The tests exercise actual policy and HAL source using synthetic backends/register interfaces with ASan and UBSan. They are not electrical or on-target tests. Compile the full firmware using the original dependency bootstrap and toolchain on a connected host. The archive omits upstream dependency sources; `weave_deps.py` fetches them from the configured upstream ref and checks Monocypher's release hash. A real device and an approved threat model and provisioning/recovery design are required to verify the protected anchor and MPU integration. The release gate remains closed until evidence for every required check is recorded.
+Compile the full firmware using the original dependency bootstrap and toolchain on a connected host. The archive omits upstream dependency sources; `weave_deps.py` fetches them from the configured upstream ref and checks Monocypher's release hash. A real device and an approved threat model and provisioning/recovery design are required to verify the protected anchor and MPU integration. The release gate remains closed until evidence for every required check is recorded.
 
 ## Imported hardware sources — native primitives
 

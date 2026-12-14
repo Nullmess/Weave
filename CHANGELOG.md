@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.7]
+
+- Loader runs portable FAPs built for other API versions.
+- Gauge icon for Light mode on Android.
+
 ## [1.0.6]
 
 - Remote text input from Android and desktop with encrypted reply.
