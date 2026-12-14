@@ -105,6 +105,8 @@ typedef struct {
     uint8_t brightness_selected;
     bool brightness_dirty;
     WeaveSettingsPage page;
+    bool light_mode;
+    uint8_t light_ticks;
     WeaveSettingsView active_view;
     WeaveSettingsDialog pending;
     char hostname[9];
@@ -1008,8 +1010,20 @@ static void weave_settings_firmware_poll_install(WeaveSettings* app) {
     }
 }
 
+/* Relit le Light mode pour suivre en direct les changements d'Android ou du desktop. */
+static bool weave_settings_light_mode(WeaveSettings* app);
+static void weave_settings_light_tick(WeaveSettings* app) {
+    if(app->active_view != WeaveSettingsViewMenu || app->page != WeaveSettingsRoot) return;
+    if(++app->light_ticks < 5) return;
+    app->light_ticks = 0;
+    bool on = weave_settings_light_mode(app);
+    if(on == app->light_mode) return;
+    app->light_mode = on;
+    submenu_change_item_label(app->menu, 10, on ? "Light Mode: ON" : "Light Mode: OFF");
+}
 static void weave_settings_firmware_tick(void* context) {
     WeaveSettings* app = context;
+    weave_settings_light_tick(app);
     if(app->active_view != WeaveSettingsViewFirmwareUpdate ||
        (app->firmware_status != WeaveFirmwareStatusChecking &&
         app->firmware_status != WeaveFirmwareStatusInstalling)) return;
@@ -1244,8 +1258,9 @@ static void weave_settings_show_menu(WeaveSettings* app, WeaveSettingsPage page)
         submenu_add_item(app->menu, "Brightness", 2, weave_settings_select, app);
         submenu_add_item(app->menu, "Storage", 3, weave_settings_select, app);
         submenu_add_item(app->menu, "Sub-GHz", 9, weave_settings_select, app);
+        app->light_mode = weave_settings_light_mode(app);
         submenu_add_item(app->menu,
-            weave_settings_light_mode(app) ? "Light Mode: ON" : "Light Mode: OFF",
+            app->light_mode ? "Light Mode: ON" : "Light Mode: OFF",
             10, weave_settings_select, app);
         submenu_add_item(app->menu, "Ringtones & Alerts", 8, weave_settings_select, app);
         submenu_add_item(app->menu, "Find my Device", 7, weave_settings_select, app);

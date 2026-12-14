@@ -1787,12 +1787,12 @@ public final class WeaveService extends Service {
                 final String path = light && !extra ? (slot == 1 && networkEventPending &&
                         now-networkEventQueuedAt>3500L && prefs.getBoolean(KEY_GATEWAY,false)
                         ? NetworkMailbox.EVENT_READY : slot == 7 && prefs.getBoolean(KEY_GATEWAY, false)
-                        ? NetworkMailbox.REQUEST : TEXT_INPUT_REQUEST)
-                        : light ? new String[]{SHOP_REQUEST, FIND_DEVICE_FILE, LIGHT_MODE_FILE}[lightExtraIndex++ % 3]
+                        ? NetworkMailbox.REQUEST : slot == 3 || slot == 5 ? LIGHT_MODE_FILE : TEXT_INPUT_REQUEST)
+                        : light ? (lightExtraIndex++ % 2 == 0 ? SHOP_REQUEST : FIND_DEVICE_FILE)
                         : slot == 1 && networkEventPending &&
                         now-networkEventQueuedAt>3500L && prefs.getBoolean(KEY_GATEWAY,false)
                         ? NetworkMailbox.EVENT_READY : slot == 0 || slot == 2 || slot == 6
-                        ? TEXT_INPUT_REQUEST : slot == 3 ? SHOP_REQUEST : slot == 4 ? LIGHT_MODE_FILE
+                        ? TEXT_INPUT_REQUEST : slot == 3 ? SHOP_REQUEST : slot == 4 || slot == 5 ? LIGHT_MODE_FILE
                         : slot == 7 && prefs.getBoolean(KEY_GATEWAY, false)
                         ? NetworkMailbox.REQUEST : FIND_DEVICE_FILE;
                 lastBridgeProbeAt = now;

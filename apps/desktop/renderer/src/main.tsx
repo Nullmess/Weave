@@ -851,7 +851,6 @@ function App(){
         try{await client.delete('/ext/.weave/find-device.req',false);}catch{}
       }
     }catch{/* The request is optional until the user chooses Find my Device. */}
-    try{await syncLightMode(client);}catch{}
     finally{findBusy.current=false;}
   }
   async function pollFirmwareCheck(){
@@ -924,6 +923,10 @@ function App(){
   }
   // Light : chaque lecture ouvre fichiers SD et buffers RPC côté Flipper, on espace.
   const lastFirmwareCheck=useRef(0);
+  // Light mode suivi en quasi temps réel depuis le Flipper ou Android.
+  useEffect(()=>{if(!connected)return;const timer=setInterval(()=>{const client=bridge.current;
+    if(!client||findBusy.current||client.isUploading||nativeShopBusy.current)return;
+    findBusy.current=true;void syncLightMode(client).catch(()=>{}).finally(()=>{findBusy.current=false;});},3000);return()=>clearInterval(timer);},[connected]);
   useEffect(()=>{if(!connected)return;const timer=setInterval(()=>{void pollFindDevice();if(!lightMode||Date.now()-lastFirmwareCheck.current>=60000){lastFirmwareCheck.current=Date.now();setTimeout(()=>void pollFirmwareCheck(),1550);}},lightMode?24000:4500);void pollFindDevice();return()=>clearInterval(timer);},[connected,lightMode]);
   useEffect(()=>{if(!connected)return;const timer=setInterval(()=>void pollNativeShop(),lightMode?24000:12500);return()=>clearInterval(timer);},[connected,firmwareApi,page,appMode,lightMode]);
 
