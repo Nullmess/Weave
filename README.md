@@ -72,7 +72,7 @@ Build outputs are available in `build/`.
 ### SDK Installation
 
 ```sh
-ufbt update --hw-target=f7 --local=build/Weave-1.0.7-sdk.zip
+ufbt update --hw-target=f7 --local=build/Weave-1.0.8-sdk.zip
 ```
 
 ---
@@ -111,7 +111,7 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | USB | `weave_usb_transmit` | `owner, channel, buffer, size` | `WeaveUsbResult` |
 | USB | `weave_usb_ccid_notify` | `owner, present` | `WeaveUsbResult` |
 | USB | `weave_usb_connected` | `owner` | `bool` |
-| USB | `weave_usb_cdc_available` | — | `bool` |
+| USB | `weave_usb_cdc_available` | `void` | `bool` |
 | BLE GATT | `weave_ble_acquire_ex` | `owner, config, values, count` | `WeaveBleResult` |
 | BLE GATT | `weave_ble_acquire` | `owner, config` | `WeaveBleResult` |
 | BLE GATT | `weave_ble_release` | `owner` | `WeaveBleResult` |
@@ -134,7 +134,7 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | Hashing / HMAC | `weave_security_hmac_sha256_clear` | `ctx` | `void` |
 | KDF | `weave_security_hkdf_sha256` | `key, key_size, salt, salt_size, info, info_size, out, out_size` | `bool` |
 | KDF | `weave_security_pbkdf2_sha256` | `password, password_size, salt, salt_size, iterations, out, out_size` | `bool` |
-| Security | `weave_security_api_version` | — | `uint32_t` |
+| Security | `weave_security_api_version` | `void` | `uint32_t` |
 | Crypto Jobs | `weave_security_job_begin_pbkdf2` | `job, password, password_size, salt, salt_size, iterations, out_size` | `bool` |
 | Crypto Jobs | `weave_security_job_begin_sha256` | `job, data, size` | `bool` |
 | Crypto Jobs | `weave_security_job_begin_hmac_sha256` | `job, key, key_size, data, size` | `bool` |
@@ -144,7 +144,7 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | Crypto Jobs | `weave_security_job_cancel` | `job` | `void` |
 | Encryption | `weave_security_aead_encrypt` | `key, nonce, aad, aad_size, plaintext, size, ciphertext, tag` | `bool` |
 | Encryption | `weave_security_aead_decrypt` | `key, nonce, aad, aad_size, ciphertext, size, tag, plaintext` | `bool` |
-| Encryption | `weave_security_aead_hw_selftest` | — | `bool` |
+| Encryption | `weave_security_aead_hw_selftest` | `void` | `bool` |
 | Encryption | `weave_security_aead_encrypt_hw` | `key, nonce, aad, aad_size, plaintext, size, ciphertext, tag` | `bool` |
 | Encryption | `weave_security_aead_decrypt_hw` | `key, nonce, aad, aad_size, ciphertext, size, tag, plaintext` | `bool` |
 | Hashing / HMAC | `weave_security_digest_size` | `digest` | `size_t` |
@@ -175,8 +175,8 @@ SDK headers: [`<weave/weave.h>`](firmware/applications/services/weave/weave.h), 
 | Secure Storage | `weave_secret_delete` | `namespace_id, name` | `WeaveSecurityResult` |
 | Permissions | `weave_permission_check` | `capability` | `bool` |
 | Permissions | `weave_permission_has` | `capability` | `bool` |
-| Permissions | `weave_permission_revoke_self` | — | `void` |
-| Platform | `weave_platform_capabilities` | — | `uint32_t` |
+| Permissions | `weave_permission_revoke_self` | `void` | `void` |
+| Platform | `weave_platform_capabilities` | `void` | `uint32_t` |
 | Platform | `weave_platform_state` | `weave` | `uint32_t` |
 | Keystore | `weave_keystore_generate` | `ns, name, algorithm, password, password_size, public_key, public_size` | `WeaveSecurityResult` |
 | Keystore | `weave_keystore_public` | `ns, name, algorithm, password, password_size, public_key, public_size` | `WeaveSecurityResult` |

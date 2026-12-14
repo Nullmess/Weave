@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.8]
+
+- Light mode synced between Flipper, Android and desktop.
+- Flipper setting to toggle Light mode.
+- Desktop hides the last frame in Light mode.
+
 ## [1.0.7]
 
 - Loader runs portable FAPs built for other API versions.

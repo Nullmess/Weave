@@ -973,6 +973,7 @@ public final class MainActivity extends Activity {
     private boolean blePermissionPromptedThisSession;
     private Button usbButton, bleScanButton, bleConnectButton;
     private boolean syncing, receiverRegistered;
+    private Switch lightModeSwitch;
     private UsbDevice pendingUsb;
     private boolean pendingCliPermission;
 
@@ -1080,6 +1081,15 @@ public final class MainActivity extends Activity {
                     break;
                 case WeaveService.EVENT_REMOTE_INPUT:
                     showRemoteInputIfPending();
+                    break;
+                case WeaveService.EVENT_LIGHT_MODE:
+                    applyLightHomeVisibility();
+                    updateScreenSubscription();
+                    if (lightModeSwitch != null) {
+                        syncing = true;
+                        lightModeSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT, true));
+                        syncing = false;
+                    }
                     break;
                 case WeaveService.EVENT_TEXT_INPUT:
                     if(intent.getBooleanExtra("visible", false)) {
@@ -1401,6 +1411,7 @@ public final class MainActivity extends Activity {
         deviceFilter.addAction(WeaveService.EVENT_SHOP_PROGRESS);
         deviceFilter.addAction(WeaveService.EVENT_FIND_DEVICE);
         deviceFilter.addAction(WeaveService.EVENT_TEXT_INPUT);
+        deviceFilter.addAction(WeaveService.EVENT_LIGHT_MODE);
         deviceFilter.addAction(WeaveService.EVENT_REMOTE_INPUT);
         deviceFilter.addAction(WeaveService.EVENT_CLI);
         deviceFilter.addAction(WeaveService.EVENT_FILE_DATA);
@@ -4181,11 +4192,13 @@ public final class MainActivity extends Activity {
         alertSwitch.setChecked(prefs.getBoolean("alerts_bridge_enabled", false));
         syncing = false;
         divider(settings);
-        Switch lightSwitch = settingsToggle(settings, R.drawable.ic_settings_light,
+        Switch lightSwitch = lightModeSwitch = settingsToggle(settings, R.drawable.ic_settings_light,
                 "Light mode", "No live screen; more Flipper memory",
                 (button, on) -> {
                     if (syncing) return;
                     prefs.edit().putBoolean(WeaveService.KEY_LIGHT, on).apply();
+                    startService(new Intent(this, WeaveService.class)
+                            .setAction(WeaveService.ACTION_LIGHT_MODE_SET));
                     applyLightHomeVisibility();
                     updateScreenSubscription();
                     if (!on) showMirrorMemoryGuidance();

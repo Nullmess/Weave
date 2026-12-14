@@ -81,6 +81,8 @@ public final class WeaveService extends Service {
     static final String KEY_TEXT_HEADER = "text_input_active_header";
     static final String KEY_TEXT_LIMIT = "text_input_active_limit";
     static final String ACTION_STOP_FIND_DEVICE = "io.github.nullmess.weave.STOP_FIND_DEVICE";
+    static final String ACTION_LIGHT_MODE_SET = "io.github.nullmess.weave.LIGHT_MODE_SET";
+    static final String EVENT_LIGHT_MODE = "io.github.nullmess.weave.LIGHT_MODE";
     static final String KEY_FIND_RINGING = "find_device_ringing";
     static final String ACTION_LONG_BACK = "io.github.nullmess.weave.LONG_BACK";
     static final String ACTION_QUEUE_CATALOG_APP = "io.github.nullmess.weave.QUEUE_CATALOG_APP";
@@ -1411,6 +1413,10 @@ public final class WeaveService extends Service {
     }
     private static final String FIND_FLIPPER_FILE = "/ext/.weave/find-flipper.req";
     private static final String FIND_DEVICE_FILE = "/ext/.weave/find-device.req";
+    // Réglage partagé avec le Flipper et le desktop : "1" ou "0".
+    private static final String LIGHT_MODE_FILE = "/ext/.weave/light-mode";
+    private static final String LIGHT_MODE_SYNC = "Light Mode Sync";
+    private boolean lightWritePending;
     private static final String TEXT_INPUT_REQUEST = "/ext/.weave/text-input.req";
     private static final String TEXT_INPUT_REPLY = "/ext/.weave/text-input.reply";
     private String lastTextInputToken;
@@ -1649,6 +1655,19 @@ public final class WeaveService extends Service {
         lastFirmwareInstallNonce = fields[2];
         startFirmwareDownloadInstall(fields[1], fields[0]);
     }
+    // Le fichier du Flipper fait foi ; absent, il reçoit le réglage local.
+    private void onLightModeRead(byte[] bytes, String error) {
+        if (!bleConfirmed || ble == null) return;
+        String value = bytes != null ? new String(bytes, java.nio.charset.StandardCharsets.US_ASCII).trim() : "";
+        if (!"1".equals(value) && !"0".equals(value)) {
+            if (bytes != null || error != null && error.startsWith("Flipper file read error ")) lightWritePending = true;
+            return;
+        }
+        boolean on = "1".equals(value);
+        if (on == prefs.getBoolean(KEY_LIGHT, true)) return;
+        prefs.edit().putBoolean(KEY_LIGHT, on).apply();
+        sendBroadcast(new Intent(EVENT_LIGHT_MODE).setPackage(getPackageName()));
+    }
     private void onFindDeviceRequestRead(byte[] bytes, String error) {
         if (!bleConfirmed || ble == null) return;
         String deviceKey = ble.connectedDeviceKey();
@@ -1718,7 +1737,7 @@ public final class WeaveService extends Service {
      * Alternate TextInput and FindDevice; keep firmware release checks alive. */
     private int bridgeProbeIndex;
     private long lastLightExtraAt;
-    private boolean lightExtraShop;
+    private int lightExtraIndex;
     private long lastFirmwareProbeAt;
     private boolean firmwareProbeInstall;
     private long lastBridgeProbeAt;
@@ -1744,7 +1763,12 @@ public final class WeaveService extends Service {
             final boolean light = prefs.getBoolean(KEY_LIGHT, true) && ble != null && !mirroring;
             if(light && lastTextInputToken == null) minimumProbeGap = Math.max(minimumProbeGap, 2000L);
             // Les deux mailboxes FW ont un créneau propre, même avec le CLI ou le gateway actifs.
-            if (!firmwareActive() && pendingFirmwareReply == null && inFlightFirmwareReply == null &&
+            if (lightWritePending && !firmwareActive() && bleConfirmed && ble != null && ble.isIdleForShop() &&
+                    !firmwareConflictingTransaction()) {
+                lightWritePending = false;
+                ble.uploadFile(LIGHT_MODE_FILE, (prefs.getBoolean(KEY_LIGHT, true) ? "1" : "0")
+                        .getBytes(java.nio.charset.StandardCharsets.US_ASCII), LIGHT_MODE_SYNC);
+            } else if (!firmwareActive() && pendingFirmwareReply == null && inFlightFirmwareReply == null &&
                     bleConfirmed && ble != null && ble.isIdleForShop() && !firmwareConflictingTransaction() &&
                     now - lastFirmwareProbeAt >= (light ? 60000L : 3500L)) {
                 lastFirmwareProbeAt = now;
@@ -1764,11 +1788,11 @@ public final class WeaveService extends Service {
                         now-networkEventQueuedAt>3500L && prefs.getBoolean(KEY_GATEWAY,false)
                         ? NetworkMailbox.EVENT_READY : slot == 7 && prefs.getBoolean(KEY_GATEWAY, false)
                         ? NetworkMailbox.REQUEST : TEXT_INPUT_REQUEST)
-                        : light ? ((lightExtraShop = !lightExtraShop) ? SHOP_REQUEST : FIND_DEVICE_FILE)
+                        : light ? new String[]{SHOP_REQUEST, FIND_DEVICE_FILE, LIGHT_MODE_FILE}[lightExtraIndex++ % 3]
                         : slot == 1 && networkEventPending &&
                         now-networkEventQueuedAt>3500L && prefs.getBoolean(KEY_GATEWAY,false)
                         ? NetworkMailbox.EVENT_READY : slot == 0 || slot == 2 || slot == 6
-                        ? TEXT_INPUT_REQUEST : slot == 3 ? SHOP_REQUEST
+                        ? TEXT_INPUT_REQUEST : slot == 3 ? SHOP_REQUEST : slot == 4 ? LIGHT_MODE_FILE
                         : slot == 7 && prefs.getBoolean(KEY_GATEWAY, false)
                         ? NetworkMailbox.REQUEST : FIND_DEVICE_FILE;
                 lastBridgeProbeAt = now;
@@ -2462,6 +2486,10 @@ public final class WeaveService extends Service {
                     onRemoteTextInputRead(bytes, error);
                     return;
                 }
+                if (LIGHT_MODE_FILE.equals(path)) {
+                    onLightModeRead(bytes, error);
+                    return;
+                }
                 if (FIND_DEVICE_FILE.equals(path)) {
                     if (bytes == null || bytes.length <= 48)
                         onFindDeviceRequestRead(bytes, error);
@@ -2489,6 +2517,10 @@ public final class WeaveService extends Service {
                 handler.postDelayed(deliverScreenFrame, Math.max(0, 65 - elapsed));
             }
             @Override public void operation(String operation, boolean success, String message) {
+                if (LIGHT_MODE_SYNC.equals(operation)) {
+                    if (!success) lightWritePending = true;
+                    return;
+                }
                 if (shopAckCleanupRunning && "Delete".equals(operation)) {
                     shopAckCleanupRunning = false;
                     // Removal is best-effort. On an RPC error the next session
@@ -2881,6 +2913,10 @@ public final class WeaveService extends Service {
                             java.nio.charset.StandardCharsets.US_ASCII), null);
                 }
             }
+            return START_STICKY;
+        }
+        if(ACTION_LIGHT_MODE_SET.equals(action)) {
+            lightWritePending = true;
             return START_STICKY;
         }
         if(ACTION_STOP_FIND_DEVICE.equals(action)) {

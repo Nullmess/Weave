@@ -285,6 +285,7 @@ function App(){
   // Light mode (default on, USB and Bluetooth): no live screen mirror, so the Flipper
   // keeps that memory for its own apps. Mirrors the Android setting.
   const [lightMode,setLightModeState]=useState(()=>localStorage.getItem('weave.light')!=='off');
+  const lightModeRef=useRef(lightMode);
   const [findingDevice,setFindingDevice]=useState(false);
   const findingAudio=useRef<AudioContext|null>(null);
   const findingInterval=useRef<ReturnType<typeof setInterval>|null>(null);
@@ -361,17 +362,31 @@ function App(){
     if(/^\d+\.\d+$/.test(`${info.firmware_api_major||''}.${info.firmware_api_minor||''}`))
       setFirmwareApi(`${info.firmware_api_major}.${info.firmware_api_minor}`);
     setConnected(true);
-    setScreenStatus(lightMode?'Live screen off — Light mode':'Connecting to Flipper screen…');
+    await syncLightMode(client);client.screenEnabled=!lightModeRef.current;
+    setScreenStatus(lightModeRef.current?'Live screen off — Light mode':'Connecting to Flipper screen…');
     await client.startScreen();notify('Flipper protobuf RPC ready');
     // The native Flipper Shop reads this bounded catalog directly from SD.
     setTimeout(()=>{if(bridge.current===client)void syncNativeCatalog(client);},3000);
   }
-  const setLightMode=(on:boolean)=>{
-    setLightModeState(on);
+  // Réglage partagé avec le Flipper et Android : "1" ou "0".
+  const LIGHT_MODE_FILE='/ext/.weave/light-mode';
+  const writeLightMode=(client:FlipperBridge,on:boolean)=>client.write(LIGHT_MODE_FILE,new TextEncoder().encode(on?'1':'0'),()=>{},false).catch(()=>{});
+  // Le fichier du Flipper fait foi ; absent, il reçoit le réglage local.
+  async function syncLightMode(client:FlipperBridge){
+    let value='';
+    try{value=new TextDecoder().decode(await client.read(LIGHT_MODE_FILE)).trim();}catch{}
+    if(value!=='1'&&value!=='0'){await writeLightMode(client,lightModeRef.current);return;}
+    if((value==='1')!==lightModeRef.current)setLightMode(value==='1',false);
+  }
+  const setLightMode=(on:boolean,share=true)=>{
+    setLightModeState(on);lightModeRef.current=on;
+    if(share&&bridge.current)void writeLightMode(bridge.current,on);
     localStorage.setItem('weave.light',on?'on':'off');
     const client=bridge.current;
     if(client)client.screenEnabled=!on;
     if(on){
+      // Pas de dernière image figée : le Light mode masque l'écran.
+      frameReady.current=false;latestFrame.current=null;
       setScreenStatus('Live screen off — Light mode');
       if(client)void client.stopScreen().catch(()=>{});
     } else {
@@ -836,6 +851,7 @@ function App(){
         try{await client.delete('/ext/.weave/find-device.req',false);}catch{}
       }
     }catch{/* The request is optional until the user chooses Find my Device. */}
+    try{await syncLightMode(client);}catch{}
     finally{findBusy.current=false;}
   }
   async function pollFirmwareCheck(){
@@ -1015,7 +1031,7 @@ function App(){
   </aside><main className="main"><header className="topbar"><div><h1>{page}</h1></div><button className="flipper-indicator" disabled={connected||!service||connecting}
   onClick={()=>void pairBle()} title={connected?`Connected via ${transport}`:'USB connects automatically; click once to authorize Bluetooth as fallback'}><span>Flipper</span><strong className={connected?"ready":""}>O</strong></button></header>
     {page==='Home'&&<section className="home-stack" aria-label="Flipper remote control">
-      <div className="home-display"><div className="home-display-label">FLIPPER DISPLAY</div><div className="flipper-screen"><canvas ref={canvas} width="128" height="64" className="lcd"/>{(!connected||!frameReady.current)&&<div className="screen-overlay">{screenStatus}</div>}</div></div>
+      <div className="home-display"><div className="home-display-label">FLIPPER DISPLAY</div><div className="flipper-screen"><canvas ref={canvas} width="128" height="64" className="lcd"/>{(!connected||lightMode||!frameReady.current)&&<div className="screen-overlay">{screenStatus}</div>}</div></div>
       <div className="controls"><div className="dpad"><div/><button onClick={()=>void press(0)} aria-label="Up">▲</button><div/><button onClick={()=>void press(3)} aria-label="Left">◀</button><button onClick={()=>void press(4)}>OK</button><button onClick={()=>void press(2)} aria-label="Right">▶</button><div/><button onClick={()=>void press(1)} aria-label="Down">▼</button><div/></div><div className="secondary-actions"><button onClick={()=>void press(5)}>↩ Back</button><button onClick={()=>void capture()}>▣ Screenshot</button></div></div>
       <div className="status-row"><div className="status-card"><img className="status-icon" src={iconOf('ic_home_battery_unknown')} alt=""/><div><b>Battery</b><small>{battery===null?'—':battery+'%'}</small></div></div><div className="status-card"><img className="status-icon" src={iconOf('ic_home_bluetooth')} alt=""/><div><b>Bluetooth</b><small>{transport==='Bluetooth'&&connected?'Connected':'Disconnected'}</small></div></div><div className="status-card"><img className="status-icon" src={iconOf('ic_home_usb')} alt=""/><div><b>USB</b><small>{transport==='USB'&&connected?'Connected':'Disconnected'}</small></div></div></div>
     </section>}

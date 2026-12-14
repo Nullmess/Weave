@@ -30,7 +30,7 @@ extern void furi_hal_version_set_custom_name(const char* name);
 
 #define WEAVE_NAME_FILE EXT_PATH(".weave/name")
 #define WEAVE_NAME_DIR EXT_PATH(".weave")
-#define WEAVE_RELEASE "1.0.7"
+#define WEAVE_RELEASE "1.0.8"
 
 typedef enum {
     WeaveSettingsViewMenu,
@@ -1093,6 +1093,28 @@ static void weave_settings_check_firmware(WeaveSettings* app) {
     view_commit_model(app->firmware_update_view, true);
 }
 
+/* Light mode partagé avec Android et le desktop : "1" ou "0", actif par défaut. */
+#define WEAVE_LIGHT_MODE_FILE EXT_PATH(".weave/light-mode")
+static bool weave_settings_light_mode(WeaveSettings* app) {
+    char value = '1';
+    File* file = storage_file_alloc(app->storage);
+    if(storage_file_open(file, WEAVE_LIGHT_MODE_FILE, FSAM_READ, FSOM_OPEN_EXISTING))
+        storage_file_read(file, &value, 1);
+    if(storage_file_is_open(file)) storage_file_close(file);
+    storage_file_free(file);
+    return value != '0';
+}
+static bool weave_settings_set_light_mode(WeaveSettings* app, bool on) {
+    if(storage_sd_status(app->storage) != FSE_OK) return false;
+    storage_simply_mkdir(app->storage, EXT_PATH(".weave"));
+    File* file = storage_file_alloc(app->storage);
+    bool ok = storage_file_open(file, WEAVE_LIGHT_MODE_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS) &&
+              storage_file_write(file, on ? "1" : "0", 1) == 1;
+    if(storage_file_is_open(file)) storage_file_close(file);
+    storage_file_free(file);
+    return ok;
+}
+
 #define WEAVE_FIND_DEVICE_FILE EXT_PATH(".weave/find-device.req")
 static bool weave_settings_find_device_request(WeaveSettings* app) {
     /* The companion polls this file over an authenticated Flipper RPC link.
@@ -1150,6 +1172,14 @@ static void weave_settings_select(void* context, uint32_t index) {
             break;
         case 9:
             weave_settings_show_menu(app, WeaveSettingsSubGhz);
+            break;
+        case 10:
+            if(!weave_settings_set_light_mode(app, !weave_settings_light_mode(app)))
+                weave_settings_show_info(app, "Light Mode", "Could not save settings.");
+            else {
+                weave_settings_show_menu(app, WeaveSettingsRoot);
+                submenu_set_selected_item(app->menu, 10);
+            }
             break;
         case 6:
             /* No nested loader launch: the current Settings app already owns
@@ -1214,6 +1244,9 @@ static void weave_settings_show_menu(WeaveSettings* app, WeaveSettingsPage page)
         submenu_add_item(app->menu, "Brightness", 2, weave_settings_select, app);
         submenu_add_item(app->menu, "Storage", 3, weave_settings_select, app);
         submenu_add_item(app->menu, "Sub-GHz", 9, weave_settings_select, app);
+        submenu_add_item(app->menu,
+            weave_settings_light_mode(app) ? "Light Mode: ON" : "Light Mode: OFF",
+            10, weave_settings_select, app);
         submenu_add_item(app->menu, "Ringtones & Alerts", 8, weave_settings_select, app);
         submenu_add_item(app->menu, "Find my Device", 7, weave_settings_select, app);
         submenu_add_item(app->menu, "Firmware Update", 4, weave_settings_select, app);
