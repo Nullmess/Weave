@@ -82,6 +82,7 @@ public final class WeaveService extends Service {
     static final String KEY_TEXT_LIMIT = "text_input_active_limit";
     static final String ACTION_STOP_FIND_DEVICE = "io.github.nullmess.weave.STOP_FIND_DEVICE";
     static final String ACTION_LIGHT_MODE_SET = "io.github.nullmess.weave.LIGHT_MODE_SET";
+    static final String ACTION_LIGHT_MODE_REFRESH = "io.github.nullmess.weave.LIGHT_MODE_REFRESH";
     static final String EVENT_LIGHT_MODE = "io.github.nullmess.weave.LIGHT_MODE";
     static final String KEY_FIND_RINGING = "find_device_ringing";
     static final String ACTION_LONG_BACK = "io.github.nullmess.weave.LONG_BACK";
@@ -1416,7 +1417,7 @@ public final class WeaveService extends Service {
     // Réglage partagé avec le Flipper et le desktop : "1" ou "0".
     private static final String LIGHT_MODE_FILE = "/ext/.weave/light-mode";
     private static final String LIGHT_MODE_SYNC = "Light Mode Sync";
-    private boolean lightWritePending;
+    private boolean lightWritePending, lightReadPending;
     private static final String TEXT_INPUT_REQUEST = "/ext/.weave/text-input.req";
     private static final String TEXT_INPUT_REPLY = "/ext/.weave/text-input.reply";
     private String lastTextInputToken;
@@ -1768,6 +1769,10 @@ public final class WeaveService extends Service {
                 lightWritePending = false;
                 ble.uploadFile(LIGHT_MODE_FILE, (prefs.getBoolean(KEY_LIGHT, true) ? "1" : "0")
                         .getBytes(java.nio.charset.StandardCharsets.US_ASCII), LIGHT_MODE_SYNC);
+            } else if (lightReadPending && !firmwareActive() && bleConfirmed && ble != null && ble.isIdleForShop() &&
+                    !firmwareConflictingTransaction()) {
+                lightReadPending = false;
+                ble.readFile(LIGHT_MODE_FILE);
             } else if (!firmwareActive() && pendingFirmwareReply == null && inFlightFirmwareReply == null &&
                     bleConfirmed && ble != null && ble.isIdleForShop() && !firmwareConflictingTransaction() &&
                     now - lastFirmwareProbeAt >= (light ? 60000L : 3500L)) {
@@ -2913,6 +2918,10 @@ public final class WeaveService extends Service {
                             java.nio.charset.StandardCharsets.US_ASCII), null);
                 }
             }
+            return START_STICKY;
+        }
+        if(ACTION_LIGHT_MODE_REFRESH.equals(action)) {
+            lightReadPending = true;
             return START_STICKY;
         }
         if(ACTION_LIGHT_MODE_SET.equals(action)) {

@@ -4208,6 +4208,9 @@ public final class MainActivity extends Activity {
         syncing = false;
         // Comme Find my Device : grisé sans liaison active avec le Flipper.
         boolean lightAvailable = flipperIsConnected();
+        // Ouverture de Settings : relit tout de suite l'état du Flipper.
+        if (lightAvailable) startService(new Intent(this, WeaveService.class)
+                .setAction(WeaveService.ACTION_LIGHT_MODE_REFRESH));
         lightSwitch.setEnabled(lightAvailable);
         ((View) lightSwitch.getParent()).setAlpha(lightAvailable ? 1f : 0.44f);
         divider(settings);
