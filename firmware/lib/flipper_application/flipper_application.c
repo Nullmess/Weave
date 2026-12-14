@@ -142,6 +142,11 @@ static FlipperApplicationPreloadStatus
         return FlipperApplicationPreloadStatusTargetMismatch;
     }
 
+    /* FAP portable : l'API majeure est ignorée, les imports restent résolus par nom. */
+    if(!elf_file_section_absent(app->elf, ".note.weaveportable")) {
+        return FlipperApplicationPreloadStatusSuccess;
+    }
+
     if(!flipper_application_manifest_is_too_old(
            &app->manifest, elf_file_get_api_interface(app->elf))) {
         return FlipperApplicationPreloadStatusApiTooOld;
