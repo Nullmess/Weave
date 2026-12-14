@@ -44,7 +44,7 @@ void u8g2_DrawLine(u8g2_t* u8g2, u8g2_uint_t x1, u8g2_uint_t y1, u8g2_uint_t x2,
 
     uint8_t swapxy = 0;
 
-    /* TODO: ajouter test d’intersection */
+    /* TODO ajouter test d’intersection */
 
     if(x1 > x2)
         dx = x1 - x2;

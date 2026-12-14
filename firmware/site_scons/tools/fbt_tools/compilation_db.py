@@ -39,7 +39,7 @@ from SCons.Tool.asm import ASPPSuffixes, ASSuffixes
 from SCons.Tool.cc import CSuffixes
 from SCons.Tool.cxx import CXXSuffixes
 
-# TODO: éviter le registre global partagé
+# TODO éviter le registre global partagé
 __COMPILATION_DB_ENTRIES = []
 
 _TOOL_PATH_CACHE = {}
@@ -89,7 +89,7 @@ def make_emit_compilation_DB_entry(comstr):
             __COMPILATIONDB_ENV=env,
         )
 
-        # Cache désactivé : entrées sinon périmées
+        # Cache off, sinon entrées périmées
         env.AlwaysBuild(entry)
         env.NoCache(entry)
 
@@ -201,7 +201,7 @@ def compilation_db_emitter(target, source, env):
     if not target and len(source) == 1:
         target = source
 
-    # Cible par défaut : compilation_db.json
+    # Cible par défaut compilation_db.json
     if not target:
         target = [
             "build/compile_commands.json",

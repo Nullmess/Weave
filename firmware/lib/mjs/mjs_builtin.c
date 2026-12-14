@@ -16,7 +16,7 @@
 #include "mjs_util.h"
 #include "mjs_array_buf.h"
 
-/* Bytecode existant si fichier déjà chargé ; NULL sinon */
+/* Bytecode existant si fichier déjà chargé, NULL sinon */
 
 static struct mjs_bcode_part* mjs_get_loaded_file_bcode(struct mjs* mjs, const char* filename) {
     int parts_cnt = mjs_bcode_parts_cnt(mjs);
@@ -56,8 +56,8 @@ static void mjs_load(struct mjs* mjs) {
 
             ret = mjs_exec_file(mjs, path, &res);
         } else {
-            /* Fichier déjà exécuté avec succès : pas de réévaluation */
-            /* Échec précédent ou global personnalisé : réévaluation */
+            /* Fichier déjà exécuté avec succès, pas de réévaluation */
+            /* Échec précédent ou global perso, réévaluation */
 
             if(bp->exec_res != MJS_OK || custom_global) {
                 ret = mjs_execute(mjs, bp->start_idx, &res);
@@ -66,7 +66,7 @@ static void mjs_load(struct mjs* mjs) {
             }
         }
         if(ret != MJS_OK) {
-            /* Exécution peut invalider arg0/path ; rafraîchir */
+            /* Exécution peut invalider arg0/path, rafraîchir */
 
             arg0 = mjs_arg(mjs, 0);
             path = mjs_get_cstring(mjs, &arg0);

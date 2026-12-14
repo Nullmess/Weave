@@ -15,17 +15,14 @@ function createWindow(): void {
     else window.loadFile(path.join(__dirname,'../dist/index.html'));
     window.webContents.on('select-bluetooth-device', (event,devices,callback) => {
         event.preventDefault();
-        // Browser-side pairing filters constrain candidates to the Flipper BLE
-        // advertisement service (0x3080..0x3083) or legacy names. Custom
-        // hostnames are valid; GATT RPC service is verified after selection.
+        // Filtres d'appairage sur service pub BLE 0x3080..0x3083 ; RPC GATT vérifié après
         const selected = devices.find(d => /^(flipper|weave|flip[_-])/i.test(d.deviceName))
             ?? devices[0];
         callback(selected?.deviceId ?? '');
     });
 }
 app.whenReady().then(() => {
-    // Electron's permission unions vary between releases. Never grant access to
-    // unrelated windows or permissions (camera, microphone, location, etc.).
+    // Unions de permissions Electron variables ; jamais accorder caméra/micro/position
     session.defaultSession.setPermissionCheckHandler((webContents, permission) =>
         webContents === window?.webContents &&
         (String(permission) === 'bluetooth' || String(permission) === 'serial'));
@@ -48,12 +45,11 @@ ipcMain.handle('weave:usb:scan',async()=> {
                 const raw=await fs.readFile(path.join('/sys/class/tty',path.basename(p.path),
                     'device','bInterfaceNumber'),'utf8');
                 iface=Number.parseInt(raw.trim(),16);
-            }catch{/* Some udev setups do not expose this sysfs attribute. */}
+            }catch{/* Certaines configs udev n'exposent pas cet attribut sysfs */}
         }
         return {port:p,iface};
     }));
-    // Flipper exposes CDC0 (CLI/RPC) and often CDC1 (logs). A logs port can
-    // open successfully while never answering start_rpc_session.
+    // CDC0 = CLI/RPC, CDC1 = logs (ouvrable mais muet sur start_rpc_session)
     const usable=candidates.filter(item=>item.iface===null||item.iface===0);
     usable.sort((a,b)=>(a.iface===0?-1:0)-(b.iface===0?-1:0));
     return usable.map(({port:p})=>({id:p.path,label:p.manufacturer ?
@@ -61,7 +57,7 @@ ipcMain.handle('weave:usb:scan',async()=> {
 });
 ipcMain.handle('weave:usb:connect', async(_,identifier:unknown) => {
     if(typeof identifier!=='string' || identifier.length>256) throw Error('Invalid port');
-    // The stock Flipper USB CDC CLI carries start_rpc_session; it has no dedicated WV1 interface.
+    // La CLI USB CDC standard porte start_rpc_session ; pas d'interface WV1 dédiée
     const discovered = (await SerialPort.list()).filter(p => Number.parseInt(p.vendorId??'',16)===0x0483 && Number.parseInt(p.productId??'',16)===0x5740);
     if(!discovered.some(p=>p.path===identifier)) throw Error('No Flipper Zero USB CDC port');
     if(port?.isOpen) port.close();
@@ -89,10 +85,9 @@ ipcMain.handle('weave:network',async(_,raw:unknown,approved:unknown)=>{
 });
 app.on('before-quit',()=>networkEngine.reset());
 
-// Only read while a remote-input modal is open (renderer polls to detect a new copy).
+// Lu seulement si modal saisie distante ouverte (poll du renderer)
 ipcMain.handle('weave:input:clipboard',()=>clipboard.readText().slice(0,512));
-// Remote input: the Flipper's one-use X25519 key seals the typed text
-// (X25519 + HKDF-SHA256 + AES-256-GCM, matching weave.c). Only ciphertext is returned.
+// Saisie distante scellée en X25519 + HKDF + AES-GCM (comme weave.c) ; chiffré seul
 ipcMain.handle('weave:input:seal',(_,id:unknown,key:unknown,text:unknown,max:unknown)=>{
     if(typeof id!=='string'||!/^[1-9][0-9]{0,9}$/.test(id)||Number(id)>0xffffffff||
        !(key instanceof Uint8Array)||key.length!==32||typeof text!=='string'||
@@ -115,8 +110,7 @@ ipcMain.handle('weave:input:seal',(_,id:unknown,key:unknown,text:unknown,max:unk
     return new Uint8Array(Buffer.concat([Buffer.from([1]),pub,nonce,sealed]));
 });
 
-// The OS save picker is used for one file or a verified ZIP. Electron never
-// accepts an arbitrary destination path from the untrusted renderer.
+// Sélecteur OS pour 1 fichier ou ZIP vérifié ; jamais de chemin arbitraire du renderer
 ipcMain.handle('weave:file:save',async(_event,name:unknown,data:unknown)=>{
     if(typeof name!=='string'||name.length>150||name.includes('/')||name.includes('\\')||
         !Array.isArray(data)||data.length>32_000_000||
@@ -183,8 +177,7 @@ ipcMain.handle('weave:login-item',async(_event,enabled:unknown)=>{
     if(app.isPackaged)app.setLoginItemSettings({openAtLogin:enabled});
     return app.getLoginItemSettings().openAtLogin;
 });
-// Resolve only FAP links actually published on the official Flipper catalog.
-// Never invent an API version or a download URL from an application alias.
+// Liens FAP publiés au catalogue officiel seulement ; pas d'URL ni API inventées
 ipcMain.handle('weave:catalog:fap',async(event,archiveId:unknown,version:unknown,firmwareApi:unknown)=>{
     if(typeof archiveId!=='string'||!/^[a-f0-9]{24}$/i.test(archiveId)||
        typeof version!=='string'||version.length>80||typeof firmwareApi!=='string'||
@@ -221,8 +214,7 @@ ipcMain.handle('weave:catalog:fap',async(event,archiveId:unknown,version:unknown
             if(actual.protocol!=='https:'||!['catalog.flipperzero.one','cdn.flipperzero.one'].includes(actual.hostname))continue;
             const declared=Number(response.headers.get('content-length')||'0');
             if(declared>2_000_000)continue;
-            // Stream actual received bytes for UI and the native Flipper Shop.
-            // No fabricated percentage if Content-Length is missing.
+            // Octets réellement reçus pour UI et Shop natif ; pas de % inventé sans Content-Length
             const parts:Buffer[]=[];
             let received=0,lastUpdate=0;
             if(!response.body)continue;
@@ -250,7 +242,7 @@ ipcMain.handle('weave:catalog:fap',async(event,archiveId:unknown,version:unknown
     throw Error('No published FAP binary could be downloaded');
 });
 
-// Only published assets from the configured GitHub Release may be downloaded.
+// Seuls les assets publiés de la release GitHub configurée peuvent être téléchargés
 ipcMain.handle('weave:updates:check',async(_event,kind:unknown)=>{
     if(kind!=='app'&&kind!=='firmware')throw Error('Invalid update type');
     return checkLatest(kind);

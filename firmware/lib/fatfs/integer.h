@@ -28,7 +28,7 @@ typedef uint16_t WCHAR;
 typedef int32_t LONG;
 typedef uint32_t DWORD;
 
-/* Type 64 bits ; retirer pour compatibilité C89 */
+/* Type 64 bits, retirer pour compat C89 */
 typedef uint64_t QWORD;
 
 #endif

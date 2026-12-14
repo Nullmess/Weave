@@ -254,7 +254,7 @@ void subghz_protocol_decoder_dooya_feed(void* context, bool level, uint32_t dura
     case DooyaDecoderStepCheckDuration:
         if(!level) {
             if(duration >= (subghz_protocol_dooya_const.te_long * 4)) {
-                //add last bit
+                // Ajoute dernier bit
                 if(DURATION_DIFF(instance->decoder.te_last, subghz_protocol_dooya_const.te_short) <
                    subghz_protocol_dooya_const.te_delta) {
                     subghz_protocol_blocks_add_bit(&instance->decoder, 0);
@@ -302,9 +302,9 @@ void subghz_protocol_decoder_dooya_feed(void* context, bool level, uint32_t dura
 /* Décodage des données reçues */
 static void subghz_protocol_dooya_check_remote_controller(SubGhzBlockGeneric* instance) {
     /* Serial 3 octets ; mode simple 0000/multi 0001 ; canal simple 0101 */
-    /* Touches : montée longue 11, courte 1E ; descente longue 33, courte 3C */
+    /* Touches = montée longue 11, courte 1E ; descente longue 33, courte 3C */
     /* Stop 55 ; montée+descente 79 ; montée+stop 80 ; descente+stop 81 ; P2 CC */
-    /* Exemple E1DC030533 : descente ; répétition courte 3 fois puis E1DC03053C */
+    /* Exemple E1DC030533 = descente ; répétition courte 3x puis E1DC03053C */
 
     instance->serial = (instance->data >> 16);
     if((instance->data >> 12) & 0x0F) {

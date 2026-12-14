@@ -19,7 +19,7 @@
 #include "scenes/bt_settings_scene.h"
 
 enum BtSettingsCustomEvent {
-    /* Dix premiers events réservés boutons/indexes */
+    /* 10 premiers events réservés boutons/idx */
     BtSettingsCustomEventReserved = 10,
 
     BtSettingsCustomEventForgetDevices,

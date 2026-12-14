@@ -16,9 +16,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-/** Official Flipper USB CDC-ACM CLI switched to length-delimited protobuf RPC.
- *  No custom interface, WV1 handshake, or unsupported USB descriptor required.
- */
+/** CLI CDC-ACM USB officielle basculée en RPC protobuf, sans handshake WV1 */
 final class UsbLink implements AutoCloseable {
     interface Callbacks {
         void status(String message);
@@ -137,7 +135,7 @@ final class UsbLink implements AutoCloseable {
         long started = android.os.SystemClock.elapsedRealtime();
         long nextProbe = started + 500;
         try {
-            // The stock CDC port boots into CLI mode. Switch it explicitly.
+            // Le port CDC standard démarre en mode CLI ; le basculer explicitement
             if (!writeDirect("start_rpc_session\r".getBytes(java.nio.charset.StandardCharsets.US_ASCII)))
                 return;
             while (running && connection == owner) {
@@ -153,16 +151,15 @@ final class UsbLink implements AutoCloseable {
                 UsbDeviceConnection current = connection;
                 if (current == null) break;
                 int size = current.bulkTransfer(inbound, packet, packet.length, 250);
-                if (size < 0) continue; // Timeout and disconnect are indistinguishable here;
-                if (size == 0) continue; // the device-detached receiver resolves disconnect.
+                if (size < 0) continue; // Timeout et déconnexion indiscernables ici ;
+                if (size == 0) continue; // le receiver device-detached résout la déconnexion
                 if (ready) {
                     byte[] content = new byte[size];
                     System.arraycopy(packet, 0, content, 0, size);
                     callbacks.bytes(content);
                 } else {
                     probeBuffer.write(packet, 0, size);
-                    // CLI echo/prompt is not protobuf. Scan for a *valid* reply to our
-                    // unique command ID, and ignore any earlier textual CLI output.
+                    // Écho CLI ≠ protobuf, chercher réponse valide à notre ID unique, ignorer le texte
                     byte[] bytes = probeBuffer.toByteArray();
                     int remainingOffset = -1;
                     for (int offset = 0; offset < bytes.length; offset++) {

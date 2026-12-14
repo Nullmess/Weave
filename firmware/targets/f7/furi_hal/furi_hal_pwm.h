@@ -1,7 +1,4 @@
-/**
- * @file furi_hal_pwm.h
- * PWM contol HAL
- */
+/** @file furi_hal_pwm.h, HAL PWM */
 #pragma once
 
 #ifdef __cplusplus
@@ -17,13 +14,13 @@ typedef enum {
     FuriHalPwmOutputIdLptim2PA4,
 } FuriHalPwmOutputId;
 
-/* PWM freq Hz, duty % */
+/* Fréq PWM (Hz), duty (%) */
 
 void furi_hal_pwm_start(FuriHalPwmOutputId channel, uint32_t freq, uint8_t duty);
 
 void furi_hal_pwm_stop(FuriHalPwmOutputId channel);
 
-/* PWM : fréquence Hz, duty cycle en % */
+/* PWM, fréquence Hz, duty cycle en % */
 
 void furi_hal_pwm_set_params(FuriHalPwmOutputId channel, uint32_t freq, uint8_t duty);
 

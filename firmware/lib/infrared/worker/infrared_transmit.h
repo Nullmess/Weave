@@ -8,15 +8,15 @@
 extern "C" {
 #endif
 
-/* times : nombre transmissions */
+/* times, nb transmissions */
 
 void infrared_send(const InfraredMessage* message, int times);
 
-/* start_from_mark : true Mark, false Space */
+/* start_from_mark, true Mark, false Space */
 
 void infrared_send_raw(const uint32_t timings[], uint32_t timings_cnt, bool start_from_mark);
 
-/* start_from_mark contrôle niveau initial ; duty_cycle/frequency PWM */
+/* start_from_mark contrôle niveau initial, duty_cycle/frequency PWM */
 
 void infrared_send_raw_ext(
     const uint32_t timings[],

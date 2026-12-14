@@ -20,7 +20,7 @@ void ble_gatt_characteristic_init(
     furi_check(char_descriptor);
     furi_check(char_instance);
 
-    /* Copier descriptor car source potentiellement sur stack */
+    /* Copie descriptor, source possiblement sur stack */
     char_instance->characteristic = malloc(sizeof(BleGattCharacteristicParams));
     memcpy(
         (void*)char_instance->characteristic,

@@ -1,7 +1,4 @@
-/**
- * @file application_assets.h
- * Flipper application assets
- */
+/** Header assets application Flipper */
 #pragma once
 
 #include <storage/storage.h>

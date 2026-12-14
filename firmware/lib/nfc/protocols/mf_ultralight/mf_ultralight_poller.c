@@ -15,9 +15,7 @@ static bool mf_ultralight_poller_ntag_i2c_addr_lin_to_tag_ntag_i2c_1k(
     uint8_t* tag,
     uint8_t* pages_left) {
     bool tag_calculated = false;
-    // 0 - 226: sector 0
-    // 227 - 228: config registers
-    // 229 - 230: session registers
+    // Pages 0-226 sector 0, 227-228 config, 229-230 session
 
     if(lin_addr > 230) {
         *pages_left = 0;
@@ -47,10 +45,7 @@ static bool mf_ultralight_poller_ntag_i2c_addr_lin_to_tag_ntag_i2c_2k(
     uint8_t* tag,
     uint8_t* pages_left) {
     bool tag_calculated = false;
-    // 0 - 255: sector 0
-    // 256 - 480: sector 1
-    // 481 - 482: config registers
-    // 483 - 484: session registers
+    // Pages 0-255 sector 0, 256-480 sector 1, 481-482 config, 483-484 session
 
     if(lin_addr > 484) {
         *pages_left = 0;
@@ -85,8 +80,7 @@ static bool mf_ultralight_poller_ntag_i2c_addr_lin_to_tag_ntag_i2c_plus_1k(
     uint8_t* tag,
     uint8_t* pages_left) {
     bool tag_calculated = false;
-    // 0 - 233: sector 0 + registers
-    // 234 - 235: session registers
+    // Pages 0-233 sector 0 + registers, 234-235 session
 
     if(lin_addr > 235) {
         *pages_left = 0;
@@ -111,9 +105,7 @@ static bool mf_ultralight_poller_ntag_i2c_addr_lin_to_tag_ntag_i2c_plus_2k(
     uint8_t* tag,
     uint8_t* pages_left) {
     bool tag_calculated = false;
-    // 0 - 233: sector 0 + registers
-    // 234 - 235: session registers
-    // 236 - 491: sector 1
+    // Pages 0-233 sector 0 + registers, 234-235 session, 236-491 sector 1
 
     if(lin_addr > 491) {
         *pages_left = 0;
@@ -456,10 +448,10 @@ static NfcCommand mf_ultralight_poller_handler_auth_ultralight_c(MfUltralightPol
             if(instance->mfu_event.data->key_request_data.key_provided) {
                 instance->auth_context.tdes_key = instance->mfu_event.data->key_request_data.key;
             } else if(instance->mode == MfUltralightPollerModeDictAttack) {
-                /* TODO (-nofl): demander clé avant handler auth Ultralight C */
+                /* TODO (-nofl) demander clé avant handler auth Ultralight C */
 
                 FURI_LOG_D(TAG, "No initial key provided, requesting key from dictionary");
-                // Trigger dictionary key request
+                // Déclenche requête clé dict
                 instance->mfu_event.type = MfUltralightPollerEventTypeRequestKey;
                 command = instance->callback(instance->general_event, instance->context);
                 if(!instance->mfu_event.data->key_request_data.key_provided) {
@@ -474,7 +466,7 @@ static NfcCommand mf_ultralight_poller_handler_auth_ultralight_c(MfUltralightPol
                 instance->auth_context.tdes_key = instance->mfu_event.data->auth_context.tdes_key;
             }
             instance->auth_context.auth_success = false;
-            // For debugging
+            // Pour debug
             FURI_LOG_D(
                 "TAG",
                 "Key data: %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X",
@@ -540,7 +532,7 @@ static NfcCommand mf_ultralight_poller_handler_auth_ultralight_c(MfUltralightPol
             }
         }
     }
-    // Regression review
+    // Revue régression
     if(instance->mode != MfUltralightPollerModeDictAttack) {
         instance->state = MfUltralightPollerStateReadPages;
     }
@@ -624,7 +616,7 @@ static NfcCommand mf_ultralight_poller_handler_try_default_pass(MfUltralightPoll
         }
 
         if(instance->pages_read != instance->pages_total) {
-            /* Protection probable : AUTH0/PROT adaptés pour préserver pages précédentes */
+            /* Protection probable, AUTH0/PROT adaptés pour garder pages précédentes */
 
             config->auth0 = instance->pages_read;
             config->access.prot = true;

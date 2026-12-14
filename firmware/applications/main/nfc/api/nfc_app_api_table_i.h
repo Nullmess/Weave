@@ -1,7 +1,7 @@
 #include "gallagher/gallagher_util.h"
 #include "mosgortrans/mosgortrans_util.h"
 
-/* TODO: générer table symboles privés depuis headers application */
+/* TODO générer table symboles privés depuis headers */
 
 static constexpr auto nfc_app_api_table = sort(create_array_t<sym_entry>(
     API_METHOD(

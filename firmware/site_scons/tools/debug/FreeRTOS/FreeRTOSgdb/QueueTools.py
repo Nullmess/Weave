@@ -1,10 +1,6 @@
-# File: Queue.py
-# Author: Carl Allendorph
-# Date: 05NOV2014
+# Queue.py - Carl Allendorph - 05NOV2014
 
-# Description:
-#   This file contains the implementation of a Queue Inspector
-# class.
+# Inspecteur de queue FreeRTOS
 
 
 import gdb
@@ -101,7 +97,7 @@ class QueueInspector:
                 )
 
         except Exception as exc:
-            # TRACE RTOS désactivé : type queue indisponible, renvoie None
+            # TRACE RTOS off, type queue indisponible, renvoie None
 
 
             print("Failed to get Type: %s" % str(exc))

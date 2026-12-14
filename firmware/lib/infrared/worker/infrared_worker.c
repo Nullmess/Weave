@@ -331,7 +331,7 @@ void infrared_worker_tx_start(InfraredWorker* instance) {
     furi_check(instance->state == InfraredWorkerStateIdle);
     furi_check(instance->tx.get_signal_callback);
 
-    /* Taille supérieure au buffer HAL infrared async TX requise */
+    /* Taille > buffer HAL infrared async TX requise */
     furi_stream_set_trigger_level(instance->stream, sizeof(InfraredWorkerTiming));
 
     furi_thread_set_callback(instance->thread, infrared_worker_tx_thread);
@@ -370,7 +370,7 @@ static FuriHalInfraredTxGetDataState
         *duration = timing.duration;
         state = timing.state;
     } else {
-        // Why bother if we crash anyway?..
+        // Inutile, on crash de toute façon
         *level = 0;
         *duration = 100;
         state = FuriHalInfraredTxGetDataStateDone;
@@ -435,7 +435,7 @@ static bool infrared_worker_tx_fill_buffer(InfraredWorker* instance) {
             status = infrared_encode(instance->infrared_encoder, &timing.duration, &timing.level);
         } else {
             timing.duration = instance->signal.raw.timings[instance->tx.tx_raw_cnt];
-            /* Raw commence Mark ; pause Space ajoutée au début */
+            /* Raw commence Mark, pause Space ajoutée au début */
             timing.level = (instance->tx.tx_raw_cnt % 2);
             ++instance->tx.tx_raw_cnt;
             if(instance->tx.tx_raw_cnt >= instance->signal.timings_cnt) {
@@ -489,7 +489,7 @@ static int32_t infrared_worker_tx_thread(void* thread_context) {
     while(running) {
         switch(instance->state) {
         case InfraredWorkerStateStartTx:
-            --repeats_left; /* Premier message sans event TX_MESSAGE_SENT, raison inconnue */
+            --repeats_left; /* Premier message sans TX_MESSAGE_SENT, raison inconnue */
             instance->tx.need_reinitialization = false;
             const bool new_data_available = infrared_worker_tx_fill_buffer(instance);
             furi_hal_infrared_async_tx_start(instance->tx.frequency, instance->tx.duty_cycle);

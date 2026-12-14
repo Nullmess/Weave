@@ -52,10 +52,10 @@ static void hid_media_draw_callback(Canvas* canvas, void* context) {
     elements_multiline_text_aligned(canvas, 17, 3, AlignLeft, AlignTop, "Media");
     canvas_set_font(canvas, FontSecondary);
 
-    // Keypad circles
+    // Cercles keypad
     canvas_draw_icon(canvas, 75, 9, &I_Dpad_49x46);
 
-    // Up
+    // Haut
     if(model->up_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 93, 10, &I_Pressed_Button_13x13);
@@ -65,7 +65,7 @@ static void hid_media_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 96, 13, &I_Volup_8x6);
     canvas_set_color(canvas, ColorBlack);
 
-    // Down
+    // Bas
     if(model->down_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 93, 41, &I_Pressed_Button_13x13);
@@ -75,7 +75,7 @@ static void hid_media_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 96, 44, &I_Voldwn_6x6);
     canvas_set_color(canvas, ColorBlack);
 
-    // Left
+    // Gauche
     if(model->left_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 77, 25, &I_Pressed_Button_13x13);
@@ -86,7 +86,7 @@ static void hid_media_draw_callback(Canvas* canvas, void* context) {
     hid_media_draw_arrow(canvas, 86, 31, CanvasDirectionRightToLeft);
     canvas_set_color(canvas, ColorBlack);
 
-    // Right
+    // Droite
     if(model->right_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 109, 25, &I_Pressed_Button_13x13);
@@ -107,7 +107,7 @@ static void hid_media_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_line(canvas, 102, 29, 102, 33);
     canvas_set_color(canvas, ColorBlack);
 
-    // Exit
+    // Quitter
     canvas_draw_icon(canvas, 0, 54, &I_Pin_back_arrow_10x8);
     canvas_set_font(canvas, FontSecondary);
     elements_multiline_text_aligned(canvas, 13, 62, AlignLeft, AlignBottom, "Hold to exit");

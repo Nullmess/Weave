@@ -103,7 +103,7 @@ bool furi_hal_bt_start_radio_stack(void) {
             break;
         }
 
-        /* CPU2 actif : démarrer firmware radio stack */
+        /* CPU2 actif, démarrer firmware radio stack */
         if(!furi_hal_bt_ensure_c2_mode(BleGlueC2ModeStack)) {
             break;
         }
@@ -114,7 +114,7 @@ bool furi_hal_bt_start_radio_stack(void) {
             /* Conserver SHCI pour support crypto enclave */
             break;
         }
-        // Starting radio stack
+        // Démarrage radio stack
         if(!ble_glue_start()) {
             FURI_LOG_E(TAG, "Failed to start radio stack");
             ble_app_deinit();
@@ -210,7 +210,7 @@ void furi_hal_bt_reinit(void) {
         current_profile = NULL;
     }
 
-    // Magic happens here
+    // La magie opère ici
     hci_reset();
 
     FURI_LOG_I(TAG, "Stop BLE related RTOS threads");
@@ -221,7 +221,7 @@ void furi_hal_bt_reinit(void) {
     furi_check(ble_glue_reinit_c2());
     ble_glue_stop();
 
-    // enterprise delay
+    // Délai enterprise
     furi_delay_ms(100);
 
     furi_hal_bus_disable(FuriHalBusHSEM);

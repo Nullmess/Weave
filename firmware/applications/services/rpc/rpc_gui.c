@@ -5,7 +5,7 @@
 #include <flipper.pb.h>
 #include <gui.pb.h>
 
-// Contract assertion
+// Assertion contrat
 _Static_assert(InputKeyMAX == 6, "InputKeyMAX");
 _Static_assert(InputTypeMAX == 5, "InputTypeMAX");
 
@@ -60,7 +60,7 @@ typedef struct {
     ViewPort* virtual_display_view_port;
     uint8_t* virtual_display_buffer;
 
-    // Transmit
+    // Transmission
     PB_Main* transmit_frame;
     FuriThread* transmit_thread;
 
@@ -115,7 +115,7 @@ static int32_t rpc_system_gui_screen_stream_frame_transmit_thread(void* context)
             rpc_send(rpc_gui->session, rpc_gui->transmit_frame);
             transmit_time = furi_get_tick() - transmit_time;
 
-            // Guaranteed bandwidth reserve
+            // Réserve de bande passante garantie
             uint32_t extra_delay = transmit_time / 20;
             if(extra_delay > 500) extra_delay = 500;
             if(extra_delay) furi_delay_tick(extra_delay);
@@ -147,18 +147,18 @@ static void rpc_system_gui_start_screen_stream_process(const PB_Main* request, v
 
         rpc_gui->is_streaming = true;
         size_t framebuffer_size = gui_get_framebuffer_size(rpc_gui->gui);
-        // Reusable Frame
+        // Frame réutilisable
         rpc_gui->transmit_frame = malloc(sizeof(PB_Main));
         rpc_gui->transmit_frame->which_content = PB_Main_gui_screen_frame_tag;
         rpc_gui->transmit_frame->command_status = PB_CommandStatus_OK;
         rpc_gui->transmit_frame->content.gui_screen_frame.data =
             malloc(PB_BYTES_ARRAY_T_ALLOCSIZE(framebuffer_size));
         rpc_gui->transmit_frame->content.gui_screen_frame.data->size = framebuffer_size;
-        /* Thread transmission TX async */
+        /* Thread TX async */
         rpc_gui->transmit_thread = furi_thread_alloc_ex(
             "GuiRpcWorker", 1024, rpc_system_gui_screen_stream_frame_transmit_thread, rpc_gui);
         furi_thread_start(rpc_gui->transmit_thread);
-        // GUI framebuffer callback
+        // Callback framebuffer GUI
         gui_add_framebuffer_callback(
             rpc_gui->gui, rpc_system_gui_screen_stream_frame_callback, context);
         FURI_LOG_I(TAG, "Screen stream active: free=%zu max=%zu", memmgr_get_free_heap(),
@@ -222,7 +222,7 @@ static void
         .type = (int32_t)request->content.gui_send_input_event_request.type,
     };
 
-    // Event sequence shenanigans
+    // Gestion séquence events
     event.sequence_source = INPUT_SEQUENCE_SOURCE_SOFTWARE;
     if(event.type == InputTypePress) {
         rpc_gui->input_counter++;
@@ -237,7 +237,7 @@ static void
         rpc_gui->input_key_counter[event.key] = RPC_GUI_INPUT_RESET;
     }
 
-    // Submit event
+    // Soumet event
     furi_pubsub_publish(rpc_gui->input_events, &event);
     rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_OK);
 }
@@ -297,9 +297,9 @@ static void rpc_system_gui_start_virtual_display_process(const PB_Main* request,
         return;
     }
 
-    /* TODO FL-3511: refactoriser */
+    /* TODO FL-3511 refactoriser */
     /* Taille framebuffer différente de taille XBM */
-    /* Tailles actuellement identiques : 1024 octets */
+    /* Tailles identiques actuellement, 1024 octets */
     size_t buffer_size = canvas_get_buffer_size(rpc_gui->gui->canvas);
     rpc_gui->virtual_display_buffer = malloc(buffer_size);
 
@@ -405,7 +405,7 @@ void* rpc_system_gui_alloc(RpcSession* session) {
     rpc_gui->input_events = furi_record_open(RECORD_INPUT_EVENTS);
     rpc_gui->session = session;
 
-    // Active session icon
+    // Icône session active
     const RpcOwner owner = rpc_session_get_owner(rpc_gui->session);
     if(owner != RpcOwnerBle) {
         rpc_gui->icon = rpc_system_gui_get_owner_icon(owner);

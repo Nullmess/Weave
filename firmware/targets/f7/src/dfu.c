@@ -25,19 +25,19 @@ void flipper_boot_dfu_show_splash(void) {
 
 void flipper_boot_dfu_exec(void) {
 #ifdef WEAVE_BOOT_FIRST_STAGE
-    /* The system ROM loader does not enforce the Weave OTP image policy. */
+    /* Le loader ROM système n'applique pas la politique d'image OTP Weave */
     return;
 #else
-    // Show DFU splashscreen
+    // Affiche l'écran DFU
     flipper_boot_dfu_show_splash();
 
-    /* Errata 2.2.9 : OPTVERR toujours actif après reset */
+    /* Errata 2.2.9, OPTVERR toujours actif après reset */
     WRITE_REG(FLASH->SR, FLASH_SR_OPTVERR);
 
     furi_hal_deinit_early();
 
     LL_SYSCFG_SetRemapMemory(LL_SYSCFG_REMAP_SYSTEMFLASH);
-    // Jump
+    // Saut
     furi_hal_switch(0x0);
 #endif
 }

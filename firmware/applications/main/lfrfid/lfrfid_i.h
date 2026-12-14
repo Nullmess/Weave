@@ -107,7 +107,7 @@ struct LfRfid {
     TextInput* text_input;
     ByteInput* byte_input;
 
-    // Custom views
+    // Vues custom
     LfRfidReadView* read_view;
 };
 

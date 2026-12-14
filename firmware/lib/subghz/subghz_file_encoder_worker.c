@@ -46,16 +46,16 @@ void subghz_file_encoder_worker_add_level_duration(
 }
 
 bool subghz_file_encoder_worker_data_parse(SubGhzFileEncoderWorker* instance, const char* strStart) {
-    // Line sample: "RAW_Data: -1, 2, -2..."
+    // Ex ligne RAW_Data -1, 2, -2...
 
     char* str = strstr(strStart, "RAW_Data: ");
     bool res = false;
 
     if(str) {
-        // Skip key
+        // Ignore la key
         str = strchr(str, ' ');
 
-        // Parse next element
+        // Parse élément suivant
         int32_t duration;
         while(strint_to_int32(str, &str, &duration, 10) == StrintParseNoError) {
             subghz_file_encoder_worker_add_level_duration(instance, duration);

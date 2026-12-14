@@ -2,9 +2,9 @@
 
 #include "../infrared_i.h"
 
-/* Kaseikyo : https://github.com/Arduino-IRremote/Arduino-IRremote/blob/master/src/ir_Kaseikyo.hpp */
-/* Préambule 3360/1665 ; 48 bits ; période 130000 */
-/* Répétition : préambule 3456/1728 */
+/* Kaseikyo Réf https://github.com/Arduino-IRremote/Arduino-IRremote/blob/master/src/ir_Kaseikyo.hpp */
+/* Préambule 3360/1665, 48 bits, période 130000 */
+/* Répétition, préambule 3456/1728 */
 
 void* infrared_decoder_kaseikyo_alloc(void);
 void infrared_decoder_kaseikyo_reset(void* decoder);

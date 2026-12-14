@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Allowlisted GitHub music libraries, no arbitrary remote URLs supplied by a Flipper. */
+/** Bibliothèques musicales GitHub en allowlist ; pas d'URL arbitraire venant du Flipper */
 final class RingtoneCatalog {
     private static final String[] REPOS = {
             "Tonsil/flipper-music-files",
@@ -88,7 +88,7 @@ final class RingtoneCatalog {
         String encoded = path.replace(" ", "%20");
         byte[] body = http("https://raw.githubusercontent.com/" + REPOS[source] + "/" + b + "/" + encoded,
                 16384, "text/plain");
-        // Never pass arbitrary executable content to the embedded parser.
+        // Jamais de contenu exécutable arbitraire passé au parser embarqué
         for(byte value : body) if(value == 0) throw new IOException("Binary file rejected");
         return body;
     }

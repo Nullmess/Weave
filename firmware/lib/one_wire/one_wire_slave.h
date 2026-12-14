@@ -1,8 +1,4 @@
-/**
- * @file one_wire_slave.h
- * 
- * 1-Wire slave library.
- */
+/** Lib 1-Wire slave */
 
 #pragma once
 #include <stddef.h>
@@ -32,7 +28,7 @@ void onewire_slave_stop(OneWireSlave* bus);
 
 bool onewire_slave_receive_bit(OneWireSlave* bus);
 
-/* Transmission bit ; true si réussie */
+/* Transmission bit, true si réussie */
 
 bool onewire_slave_send_bit(OneWireSlave* bus, bool value);
 
@@ -43,14 +39,14 @@ bool onewire_slave_receive(OneWireSlave* bus, uint8_t* data, size_t data_size);
 void onewire_slave_set_overdrive(OneWireSlave* bus, bool set);
 
 /* Retour reset callback indique support short reset */
-/* Configurer vitesse via onewire_slave_set_overdrive si approprié */
+/* Configurer vitesse via onewire_slave_set_overdrive si besoin */
 
 void onewire_slave_set_reset_callback(
     OneWireSlave* bus,
     OneWireSlaveResetCallback callback,
     void* context);
 
-/* Callback commande : true sauf erreur critique pour poursuivre */
+/* Callback commande, true sauf erreur critique pour poursuivre */
 
 void onewire_slave_set_command_callback(
     OneWireSlave* bus,

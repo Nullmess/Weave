@@ -68,7 +68,7 @@ MJS_PRIVATE int
     if(diff > 0) {
         mbuf_resize(&mjs->bcode_gen, mjs->bcode_gen.size + diff);
     }
-    /* Varint agrandi : déplacer données suivantes */
+    /* Varint agrandi, déplacer données suivantes */
 
     memmove(
         mjs->bcode_gen.buf + offset + llen,
@@ -77,7 +77,7 @@ MJS_PRIVATE int
     mjs->bcode_gen.len += diff;
     cs_varint_encode(v, (uint8_t*)mjs->bcode_gen.buf + offset, llen);
 
-    /* Insertion varint : réajuster index parsing si nécessaire */
+    /* Insertion varint, réajuster index parsing si besoin */
 
     if(p->cur_idx >= (int)offset) {
         p->cur_idx += diff;
@@ -110,7 +110,7 @@ MJS_PRIVATE struct mjs_bcode_part* mjs_bcode_part_get_by_offset(struct mjs* mjs,
         }
     }
 
-    /* Données valides : élément nécessaire obligatoirement présent */
+    /* Données valides, élément nécessaire présent */
     assert(i < parts_cnt);
 
     return bp;

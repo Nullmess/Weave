@@ -3,9 +3,7 @@
 #include <stdatomic.h>
 #include <string.h>
 #include "weave.h"
-/* State publishes the scalar result. The single isolated task and its owner
- * never run simultaneously. Poll is nondestructive so a rejected output
- * buffer never loses the reply. */
+/* State publie résultat scalaire, task isolée jamais parallèle au owner, poll non destructif */
 enum { Disabled=4U, Running=5U };
 static _Atomic uint32_t state=Disabled;
 static uint32_t result;
@@ -93,7 +91,7 @@ static bool local_svc(uint32_t op,const uint8_t* input,uint8_t* output) {
         if(current==Running) {
             if(!local_cancellable()) return false;
             atomic_store_explicit(&local_state,LocalCancelling,memory_order_release);
-            return true; /* native stack still owns the buffers */
+            return true; /* Stack natif possède encore les buffers */
         }
         if(current==WEAVE_MPU_DEFER_PENDING && local_cancellable()) {
             local_cancelled(); return true;
@@ -134,7 +132,7 @@ void weave_deferred_local_service(uint32_t (*execute)(uint32_t,uint32_t,const ui
     if(expected==LocalCommitting) {
         atomic_store_explicit(&local_state,terminal,memory_order_release); return;
     }
-    /* Cancellation won the publication race. No partial result can escape. */
+    /* Annulation gagne la course, aucun résultat partiel ne sort */
     local_cancelled();
 }
 static void clear_net(void) {
@@ -183,7 +181,7 @@ static bool net_svc(uint32_t op,const uint8_t* input,uint8_t* output) {
     WeaveDeferredNetRequest r;
     memcpy(&r,input,sizeof(r));
     bool accepted=net_accept(op,&r);
-    local_wipe(&r,sizeof(r)); /* The stack copy may hold a POST body or tokens. */
+    local_wipe(&r,sizeof(r)); /* Copie stack peut contenir body POST ou tokens */
     return accepted;
 }
 static void put32(uint8_t* p, uint32_t n) {
@@ -204,7 +202,7 @@ void weave_deferred_end(void) {
     clear_local(); atomic_store_explicit(&local_state,Disabled,memory_order_release);
     const uint32_t n=atomic_load_explicit(&net_state,memory_order_acquire);
     if(n!=NetQuarantine) {
-        /* Production must drain callbacks before ending the mailbox. */
+        /* Production doit vider les callbacks avant fin mailbox */
         if(n==Running || n==NetCancel) atomic_store_explicit(&net_state,NetQuarantine,memory_order_release);
         else { clear_net(); atomic_store_explicit(&net_state,Disabled,memory_order_release); }
     }
@@ -259,8 +257,7 @@ void weave_deferred_network_service(uint32_t (*start)(uint32_t,const WeaveDeferr
 }
 void weave_deferred_network_reply(uint32_t status,uint32_t code,const uint8_t* data,size_t size,uint32_t offset,uint32_t total,bool more) {
     if(atomic_load_explicit(&net_state,memory_order_acquire)!=Running) return;
-    /* Do not publish an oversized/invalid stream early: its remaining
-     * callbacks must drain before the next request can be submitted. */
+    /* Ne pas publier stream trop gros/invalide tôt, drainer les callbacks avant requête suivante */
     if(!net_started) { net_total=total; net_code=code; net_started=true; }
     if(status || total>sizeof(net_body) || total!=net_total || code!=net_code ||
        offset!=net_reply.size || offset>total || size>total-offset ||
@@ -277,7 +274,7 @@ void weave_deferred_network_reply(uint32_t status,uint32_t code,const uint8_t* d
             memset(&net_reply,0,sizeof(net_reply));
             net_reply.status=net_error;
         } else { net_reply.status=status; net_reply.code=code; }
-        /* SVC cancellation may have preempted this callback. Never undo it. */
+        /* Annulation SVC peut avoir préempté ce callback, ne jamais l'annuler */
         uint32_t expected=Running;
         atomic_compare_exchange_strong_explicit(&net_state,&expected,
             net_invalid?WEAVE_MPU_DEFER_FAILED:WEAVE_MPU_DEFER_DONE,memory_order_release,memory_order_relaxed);

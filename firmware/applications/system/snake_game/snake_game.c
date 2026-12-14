@@ -19,14 +19,14 @@ typedef enum {
     GameStateLife,
 
     // https://melmagazine.com/en-us/story/snake-nokia-6110-oral-history-taneli-armanto
-    /* Délai pré-collision pour permettre correction direction à haute vitesse */
+    /* Délai pré-collision, correction direction à haute vitesse */
 
     GameStateLastChance,
 
     GameStateGameOver,
 } GameState;
 
-/* Valeurs requises par calcul orthogonal des directions */
+/* Valeurs requises pour calcul orthogonal des directions */
 
 typedef enum {
     DirectionUp,
@@ -92,7 +92,7 @@ static void snake_game_render_callback(Canvas* const canvas, void* ctx) {
 
     furi_mutex_acquire(snake_state->mutex, FuriWaitForever);
 
-    // Frame
+    // Cadre
     canvas_draw_frame(canvas, 0, 0, 128, 64);
 
     // Fruit
@@ -109,7 +109,7 @@ static void snake_game_render_callback(Canvas* const canvas, void* ctx) {
         canvas_draw_box(canvas, p.x, p.y, 4, 4);
     }
 
-    // Game Over banner
+    // Bannière Game Over
     if(snake_state->state == GameStateGameOver) {
         /* Écran 128x64 pixels */
         canvas_set_color(canvas, ColorWhite);
@@ -224,7 +224,7 @@ static bool
 }
 
 static Direction snake_game_get_turn_snake(SnakeState const* const snake_state) {
-    /* Somme Direction 0..6 ; impair indique orthogonalité */
+    /* Somme Direction 0..6, impair = orthogonalité */
     bool is_orthogonal = (snake_state->currentMovement + snake_state->nextMovement) % 2 == 1;
     return is_orthogonal ? snake_state->nextMovement : snake_state->currentMovement;
 }
@@ -344,7 +344,7 @@ int32_t snake_game_app(void* p) {
         furi_mutex_acquire(snake_state->mutex, FuriWaitForever);
 
         if(event_status == FuriStatusOk) {
-            // press events
+            // Events press
             if(event.type == EventTypeKey) {
                 if(event.input.type == InputTypePress) {
                     switch(event.input.key) {
@@ -376,7 +376,7 @@ int32_t snake_game_app(void* p) {
                 snake_game_process_game_step(snake_state, notification);
             }
         } else {
-            // event timeout
+            // Timeout event
         }
 
         furi_mutex_release(snake_state->mutex);
@@ -399,9 +399,8 @@ int32_t snake_game_app(void* p) {
 }
 
 /* Écran 128x64 pixels */
-// (4 + 4) * 16 - 4 + 2 + 2border == 128
-// (4 + 4) * 8 - 4 + 2 + 2border == 64
-/* Terrain : x=0..30, y=0..14 */
+// Calcul bordure (4+4)*16-4+2+2 = 128 et (4+4)*8-4+2+2 = 64
+/* Terrain x=0..30, y=0..14 */
 /* Virages seulement sur cellules paires, aux intersections */
 // ┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 

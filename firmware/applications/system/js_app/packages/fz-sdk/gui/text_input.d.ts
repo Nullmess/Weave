@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→text_input ; clear au prochain caractère
+// Ordre imports event_loop→gui→text_input, clear au prochain caractère
 
 
 

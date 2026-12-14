@@ -25,9 +25,9 @@
 #endif
 
 /* Paramètres BLE_CMD_MAX_PARAM_LEN/BLE_EVT_MAX_PARAM_LEN pour générateur */
-/* Valeur512 commande update_ext : CMD>=524 */
-/* Valeur512 réponse read_handle : EVT>=520 */
-/* Plusieurs types : retenir maximum pour chaque buffer */
+/* Valeur512 cmd update_ext, CMD>=524 */
+/* Valeur512 réponse read_handle, EVT>=520 */
+/* Plusieurs types, retenir le max par buffer */
 
 #define BLE_CMD_MAX_PARAM_LEN HCI_COMMAND_MAX_PARAM_LEN
 

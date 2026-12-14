@@ -38,7 +38,7 @@ uint8_t bit_lib_get_bits(const uint8_t* data, size_t position, uint8_t length) {
     if(shift == 0) {
         return data[position / 8] >> (8 - length);
     } else if(shift + length <= 8) {
-        /* Bits contenus dans octet courant : aucune lecture suivante */
+        /* Bits contenus dans octet courant aucune lecture suivante */
         return (uint8_t)(data[position / 8] << shift) >> (8 - length);
     } else {
         uint8_t value = (data[position / 8] << (shift));
@@ -198,7 +198,7 @@ size_t bit_lib_add_parity(
             bit_lib_set_bit(
                 dest, dest_position + j++, bit_lib_get_bit(data, position + word + bit));
         }
-        /* Parité invalide : retourner 0 */
+        /* Parité invalide retourner 0 */
         switch(parity) {
         case BitLibParityAlways0:
             bit_lib_set_bit(dest, dest_position + j++, 0);
@@ -291,11 +291,11 @@ void bit_lib_print_regions(
     size_t region_count,
     const uint8_t* data,
     size_t length) {
-    // print data
+    // Print data
     bit_lib_print_bits(data, length);
     printf("\r\n");
 
-    // print regions
+    // Print regions
     for(size_t c = 0; c < length; ++c) {
         bool print = false;
 
@@ -313,7 +313,7 @@ void bit_lib_print_regions(
     }
     printf("\r\n");
 
-    // print regions data
+    // Print regions data
     for(size_t c = 0; c < length; ++c) {
         bool print = false;
 

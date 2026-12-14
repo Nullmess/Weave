@@ -41,7 +41,7 @@ core_env = Environment(
 
 core_env.Append(CPPDEFINES=GetOption("extra_defines"))
 
-# SDK ajouté à sys.path par ufbt_state
+# SDK ajouté à sys.path via ufbt_state
 
 from fbt.appmanifest import FlipperApplication, FlipperAppType
 from fbt.sdk.cache import SdkCache
@@ -294,7 +294,7 @@ app_to_launch = None
 if len(runnable_apps) == 1:
     app_to_launch = runnable_apps[0].appid
 elif len(runnable_apps) > 1:
-    # Applications multiples : rechercher ID correspondant
+    # Apps multiples, cherche l'ID correspondant
     app_to_launch = appenv.subst("$APPID")
 
 
@@ -452,7 +452,7 @@ AddPostAction(
     [
         Mkdir(original_app_dir.Dir("images")),
         Touch(original_app_dir.Dir("images").File(".gitkeep")),
-        # SCons glob ignore dossiers dot ; copier .github explicitement
+        # Glob SCons ignore les dossiers dot, copie .github explicite
         Copy(original_app_dir.Dir(".github"), app_template_dir.Dir(".github")),
     ],
 )
@@ -470,7 +470,7 @@ dist_env.PhonyTarget(
     "@echo $( ${UFBT_API_VERSION} $)",
 )
 
-# Sources/manifests attendus dans external, puis build/upload Flipper
+# Sources/manifests dans external, puis build/upload Flipper
 
 dolphin_src_dir = original_app_dir.Dir("external")
 if dolphin_src_dir.exists():

@@ -237,7 +237,7 @@ bool archive_scene_browser_on_event(void* context, SceneManagerEvent event) {
                     archive->loader_stop_subscription = NULL;
                 }
 
-                /* The browser is now the initial scene; never show old roots. */
+                /* Le browser est maintenant la scène initiale ; ne jamais montrer les anciennes racines */
                 view_dispatcher_stop(archive->view_dispatcher);
             }
             consumed = true;

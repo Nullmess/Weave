@@ -92,10 +92,10 @@ static void protocol_hid_generic_decode(const uint8_t* from, uint8_t* to) {
     }
 }
 
-/* Header HID : parmi six premiers bits, payload après premier 1 */
-/* Six zéros puis bit7=0 : 37 bits restants */
-/* Six zéros puis bit7=1 : header jusqu’au prochain 1 */
-/* Taille minimale 26 bits ; sinon HID_PROTOCOL_SIZE_UNKNOWN */
+/* Header HID parmi 6 premiers bits, payload après 1er 1 */
+/* 6 zéros puis bit7=0, 37 bits restants */
+/* 6 zéros puis bit7=1, header jusqu'au prochain 1 */
+/* Taille min 26 bits, sinon HID_PROTOCOL_SIZE_UNKNOWN */
 
 static uint8_t protocol_hid_generic_decode_protocol_size(ProtocolHID* protocol) {
     for(size_t bit_index = 0; bit_index < 6; bit_index++) {
@@ -165,7 +165,7 @@ LevelDuration protocol_hid_generic_encoder_yield(ProtocolHID* protocol) {
     bool level = 0;
     uint32_t duration = 0;
 
-    /* Pulse nul : niveau haut, sinon bas */
+    /* Pulse nul, niveau haut sinon bas */
     if(protocol->encoder.pulse == 0) {
 
         uint8_t bit = bit_lib_get_bit(protocol->encoded_data, protocol->encoder.encoded_index);
@@ -177,7 +177,7 @@ LevelDuration protocol_hid_generic_encoder_yield(ProtocolHID* protocol) {
             bit_lib_increment_index(protocol->encoder.encoded_index, HID_ENCODED_BIT_SIZE);
         }
 
-        /* Durée divisée par deux pour sortie haut/bas */
+        /* Durée divisée par 2 pour sortie haut/bas */
         duration = duration / 2;
         protocol->encoder.pulse = duration;
         level = true;

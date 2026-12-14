@@ -9,7 +9,7 @@ AccessorAppViewManager::AccessorAppViewManager() {
     auto callback =
         cbc::obtain_connector(this, &AccessorAppViewManager::view_holder_back_callback);
 
-    // allocate views
+    // Alloue les views
     submenu = submenu_alloc();
     popup = popup_alloc();
 
@@ -20,9 +20,9 @@ AccessorAppViewManager::AccessorAppViewManager() {
 }
 
 AccessorAppViewManager::~AccessorAppViewManager() {
-    // remove current view
+    // Retire la view courante
     view_holder_set_view(view_holder, NULL);
-    // free view modules
+    // Libère les modules de view
     furi_record_close(RECORD_GUI);
     submenu_free(submenu);
     popup_free(popup);

@@ -34,7 +34,7 @@ extern "C" {
 #if _MULTI_PARTITION
 typedef struct {
 	BYTE pd;	/* Numéro du lecteur physique */
-	BYTE pt;	/* Partition : 0 auto, 1..4 imposée */
+	BYTE pt;	/* Partition, 0 auto, 1..4 imposée */
 } PARTITION;
 extern PARTITION VolToPart[];
 #endif
@@ -66,16 +66,16 @@ typedef DWORD FSIZE_t;
 #endif
 
 typedef struct {
-	BYTE	fs_type;		/* Type filesystem : 0 non applicable */
+	BYTE	fs_type;		/* Type filesystem, 0 non applicable */
 	BYTE	drv;			/* Numéro du lecteur physique */
 	BYTE	n_fats;			/* Une ou deux FAT */
-	BYTE	wflag;			/* win[] : bit 0 dirty */
-	BYTE	fsi_flag;		/* FSINFO : bit 7 désactivé, bit 0 dirty */
+	BYTE	wflag;			/* win[], bit 0 dirty */
+	BYTE	fsi_flag;		/* FSINFO, bit 7 désactivé, bit 0 dirty */
 	WORD	id;
 	WORD	n_rootdir;		/* Entrées racine FAT12/16 */
 	WORD	csize;			/* Taille cluster en secteurs */
 #if _MAX_SS != _MIN_SS
-	WORD	ssize;			/* Secteurs : 512, 1024, 2048 ou 4096 bytes */
+	WORD	ssize;			/* Secteurs 512, 1024, 2048 ou 4096 bytes */
 #endif
 #if _USE_LFN != 0
 	WCHAR*	lfnbuf;
@@ -91,49 +91,49 @@ typedef struct {
 	DWORD	free_clst;
 #endif
 #if _FS_RPATH != 0
-	DWORD	cdir;			/* Premier cluster du répertoire courant ; 0 racine */
+	DWORD	cdir;			/* Premier cluster du répertoire courant, 0 racine */
 #if _FS_EXFAT
-	DWORD	cdc_scl;		/* Premier cluster parent ; invalide si cdir=0 */
-	DWORD	cdc_size;		/* Bits 31..8 : taille parent ; 7..0 : état chaîne */
+	DWORD	cdc_scl;		/* Premier cluster parent, invalide si cdir=0 */
+	DWORD	cdc_size;		/* Bits 31..8 taille parent, 7..0 état chaîne */
 	DWORD	cdc_ofs;		/* Offset parent invalide si cdir=0 */
 #endif
 #endif
-	DWORD	n_fatent;		/* Entrées FAT : nombre de clusters +2 */
+	DWORD	n_fatent;		/* Entrées FAT, nb de clusters +2 */
 	DWORD	fsize;			/* Taille FAT en secteurs */
 	DWORD	volbase;
 	DWORD	fatbase;
 	DWORD	dirbase;
 	DWORD	database;
 	DWORD	winsect;		/* Secteur actuellement chargé dans win[] */
-	BYTE	win[_MAX_SS];	/* Fenêtre disque : répertoire/FAT/données si mode tiny */
+	BYTE	win[_MAX_SS];	/* Fenêtre disque, répertoire/FAT/données si mode tiny */
 } FATFS;
 
 typedef struct {
 	FATFS*	fs;			/* Pointeur vers le filesystem propriétaire */
 	WORD	id;			/* Mount ID du filesystem propriétaire */
 	BYTE	attr;
-	BYTE	stat;		/* Chaîne 0 fragmentée, 2 contiguë sans FAT, 3 fragmentée ici ; bit2 étendu */
-	DWORD	sclust;		/* Premier cluster ; 0 absent ou racine */
+	BYTE	stat;		/* Chaîne 0 fragmentée, 2 contiguë sans FAT, 3 fragmentée ici, bit2 étendu */
+	DWORD	sclust;		/* Premier cluster, 0 absent ou racine */
 	FSIZE_t	objsize;	/* Taille objet valide si sclust !=0 */
 #if _FS_EXFAT
-	DWORD	n_cont;		/* Premier fragment : clusters-1, valide si stat=3 */
+	DWORD	n_cont;		/* Premier fragment, clusters-1, valide si stat=3 */
 	DWORD	n_frag;		/* Dernier fragment à écrire, valide si non nul */
 	DWORD	c_scl;		/* Cluster parent valide si sclust !=0 */
-	DWORD	c_size;		/* Taille parent bits31..8, état chaîne bits7..0 ; c_scl !=0 */
+	DWORD	c_size;		/* Taille parent bits31..8, état chaîne bits7..0, c_scl !=0 */
 	DWORD	c_ofs;		/* Offset parent valide si sclust !=0 et objet non-répertoire */
 #endif
 #if _FS_LOCK != 0
-	UINT	lockid;		/* Lock ID depuis 1 ; index semaphore Files[] */
+	UINT	lockid;		/* Lock ID depuis 1, index semaphore Files[] */
 #endif
 } _FDID;
 
 typedef struct {
-	_FDID	obj;			/* Identifiant obligatoirement premier membre pour validation des pointers */
+	_FDID	obj;			/* Identifiant en premier membre obligatoire, validation pointers */
 	BYTE	flag;
 	BYTE	err;			/* Flag abort contenant le code erreur */
 	FSIZE_t	fptr;			/* Position read/write initialisée à zéro à l’ouverture */
 	DWORD	clust;			/* Cluster courant invalide si fptr=0 */
-	DWORD	sect;			/* Secteur chargé dans buf[] ; 0 invalide */
+	DWORD	sect;			/* Secteur chargé dans buf[], 0 invalide */
 #if !_FS_READONLY
 	DWORD	dir_sect;
 	BYTE*	dir_ptr;		/* Pointer d’entrée dans win[] */
@@ -150,11 +150,11 @@ typedef struct {
 	_FDID	obj;
 	DWORD	dptr;
 	DWORD	clust;
-	DWORD	sect;			/* Secteur courant ; 0 marque fin de lecture */
+	DWORD	sect;			/* Secteur courant, 0 marque fin de lecture */
 	BYTE*	dir;			/* Pointer d’item dans win[] */
-	BYTE	fn[12];			/* SFN : nom[8], extension[3], status[1] */
+	BYTE	fn[12];			/* SFN, nom[8], extension[3], status[1] */
 #if _USE_LFN != 0
-	DWORD	blk_ofs;		/* Offset du bloc courant ; 0xFFFFFFFF invalide */
+	DWORD	blk_ofs;		/* Offset du bloc courant, 0xFFFFFFFF invalide */
 #endif
 #if _USE_FIND
 	const TCHAR* pat;
@@ -263,7 +263,7 @@ void ff_rel_grant (_SYNC_t sobj);
 int ff_del_syncobj (_SYNC_t sobj);
 #endif
 
-/* Flags d’accès : troisième argument de f_open */
+/* Flags d'accès, troisième argument de f_open */
 #define	FA_READ				0x01
 #define	FA_WRITE			0x02
 #define	FA_OPEN_EXISTING	0x00
@@ -272,10 +272,10 @@ int ff_del_syncobj (_SYNC_t sobj);
 #define	FA_OPEN_ALWAYS		0x10
 #define	FA_OPEN_APPEND		0x30
 
-/* Fast seek : deuxième argument de f_lseek */
+/* Fast seek, deuxième argument de f_lseek */
 #define CREATE_LINKMAP	((FSIZE_t)0 - 1)
 
-/* Options format : deuxième argument de f_mkfs */
+/* Options format, deuxième argument de f_mkfs */
 #define FM_FAT		0x01
 #define FM_FAT32	0x02
 #define FM_EXFAT	0x04

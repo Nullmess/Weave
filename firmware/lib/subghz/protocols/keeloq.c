@@ -185,7 +185,7 @@ static bool
     subghz_protocol_encoder_keeloq_get_upload(SubGhzProtocolEncoderKeeloq* instance, uint8_t btn) {
     furi_assert(instance);
 
-    //gen new key
+    // Génère new key
     if(!subghz_protocol_keeloq_gen_data(instance, btn)) {
         return false;
     }
@@ -227,12 +227,12 @@ static bool
                 level_duration_make(false, (uint32_t)subghz_protocol_keeloq_const.te_short);
         }
     }
-    // +send 2 status bit
+    // Envoi 2 status bit
     instance->encoder.upload[index++] =
         level_duration_make(true, (uint32_t)subghz_protocol_keeloq_const.te_short);
     instance->encoder.upload[index++] =
         level_duration_make(false, (uint32_t)subghz_protocol_keeloq_const.te_long);
-    // send end
+    // Envoi fin
     instance->encoder.upload[index++] =
         level_duration_make(true, (uint32_t)subghz_protocol_keeloq_const.te_short);
     instance->encoder.upload[index++] =
@@ -378,7 +378,7 @@ void subghz_protocol_decoder_keeloq_feed(void* context, bool level, uint32_t dur
         if(!level) {
             if(duration >= ((uint32_t)subghz_protocol_keeloq_const.te_short * 2 +
                             subghz_protocol_keeloq_const.te_delta)) {
-                // Found end TX
+                // Fin TX trouvée
                 instance->decoder.parser_step = KeeloqDecoderStepReset;
                 if((instance->decoder.decode_count_bit >=
                     subghz_protocol_keeloq_const.min_count_bit_for_found) &&
@@ -432,7 +432,7 @@ void subghz_protocol_decoder_keeloq_feed(void* context, bool level, uint32_t dur
     }
 }
 
-/* btn quatre bits ; end_serial décrémente dix derniers bits serial */
+/* btn 4 bits ; end_serial décrémente 10 derniers bits serial */
 
 static inline bool subghz_protocol_keeloq_check_decrypt(
     SubGhzBlockGeneric* instance,
@@ -447,7 +447,7 @@ static inline bool subghz_protocol_keeloq_check_decrypt(
     }
     return false;
 }
-// Centurion specific check
+// Check spécifique Centurion
 static inline bool subghz_protocol_keeloq_check_decrypt_centurion(
     SubGhzBlockGeneric* instance,
     uint32_t decrypt,
@@ -467,7 +467,7 @@ static uint8_t subghz_protocol_keeloq_check_remote_controller_selector(
     uint32_t hop,
     SubGhzKeystore* keystore,
     const char** manufacture_name) {
-    /* Discriminator HCS300 dix bits, HCS200 huit ; match8 pour rétrocompatibilité */
+    /* Discriminator HCS300 10 bits, HCS200 8 ; match8 rétrocompat */
     // HCS300 -> uint16_t end_serial = (uint16_t)(fix & 0x3FF);
     // HCS200 -> uint16_t end_serial = (uint16_t)(fix & 0xFF);
 
@@ -489,8 +489,7 @@ static uint8_t subghz_protocol_keeloq_check_remote_controller_selector(
                 }
                 break;
             case KEELOQ_LEARNING_NORMAL:
-                // Normal Learning
-                // https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
+                // Normal Learning Réf https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
                 man = subghz_protocol_keeloq_common_normal_learning(fix, manufacture_code->key);
                 decrypt = subghz_protocol_keeloq_common_decrypt(hop, man);
                 if(strcmp(furi_string_get_cstr(manufacture_code->name), "Centurion") == 0) {
@@ -572,9 +571,7 @@ static uint8_t subghz_protocol_keeloq_check_remote_controller_selector(
                     return 1;
                 }
 
-                //###########################
-                // Normal Learning
-                // https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
+                // Normal Learning Réf https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
                 man = subghz_protocol_keeloq_common_normal_learning(fix, manufacture_code->key);
                 decrypt = subghz_protocol_keeloq_common_decrypt(hop, man);
                 if(subghz_protocol_keeloq_check_decrypt(instance, decrypt, btn, end_serial)) {
@@ -607,7 +604,7 @@ static uint8_t subghz_protocol_keeloq_check_remote_controller_selector(
                     return 1;
                 }
 
-                // Magic xor type1 learning
+                // Learning Magic xor type1
                 man = subghz_protocol_keeloq_common_magic_xor_type1_learning(
                     fix, manufacture_code->key);
                 decrypt = subghz_protocol_keeloq_common_decrypt(hop, man);

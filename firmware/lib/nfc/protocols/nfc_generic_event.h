@@ -17,7 +17,7 @@ typedef void NfcGenericInstance;
 
 typedef void NfcGenericEventData;
 
-/* NfcProtocolInvalid : origine Nfc ; sinon poller/listener concret */
+/* NfcProtocolInvalid, origine Nfc, sinon poller/listener concret */
 /* event_data nécessite cast selon protocole */
 
 typedef struct {
@@ -27,7 +27,7 @@ typedef struct {
     NfcGenericEventData* event_data;
 } NfcGenericEvent;
 
-/* Event passé par valeur ; callback renvoie commande à exécuter */
+/* Event passé par valeur, callback renvoie commande à exécuter */
 
 typedef NfcCommand (*NfcGenericCallback)(NfcGenericEvent event, void* context);
 

@@ -1,7 +1,4 @@
-/**
- * @file popup.h
- * GUI: Popup view module API
- */
+/** API module Popup GUI */
 
 #pragma once
 
@@ -11,7 +8,7 @@
 extern "C" {
 #endif
 
-/** Popup anonymous structure */
+/** Struct Popup anonyme */
 typedef struct Popup Popup;
 
 /* Callback depuis thread GUI */
@@ -28,7 +25,7 @@ void popup_set_callback(Popup* popup, PopupCallback callback);
 
 void popup_set_context(Popup* popup, void* context);
 
-/* text NULL : header masqué ; multiline admis */
+/* text NULL, header masqué, multiline admis */
 
 void popup_set_header(
     Popup* popup,
@@ -38,7 +35,7 @@ void popup_set_header(
     Align horizontal,
     Align vertical);
 
-/* text NULL : texte masqué ; multiline admis */
+/* text NULL, texte masqué, multiline admis */
 
 void popup_set_text(
     Popup* popup,
@@ -48,7 +45,7 @@ void popup_set_text(
     Align horizontal,
     Align vertical);
 
-/* Position négative : icône masquée */
+/* Position négative, icône masquée */
 
 void popup_set_icon(Popup* popup, uint8_t x, uint8_t y, const Icon* icon);
 

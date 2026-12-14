@@ -16,7 +16,7 @@ void nfc_scene_mf_ultralight_unlock_warn_on_enter(void* context) {
 
     MfUltralightAuthType type = nfc->mf_ul_auth->type;
     if((type == MfUltralightAuthTypeReader) || (type == MfUltralightAuthTypeManual)) {
-        // Build dialog text
+        // Construit texte dialog
         FuriString* password_str =
             furi_string_alloc_set_str("Try to unlock the card with\npassword: ");
         for(size_t i = 0; i < sizeof(nfc->mf_ul_auth->password.data); i++) {
@@ -71,7 +71,7 @@ bool nfc_scene_mf_ultralight_unlock_warn_on_event(void* context, SceneManagerEve
                 }
             }
         } else if(event.type == SceneManagerEventTypeBack) {
-            // Cannot press back
+            // Back interdit
             consumed = true;
         }
     } else {

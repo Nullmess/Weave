@@ -134,7 +134,7 @@ void ibutton_worker_mode_write_id_tick(iButtonWorker* worker) {
     furi_assert(worker->key);
 
     const bool success = ibutton_protocols_write_id(worker->protocols, worker->key);
-    /* TODO FL-3527: transmettre résultat correct au callback */
+    /* TODO FL-3527 transmettre résultat correct au callback */
     const iButtonWorkerWriteResult result = success ? iButtonWorkerWriteOK :
                                                       iButtonWorkerWriteNoDetect;
     if(worker->write_cb != NULL) {
@@ -146,7 +146,7 @@ void ibutton_worker_mode_write_copy_tick(iButtonWorker* worker) {
     furi_assert(worker->key);
 
     const bool success = ibutton_protocols_write_copy(worker->protocols, worker->key);
-    /* TODO FL-3527: transmettre résultat correct au callback */
+    /* TODO FL-3527 transmettre résultat correct au callback */
     const iButtonWorkerWriteResult result = success ? iButtonWorkerWriteOK :
                                                       iButtonWorkerWriteNoDetect;
     if(worker->write_cb != NULL) {

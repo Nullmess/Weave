@@ -31,7 +31,7 @@ void mjs_mem_set_dbl(void* ptr, double val) {
     memcpy(ptr, &val, sizeof(val));
 }
 
-/* TODO(dfrank): ajouter entiers non signés à FFI */
+/* TODO(dfrank) ajouter entiers non signés à FFI */
 
 double mjs_mem_get_uint(void* ptr, int size, int bigendian) {
     uint8_t* p = (uint8_t*)ptr;
@@ -45,7 +45,7 @@ double mjs_mem_get_uint(void* ptr, int size, int bigendian) {
     return res;
 }
 
-/* TODO(dfrank): ajouter entiers non signés à FFI */
+/* TODO(dfrank) ajouter entiers non signés à FFI */
 
 double mjs_mem_get_int(void* ptr, int size, int bigendian) {
     uint8_t* p = (uint8_t*)ptr;

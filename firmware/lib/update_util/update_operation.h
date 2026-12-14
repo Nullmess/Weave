@@ -11,11 +11,11 @@ extern "C" {
 #define UPDATE_OPERATION_MAX_MANIFEST_PATH_LEN  255u
 #define UPDATE_OPERATION_MIN_MANIFEST_VERSION   2
 
-/* Nom UPDATE_MANIFEST_DEFAULT_NAME requis ; output dir peut être vide */
+/* Nom UPDATE_MANIFEST_DEFAULT_NAME requis ; output dir vide ok */
 
 bool update_operation_get_package_dir_name(const char* full_path, FuriString* out_manifest_dir);
 
-/* Modification enum : synchroniser assets/protobuf/system.proto */
+/* Modif enum = synchroniser assets/protobuf/system.proto */
 typedef enum {
     UpdatePrepareResultOK,
     UpdatePrepareResultManifestPathInvalid,
@@ -33,7 +33,7 @@ typedef enum {
 
 const char* update_operation_describe_preparation_result(const UpdatePrepareResult value);
 
-/* Valide prochain stage et prépare registres pour update après restart */
+/* Valide stage suivant, prépare registres pour update */
 
 UpdatePrepareResult update_operation_prepare(const char* manifest_file_path);
 
@@ -45,9 +45,7 @@ bool update_operation_get_current_package_manifest_path(Storage* storage, FuriSt
 
 bool update_operation_is_armed(void);
 
-/* 
- * Cancels pending update operation
- */
+/* Annule l'update en attente */
 void update_operation_disarm(void);
 
 #ifdef __cplusplus

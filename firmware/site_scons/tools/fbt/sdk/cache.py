@@ -239,7 +239,7 @@ class SdkCache:
             print(f"Removed: {removed_entries}")
             self.loaded_dirty_version = True
             known_set -= removed_entries
-            # Suppression API active : version majeure incrémentée
+            # Suppression API active, version majeure incrémentée
             if update_version and any(
                 filter(
                     lambda e: e not in self.disabled_entries

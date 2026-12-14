@@ -43,9 +43,9 @@ double cs_time(void) {
     FILETIME ftime;
     GetLocalTime(&sysnow);
     SystemTimeToFileTime(&sysnow, &ftime);
-    /* VC6 : conversion int64→double au lieu de uint64 */
-    /* FILETIME : unités 100 ns depuis 1601 */
-    /* Conversion Unix : secondes moins 11644473600 */
+    /* VC6, conversion int64→double au lieu de uint64 */
+    /* FILETIME, unités 100 ns depuis 1601 */
+    /* Conversion Unix, secondes moins 11644473600 */
 
     now = (double)(((int64_t)ftime.dwLowDateTime + ((int64_t)ftime.dwHighDateTime << 32)) /
                    10000000.0) -
@@ -55,7 +55,7 @@ double cs_time(void) {
 }
 
 double cs_timegm(const struct tm* tm) {
-    /* Offsets mensuels hors années bissextiles */
+    /* Offsets mensuels hors bissextiles */
     static const int month_day[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
 
     int month = tm->tm_mon % 12;
@@ -76,7 +76,7 @@ double cs_timegm(const struct tm* tm) {
                  + 60 * (tm->tm_hour
                          + 24 * (month_day[month] + tm->tm_mday - 1
                                  + 365 * (year - 70)
-                                 + (year_for_leap - 69) / 4 /* Bissextile tous les quatre ans */
+                                 + (year_for_leap - 69) / 4 /* Bissextile tous les 4 ans */
                                  - (year_for_leap - 1) / 100 /* Sauf siècles */
                                  + (year_for_leap + 299) / 400))); /* Sauf multiples de 400 */
     return rt < 0 ? -1 : (double)rt;

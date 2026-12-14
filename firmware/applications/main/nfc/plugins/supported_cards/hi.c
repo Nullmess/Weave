@@ -190,7 +190,7 @@ static bool hi_parse(const NfcDevice* device, FuriString* parsed_data) {
         uint8_t uid[UID_LENGTH];
         memcpy(uid, data->iso14443_3a_data->uid, UID_LENGTH);
 
-        //parse data
+        // Parse data
         furi_string_cat_printf(parsed_data, "\e#HI! Card\n");
         furi_string_cat_printf(parsed_data, "UID:");
         for(size_t i = 0; i < UID_LENGTH; i++) {
@@ -219,7 +219,7 @@ static const FlipperAppPluginDescriptor hi_plugin_descriptor = {
     .entry_point = &hi_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* hi_plugin_ep(void) {
     return &hi_plugin_descriptor;
 }

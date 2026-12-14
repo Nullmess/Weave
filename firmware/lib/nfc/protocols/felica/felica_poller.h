@@ -12,26 +12,26 @@ extern "C" {
 typedef struct FelicaPoller FelicaPoller;
 
 typedef enum {
-    FelicaPollerEventTypeError, /* Erreur pendant l’activation */
+    FelicaPollerEventTypeError, /* Erreur pendant l'activation */
     FelicaPollerEventTypeReady, /* Carte activée et entièrement lue */
     FelicaPollerEventTypeIncomplete, /* Carte activée et partiellement lue */
     FelicaPollerEventTypeRequestAuthContext, /* Contexte authentification demandé par poller */
 } FelicaPollerEventType;
 
 typedef union {
-    FelicaError error; /* Cause de l’échec d’activation */
+    FelicaError error; /* Cause de l'échec d'activation */
     FelicaAuthenticationContext* auth_context; /* Contexte authentification à remplir par utilisateur */
 } FelicaPollerEventData;
 
 typedef struct {
     FelicaPollerEventType type; /* Type d’événement émis */
-    FelicaPollerEventData* data; /* Données propres à l’événement */
+    FelicaPollerEventData* data; /* Données propres à l'événement */
 } FelicaPollerEvent;
 
-/* Usage uniquement dans callback ; données FeliCa remplies si succès */
+/* Usage callback seulement, données FeliCa remplies si succès */
 FelicaError felica_poller_activate(FelicaPoller* instance, FelicaData* data);
 
-/* Indexes blocs selon Felica ; FelicaErrorNone si succès */
+/* Indexes blocs selon Felica, FelicaErrorNone si succès */
 
 FelicaError felica_poller_read_blocks(
     FelicaPoller* instance,

@@ -37,11 +37,11 @@ void elements_scrollbar_pos(
     size_t pos,
     size_t total);
 
-/* Scrollbar : largeur 3 px, hauteur du canvas */
+/* Scrollbar, largeur 3 px, hauteur du canvas */
 
 void elements_scrollbar(Canvas* canvas, size_t pos, size_t total);
 
-/* x/y : coin supérieur gauche */
+/* x/y = coin supérieur gauche */
 
 void elements_frame(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height);
 
@@ -55,7 +55,7 @@ void elements_button_down(Canvas* canvas, const char* str);
 
 void elements_button_center(Canvas* canvas, const char* str);
 
-/* Coordonnées relatives aux alignements horizontal et vertical */
+/* Coordonnées relatives aux alignements H et V */
 
 void elements_multiline_text_aligned(
     Canvas* canvas,
@@ -65,22 +65,10 @@ void elements_multiline_text_aligned(
     Align vertical,
     const char* text);
 
-/** Draw multiline text
- *
- * @param   canvas  Canvas instance
- * @param   x       top left corner coordinates
- * @param   y       top left corner coordinates
- * @param   text    string (possible multiline)
- */
+/** Dessine texte multiligne */
 void elements_multiline_text(Canvas* canvas, int32_t x, int32_t y, const char* text);
 
-/** Draw framed multiline text
- *
- * @param   canvas  Canvas instance
- * @param   x       top left corner coordinates
- * @param   y       top left corner coordinates
- * @param   text    string (possible multiline)
- */
+/** Dessine texte multiligne encadré */
 void elements_multiline_text_framed(Canvas* canvas, int32_t x, int32_t y, const char* text);
 
 void elements_slightly_rounded_frame(
@@ -113,7 +101,7 @@ void elements_bubble_str(
 
 void elements_string_fit_width(Canvas* canvas, FuriString* string, size_t width);
 
-/* scroll=0 fixe ; incrément pour déplacement ; ellipsis ajoute points */
+/* scroll=0 fixe, incrément pour déplacement, ellipsis = points */
 
 void elements_scrollable_text_line(
     Canvas* canvas,
@@ -124,8 +112,8 @@ void elements_scrollable_text_line(
     size_t scroll,
     bool ellipsis);
 
-/* Formats ESC : # bold, * monospace, ! inverted */
-/* strip_to_dots : troncature en points si largeur insuffisante */
+/* Formats ESC, # bold, * monospace, ! inverted */
+/* strip_to_dots, troncature en points si largeur insuffisante */
 
 void elements_text_box(
     Canvas* canvas,

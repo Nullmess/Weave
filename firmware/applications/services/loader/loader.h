@@ -42,7 +42,7 @@ LoaderStatus loader_start_with_gui_error(Loader* loader, const char* name, const
 
 void loader_start_detached_with_gui_error(Loader* loader, const char* name, const char* args);
 
-/* Verrouiller lancement ; true si réussi */
+/* Verrouille lancement, true si réussi */
 
 bool loader_lock(Loader* instance);
 
@@ -54,7 +54,7 @@ void loader_show_menu(Loader* instance);
 
 FuriPubSub* loader_get_pubsub(Loader* instance);
 
-/* arg arbitraire, NULL admis ; true si signal traité */
+/* arg arbitraire, NULL admis, true si signal traité */
 
 bool loader_signal(Loader* instance, uint32_t signal, void* arg);
 
@@ -62,11 +62,11 @@ bool loader_signal(Loader* instance, uint32_t signal, void* arg);
 
 bool loader_get_application_name(Loader* instance, FuriString* name);
 
-/* Nom/path fourni à loader_start ; destination allouée requise */
+/* Nom/path de loader_start, destination allouée requise */
 
 bool loader_get_application_launch_path(Loader* instance, FuriString* name);
 
-/* Lancement après application courante ; name NULL annule demande précédente */
+/* Lancement après app courante, name NULL annule demande précédente */
 
 void loader_enqueue_launch(
     Loader* instance,

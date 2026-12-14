@@ -6,7 +6,7 @@ void lfrfid_scene_select_key_on_enter(void* context) {
     if(lfrfid_load_key_from_file_select(app)) {
         scene_manager_next_scene(app->scene_manager, LfRfidSceneSavedKeyMenu);
     } else {
-        /* Toujours sélectionner Saved au retour de cette scène */
+        /* Sélectionne toujours Saved au retour */
         scene_manager_set_scene_state(app->scene_manager, LfRfidSceneStart, LfRfidMenuIndexSaved);
         scene_manager_search_and_switch_to_previous_scene(app->scene_manager, LfRfidSceneStart);
     }

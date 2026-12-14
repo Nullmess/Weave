@@ -37,7 +37,7 @@ void* calloc(size_t count, size_t size) {
 }
 
 char* strdup(const char* s) {
-    /* Argument déclaré non-null : détour pour vérifier NULL */
+    /* Arg déclaré non-null, détour pour vérifier NULL */
     furi_check(((uint32_t)s << 2) != 0);
 
     size_t siz = strlen(s) + 1;

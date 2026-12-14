@@ -1,8 +1,4 @@
-/**
- * @file ibutton_worker.h
- * 
- * iButton worker
- */
+/** Worker iButton */
 
 #pragma once
 

@@ -150,10 +150,10 @@ static bool file_stream_delete_and_insert(
     bool result = false;
     Stream* stream = (Stream*)_stream;
 
-    // open scratchpad
+    // Open scratchpad
     Stream* scratch_stream = file_stream_alloc(_stream->storage);
 
-    /* TODO FL-3546: API storage_open_tmpfile/close_tmpfile */
+    /* TODO FL-3546 API storage_open_tmpfile/close_tmpfile */
     FuriString* scratch_name;
     FuriString* tmp_name;
     tmp_name = furi_string_alloc();

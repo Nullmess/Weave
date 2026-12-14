@@ -14,7 +14,7 @@ static bool subghz_scene_receiver_info_update_parser(void* context) {
     if(subghz_txrx_load_decoder_by_name_protocol(
            subghz->txrx,
            subghz_history_get_protocol_name(subghz->history, subghz->idx_menu_chosen))) {
-        /* Données venant d’être reçues : désérialisation sans contrôle erreur */
+        /* Données reçues, désérialisation sans contrôle err */
         subghz_protocol_decoder_base_deserialize(
             subghz_txrx_get_decoder(subghz->txrx),
             subghz_history_get_raw_data(subghz->history, subghz->idx_menu_chosen));
@@ -77,7 +77,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             if(!subghz_scene_receiver_info_update_parser(subghz)) {
                 return false;
             }
-            /* CC1101 : arrêt RX avant TX */
+            /* CC1101, arrêt RX avant TX */
             subghz_txrx_hopper_pause(subghz->txrx);
             if(!subghz_tx_start(
                    subghz,
@@ -90,7 +90,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             }
             return true;
         } else if(event.event == SubGhzCustomEventViewTransmitterSendStop) {
-            /* CC1101 : arrêt TX avant RX */
+            /* CC1101, arrêt TX avant RX */
             subghz->state_notifications = SubGhzNotificationStateIDLE;
 
             subghz_txrx_rx_start(subghz->txrx);
@@ -99,7 +99,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             subghz->state_notifications = SubGhzNotificationStateRx;
             return true;
         } else if(event.event == SubGhzCustomEventViewTransmitterSendSave) {
-            /* CC1101 : arrêt RX avant sauvegarde */
+            /* CC1101, arrêt RX avant sauvegarde */
             subghz->state_notifications = SubGhzNotificationStateIDLE;
             subghz_txrx_hopper_set_state(subghz->txrx, SubGhzHopperStateOFF);
 

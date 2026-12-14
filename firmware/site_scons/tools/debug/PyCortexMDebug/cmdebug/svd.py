@@ -159,7 +159,7 @@ def add_register(parent, node):
 
     if hasattr(node, "dim"):
         dim = int(str(node.dim), 0)
-        # Dimension inutilisée : même nombre d’indices
+        # Dimension inutilisée, même nb d'indices
         incr = int(str(node.dimIncrement), 0)
         default_dim_index = ",".join((str(i) for i in range(dim)))
         dim_index = str(getattr(node, "dimIndex", default_dim_index))
@@ -191,7 +191,7 @@ def add_cluster(parent, node):
     """
     if hasattr(node, "dim"):
         dim = int(str(node.dim), 0)
-        # Dimension inutilisée : même nombre d’indices
+        # Dimension inutilisée, même nb d'indices
         incr = int(str(node.dimIncrement), 0)
         default_dim_index = ",".join((str(i) for i in range(dim)))
         dim_index = str(getattr(node, "dimIndex", default_dim_index))
@@ -279,7 +279,7 @@ class SVDPeripheral:
             except AttributeError:
                 self.description = parent.peripherals[derived_from].description
 
-            # pickle jusqu’à 50% plus rapide que deepcopy sur SVD derivedFrom
+            # pickle jusqu'à 50% plus rapide que deepcopy (SVD derivedFrom)
 
             def copier(a):
                 return pickle.loads(pickle.dumps(a))
@@ -404,7 +404,7 @@ class SVDPeripheralRegisterField:
                 # Ignorer name et les entrées sans valeur
                 if v.tag == "name" or not hasattr(v, "value"):
                     continue
-                # Kinetis : valeurs parfois préfixées # au lieu de 0x
+                # Kinetis, valeurs parfois préfixées # au lieu de 0x
                 value = str(v.value).replace("#", "0x")
                 description = str(v.description) if hasattr(v, "description") else ""
                 try:

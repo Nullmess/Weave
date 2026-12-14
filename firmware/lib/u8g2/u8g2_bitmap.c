@@ -39,7 +39,7 @@ void u8g2_SetBitmapMode(u8g2_t* u8g2, uint8_t is_transparent) {
     u8g2->bitmap_transparency = is_transparent;
 }
 
-/* Longueur en pixels, contrairement aux octets u8glib */
+/* Longueur en pixels, pas en octets (u8glib) */
 /* Seuls les pixels actifs sont dessinés */
 
 void u8g2_DrawHorizontalBitmap(

@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* Caller holds entries_mutex while a GUI frame may be in progress. */
+/* Appelant tient entries_mutex, frame GUI possible */
 void weave_packages_clear_entries(WeavePackageApp* app) {
     const uint32_t count = app->entry_count;
     app->entry_count = 0;
@@ -50,7 +50,7 @@ static void weave_packages_scan_folder(
                 if(!loaded || !furi_string_size(app->labels[index])) {
                     path_extract_filename(app->entries[index], app->labels[index], true);
                 }
-                /* A FAP without an icon receives the stock fallback. */
+                /* FAP sans icône reçoit l'icône stock */
                 bool has_icon = false;
                 if(loaded) for(uint8_t b = 0; b < 32; b++)
                     if(app->icons[index][b]) has_icon = true;
@@ -70,14 +70,13 @@ static void weave_packages_scan_folder(
 static void weave_packages_scan(WeavePackageApp* app, const char* volume) {
     weave_packages_scan_folder(app, volume, weave_fap_category_names[app->category]);
     if(app->category == WEAVE_FAP_CATEGORY_COUNT - 1) {
-        /* Older and third-party installers also use these directories.
-         * They appear in Others without moving or renaming the FAPs. */
+        /* Anciens installeurs utilisent ces dossiers, apparaissent dans Others sans renommer */
         weave_packages_scan_folder(app, volume, "Others");
         weave_packages_scan_folder(app, volume, "Media");
     }
 }
 
-/* Keep filesystem category IDs unchanged. Only their browsing order differs. */
+/* IDs catégories inchangés, seul l'ordre de navigation change */
 static const uint8_t weave_packages_browse_order[WEAVE_FAP_CATEGORY_COUNT] = {
     0, 4, 7, 6, 5, 3, 2, 10, 9, 1, 8,
 };
@@ -164,7 +163,7 @@ bool weave_packages_list_input(InputEvent* event, void* context) {
 void weave_packages_list(WeavePackageApp* app) {
     furi_check(furi_mutex_acquire(app->entries_mutex, FuriWaitForever) == FuriStatusOk);
     weave_packages_clear_entries(app);
-    /* Browse only the selected category. Move and Uninstall show all FAPs. */
+    /* Parcourt seulement la catégorie choisie, Move et Uninstall montrent tout */
     if(app->mode == WeavePackageBrowse) {
         if(app->category < WEAVE_FAP_CATEGORY_COUNT) {
             weave_packages_scan(app, STORAGE_EXT_PATH_PREFIX);
@@ -185,8 +184,7 @@ void weave_packages_list(WeavePackageApp* app) {
     app->page = WeavePackagePageList;
     furi_check(furi_mutex_release(app->entries_mutex) == FuriStatusOk);
     view_dispatcher_switch_to_view(app->dispatcher, 2);
-    /* Both category and FAP lists share view 2: a same-view switch does not
-     * necessarily invalidate the frame. Force the new entries to be drawn. */
+    /* Listes catégories et FAP partagent view 2, forcer le redraw des entrées */
     view_commit_model(app->fap_list, true);
 }
 
@@ -244,7 +242,7 @@ WeavePackageResult weave_packages_store(WeavePackageApp* app) {
                 result = storage_common_remove(app->storage, source) == FSE_OK ?
                     WeavePackageResultOk : WeavePackageResultCopiedOnly;
             } else {
-                /* Never leave a truncated destination after a failed copy. */
+                /* Jamais de destination tronquée après copie échouée */
                 storage_common_remove(app->storage, target);
             }
         }

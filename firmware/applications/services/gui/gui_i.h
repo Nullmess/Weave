@@ -1,7 +1,4 @@
-/**
- * @file gui_i.h
- * GUI: main API internals
- */
+/** Internes API GUI principale */
 
 #pragma once
 
@@ -23,12 +20,10 @@
 #define GUI_STATUS_BAR_X               0
 #define GUI_STATUS_BAR_Y               0
 #define GUI_STATUS_BAR_WIDTH           GUI_DISPLAY_WIDTH
-/* Statusbar : cadre 0-1 px, icônes 2-9, ligne 10-12 */
+/* Statusbar, cadre 0-1 px, icônes 2-9, ligne 10-12 */
 
 #define GUI_STATUS_BAR_HEIGHT          13
-/* icon itself area (battery, sd card, etc) excluding frame.
- * painted 2 pixels below GUI_STATUS_BAR_X.
- */
+/* Zone icône (batterie, SD...) hors cadre, peinte 2 px sous GUI_STATUS_BAR_X */
 #define GUI_STATUS_BAR_WORKAREA_HEIGHT 8
 
 #define GUI_WINDOW_X      0
@@ -42,7 +37,7 @@
 
 ARRAY_DEF(ViewPortArray, ViewPort*, M_PTR_OPLIST);
 
-/** Gui structure */
+/** Struct Gui */
 struct Gui {
 
     FuriThreadId thread_id;
@@ -53,7 +48,7 @@ struct Gui {
     ViewPortArray_t layers[GuiLayerMAX];
     Canvas* canvas;
 
-    // Input
+    // Entrée
     FuriMessageQueue* input_queue;
     FuriPubSub* input_events;
     uint8_t ongoing_input;
@@ -64,13 +59,10 @@ struct Gui {
 
 ViewPort* gui_view_port_find_enabled(ViewPortArray_t array);
 
-/** Update GUI, request redraw
- *
- * @param      gui   Gui instance
- */
+/** Update GUI, demande redraw */
 void gui_update(Gui* gui);
 
-/* Callback reçoit InputEvent ou permet injection input */
+/* Callback reçoit InputEvent ou injecte input */
 
 void gui_input_events_callback(const void* value, void* ctx);
 

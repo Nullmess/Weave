@@ -93,7 +93,7 @@ bool buffer_stream_send_from_isr(BufferStream* buffer_stream, const uint8_t* dat
         int8_t index = buffer_stream_get_free_buffer(buffer_stream);
 
         if(index == -1) {
-            // no free buffer
+            // Pas de buffer libre
             buffer_stream->stream_overrun_count++;
             result = false;
         } else {

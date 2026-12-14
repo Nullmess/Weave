@@ -56,9 +56,9 @@ static uint8_t
 
     /* Intersection [a,b[ et [c,d[ ; c<=d requis, a>b géré */
 
-    /* Traitement a>b protège contre arguments invalides */
+    /* Traitement a>b protège args invalides */
 
-    /* Sans cette condition, a>b peut corrompre la mémoire */
+    /* Sans cette condition, a>b corrompt la mémoire */
     if(a > b) {
         /* Retour 0 immédiat gérerait mal a négatif */
         if(a < d) {
@@ -69,7 +69,7 @@ static uint8_t
         }
     }
 
-    /* À partir d’ici : a<=b */
+    /* À partir d’ici = a<=b */
 
     if(a >= d) return 0;
     if(b <= c) return 0;
@@ -83,7 +83,7 @@ static uint8_t
 }
 
 /* x/y locaux au buffer ; len en pixels, non nul */
-/* dir : 0 horizontal ; 1 vertical ; clipping avant low-level */
+/* dir = 0 horizontal ; 1 vertical ; clipping avant low-level */
 
 void u8g2_draw_hv_line_2dir(
     u8g2_t* u8g2,
@@ -98,7 +98,7 @@ void u8g2_draw_hv_line_2dir(
     u8g2->ll_hvline(u8g2, x, y, len, dir);
 }
 
-/* API HVLine : dir 0..3, callback applique rotation */
+/* API HVLine = dir 0..3, callback applique rotation */
 
 void u8g2_DrawHVLine(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, u8g2_uint_t len, uint8_t dir) {
 
@@ -155,7 +155,7 @@ void u8g2_DrawPixel(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y) {
 }
 
 /* 0 efface ; 1 active ; 2 XOR */
-/* OLED : lumière ; LCD : segment absorbant ; e-paper : noir */
+/* OLED = lumière ; LCD = segment absorbant ; e-paper = noir */
 
 void u8g2_SetDrawColor(u8g2_t* u8g2, uint8_t color) {
     u8g2->draw_color = color;

@@ -20,21 +20,21 @@ typedef void (*NfcDeviceReset)(NfcDeviceData* data);
 
 typedef void (*NfcDeviceCopy)(NfcDeviceData* data, const NfcDeviceData* other);
 
-/* Obsolète : interdit dans les nouveaux protocoles */
+/* Obsolète, interdit dans nouveaux protocoles */
 
 typedef bool (*NfcDeviceVerify)(NfcDeviceData* data, const FuriString* device_type);
 
-/* FlipperFormat initialisé et ouvert par appelant requis */
+/* FlipperFormat init et ouvert par appelant requis */
 
 typedef bool (*NfcDeviceLoad)(NfcDeviceData* data, FlipperFormat* ff, uint32_t version);
 
-/* FlipperFormat initialisé et ouvert par appelant requis */
+/* FlipperFormat init et ouvert par appelant requis */
 
 typedef bool (*NfcDeviceSave)(const NfcDeviceData* data, FlipperFormat* ff);
 
 typedef bool (*NfcDeviceEqual)(const NfcDeviceData* data, const NfcDeviceData* other);
 
-/* String statique ; nom dépend de l’état et name_type */
+/* String statique, nom dépend de l'état et name_type */
 
 typedef const char* (*NfcDeviceGetName)(const NfcDeviceData* data, NfcDeviceNameType name_type);
 
@@ -42,7 +42,7 @@ typedef const char* (*NfcDeviceGetName)(const NfcDeviceData* data, NfcDeviceName
 
 typedef const uint8_t* (*NfcDeviceGetUid)(const NfcDeviceData* data, size_t* uid_len);
 
-/* Longueur UID compatible protocole requise ; false sinon */
+/* Longueur UID compatible requise, false sinon */
 
 typedef bool (*NfcDeviceSetUid)(NfcDeviceData* data, const uint8_t* uid, size_t uid_len);
 
@@ -59,7 +59,7 @@ typedef struct {
     NfcDeviceFree free;
     NfcDeviceReset reset;
     NfcDeviceCopy copy;
-    NfcDeviceVerify verify; /* Obsolète ; NULL dans les nouveaux protocoles */
+    NfcDeviceVerify verify; /* Obsolète, NULL dans nouveaux protocoles */
     NfcDeviceLoad load;
     NfcDeviceSave save;
     NfcDeviceEqual is_equal;

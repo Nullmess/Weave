@@ -8,7 +8,7 @@ typedef struct {
     size_t response_size;
     bool active, delivered, ready;
 } WeaveNfcMailbox;
-/* Pure state machine. Caller serializes access and controls deadline. */
+/* Machine d'état pure, appelant sérialise accès et gère deadline */
 void weave_nfc_mailbox_session(WeaveNfcMailbox* box, bool active);
 void weave_nfc_mailbox_clear(WeaveNfcMailbox* box);
 bool weave_nfc_mailbox_begin(WeaveNfcMailbox* box, const uint8_t* data, size_t size, size_t response_max);

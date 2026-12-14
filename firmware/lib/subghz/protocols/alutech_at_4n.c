@@ -74,7 +74,7 @@ const SubGhzProtocol subghz_protocol_alutech_at_4n = {
     .encoder = &subghz_protocol_alutech_at_4n_encoder,
 };
 
-/* Rainbow table : index et chemin fichier complet */
+/* Rainbow table = index et chemin complet */
 static uint32_t subghz_protocol_alutech_at_4n_get_magic_data_in_file(
     const char* file_name,
     uint8_t number_alutech_at_4n_magic_data) {
@@ -259,7 +259,7 @@ void subghz_protocol_decoder_alutech_at_4n_feed(void* context, bool level, uint3
         if(!level) {
             if(duration >= ((uint32_t)subghz_protocol_alutech_at_4n_const.te_short * 2 +
                             subghz_protocol_alutech_at_4n_const.te_delta)) {
-                //add last bit
+                // Ajoute dernier bit
                 if(DURATION_DIFF(
                        instance->decoder.te_last, subghz_protocol_alutech_at_4n_const.te_short) <
                    subghz_protocol_alutech_at_4n_const.te_delta) {
@@ -271,7 +271,7 @@ void subghz_protocol_decoder_alutech_at_4n_feed(void* context, bool level, uint3
                     subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 }
 
-                // Found end TX
+                // Fin TX trouvée
                 instance->decoder.parser_step = Alutech_at_4nDecoderStepReset;
                 if(instance->decoder.decode_count_bit ==
                    subghz_protocol_alutech_at_4n_const.min_count_bit_for_found) {
@@ -326,13 +326,13 @@ void subghz_protocol_decoder_alutech_at_4n_feed(void* context, bool level, uint3
     }
 }
 
-/* Décodage via rainbow table au chemin complet */
+/* Décodage rainbow table, chemin complet */
 static void subghz_protocol_alutech_at_4n_remote_controller(
     SubGhzBlockGeneric* instance,
     uint8_t crc,
     const char* file_name) {
-    /* Frame 72 bits LSB, data puis CRC ; inverser vers MSB pour analyse */
-    /* Champs : crc1/serial/cnt/key/crc */
+    /* Frame 72 bits LSB, data puis CRC ; inverser vers MSB */
+    /* Champs = crc1/serial/cnt/key/crc */
     /* crc1 depuis cnt bas ; key 1→FF, 2→11, 3→22, 4→33, 5→44 */
 
     bool status = false;

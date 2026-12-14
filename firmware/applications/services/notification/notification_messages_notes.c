@@ -1,9 +1,9 @@
 #include "notification.h"
 #include <toolbox/strint.h>
 
-/* Notes : c/cs/d/ds/e/f/fs/g/gs/a/as/b, octaves 0..8 */
-/* Base C0=16.3515979 Hz ; coefficient 2^(1/12) */
-/* Fréquence arrondie à deux décimales, volume 1, SoundOn */
+/* Notes c/cs/d/ds/e/f/fs/g/gs/a/as/b, octaves 0..8 */
+/* Base C0=16.3515979 Hz, coef 2^(1/12) */
+/* Fréquence arrondie 2 décimales, volume 1, SoundOn */
 
 const NotificationMessage message_click = {
     .type = NotificationMessageTypeSoundOn,

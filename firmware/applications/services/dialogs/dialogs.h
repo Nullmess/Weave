@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/****************** COMMON ******************/
+/** Commun */
 
 #define RECORD_DIALOGS "dialogs"
 
@@ -16,7 +16,7 @@ typedef struct DialogsApp DialogsApp;
 /****************** FILE BROWSER ******************/
 
 /* Initialisation défaut via dialog_file_browser_set_basic_options */
-/* base_path limite navigation Back ; NULL icon utilise défaut */
+/* base_path limite Back, NULL icon = défaut */
 /* skip_assets/hide_dot_files/hide_ext contrôlent filtrage/affichage */
 
 typedef struct {
@@ -37,7 +37,7 @@ void dialog_file_browser_set_basic_options(
     const char* extension,
     const Icon* icon);
 
-/* options NULL admis ; true si fichier sélectionné */
+/* options NULL admis, true si fichier sélectionné */
 
 bool dialog_file_browser_show(
     DialogsApp* context,
@@ -45,11 +45,9 @@ bool dialog_file_browser_show(
     FuriString* path,
     const DialogsFileBrowserOptions* options);
 
-/****************** MESSAGE ******************/
+/** Message */
 
-/**
- * Message result type
- */
+/** Type résultat message */
 typedef enum {
     DialogMessageButtonBack,
     DialogMessageButtonLeft,
@@ -57,9 +55,7 @@ typedef enum {
     DialogMessageButtonRight,
 } DialogMessageButton;
 
-/**
- * Message struct
- */
+/** Struct message */
 typedef struct DialogMessage DialogMessage;
 
 DialogMessage* dialog_message_alloc(void);
@@ -90,7 +86,7 @@ void dialog_message_set_header(
 
 void dialog_message_set_icon(DialogMessage* message, const Icon* icon, uint8_t x, uint8_t y);
 
-/* Texte bouton NULL : ni affichage ni traitement */
+/* Texte bouton NULL, ni affichage ni traitement */
 
 void dialog_message_set_buttons(
     DialogMessage* message,

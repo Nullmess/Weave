@@ -483,11 +483,11 @@ bool mf_ultralight_set_uid(MfUltralightData* data, const uint8_t* uid, size_t ui
     bool uid_valid = iso14443_3a_set_uid(data->iso14443_3a_data, uid, uid_len);
 
     if(uid_valid) {
-        // Copy UID across first 2 pages
+        // Copie UID sur 2 premières pages
         memcpy(data->page[0].data, data->iso14443_3a_data->uid, 3);
         memcpy(data->page[1].data, &data->iso14443_3a_data->uid[3], 4);
 
-        // Calculate BCC bytes
+        // Calcul bytes BCC
         data->page[0].data[3] = 0x88 ^ uid[0] ^ uid[1] ^ uid[2];
         data->page[2].data[0] = uid[3] ^ uid[4] ^ uid[5] ^ uid[6];
     }
@@ -627,8 +627,8 @@ bool mf_ultralight_is_all_data_read(const MfUltralightData* data) {
             all_read = true;
         } else {
             /* Pages toutes lues ne garantissent pas dump complet */
-            /* PWD par défaut FFFFFFFF, toujours relu 00000000 */
-            /* NTAG avec auth : lecture standard toujours incomplète */
+            /* PWD par défaut FFFFFFFF, relu 00000000 */
+            /* NTAG avec auth, lecture standard toujours incomplète */
             MfUltralightConfigPages* config = NULL;
             if(mf_ultralight_get_config_page(data, &config)) {
                 uint32_t pass = bit_lib_bytes_to_num_be(

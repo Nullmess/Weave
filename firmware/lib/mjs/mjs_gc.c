@@ -16,13 +16,13 @@
 #include "mjs_primitive.h"
 #include "mjs_string.h"
 
-/* Marquage éléments accessibles : bit 0 */
+/* Marquage éléments accessibles, bit 0 */
 
 #define MARK(p) (((struct gc_cell*)(p))->head.word |= 1)
 #define UNMARK(p) (((struct gc_cell*)(p))->head.word &= ~1)
 #define MARKED(p) (((struct gc_cell*)(p))->head.word & 1)
 
-/* Marquage cellules libres : bit 1 */
+/* Marquage cellules libres, bit 1 */
 
 #define MARK_FREE(p) (((struct gc_cell*)(p))->head.word |= 2)
 #define UNMARK_FREE(p) (((struct gc_cell*)(p))->head.word &= ~2)
@@ -143,13 +143,13 @@ MJS_PRIVATE void* gc_alloc_cell(struct mjs* mjs, struct gc_arena* a) {
         mjs->need_gc = 1;
     }
 
-    /* TODO(mkm): optimisation init partielle lors évolution structures GC */
+    /* TODO(mkm) optimisation init partielle, évolution structures GC */
 
     memset(r, 0, a->cell_size);
     return (void*)r;
 }
 
-/* Sweep cellules non marquées ; allocations par ordre de blocs */
+/* Sweep cellules non marquées, allocations par ordre de blocs */
 
 void gc_sweep(struct mjs* mjs, struct gc_arena* a, size_t start) {
     struct gc_block* b;
@@ -173,7 +173,7 @@ void gc_sweep(struct mjs* mjs, struct gc_arena* a, size_t start) {
 
     for(b = a->blocks; b != NULL;) {
         size_t freed_in_block = 0;
-        /* Bloc entièrement inutilisé : libérer et annuler ajouts free list */
+        /* Bloc inutilisé, libérer et annuler ajouts free list */
 
         struct gc_cell* prev_free = a->free;
 
@@ -191,7 +191,7 @@ void gc_sweep(struct mjs* mjs, struct gc_arena* a, size_t start) {
 
                     UNMARK_FREE(cur);
                 } else {
-                    /* Cellule garbage : destructor puis reset mémoire */
+                    /* Cellule garbage, destructor puis reset mémoire */
 
                     if(a->destructor != NULL) {
                         a->destructor(mjs, cur);
@@ -208,7 +208,7 @@ void gc_sweep(struct mjs* mjs, struct gc_arena* a, size_t start) {
             }
         }
 
-        /* Conserver bloc initial, dimensionné pour limiter gaspillage/startup */
+        /* Garder bloc initial, dimensionné pour limiter gaspillage */
 
         if(b->next != NULL && freed_in_block == b->size) {
             *prevp = b->next;
@@ -229,7 +229,7 @@ static void gc_mark_ffi_sig(struct mjs* mjs, mjs_val_t* v) {
 
     psig = mjs_get_ffi_sig_struct(*v);
 
-    /* Type concret détermine arena même pour objets fonction */
+    /* Type concret détermine arena, même pour fonctions */
 
     if(!gc_check_val(mjs, *v)) {
         abort();
@@ -249,7 +249,7 @@ static void gc_mark_object(struct mjs* mjs, mjs_val_t* v) {
 
     obj_base = get_object_struct(*v);
 
-    /* Type concret détermine arena même pour objets fonction */
+    /* Type concret détermine arena, même pour fonctions */
 
     if(!gc_check_val(mjs, *v)) {
         abort();
@@ -269,7 +269,7 @@ static void gc_mark_object(struct mjs* mjs, mjs_val_t* v) {
         MARK(prop);
     }
 
-    /* TODO: marquer prototypes si leur support revient */
+    /* TODO marquer prototypes si support revient */
 
 }
 
@@ -279,10 +279,10 @@ static void gc_mark_string(struct mjs* mjs, mjs_val_t* v) {
 
     /* clang-format off */
 
-  /* Première string : sauver six octets avec tag STRING_C */
-  /* Stocker adresse valeur sur six octets dans la string */
-  /* Remplacer valeur par tag+chunk sauvé ; NUL précédent devient 1 */
-  /* String déjà marquée : lien FOREIGN, premier octet ignoré */
+  /* Première string, sauver 6 octets avec tag STRING_C */
+  /* Stocker adresse valeur sur 6 octets dans la string */
+  /* Remplacer valeur par tag+chunk sauvé, NUL précédent devient 1 */
+  /* String déjà marquée, lien FOREIGN, premier octet ignoré */
   /* Pointeurs 64 bits représentables sur 48 bits */
 
     /* clang-format on */
@@ -336,7 +336,7 @@ void gc_compact_strings(struct mjs* mjs) {
             h = 0;
             memcpy(&h, p, sizeof(h) - 2);
 
-            /* Queue STRING_C ; liens valeurs FOREIGN */
+            /* Queue STRING_C, liens valeurs FOREIGN */
 
             for(; (h & MJS_TAG_MASK) != MJS_TAG_STRING_C; h = next) {
                 h &= ~MJS_TAG_MASK;
@@ -346,12 +346,12 @@ void gc_compact_strings(struct mjs* mjs) {
             }
             h &= ~MJS_TAG_MASK;
 
-            /* Queue contient les six octets originaux */
+            /* Queue contient les 6 octets originaux */
 
             len = cs_varint_decode_unsafe((unsigned char*)&h, &llen);
             len += llen + 1;
 
-            /* TODO(mkm): vérifier endianness lors restauration des six octets */
+            /* TODO(mkm) vérifier endianness lors restauration des 6 octets */
 
             memcpy(p, &h, sizeof(h) - 2);
 

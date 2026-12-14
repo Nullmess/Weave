@@ -7,11 +7,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://phreakerclub.com/forum/showthread.php?t=635&highlight=came+twin
- *
- */
+/* Réf https://phreakerclub.com/forum/showthread.php?t=635&highlight=came+twin */
 
 #define TAG "SubGhzProtocolCameTwee"
 
@@ -22,9 +18,7 @@
         (dip & 0x0008 ? '1' : '0'), (dip & 0x0004 ? '1' : '0'), (dip & 0x0002 ? '1' : '0'), \
         (dip & 0x0001 ? '1' : '0')
 
-/** 
- * Rainbow table Came Twee.
- */
+/** Rainbow table Came Twee */
 static const uint32_t came_twee_magic_numbers_xor[15] = {
     0x0E0E0E00,
     0x1D1D1D11,
@@ -110,7 +104,7 @@ void* subghz_protocol_encoder_came_twee_alloc(SubGhzEnvironment* environment) {
     instance->generic.protocol_name = instance->base.protocol->name;
 
     instance->encoder.repeat = 10;
-    instance->encoder.size_upload = 1536; //max upload 92*14 = 1288 !!!!
+    instance->encoder.size_upload = 1536; // Max upload 92*14 = 1288
     instance->encoder.upload = malloc(instance->encoder.size_upload * sizeof(LevelDuration));
     instance->encoder.is_running = false;
     return instance;
@@ -159,7 +153,7 @@ static void subghz_protocol_encoder_came_twee_get_upload(SubGhzProtocolEncoderCa
     manchester_encoder_reset(&enc_state);
     ManchesterEncoderResult result;
 
-    uint64_t temp_parcel = 0x003FFF7200000000; //parcel mask
+    uint64_t temp_parcel = 0x003FFF7200000000; // Masque parcelle
 
     for(int i = 14; i >= 0; i--) {
         temp_parcel = (temp_parcel & 0xFFFFFFFF00000000) |
@@ -187,10 +181,10 @@ static void subghz_protocol_encoder_came_twee_get_upload(SubGhzProtocolEncoderCa
 
 /* Décodage des données reçues */
 static void subghz_protocol_came_twee_remote_controller(SubGhzBlockGeneric* instance) {
-    /* Came Twee 54 bits : quinze parcelles, compteur E→0 */
-    /* DIP originel dix bits */
-    /* Déchiffrer derniers 32 bits via XOR puis division quatre */
-    /* Prendre premiers seize bits, miroir bitwise complété à dix bits */
+    /* Came Twee 54 bits = 15 parcelles, compteur E->0 */
+    /* DIP originel 10 bits */
+    /* Déchiffre 32 derniers bits via XOR puis /4 */
+    /* Premiers 16 bits, miroir bitwise complété à 10 bits */
     /* Exemple 1DB79211 XOR1D1D1D11=00AA8F00 ; /4=002AA3C0 */
     /* 002A → 101010 → DIP0101010000 */
 
@@ -289,7 +283,7 @@ void subghz_protocol_decoder_came_twee_feed(void* context, bool level, uint32_t 
     case CameTweeDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_came_twee_const.te_long * 51) <
                         subghz_protocol_came_twee_const.te_delta * 20)) {
-            //Found header CAME
+            // Header CAME trouvé
             instance->decoder.parser_step = CameTweeDecoderStepDecoderData;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

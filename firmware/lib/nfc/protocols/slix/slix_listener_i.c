@@ -12,7 +12,7 @@ typedef SlixError (*SlixRequestHandler)(
     size_t data_size,
     uint8_t flags);
 
-// Helper functions
+// Fonctions helper
 
 static bool
     slix_listener_is_password_lock_enabled(SlixListener* instance, SlixPasswordType password_type) {
@@ -55,7 +55,7 @@ static SlixError slix_listener_set_password(
 
         SlixListenerSessionState* session_state = &instance->session_state;
 
-        /* AcceptAllPassword : ignorer validation password */
+        /* AcceptAllPassword, ignorer validation password */
         if(instance->data->capabilities == SlixCapabilitiesAcceptAllPasswords) {
             session_state->password_match[password_type] = true;
             break;
@@ -95,7 +95,7 @@ static SlixError slix_listener_write_password(
         SlixListenerSessionState* session_state = &instance->session_state;
 
         if(session_state->password_match[password_type]) {
-            /* TODO FL-3634: vérifier password lock */
+            /* TODO FL-3634 vérifier password lock */
             slix_set_password(slix_data, password_type, password);
             /* Nouveau SET_PASSWORD avec nouvelle clé requis */
             session_state->password_match[password_type] = false;
@@ -108,7 +108,7 @@ static SlixError slix_listener_write_password(
     return error;
 }
 
-// Custom SLIX request handlers
+// Handlers requêtes SLIX perso
 static SlixError slix_listener_default_handler(
     SlixListener* instance,
     const uint8_t* data,
@@ -119,7 +119,7 @@ static SlixError slix_listener_default_handler(
     UNUSED(data_size);
     UNUSED(flags);
 
-    // Empty placeholder handler
+    // Handler placeholder vide
     return SlixErrorNotSupported;
 }
 
@@ -344,7 +344,7 @@ static SlixError slix_listener_read_signature_handler(
     return SlixErrorNone;
 }
 
-// Custom SLIX commands handler table
+// Table handlers commandes SLIX perso
 static const SlixRequestHandler slix_request_handler_table[SLIX_CMD_CUSTOM_COUNT] = {
     slix_listener_default_handler, // SLIX_CMD_SET_EAS (0xA2U)
     slix_listener_default_handler, // SLIX_CMD_RESET_EAS (0xA3U)
@@ -376,7 +376,7 @@ static const SlixRequestHandler slix_request_handler_table[SLIX_CMD_CUSTOM_COUNT
     slix_listener_read_signature_handler,
 };
 
-// ISO15693-3 Protocol extension handlers
+// Handlers extension protocole ISO15693-3
 
 static Iso15693_3Error
     slix_listener_iso15693_3_inventory_extension_handler(SlixListener* instance, va_list args) {
@@ -391,7 +391,7 @@ static Iso15693_3Error
 
     do {
         const uint32_t block_num = va_arg(args, uint32_t);
-        // SLIX Counter has no read protection
+        // Compteur SLIX sans protection lecture
         if(block_num == SLIX_COUNTER_BLOCK_NUM) break;
 
         if(slix_is_block_protected(instance->data, SlixPasswordTypeRead, block_num)) {
@@ -484,7 +484,7 @@ static Iso15693_3Error slix_listener_iso15693_3_read_multi_block_extension_handl
     const uint32_t block_index_end = va_arg(args, uint32_t);
 
     for(uint32_t i = block_index_start; i <= block_index_end; ++i) {
-        // SLIX Counter has no read protection
+        // Compteur SLIX sans protection lecture
         if(i == SLIX_COUNTER_BLOCK_NUM) continue;
 
         if(slix_is_block_protected(instance->data, SlixPasswordTypeRead, i)) {
@@ -517,7 +517,7 @@ static Iso15693_3Error slix_listener_iso15693_3_write_lock_afi_extension_handler
                Iso15693_3ErrorNone;
 }
 
-// Extended ISO15693-3 standard commands handler table (NULL = no extension)
+// Table handlers cmds ISO15693-3 étendues, NULL = aucune extension
 static const Iso15693_3ExtensionHandlerTable slix_iso15693_extension_handler_table = {
     .mandatory =
         {

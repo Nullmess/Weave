@@ -26,7 +26,7 @@ void nfc_listener_stop(NfcListener* instance);
 
 NfcProtocol nfc_listener_get_protocol(const NfcListener* instance);
 
-/* Protocole exactement identique requis ; sinon crash */
+/* Protocole identique requis, sinon crash */
 
 const NfcDeviceData* nfc_listener_get_data(const NfcListener* instance, NfcProtocol protocol);
 

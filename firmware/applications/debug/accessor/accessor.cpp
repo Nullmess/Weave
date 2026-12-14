@@ -1,6 +1,6 @@
 #include "accessor_app.h"
 
-// app enter function
+// Fct d'entrée de l'appli
 extern "C" int32_t accessor_app(void* p) {
     UNUSED(p);
     AccessorApp* app = new AccessorApp();

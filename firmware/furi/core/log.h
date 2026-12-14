@@ -77,8 +77,7 @@ bool furi_log_level_from_string(const char* str, FuriLogLevel* level);
     furi_log_print_format(FuriLogLevelWarn, tag, format, ##__VA_ARGS__)
 #define FURI_LOG_I(tag, format, ...) \
     furi_log_print_format(FuriLogLevelInfo, tag, format, ##__VA_ARGS__)
-/* Compact built-in release: keep format/type checking without emitting
- * debug/trace strings. Debug builds and external FAPs retain normal logging. */
+/* Release compacte, check format/type gardé, sans strings debug/trace */
 #ifdef WEAVE_COMPACT_LOGS
 #define FURI_LOG_D(tag, format, ...) \
     do { if(0) furi_log_print_format(FuriLogLevelDebug, tag, format, ##__VA_ARGS__); } while(0)

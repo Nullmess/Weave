@@ -1,14 +1,10 @@
-/* gallagher_util.c - Utilities for parsing Gallagher cards (New Zealand).
- * Author: Nick Mooney (nick@mooney.nz)
- * 
- * Reference: https://github.com/megabug/gallagher-research
-*/
+/* Parsing cartes Gallagher NZ - Nick Mooney - Réf https://github.com/megabug/gallagher-research */
 
 #include "gallagher_util.h"
 
 #define GALLAGHER_CREDENTIAL_SECTOR 15
 
-/* Table substitution 256 octets : github.com/megabug/gallagher-research, formats/cardholder/substitution-table.bin */
+/* Table substitution 256 octets, réf github.com/megabug/gallagher-research */
 
 const uint8_t GALLAGHER_DECODE_TABLE[256] = {
     0x2f, 0x6e, 0xdd, 0xdf, 0x1d, 0xf,  0xb0, 0x76, 0xad, 0xaf, 0x7f, 0xbb, 0x77, 0x85, 0x11,
@@ -30,12 +26,12 @@ const uint8_t GALLAGHER_DECODE_TABLE[256] = {
     0xbd, 0x9,  0xb5, 0x5b, 0x5,  0x86, 0x13, 0xf3, 0x24, 0xc5, 0x3f, 0x44, 0x72, 0x7c, 0x7e,
     0x36};
 
-/* Deuxième bloc credential Gallagher : chaîne cardax avec deux espaces */
-// "www.cardax.com  " (note two padding spaces)
+/* Deuxième bloc credential Gallagher, chaîne cardax 2 espaces */
+// "www.cardax.com " (2 espaces padding)
 const uint8_t GALLAGHER_CARDAX_ASCII[MF_CLASSIC_BLOCK_SIZE] =
     {'w', 'w', 'w', '.', 'c', 'a', 'r', 'd', 'a', 'x', '.', 'c', 'o', 'm', ' ', ' '};
 
-/* Précondition : 8 octets lisibles dans cardholder_data_obfuscated */
+/* Précondition, 8 octets lisibles dans cardholder_data_obfuscated */
 
 void gallagher_deobfuscate_and_parse_credential(
     GallagherCredential* credential,

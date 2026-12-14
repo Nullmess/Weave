@@ -34,8 +34,7 @@ void furi_hal_mpu_disable(void) {
     __ISB();
 }
 
-/* Do not globally disable the MPU during a region update. Preserve the
- * caller's interrupt mask (also used from the RTOS switch hook). */
+/* Ne pas désactiver le MPU globalement, garder le masque d'IRQ de l'appelant */
 static void furi_hal_mpu_configure(
     FuriHalMpuRegion region, uint32_t address, FuriHalMPURegionSize size, uint32_t access) {
     furi_check((unsigned)region <= FuriHalMpuRegion7);

@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→popup ; timeout ms démarre à assignation
+// Ordre imports event_loop→gui→popup, timeout ms démarre à assignation
 
 
 

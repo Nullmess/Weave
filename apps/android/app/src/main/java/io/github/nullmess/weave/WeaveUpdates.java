@@ -16,7 +16,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** GitHub release metadata and bounded, local downloads; no unverified release URLs. */
+/** Metadata GitHub release + DL locaux bornés ; pas d'URL de release non vérifiée */
 final class WeaveUpdates {
     private static final String REPO = "Nullmess/Weave";
     private static final int MAX_JSON = 1_000_000;
@@ -195,7 +195,7 @@ final class WeaveUpdates {
                 try (FileOutputStream stream = new FileOutputStream(temp)) {stream.write(bytes);}
                 if (!temp.renameTo(cache)) temp.delete();
                 ui.post(() -> callback.accept(bitmap));
-            } catch (Exception ignored) { /* Keep the drawable fallback when offline. */ }
+            } catch (Exception ignored) { /* Garder le drawable de repli hors ligne */ }
         }, "Weave-image-" + key).start();
     }
     private WeaveUpdates() { }

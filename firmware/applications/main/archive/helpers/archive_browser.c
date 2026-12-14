@@ -40,7 +40,7 @@ static void
                     !browser->filter_refresh;
                 model->search_focus = !model->show_parent && item_cnt == 0 &&
                     !browser->filter_refresh;
-                /* Preserve footer focus when the refresh comes from filtering. */
+                /* Garder le focus du footer quand le refresh vient du filtrage */
                 if(!browser->filter_refresh) model->filter_focus = false;
             },
             false);
@@ -161,8 +161,7 @@ void archive_update_offset(ArchiveBrowserView* browser) {
         browser->view,
         ArchiveBrowserViewModel * model,
         {
-            /* The search bar and filter footer are permanent. A child folder
-             * additionally reserves the first list row for '..'. */
+            /* Barre recherche et footer permanents ; dossier enfant réserve la 1re ligne '..' */
             const int32_t visible = model->show_parent ? 3 : 4;
             const int32_t max_offset = model->item_cnt > (uint32_t)visible ?
                 (int32_t)model->item_cnt - visible : 0;
@@ -369,8 +368,7 @@ ArchiveTabEnum archive_get_tab(ArchiveBrowserView* browser) {
 bool archive_is_home(ArchiveBrowserView* browser) {
     furi_assert(browser);
 
-    /* The SD root is the only File Manager home, even if a global search
-     * opened a nested folder as the initial worker path. */
+    /* Racine SD = seul home du file manager, même après recherche globale */
     if(archive_get_tab(browser) == ArchiveTabBrowser)
         return furi_string_cmp_str(browser->path, STORAGE_EXT_PATH_PREFIX) == 0;
     if(browser->is_root) return true;
@@ -575,7 +573,7 @@ void archive_switch_tab(ArchiveBrowserView* browser, InputKey key) {
         tab = archive_get_tab(browser);
         if(archive_is_dir_exists(browser->path)) {
             bool skip_assets = (strcmp(archive_get_tab_ext(tab), "*") == 0) ? false : true;
-            // Hide dot files everywhere except Browser
+            // Masquer les fichiers cachés partout sauf Browser
             bool hide_dot_files = (strcmp(archive_get_tab_ext(tab), "*") == 0) ? false : true;
             archive_file_browser_set_path(
                 browser, browser->path, archive_get_tab_ext(tab), skip_assets, hide_dot_files);
@@ -634,7 +632,7 @@ void archive_refresh_dir(ArchiveBrowserView* browser) {
 
 void archive_open_storage(ArchiveBrowserView* browser, const char* path) {
     archive_set_tab(browser, ArchiveTabBrowser);
-    browser->filter_idx = 0; /* No visible or remembered filter: always show every file. */
+    browser->filter_idx = 0; /* Aucun filtre visible ni mémorisé ; tous les fichiers toujours affichés */
     with_view_model(browser->view, ArchiveBrowserViewModel * model,
         {
             model->parent_focus = false;

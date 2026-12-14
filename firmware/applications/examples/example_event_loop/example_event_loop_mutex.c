@@ -1,4 +1,4 @@
-/* Event loop/mutex : dix opérations simulées dans un worker */
+/* Event loop + mutex ; 10 opés simulées dans un worker */
 
 #include <furi.h>
 #include <furi_hal_random.h>
@@ -6,9 +6,9 @@
 #define TAG "ExampleEventLoopMutex"
 
 #define WORKER_ITERATION_COUNT (10)
-/* IN pour mutex : release détecté */
-/* Edge-triggered : uniquement changements d’état mutex */
-/* One-shot : désabonnement avant traitement */
+/* IN pour mutex, release détecté */
+/* Edge-triggered, seulement changements d'état du mutex */
+/* One-shot, désabonnement avant traitement */
 #define MUTEX_EVENT_AND_FLAGS \
     (FuriEventLoopEventIn | FuriEventLoopEventFlagEdge | FuriEventLoopEventFlagOnce)
 

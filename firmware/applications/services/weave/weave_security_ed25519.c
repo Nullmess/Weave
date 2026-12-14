@@ -1,7 +1,4 @@
-/* RFC 8032 via Monocypher 4.0.3 (BSD-2-Clause OR CC0-1.0).
- * No persistent state. Monocypher destroys the seed passed to key_pair,
- * so always pass a temporary copy. Only Weave wrappers are exported.
- */
+/* RFC 8032 via Monocypher 4.0.3, pas d'état persistant, passer copie temporaire de la seed */
 #include "weave_security.h"
 #include <monocypher-ed25519.h>
 #include <string.h>

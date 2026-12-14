@@ -12,8 +12,7 @@ import {createZip,type ArchiveItem} from './archive';
 import './theme.css';
 
 const SERIAL='8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000';
-// The Flipper advertises 0x3080..0x3083 (color variants), not its 128-bit RPC
-// GATT UUID. A custom hostname is not required to start with Flipper/Weave.
+// Annonce 0x3080..0x3083 (couleurs), pas l'UUID RPC 128 bits ; hostname libre
 const BLE_FILTERS=[0x3080,0x3081,0x3082,0x3083].map(service=>({services:[service]}));
 const BLE_PAIR_FILTERS=[...BLE_FILTERS,{namePrefix:'Flipper'},{namePrefix:'Weave'}];
 const TX='19ed82ae-ed21-4c9d-4145-228e61fe0000';
@@ -44,7 +43,7 @@ function uniqueName(name:string,reserved:Set<string>){
   let n=1;while(reserved.has(`${stem}_${n}${ext}`))n++;
   const candidate=`${stem}_${n}${ext}`;reserved.add(candidate);return candidate;
 }
-// Only explicit published FAP/build sizes, never the size of a generic archive.
+// Seules les tailles FAP/build publiées explicitement, jamais celles d'une archive
 function catalogFapSize(node:any,depth=0,buildContext=false):number{
   if(depth>6||node==null||typeof node!=='object')return 0;
   if(Array.isArray(node)){
@@ -81,13 +80,11 @@ function parseCatalog(payload:unknown):CatalogEntry[]{
       screenshots:shots,views:Number(it?.views||0),updated:Number(it?.updated_at||0),size:catalogFapSize(it)};
   }).filter((it:CatalogEntry)=>/^[A-Za-z0-9_-]{2,100}$/.test(it.id)&&!!it.title);
 }
-// Public application record, used only if a catalog page omitted the app.
-// No guessed compatible FAP, version or published build URL.
+// Fiche publique seulement si la page catalogue omet l'appli ; rien de deviné
 const PUBLIC_TOTP:CatalogEntry={id:'totp',archiveId:'672735a56cb04a64f7ee03ab',
   title:'Authenticator',category:'Tools',description:'Time-based and HMAC one-time password authenticator',
   icon:'',version:'',page:'https://catalog.flipperzero.one/application/672735a56cb04a64f7ee03ab/page'};
-// Identical discovery strategy to Android: official archive first, then the
-// upstream manifest index. A manifest-only app has no invented FAP/archive ID.
+// Même découverte qu'Android ; archive officielle puis index amont, pas d'ID inventé
 async function fetchCompleteCatalog(onUpdate:(items:CatalogEntry[])=>void,alive:()=>boolean){
   const byId=new Map<string,CatalogEntry>();
   let archiveError:unknown=null;
@@ -136,14 +133,12 @@ function catalogAsset(href:string|undefined,base?:string):string|undefined{
   try{
     const u=new URL(href,base||(href.startsWith('/')&&!href.startsWith('//')?'https://catalog.flipperzero.one':undefined));
     if(u.protocol!=='https:'||u.username||u.password)return;
-    // Images are loaded from the official catalog and GitHub publication origins.
+    // Images chargées depuis le catalogue officiel et les origines de publication GitHub
     if(['raw.githubusercontent.com','github.com','catalog.flipperzero.one','cdn.flipperzero.one','avatars.githubusercontent.com','flipper.net','flipperzero.one'].includes(u.hostname))return u.toString();
   }catch{}
   return;
 }
-// Support GitHub README HTML elements without allowing embedded scripts, event handlers,
-// unsafe inline styles, forms, iframes, SVG or external resource execution.
-// Alignment is presentation-only; CSS supplies the actual responsive layout.
+// Éléments HTML README GitHub sans scripts, handlers, iframes ni SVG
 export const githubHtmlSchema={
   ...defaultSchema,
   tagNames:[...(defaultSchema.tagNames||[]),'div','span','section'],
@@ -221,9 +216,7 @@ function CatalogTile({entry,onOpen}:{entry:CatalogEntry;onOpen:(entry:CatalogEnt
 }
 
 
-/* Store optional Shop versions in a single private database rather than
- * leaving one .txt file for every FAP in /ext/apps. Native Flipper Shop uses
- * the same format and takes care of version updates for its own installs. */
+/* Versions Shop dans une base privée unique, pas un .txt par FAP dans /ext/apps */
 async function rememberFapVersion(client:any,id:string,version:string,path:string){
   if(!/^[A-Za-z0-9_-]{2,80}$/.test(id)||
      !/^[A-Za-z0-9_.+-]{1,32}$/.test(version)||
@@ -282,8 +275,7 @@ function App(){
   const [appTransferProgress,setAppTransferProgress]=useState(0);
   const [service,setService]=useState(false);
   const [autostart,setAutostart]=useState(false);
-  // Light mode (default on, USB and Bluetooth): no live screen mirror, so the Flipper
-  // keeps that memory for its own apps. Mirrors the Android setting.
+  // Light mode (défaut USB et BT) ; pas de miroir, RAM gardée pour les apps Flipper
   const [lightMode,setLightModeState]=useState(()=>localStorage.getItem('weave.light')!=='off');
   const lightModeRef=useRef(lightMode);
   const [findingDevice,setFindingDevice]=useState(false);
@@ -365,13 +357,13 @@ function App(){
     await syncLightMode(client);client.screenEnabled=!lightModeRef.current;
     setScreenStatus(lightModeRef.current?'Live screen off — Light mode':'Connecting to Flipper screen…');
     await client.startScreen();notify('Flipper protobuf RPC ready');
-    // The native Flipper Shop reads this bounded catalog directly from SD.
+    // Le Shop natif Flipper lit ce catalogue borné directement sur la SD
     setTimeout(()=>{if(bridge.current===client)void syncNativeCatalog(client);},3000);
   }
-  // Réglage partagé avec le Flipper et Android : "1" ou "0".
+  // Réglage partagé avec Flipper et Android, valeur 1 ou 0
   const LIGHT_MODE_FILE='/ext/.weave/light-mode';
   const writeLightMode=(client:FlipperBridge,on:boolean)=>client.write(LIGHT_MODE_FILE,new TextEncoder().encode(on?'1':'0'),()=>{},false).catch(()=>{});
-  // Le fichier du Flipper fait foi ; absent, il reçoit le réglage local.
+  // Le fichier du Flipper fait foi ; absent, il reçoit le réglage local
   async function syncLightMode(client:FlipperBridge){
     let value='';
     try{value=new TextDecoder().decode(await client.read(LIGHT_MODE_FILE)).trim();}catch{}
@@ -385,7 +377,7 @@ function App(){
     const client=bridge.current;
     if(client)client.screenEnabled=!on;
     if(on){
-      // Pas de dernière image figée : le Light mode masque l'écran.
+      // Pas de dernière image figée ; le Light mode masque l'écran
       frameReady.current=false;latestFrame.current=null;
       setScreenStatus('Live screen off — Light mode');
       if(client)void client.stopScreen().catch(()=>{});
@@ -426,7 +418,7 @@ function App(){
     try{
       const location=await window.weave.downloadUpdate(kind,state.latest);
       notify(`Downloaded ${kind} v${state.latest} to ${location}. Install it, then check again.`);
-      // Only a newly observed installed version can make the button show ✓.
+      // Seule une version installée nouvellement observée peut afficher ✓ sur le bouton
       set(prev=>({...prev,status:'available',progress:0}));
     }catch(error){
       const msg=error instanceof Error?error.message:String(error);
@@ -456,9 +448,7 @@ function App(){
   };
   const updateSymbol=(state:UpdateView)=>state.status==='available'?'↻':
     state.status==='current'?'✓':state.status==='downloading'?`↓ ${state.progress}%`:'?';
-  // A connected USB CDC/RPC link outranks a previously authorized BLE device.
-  // Bluetooth pairing itself needs a user gesture; after the first pairing,
-  // getDevices() / rememberedBle can reconnect without showing the chooser.
+  // USB connecté prime sur BLE autorisé ; 1er appairage BT = geste user
   async function connectUsb(id:string){
     if(linkBusy.current||!service||connectionRef.current==='USB'||bridge.current?.isBusy)return;
     linkBusy.current=true;setConnecting(true);
@@ -469,10 +459,10 @@ function App(){
       await sleep(350);
       candidate=createBridge(data=>window.weave.sendUsb(Array.from(data)),512,false);
       usbCandidate.current=candidate;
-      // Do not abandon a working BLE link until the new RPC port answers.
+      // Ne pas abandonner un lien BLE fonctionnel avant que le nouveau port RPC réponde
       const info=await candidate.deviceInfo();
       const old=bridge.current,oldBle=bleRef.current;
-      // Never abort a file transfer or a running command just to switch links.
+      // Ne jamais couper un transfert ni une commande en cours juste pour changer de lien
       const deadline=Date.now()+6500;
       while(old?.isBusy&&Date.now()<deadline)await sleep(150);
       if(old?.isBusy)throw Error('Active Bluetooth transfer; USB switch deferred');
@@ -506,7 +496,7 @@ function App(){
         const known=typeof navigator.bluetooth.getDevices==='function'?await navigator.bluetooth.getDevices():[];
         device=rememberedBle.current||known.find((d:any)=>/^(flipper|weave)/i.test(d.name||''))||
           (known.length===1?known[0]:undefined);
-        if(!device)return; // The first pairing must be explicitly authorized.
+        if(!device)return; // Le 1er appairage doit être autorisé explicitement
       }
       const server=await device.gatt.connect();bleRef.current=device;
       const serial=await server.getPrimaryService(SERIAL);
@@ -547,7 +537,7 @@ function App(){
   async function pairBle(){
     if(!navigator.bluetooth){notify('Bluetooth not supported');return;}
     if(connectionRef.current!=='USB'){await connectBle(true);return;}
-    // Pair without dropping an already working USB connection.
+    // Appairer sans couper une connexion USB déjà fonctionnelle
     try{rememberedBle.current=await navigator.bluetooth.requestDevice({
       filters:BLE_PAIR_FILTERS,optionalServices:[SERIAL,'battery_service','device_information']
     });notify('Bluetooth paired; automatic fallback enabled');}
@@ -664,7 +654,7 @@ function App(){
   async function cliBootstrap(){
     const client=bridge.current;if(!client)return;
     setTerminalBusy(true);try{
-      try{await client.mkdir('/ext/.weave');}catch{} // Already exists on connected Weave firmware.
+      try{await client.mkdir('/ext/.weave');}catch{} // Déjà présent sur le firmware Weave connecté
       await client.write('/ext/.weave/cli.in',new TextEncoder().encode('help\r\n'));
       setCliReady(true);notify('Flipper CLI started over '+transport);
     }catch(e){report(e);setCliReady(false);}finally{setTerminalBusy(false);}
@@ -728,8 +718,7 @@ function App(){
     }catch(error){notify('Native Shop sync: '+String(error));}
     finally{nativeShopBusy.current=false;}
   }
-  // IPC downloads execute in Electron's main process. This listener updates the
-  // same live installation job shown on the Flipper and its desktop detail page.
+  // Listener mettant à jour le même job d'install affiché sur Flipper et bureau
   useEffect(()=>window.weave.onFapProgress(state=>{
     const active=nativeDownloadHandle.current;
     if(active&&state.archiveId===active.archiveId)
@@ -777,11 +766,10 @@ function App(){
       const binary=new Uint8Array(chosen.bytes);
       const folder='/ext/apps/'+appCategory(entry.category);
       const path=folder+'/'+entry.id+'.fap';
-      // HTTP reached 100%: native Flipper viewer keeps spinning until the
-      // transfer phase starts. Do not use upload bytes as download progress.
+      // HTTP 100 % ; viewer natif tourne encore ; octets upload ≠ progression DL
       setNativeShopStatus({id:alias,title:entry.title,phase:'downloading',percent:100,eta:0});
       await reportStatus('downloading',100,0);
-      // Install status is fully acknowledged before starting a large RPC upload.
+      // Statut d'install entièrement acquitté avant de lancer un gros upload RPC
       await reportStatus('installing',0,-1,binary.length,path);
       setNativeShopStatus({id:alias,title:entry.title,phase:'installing',percent:0,eta:-1});
       try{await client.mkdir(folder);}catch{}
@@ -815,7 +803,7 @@ function App(){
     setFindingDevice(false);
   };
   const ringDesktop=async()=>{
-    // Continue until the user explicitly closes the dialog or clicks Stop.
+    // Continuer jusqu'à fermeture explicite du dialogue par l'user ou clic sur Stop
     stopDesktopRing();
     const ctx=new AudioContext();findingAudio.current=ctx;
     try{
@@ -850,7 +838,7 @@ function App(){
         void ringDesktop();
         try{await client.delete('/ext/.weave/find-device.req',false);}catch{}
       }
-    }catch{/* The request is optional until the user chooses Find my Device. */}
+    }catch{/* La requête est optionnelle tant que l'user ne choisit pas Find my Device */}
     finally{findBusy.current=false;}
   }
   async function pollFirmwareCheck(){
@@ -866,7 +854,7 @@ function App(){
         result=token+'|ok|'+release.version;
       }catch(error){result=token+'|error|release unavailable';notify('Firmware check: '+String(error));}
       if(bridge.current===client)await client.write('/ext/.weave/fw-check.result',new TextEncoder().encode(result));
-    }catch{/* Firmware check is optional until requested in Settings. */}
+    }catch{/* Vérif firmware optionnelle tant qu'elle n'est pas demandée dans Réglages */}
     finally{findBusy.current=false;}
   }
   const [remoteInput,setRemoteInput]=useState<RemoteInputPrompt|null>(null);
@@ -892,8 +880,7 @@ function App(){
     catch{notify('Clipboard unavailable: paste with Ctrl+V');}
   }
   useEffect(()=>{if(!connected&&remoteInput){setRemoteInput(null);setRemoteText('');}},[connected]);
-  // Copy anywhere while the prompt is open and the text goes straight to the Flipper.
-  // Content copied before the prompt opened is never sent.
+  // Copie pendant le prompt ; texte direct au Flipper ; copie antérieure jamais envoyée
   useEffect(()=>{
     if(!remoteInput||!sendOnCopy)return;
     const prompt=remoteInput;let stopped=false,baseline:string|null=null;
@@ -905,11 +892,11 @@ function App(){
         const text=value.trim();
         if(value===baseline||!text||text.length>prompt.max||/[^\x20-\x7e]/.test(text))return;
         stopped=true;clearInterval(timer);void answerRemoteInput(true,text);
-      }catch{/* clipboard unavailable */}
+      }catch{/* Presse-papiers indispo */}
     },500);
     return()=>{stopped=true;clearInterval(timer);};
   },[remoteInput,sendOnCopy]);
-  // The Flipper gives up after 180 s: close the modal just before, so a late answer is never sent.
+  // Le Flipper abandonne à 180 s ; fermer la modal juste avant, réponse tardive jamais envoyée
   useEffect(()=>{if(!remoteInput)return;const timer=setTimeout(()=>{setRemoteInput(null);setRemoteText('');notify('Flipper input request expired');},170000);return()=>clearTimeout(timer);},[remoteInput]);
   async function findMyFlipper(){
     const client=bridge.current;
@@ -921,17 +908,16 @@ function App(){
       notify('Find my Flipper: ring requested');
     }catch(error){report(error);}
   }
-  // Light : chaque lecture ouvre fichiers SD et buffers RPC côté Flipper, on espace.
+  // Light, chaque lecture ouvre fichiers SD et buffers RPC côté Flipper, on espace
   const lastFirmwareCheck=useRef(0);
-  // Light mode suivi en quasi temps réel depuis le Flipper ou Android.
+  // Light mode suivi en quasi temps réel depuis le Flipper ou Android
   useEffect(()=>{if(!connected)return;const timer=setInterval(()=>{const client=bridge.current;
     if(!client||findBusy.current||client.isUploading||nativeShopBusy.current)return;
     findBusy.current=true;void syncLightMode(client).catch(()=>{}).finally(()=>{findBusy.current=false;});},3000);return()=>clearInterval(timer);},[connected]);
   useEffect(()=>{if(!connected)return;const timer=setInterval(()=>{void pollFindDevice();if(!lightMode||Date.now()-lastFirmwareCheck.current>=60000){lastFirmwareCheck.current=Date.now();setTimeout(()=>void pollFirmwareCheck(),1550);}},lightMode?24000:4500);void pollFindDevice();return()=>clearInterval(timer);},[connected,lightMode]);
   useEffect(()=>{if(!connected)return;const timer=setInterval(()=>void pollNativeShop(),lightMode?24000:12500);return()=>clearInterval(timer);},[connected,firmwareApi,page,appMode,lightMode]);
 
-  // Explicit opt-in. A 10-second heartbeat lease is maintained over the
-  // existing authenticated Flipper Storage RPC; disconnect revokes it.
+  // Opt-in explicite ; lease heartbeat 10 s via Storage RPC auth ; déconnexion révoque
   useEffect(()=>{
     const client=bridge.current;
     if(!connected||!service||!client)return;
@@ -943,13 +929,13 @@ function App(){
         const kind=connectionRef.current==='Bluetooth'?'BLE':'USB';
         await client.write(NET_LINK,networkHeartbeat(kind,sequence=(sequence+1)>>>0),()=>{},false);
         let packet:Uint8Array|null=null;
-        try{packet=await client.read(NET_REQUEST);}catch{/* No pending request. */}
+        try{packet=await client.read(NET_REQUEST);}catch{/* Pas de requête en attente */}
         const request=packet?parseNetworkRequest(packet):null;
         if(request){
-          // Remove before processing so a crash cannot replay a completed request.
+          // Supprimer avant traitement pour qu'un crash ne rejoue pas une requête finie
           try{await client.delete(NET_REQUEST,false);}catch{return;}
           if(request.verb==='INPUT'){
-            // Answered later by the modal; heartbeats must keep running meanwhile.
+            // Répondu plus tard par la modal ; les heartbeats doivent continuer entre-temps
             const prompt=parseRemoteInput(request);
             if(prompt)setRemoteInput(prompt);
             else{
@@ -967,7 +953,7 @@ function App(){
         }
         if(cancelled||bridge.current!==client)return;
         let markerExists=false;
-        try{await client.read(NET_EVENT_READY);markerExists=true;}catch{/* Firmware consumed the previous event. */}
+        try{await client.read(NET_EVENT_READY);markerExists=true;}catch{/* Le firmware a consommé l'événement précédent */}
         if(!markerExists){
           const event=await window.weave.networkEvent();
           if(event){

@@ -45,7 +45,7 @@ static bool ibutton_protocol_group_dallas_get_id_by_name(
     iButtonProtocolLocalId* id,
     const char* name) {
     UNUSED(group);
-    /* Anciennes clés : DS1990 nommé Dallas */
+    /* Anciennes clés DS1990 nommé Dallas */
     if(strcmp(name, "Dallas") == 0) {
         *id = iButtonProtocolDS1990;
         return true;
@@ -115,11 +115,11 @@ static bool ibutton_protocol_group_dallas_read(
     FURI_CRITICAL_ENTER();
 
     if(onewire_host_search(host, rom_data, OneWireHostSearchModeNormal)) {
-        /* Tout device 1-Wire trouvé accepté ; valider ensuite via ibutton_key_is_valid */
+        /* Tout device 1-Wire accepté, valider ensuite via ibutton_key_is_valid */
 
         success = true;
 
-        /* Device 1-Wire trouvé : clé connue ou DSGeneric */
+        /* Device 1-Wire trouvé, clé connue ou DSGeneric */
 
         *id = ibutton_protocol_group_dallas_get_id_by_family_code(rom_data[0]);
         ibutton_protocols_dallas[*id]->read(host, data);

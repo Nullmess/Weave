@@ -1,8 +1,4 @@
-/** Weave permissions: explicit on-device consent, deny-by-default.
- * Grants are RAM-only, per Furi application ID and per capability.
- * This is cooperative API access control, not an OS memory sandbox: native
- * FAPs share an address space and may call other firmware interfaces.
- */
+/** Permissions Weave ; consent explicite, refus par défaut ; pas de sandbox mémoire */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -22,14 +18,11 @@ typedef enum {
     WeavePermissionRemoteInput,
     WeavePermissionCount,
 } WeavePermission;
-/* Blocks for on-device consent if not yet granted. Returns false on Deny/Back,
- * invalid app identity, unavailable UI, or exhausted grant table.
- * Never invoke from a Weave callback or with a service mutex held. */
+/* Bloque pour consent device ; false si refus ou UI indispo ; jamais depuis callback */
 bool weave_permission_check(WeavePermission capability);
-/* Query does not prompt. */
+/* Query ne demande rien */
 bool weave_permission_has(WeavePermission capability);
-/* Revoke all RAM grants and attempt to release the calling app's USB, BLE and NFC leases.
- * No effect on others. Serialize with that app's acquire/check operations. */
+/* Révoque grants RAM + libère leases USB/BLE/NFC de l'appli, sérialisé */
 void weave_permission_revoke_self(void);
 #ifdef __cplusplus
 }

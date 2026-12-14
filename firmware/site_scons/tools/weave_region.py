@@ -26,7 +26,7 @@ class RegionProvisioningError(RuntimeError):
 
 def _varint(value):
     if value < 0:
-        value &= (1 << 64) - 1  # protobuf int32 negative: sign-extended 64-bit varint
+        value &= (1 << 64) - 1  # protobuf int32 négatif, varint 64 bits sign-extended
     result = bytearray()
     while value > 127:
         result.append((value & 127) | 128)
@@ -87,7 +87,7 @@ def fetch_official_region(timeout=12):
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            # Only trust the official HTTPS endpoint, including after redirects.
+            # Seul l'endpoint HTTPS officiel est fiable, redirections incluses
             if not response.geturl().startswith('https://update.flipperzero.one/regions/'):
                 raise RegionProvisioningError('Official region endpoint redirected elsewhere')
             raw = response.read(MAX_BUNDLE_BYTES + 1)
@@ -144,7 +144,7 @@ def provision_storage(storage, country, content, force=False):
                     REGION_PATH,
                 )
             raise
-        # Verify destination before discarding the rollback copy.
+        # Vérifie la destination avant de jeter la copie de rollback
         if storage.hash_flipper(REGION_PATH).strip().lower() != expected_md5:
             if storage.exist_file(REGION_PATH):
                 storage.remove(REGION_PATH)
@@ -158,13 +158,12 @@ def provision_storage(storage, country, content, force=False):
             storage.remove(BACKUP_REGION_PATH)
         return True
     finally:
-        # Only temporary material may be cleaned here; never remove an old
-        # valid region when serial upload failed midway.
+        # Nettoie seulement le temporaire, jamais une région valide si upload échoue
         try:
             if storage.exist_file(TEMP_REGION_PATH):
                 storage.remove(TEMP_REGION_PATH)
         except Exception:
-            pass  # USB link may already be gone; recovery is safe on next run.
+            pass  # Lien USB peut être coupé, recovery sûr au run suivant
 
 
 def provision(storage, logger=None, force=False):

@@ -16,11 +16,11 @@
 #define KERI_US_PER_BIT             (255)
 #define KERI_ENCODER_PULSES_PER_BIT (16)
 
-/* Préambule Keri : 29 zéros, sans équilibre DC */
-/* Slicer PSK : skew ~135 µs entre niveaux */
-/* Au-delà de tolérance demi-bit KERI_US_PER_BIT */
+/* Préambule Keri, 29 zéros, sans équilibre DC */
+/* Slicer PSK, skew ~135 µs entre niveaux */
+/* Au-delà tolérance demi-bit KERI_US_PER_BIT */
 /* Runs de 1 décodés un bit trop longs */
-/* Correction requise dans ±127 µs ; valeur exacte non critique */
+/* Correction requise dans ±127 µs, valeur exacte non critique */
 #define KERI_EDGE_SKEW_US (120)
 
 typedef struct {
@@ -75,9 +75,9 @@ static bool protocol_keri_check_preamble(uint8_t* data, size_t bit_index) {
 static bool protocol_keri_can_be_decoded(uint8_t* data) {
     if(!protocol_keri_check_preamble(data, 0)) return false;
     if(!protocol_keri_check_preamble(data, KERI_ENCODED_BIT_SIZE)) return false;
-    /* Frames doivent partager ID ; Keri sans parité/checksum */
-    /* Accord entre frames : seul contrôle intégrité disponible */
-    /* Capture marginale : découpage différent entre frames */
+    /* Frames doivent partager ID, Keri sans parité/checksum */
+    /* Accord entre frames, seul contrôle intégrité dispo */
+    /* Capture marginale, découpage différent entre frames */
     if(bit_lib_get_bits_32(data, 32, 32) !=
        bit_lib_get_bits_32(data, KERI_ENCODED_BIT_SIZE + 32, 32))
         return false;
@@ -135,8 +135,8 @@ static void protocol_keri_decoder_save(uint8_t* data_to, const uint8_t* data_fro
     data_to[0] = (uint8_t)(id >>= 8);
 }
 
-/* Deux buffers : polarité directe et complémentaire */
-/* Succès : ID décodé dans protocol->data */
+/* Deux buffers, polarité directe et complémentaire */
+/* Succès, ID décodé ds protocol->data */
 
 static bool protocol_keri_decoder_feed_pair(
     ProtocolKeri* protocol,
@@ -166,8 +166,8 @@ bool protocol_keri_decoder_feed(ProtocolKeri* protocol, bool level, uint32_t dur
     }
 
     if(duration > (KERI_US_PER_BIT / 4)) {
-        /* Corriger skew dans les deux directions, orientation tags réels d’abord */
-        /* Durée <=skew conservée ; arrondi produit zéro bit */
+        /* Corriger skew dans les 2 sens, orientation tags réels d'abord */
+        /* Durée <=skew conservée, arrondi = zéro bit */
 
         const uint32_t shortened =
             (duration > KERI_EDGE_SKEW_US) ? (duration - KERI_EDGE_SKEW_US) : duration;

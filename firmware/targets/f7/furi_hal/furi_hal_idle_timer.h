@@ -13,7 +13,7 @@
 
 static inline void furi_hal_idle_timer_init() {
     furi_hal_bus_enable(FuriHalBusLPTIM1);
-    // Configure clock source
+    // Configure la source d'horloge
     LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);
 
     LL_APB1_GRP1_EnableClockSleep(LL_APB1_GRP1_PERIPH_LPTIM1);
@@ -39,10 +39,10 @@ static inline void furi_hal_idle_timer_start(uint32_t count) {
 }
 
 static inline void furi_hal_idle_timer_reset() {
-    // Hard reset timer
+    // Reset matériel du timer
     /* Arrêt fiable selon errata */
     furi_hal_bus_reset(FuriHalBusLPTIM1);
-    // Prevent IRQ handler call
+    // Empêche l'appel du handler IRQ
     NVIC_ClearPendingIRQ(FURI_HAL_IDLE_TIMER_IRQ);
 }
 

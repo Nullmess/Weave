@@ -225,7 +225,7 @@ static void rpc_system_system_protobuf_version_process(const PB_Main* request, v
     response->has_next = false;
     response->command_status = PB_CommandStatus_OK;
     response->which_content = PB_Main_system_protobuf_version_response_tag;
-    /* Erreur build : vérifier tags du repo flipperzero-protobuf */
+    /* Erreur build, vérifier tags du repo flipperzero-protobuf */
 
     response->content.system_protobuf_version_response.major = PROTOBUF_MAJOR_VERSION;
     response->content.system_protobuf_version_response.minor = PROTOBUF_MINOR_VERSION;

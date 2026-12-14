@@ -5,7 +5,7 @@
 
 enum SubmenuIndex {
     SubmenuIndexDirectory,
-    SubmenuIndexDynamic, // dynamic indices start here
+    SubmenuIndexDynamic, // Idx dynamiques commencent ici
 };
 
 static void nfc_scene_felica_system_submenu_callback(void* context, uint32_t index) {

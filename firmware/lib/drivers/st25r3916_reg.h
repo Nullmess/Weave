@@ -17,8 +17,8 @@ extern "C" {
     0xC8U /* RF collision avoidance initial */
 #define ST25R3916_CMD_RESPONSE_RF_COLLISION_N \
     0xC9U /* RF collision avoidance réponse */
-#define ST25R3916_CMD_GOTO_SENSE          0xCDU /* Passive target : Sense/Idle */
-#define ST25R3916_CMD_GOTO_SLEEP          0xCEU /* Passive target : Sleep/Halt */
+#define ST25R3916_CMD_GOTO_SENSE          0xCDU /* Passive target, Sense/Idle */
+#define ST25R3916_CMD_GOTO_SLEEP          0xCEU /* Passive target, Sleep/Halt */
 #define ST25R3916_CMD_MASK_RECEIVE_DATA   0xD0U
 #define ST25R3916_CMD_UNMASK_RECEIVE_DATA 0xD1U
 #define ST25R3916_CMD_AM_MOD_STATE_CHANGE 0xD2U
@@ -176,7 +176,7 @@ extern "C" {
 #define ST25R3916_REG_CAPACITANCE_MEASURE_RESULT \
     0x3EU /* Lecture seule */
 
-#define ST25R3916_REG_IC_IDENTITY 0x3FU /* Lecture seule : chip ID ancien=0, silicon v2=0x09 */
+#define ST25R3916_REG_IC_IDENTITY 0x3FU /* Lecture seule, chip ID ancien=0, silicon v2=0x09 */
 
 #define ST25R3916_REG_IO_CONF1_single          (1U << 7)
 #define ST25R3916_REG_IO_CONF1_rfo2            (1U << 6)
@@ -943,7 +943,7 @@ extern "C" {
 
 void st25r3916_read_reg(const FuriHalSpiBusHandle* handle, uint8_t reg, uint8_t* val);
 
-/* length : nombre registres */
+/* length, nb de registres */
 
 void st25r3916_read_burst_regs(
     const FuriHalSpiBusHandle* handle,
@@ -953,7 +953,7 @@ void st25r3916_read_burst_regs(
 
 void st25r3916_write_reg(const FuriHalSpiBusHandle* handle, uint8_t reg, uint8_t val);
 
-/* length : nombre registres */
+/* length, nb de registres */
 
 void st25r3916_write_burst_regs(
     const FuriHalSpiBusHandle* handle,

@@ -165,7 +165,7 @@ static void furi_thread_init_common(FuriThread* thread) {
             furi_thread_set_appid(thread, "unknown");
         }
     } else {
-        /* Scheduler arrêté : démarrage du driver thread */
+        /* Scheduler arrêté, démarrage du driver thread */
         furi_thread_set_appid(thread, "driver");
     }
 
@@ -189,7 +189,7 @@ static void furi_thread_scrub_task(FuriThread* thread) {
     TaskHandle_t task = thread->task_handle;
     furi_check(task);
     furi_check(thread->state == FuriThreadStateStopping);
-    /* Stop publishing the handle before invalidating it in the kernel. */
+    /* Arrête la publication du handle avant invalidation kernel */
     thread->task_handle = NULL;
     furi_check(pvTaskGetThreadLocalStoragePointer(task, 0) == thread);
     vTaskSetThreadLocalStoragePointer(task, 0, NULL);
@@ -400,8 +400,7 @@ void furi_thread_start(FuriThread* thread) {
 
     uint32_t stack_depth = thread->stack_size / sizeof(StackType_t);
 
-    /* Creation can unblock a higher-priority task immediately. Publish the
-       returned handle before allowing the new task to execute. */
+    /* Publier le handle avant que la nouvelle tâche s'exécute */
     const bool scheduler_started = xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED;
     if(scheduler_started) vTaskSuspendAll();
     thread->task_handle = xTaskCreateStatic(
@@ -490,8 +489,7 @@ uint32_t furi_thread_flags_set(FuriThreadId thread_id, uint32_t flags) {
 
     uint32_t previous = 0;
     BaseType_t result;
-    /* Obtain the old value and set bits in one operation. Prevent the
-       receiver from running or being deleted before the event-loop wakeup. */
+    /* Lit old value et set bits en une op, receiver pas supprimé avant wakeup */
     if(FURI_IS_IRQ_MODE()) {
         BaseType_t yield = pdFALSE;
         UBaseType_t mask = taskENTER_CRITICAL_FROM_ISR();
@@ -740,7 +738,7 @@ size_t furi_thread_stdout_write(const char* data, size_t size) {
         return __furi_thread_stdout_flush(thread);
     } else {
         if(data[size - 1] == '\n') {
-            /* LF final : écriture directe après flush */
+            /* LF final écriture directe après flush */
             __furi_thread_stdout_flush(thread);
             __furi_thread_stdout_write(thread, data, size);
         } else {
@@ -782,7 +780,7 @@ void furi_thread_stdin_unread(char* buffer, size_t size) {
     FuriThread* thread = furi_thread_get_current();
     furi_check(thread);
 
-    FuriString* new_buf = furi_string_alloc(); /* Absence de furi_string_alloc_set_strn */
+    FuriString* new_buf = furi_string_alloc(); /* Pas de furi_string_alloc_set_strn */
     furi_string_set_strn(new_buf, buffer, size);
     furi_string_cat(new_buf, thread->input.unread_buffer);
     furi_string_free(thread->input.unread_buffer);

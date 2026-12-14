@@ -2,9 +2,9 @@
 
 #include "../infrared_i.h"
 
-/* Pioneer SR : adrian-kingston.com/IRFormatPioneer.htm */
-/* Préambule 8500/4250 ; PWM 500/1500, pause jusqu’à 26000 */
-/* 33 bits : address/inverse 8+8, command/inverse 8+8, stop 1 */
+/* Pioneer SR adrian-kingston.com/IRFormatPioneer.htm */
+/* Préambule 8500/4250, PWM 500/1500, pause jusqu’à 26000 */
+/* 33 bits, address/inverse 8+8, command/inverse 8+8, stop 1 */
 
 void* infrared_decoder_pioneer_alloc(void);
 void infrared_decoder_pioneer_reset(void* decoder);

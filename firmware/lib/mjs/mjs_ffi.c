@@ -13,7 +13,7 @@
 #include "mjs_string.h"
 #include "mjs_util.h"
 
-/* Linux : __USE_GNU trop tardif si dlfcn déjà inclus */
+/* Linux, __USE_GNU trop tardif si dlfcn déjà inclus */
 
 #ifndef RTLD_DEFAULT
 #define RTLD_DEFAULT NULL
@@ -21,7 +21,7 @@
 
 static ffi_fn_t* get_cb_impl_by_signature(const mjs_ffi_sig_t* sig);
 
-/* Arguments associés : pointeur callback et userdata */
+/* Args associés, pointeur callback et userdata */
 
 struct cbdata {
 
@@ -151,7 +151,7 @@ MJS_PRIVATE mjs_err_t mjs_parse_ffi_signature(
         args.p = tmp_e + 1;
         args.len = tmp - args.p;
     } else {
-        /* Deux groupes parenthèses : signature pointeur fonction */
+        /* Deux groupes parenthèses, signature pointeur fonction */
 
         fn.p = tmp + 1;
         fn.len = args.p - tmp;
@@ -165,7 +165,7 @@ MJS_PRIVATE mjs_err_t mjs_parse_ffi_signature(
             goto clean;
         }
         args.len = tmp - args.p;
-        /* Nom ignoré ; fn NULL jusqu’au choix implémentation callback */
+        /* Nom ignoré, fn NULL jusqu'au choix implémentation callback */
 
         sig->is_callback = 1;
     }
@@ -211,7 +211,7 @@ MJS_PRIVATE mjs_err_t mjs_parse_ffi_signature(
             switch(*tmp_e) {
             case '(':
                 level++;
-                /* Parenthèses dans paramètres : pointeur fonction */
+                /* Parenthèses dans params, pointeur fonction */
 
                 is_fp = 1;
                 break;
@@ -227,7 +227,7 @@ MJS_PRIVATE mjs_err_t mjs_parse_ffi_signature(
         if(is_fp) {
 
             if(sig->cb_sig != NULL) {
-                /* TODO(dfrank): supporter plusieurs arguments callback */
+                /* TODO(dfrank) supporter plusieurs args callback */
 
                 ret = MJS_TYPE_ERROR;
                 mjs_prepend_errorf(mjs, ret, "only one callback is allowed");
@@ -325,7 +325,7 @@ static union ffi_cb_data_val ffi_cb_impl_generic(void* param, struct ffi_cb_data
     args = calloc(1, sizeof(mjs_val_t) * cbargs->sig.args_cnt);
     for(i = 0; i < cbargs->sig.args_cnt; i++) {
         mjs_ffi_ctype_t val_type =
-            cbargs->sig.val_types[i + 1 /* Premier val_type : type retour */];
+            cbargs->sig.val_types[i + 1 /* Premier val_type, type retour */];
         switch(val_type) {
         case MJS_FFI_CTYPE_USERDATA:
             args[i] = cbargs->userdata;
@@ -363,14 +363,14 @@ static union ffi_cb_data_val ffi_cb_impl_generic(void* param, struct ffi_cb_data
         }
     }
 
-    /* Sauver return ctype avant callback pouvant libérer cbargs */
+    /* Sauver return ctype avant callback (peut libérer cbargs) */
 
     return_ctype = cbargs->sig.val_types[0];
 
     LOG(LL_VERBOSE_DEBUG,
         ("calling JS callback void-void %d from C", mjs_get_int(mjs, cbargs->func)));
     err = mjs_apply(mjs, &res, cbargs->func, MJS_UNDEFINED, cbargs->sig.args_cnt, args);
-    /* Callback peut libérer cbargs ; mettre à NULL */
+    /* Callback peut libérer cbargs, mettre à NULL */
 
     cbargs = NULL;
     if(err != MJS_OK) {
@@ -537,7 +537,7 @@ static ffi_fn_t* get_cb_impl_by_signature(const mjs_ffi_sig_t* sig) {
         int float_cnt = 0;
         int userdata_idx = 0 /* Index 0 réservé au type retour */;
 
-        for(i = 1 /* Élément 0 : valeur retour */; i < MJS_CB_SIGNATURE_MAX_SIZE; i++) {
+        for(i = 1 /* Élément 0, valeur retour */; i < MJS_CB_SIGNATURE_MAX_SIZE; i++) {
             mjs_ffi_ctype_t type = sig->val_types[i];
             switch(type) {
             case MJS_FFI_CTYPE_DOUBLE:
@@ -556,7 +556,7 @@ static ffi_fn_t* get_cb_impl_by_signature(const mjs_ffi_sig_t* sig) {
         }
 
         if(float_cnt > 0) {
-            /* TODO(dfrank): supporter floats dans les callbacks */
+            /* TODO(dfrank) supporter floats dans les callbacks */
             return NULL;
         }
 
@@ -599,7 +599,7 @@ static ffi_fn_t* get_cb_impl_by_signature(const mjs_ffi_sig_t* sig) {
             }
         } else {
             /* Trop d’arguments pour callbacks intégrés */
-            /* TODO(dfrank): resolver personnalisé dépendant application */
+            /* TODO(dfrank) resolver perso dépendant app */
         }
     }
 
@@ -665,7 +665,7 @@ MJS_PRIVATE mjs_err_t mjs_ffi_call2(struct mjs* mjs) {
     struct ffi_arg args[FFI_MAX_ARGS_CNT];
     struct cbdata cbdata;
 
-    /* TODO(dfrank): supporter callbacks multiples */
+    /* TODO(dfrank) supporter callbacks multiples */
     mjs_val_t resv = mjs_mk_undefined();
 
     /* Préserver strings courtes inline dans mjs_val_t */
@@ -726,11 +726,11 @@ MJS_PRIVATE mjs_err_t mjs_ffi_call2(struct mjs* mjs) {
 
         switch(psig->val_types[1   + i]) {
         case MJS_FFI_CTYPE_NONE:
-            /* Argument void interdit à l’appel JS ; sans arguments attendu */
+            /* Argument void interdit à l'appel JS, sans args attendu */
 
             ret = MJS_TYPE_ERROR;
             if(i == 0) {
-                /* Signature FFI valide ; invocation incorrecte */
+                /* Signature FFI valide, invocation incorrecte */
                 mjs_prepend_errorf(mjs, ret, "ffi-ed function takes no arguments");
             } else {
                 /* void interdit hors première position dans signature */
@@ -781,7 +781,7 @@ MJS_PRIVATE mjs_err_t mjs_ffi_call2(struct mjs* mjs) {
             }
             argvs[i] = arg;
             argvmgstr[i].p = mjs_get_string(mjs, &argvs[i], &argvmgstr[i].len);
-            /* Sauver string séparément pour préserver format inline */
+            /* Sauver string séparément pour garder format inline */
 
             ffi_set_ptr(&args[i], (void*)&argvmgstr[i]);
             break;
@@ -812,7 +812,7 @@ MJS_PRIVATE mjs_err_t mjs_ffi_call2(struct mjs* mjs) {
         case MJS_FFI_CTYPE_CHAR_PTR: {
             size_t s;
             if(mjs_is_string(arg)) {
-                /* Sauver string séparément pour préserver format inline */
+                /* Sauver string séparément pour garder format inline */
 
                 argvs[i] = arg;
                 ffi_set_ptr(&args[i], (void*)mjs_get_string(mjs, &argvs[i], &s));
@@ -832,7 +832,7 @@ MJS_PRIVATE mjs_err_t mjs_ffi_call2(struct mjs* mjs) {
         case MJS_FFI_CTYPE_VOID_PTR:
             if(mjs_is_string(arg)) {
                 size_t n;
-                /* Sauver string séparément pour préserver format inline */
+                /* Sauver string séparément pour garder format inline */
 
                 argvs[i] = arg;
                 ffi_set_ptr(&args[i], (void*)mjs_get_string(mjs, &argvs[i], &n));
@@ -848,7 +848,7 @@ MJS_PRIVATE mjs_err_t mjs_ffi_call2(struct mjs* mjs) {
             break;
         case MJS_FFI_CTYPE_CALLBACK:
             if(mjs_is_function(arg) || mjs_is_foreign(arg) || mjs_is_ffi_sig(arg)) {
-                /* Conserver fonction JS et index argument callback */
+                /* Conserver fonction JS et index arg callback */
 
                 cbdata.func = arg;
                 cbdata.func_idx = i;
@@ -947,14 +947,14 @@ clean:
 
     if(ret != MJS_OK) {
         mjs_prepend_errorf(mjs, ret, "failed to call FFIed function");
-        /* TODO(dfrank): représentation lisible de mjs_ffi_sig_t */
+        /* TODO(dfrank) représentation lisible de mjs_ffi_sig_t */
     }
     mjs_return(mjs, resv);
 
     return ret;
 }
 
-/* TODO(dfrank): renvoyer boolean quand supporté */
+/* TODO(dfrank) renvoyer boolean quand supporté */
 
 MJS_PRIVATE void mjs_ffi_cb_free(struct mjs* mjs) {
     mjs_val_t ret = mjs_mk_number(mjs, 0);

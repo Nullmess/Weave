@@ -13,8 +13,7 @@
 #include CMSIS_device_header
 #include <stm32wb55_linker.h>
 
-/* Fail closed if a build bypasses the SCons profile selection. These options
- * must never reach the RAM updater, which has a different stack budget. */
+/* Échec fermé si profil SCons contourné, jamais dans l updater RAM */
 #if defined(FURI_RAM_EXEC) && (defined(WEAVE_MPU_PRODUCTION) || \
     defined(WEAVE_EXPERIMENTAL_MPU_TASKS) || defined(WEAVE_RESTRICTED_FAP) || \
     defined(WEAVE_NATIVE_FAP_AUTH) || defined(WEAVE_NATIVE_FAP_ROOT_HEX))
@@ -49,7 +48,7 @@
 #define configMINIMAL_STACK_SIZE         ((uint16_t)128)
 #define configUSE_POSIX_ERRNO            1
 
-/* Heap size determined automatically by linker */
+/* Taille du heap déterminée par le linker */
 #define configTOTAL_HEAP_SIZE   ((uint32_t) & __heap_end__ - (uint32_t) & __heap_start__)
 #define configMAX_TASK_NAME_LEN (32)
 
@@ -69,16 +68,16 @@
 #define configRECORD_STACK_HIGH_ADDRESS         1
 #define configUSE_NEWLIB_REENTRANT              0
 
-/* size_t par défaut pour rétrocompatibilité ; type plus petit configurable */
+/* size_t par défaut (compat), type plus petit configurable */
 
 #define configMESSAGE_BUFFER_LENGTH_TYPE        size_t
 #define configNUM_THREAD_LOCAL_STORAGE_POINTERS 1
 #define configEXPECTED_IDLE_TIME_BEFORE_SLEEP   4
 
-/* Co-routine definitions. */
+/* Définitions des co-routines */
 #define configUSE_CO_ROUTINES 0
 
-/* Software timer definitions. */
+/* Définitions des software timers */
 #define configUSE_TIMERS              1
 #define configTIMER_TASK_PRIORITY     (2)
 #define configTIMER_QUEUE_LENGTH      32
@@ -88,7 +87,7 @@
 #define configIDLE_TASK_NAME        "(-_-)"
 #define configIDLE_TASK_STACK_DEPTH 128
 
-/* API incluse si define1, exclue si0 */
+/* API incluse si define à 1, exclue si 0 */
 
 #define INCLUDE_xTaskGetHandle              1
 #define INCLUDE_eTaskGetState               1
@@ -106,18 +105,18 @@
 #define INCLUDE_xTimerPendFunctionCall      1
 #define INCLUDE_xTaskGetIdleTaskHandle      1
 
-/* Notifications : primitives système, thread events, puis FuriEventLoop */
+/* Notifications, primitives système, thread events, puis FuriEventLoop */
 
 #define configTASK_NOTIFICATION_ARRAY_ENTRIES 3
 
 extern __attribute__((__noreturn__)) void furi_thread_catch(void);
 #define configTASK_RETURN_ADDRESS (furi_thread_catch + 2)
 
-/* Wrapper CMSIS-RTOS dépend heap ; sélectionner define correspondante */
+/* Wrapper CMSIS-RTOS dépend du heap, sélectionner le define correspondant */
 
 #define USE_FreeRTOS_HEAP_4
 
-/* Cortex-M specific definitions. */
+/* Définitions spécifiques Cortex-M */
 #ifdef __NVIC_PRIO_BITS
 /* __BVIC_PRIO_BITS fourni par CMSIS */
 #define configPRIO_BITS __NVIC_PRIO_BITS
@@ -129,7 +128,7 @@ extern __attribute__((__noreturn__)) void furi_thread_catch(void);
 
 #define configLIBRARY_LOWEST_INTERRUPT_PRIORITY 15
 
-/* IRQ au-dessus priorité syscall : FreeRTOS ISR API interdites, valeur numérique moindre */
+/* IRQ au-dessus priorité syscall, API ISR FreeRTOS interdites, valeur numérique plus basse */
 
 #define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY 5
 
@@ -138,12 +137,12 @@ extern __attribute__((__noreturn__)) void furi_thread_catch(void);
 #define configKERNEL_INTERRUPT_PRIORITY \
     (configLIBRARY_LOWEST_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
 
-/* configMAX_SYSCALL_INTERRUPT_PRIORITY obligatoirement non nul */
+/* configMAX_SYSCALL_INTERRUPT_PRIORITY doit être non nul */
 
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY \
     (configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
 
-/* Mapping handlers FreeRTOS vers noms standards CMSIS */
+/* Mapping handlers FreeRTOS vers noms CMSIS */
 
 #define vPortSVCHandler    weave_port_start_svc
 #ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
@@ -158,9 +157,9 @@ extern __attribute__((__noreturn__)) void furi_thread_catch(void);
     extern void furi_hal_mpu_set_stack_protection(uint32_t* stack);      \
     furi_hal_mpu_set_stack_protection((uint32_t*)pxCurrentTCB->pxStack); \
     errno = pxCurrentTCB->iTaskErrno
-/* errno lu depuis TCB ; FreeRTOS_errno actualisé après hook */
+/* errno lu depuis TCB, FreeRTOS_errno maj après hook */
 
-/* errno écrit via FreeRTOS_errno ; copie TCB après hook écraserait écriture directe */
+/* errno écrit via FreeRTOS_errno, copie TCB après hook écraserait l'écriture */
 #define traceTASK_SWITCHED_OUT() FreeRTOS_errno = errno
 
 /* Sémantique assert standard sans header assert.h */

@@ -1,4 +1,4 @@
-/* Jusqu’à 32 signals indexés, enregistrés avant définition séquence */
+/* Jusqu'à 32 signals indexés, enregistrés avant séquence */
 
 #pragma once
 
@@ -12,26 +12,26 @@ extern "C" {
 
 typedef struct DigitalSequence DigitalSequence;
 
-/* size : nombre maximal index signals */
+/* size, nb max d'index signals */
 
 DigitalSequence* digital_sequence_alloc(uint32_t size, const GpioPin* gpio);
 
 void digital_sequence_free(DigitalSequence* sequence);
 
-/* Index <32 ; DigitalSequence ne possède pas signals */
-/* Appelant crée/libère signals, valides au moins jusqu’à destruction séquence */
+/* Index <32, DigitalSequence ne possède pas signals */
+/* Appelant crée/libère signals, valides jusqu'à destruction séquence */
 
 void digital_sequence_register_signal(
     DigitalSequence* sequence,
     uint8_t signal_index,
     const DigitalSignal* signal);
 
-/* Signal enregistré préalable ; index <32 */
+/* Signal enregistré avant, index <32 */
 
 void digital_sequence_add_signal(DigitalSequence* sequence, uint8_t signal_index);
 
 /* Au moins un signal enregistré et un index requis */
-/* GPIO initialisé ; appelant reconfigure avant autre usage */
+/* GPIO initialisé, appelant reconfigure avant autre usage */
 
 void digital_sequence_transmit(DigitalSequence* sequence);
 

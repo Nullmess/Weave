@@ -1,6 +1,6 @@
 #pragma once
 
-/* Options mbedTLS minimales ; extras via fap_private_libs ou configuration amont */
+/* Options mbedTLS minimales, extras via fap_private_libs */
 
 #define MBEDTLS_HAVE_ASM
 
@@ -23,7 +23,7 @@
 #define MBEDTLS_CIPHER_PADDING_ZEROS_AND_LEN
 #define MBEDTLS_CIPHER_PADDING_ZEROS
 
-/* Short Weierstrass curves (supporting ECP, ECDH, ECDSA) */
+/* Courbes Weierstrass short (ECP, ECDH, ECDSA) */
 // #define MBEDTLS_ECP_DP_SECP192R1_ENABLED
 // #define MBEDTLS_ECP_DP_SECP224R1_ENABLED
 #define MBEDTLS_ECP_DP_SECP256R1_ENABLED
@@ -35,13 +35,13 @@
 // #define MBEDTLS_ECP_DP_BP256R1_ENABLED
 // #define MBEDTLS_ECP_DP_BP384R1_ENABLED
 // #define MBEDTLS_ECP_DP_BP512R1_ENABLED
-/* Montgomery curves (supporting ECP) */
+/* Courbes Montgomery (ECP) */
 #define MBEDTLS_ECP_DP_CURVE25519_ENABLED
 // #define MBEDTLS_ECP_DP_CURVE448_ENABLED
 
 #define MBEDTLS_ECP_NIST_OPTIM
 
-/* Trade fixed-base ECC acceleration and unrolled SHA code for flash space. */
+/* Échange accélération ECC fixed-base et SHA unrolled contre flash */
 #define MBEDTLS_ECP_FIXED_POINT_OPTIM 0
 #define MBEDTLS_SHA256_SMALLER
 #define MBEDTLS_SHA512_SMALLER

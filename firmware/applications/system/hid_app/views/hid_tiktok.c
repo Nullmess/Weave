@@ -37,10 +37,10 @@ static void hid_tiktok_draw_callback(Canvas* canvas, void* context) {
     elements_multiline_text_aligned(canvas, 17, 3, AlignLeft, AlignTop, "TikTok");
     canvas_set_font(canvas, FontSecondary);
 
-    // Keypad circles
+    // Cercles keypad
     canvas_draw_icon(canvas, 75, 9, &I_Dpad_49x46);
 
-    // Up
+    // Haut
     if(model->up_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 93, 10, &I_Pressed_Button_13x13);
@@ -50,7 +50,7 @@ static void hid_tiktok_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 96, 12, &I_Arr_up_7x9);
     canvas_set_color(canvas, ColorBlack);
 
-    // Down
+    // Bas
     if(model->down_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 93, 41, &I_Pressed_Button_13x13);
@@ -60,7 +60,7 @@ static void hid_tiktok_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 96, 43, &I_Arr_dwn_7x9);
     canvas_set_color(canvas, ColorBlack);
 
-    // Left
+    // Gauche
     if(model->left_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 77, 25, &I_Pressed_Button_13x13);
@@ -70,7 +70,7 @@ static void hid_tiktok_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 81, 29, &I_Voldwn_6x6);
     canvas_set_color(canvas, ColorBlack);
 
-    // Right
+    // Droite
     if(model->right_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 110, 25, &I_Pressed_Button_13x13);
@@ -88,7 +88,7 @@ static void hid_tiktok_draw_callback(Canvas* canvas, void* context) {
     } else {
         canvas_draw_icon(canvas, 93, 27, &I_Like_def_13x11);
     }
-    // Exit
+    // Quitter
     canvas_draw_icon(canvas, 0, 54, &I_Pin_back_arrow_10x8);
     canvas_set_font(canvas, FontSecondary);
     elements_multiline_text_aligned(canvas, 13, 62, AlignLeft, AlignBottom, "Hold to exit");
@@ -96,7 +96,7 @@ static void hid_tiktok_draw_callback(Canvas* canvas, void* context) {
 
 static void hid_tiktok_reset_cursor(HidTikTok* hid_tiktok) {
 
-    /* Délais : un packet par connection interval */
+    /* Délais, un packet par connection interval */
     for(size_t i = 0; i < 8; i++) {
         hid_hal_mouse_move(hid_tiktok->hid, -127, -127);
         furi_delay_ms(50);
@@ -174,7 +174,7 @@ static bool hid_tiktok_input_callback(InputEvent* event, void* context) {
                     hid_hal_mouse_release(hid_tiktok->hid, HID_MOUSE_BTN_LEFT);
                     consumed = true;
                 } else if(event->key == InputKeyUp) {
-                    // Emulate up swipe
+                    // Emule swipe vers le haut
                     hid_hal_mouse_scroll(hid_tiktok->hid, -12);
                     hid_hal_mouse_scroll(hid_tiktok->hid, -24);
                     hid_hal_mouse_scroll(hid_tiktok->hid, -38);
@@ -182,7 +182,7 @@ static bool hid_tiktok_input_callback(InputEvent* event, void* context) {
                     hid_hal_mouse_scroll(hid_tiktok->hid, -12);
                     consumed = true;
                 } else if(event->key == InputKeyDown) {
-                    // Emulate down swipe
+                    // Emule swipe vers le bas
                     hid_hal_mouse_scroll(hid_tiktok->hid, 12);
                     hid_hal_mouse_scroll(hid_tiktok->hid, 24);
                     hid_hal_mouse_scroll(hid_tiktok->hid, 38);

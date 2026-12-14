@@ -90,7 +90,7 @@ static uint8_t get_bit_length(const uint8_t* half_block) {
 }
 
 static uint64_t get_pacs_bits(const uint8_t* block, uint8_t bitLength) {
-    /* Retirer bit sentinel ; byteswap entre octets et uint64 */
+    /* Retire bit sentinel, byteswap octets/uint64 */
     uint64_t sentinel = __builtin_bswap64(1ULL << bitLength);
     uint64_t swapped = 0;
     memcpy(&swapped, block, sizeof(uint64_t));
@@ -114,7 +114,7 @@ static bool hid_parse(const NfcDevice* device, FuriString* parsed_data) {
         uint64_t key = bit_lib_bytes_to_num_be(sec_tr->key_a.data, 6);
         if(key != hid_key) break;
 
-        // Currently doesn't support bit length > 63
+        // Pas de support bit length > 63
         const uint8_t* credential_block = data->block[5].data + 8;
 
         uint8_t bitLength = get_bit_length(credential_block);
@@ -147,7 +147,7 @@ static const FlipperAppPluginDescriptor hid_plugin_descriptor = {
     .entry_point = &hid_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* hid_plugin_ep(void) {
     return &hid_plugin_descriptor;
 }

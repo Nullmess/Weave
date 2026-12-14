@@ -49,7 +49,7 @@ void u8g2_DrawBox(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, u8g2_uint_t w, u8g
 }
 
 /* w/h doivent être non nuls */
-/* TODO: éviter double dessin des coins */
+/* TODO éviter double dessin des coins */
 
 void u8g2_DrawFrame(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, u8g2_uint_t w, u8g2_uint_t h) {
     u8g2_uint_t xtmp = x;

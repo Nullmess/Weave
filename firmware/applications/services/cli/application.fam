@@ -8,10 +8,9 @@ App(
         "cli_main_commands.c",
         "cli_main_shell.c",
     ],
-    # STARTUP CLI doit précéder les utilisateurs du record cli
-    # CLI converti SERVICE→STARTUP pour réduire RAM
+    # STARTUP CLI doit précéder users du record cli, SERVICE→STARTUP pour RAM
 
-    # STARTUP séquentiels : attendre un record absent provoque deadlock
+    # STARTUP séquentiels, attendre record absent = deadlock
     order=0,
 )
 

@@ -1,9 +1,4 @@
-/******************************************************************************
- * @file     mpu_armv7.h
- * @brief    CMSIS MPU API for Armv7-M MPU
- * @version  V5.1.2
- * @date     25. May 2020
- ******************************************************************************/
+/** Header CMSIS MPU API Armv7-M */
 /*
  * Copyright (c) 2017-2020 Arm Limited. All rights reserved.
  *
@@ -60,27 +55,27 @@
 #define ARM_MPU_REGION_SIZE_2GB      ((uint8_t)0x1EU)
 #define ARM_MPU_REGION_SIZE_4GB      ((uint8_t)0x1FU)
 
-#define ARM_MPU_AP_NONE 0U /* MPU : aucun accès */
-#define ARM_MPU_AP_PRIV 1U /* MPU : accès privilégié uniquement */
-#define ARM_MPU_AP_URO  2U /* MPU : lecture seule non privilégiée */
-#define ARM_MPU_AP_FULL 3U /* MPU : accès complet */
-#define ARM_MPU_AP_PRO  5U /* MPU : lecture seule privilégiée */
-#define ARM_MPU_AP_RO   6U /* MPU : lecture seule */
+#define ARM_MPU_AP_NONE 0U /* MPU, aucun accès */
+#define ARM_MPU_AP_PRIV 1U /* MPU, accès privilégié seulement */
+#define ARM_MPU_AP_URO  2U /* MPU, lecture seule non privilégiée */
+#define ARM_MPU_AP_FULL 3U /* MPU, accès complet */
+#define ARM_MPU_AP_PRO  5U /* MPU, lecture seule privilégiée */
+#define ARM_MPU_AP_RO   6U /* MPU, lecture seule */
 
-/* RBAR : région dans [0,15] */
+/* RBAR, région dans [0,15] */
 #define ARM_MPU_RBAR(Region, BaseAddress) \
   (((BaseAddress) & MPU_RBAR_ADDR_Msk) |  \
    ((Region) & MPU_RBAR_REGION_Msk)    |  \
    (MPU_RBAR_VALID_Msk))
 
-/* Cacheable sans bufferable : write-through ; sinon write-back */
+/* Cacheable sans bufferable, write-through, sinon write-back */
 #define ARM_MPU_ACCESS_(TypeExtField, IsShareable, IsCacheable, IsBufferable)   \
   ((((TypeExtField) << MPU_RASR_TEX_Pos) & MPU_RASR_TEX_Msk)                  | \
    (((IsShareable)  << MPU_RASR_S_Pos)   & MPU_RASR_S_Msk)                    | \
    (((IsCacheable)  << MPU_RASR_C_Pos)   & MPU_RASR_C_Msk)                    | \
    (((IsBufferable) << MPU_RASR_B_Pos)   & MPU_RASR_B_Msk))
 
-/* RASR : DisableExec=1 interdit le fetch d’instructions */
+/* RASR, DisableExec=1 interdit fetch d'instructions */
 #define ARM_MPU_RASR_EX(DisableExec, AccessPermission, AccessAttributes, SubRegionDisable, Size)    \
   ((((DisableExec)      << MPU_RASR_XN_Pos)   & MPU_RASR_XN_Msk)                                  | \
    (((AccessPermission) << MPU_RASR_AP_Pos)   & MPU_RASR_AP_Msk)                                  | \
@@ -89,20 +84,20 @@
    (((Size)             << MPU_RASR_SIZE_Pos) & MPU_RASR_SIZE_Msk)                                | \
    (((MPU_RASR_ENABLE_Msk))))
 
-/* RASR : DisableExec=1 ; cache sans buffer : write-through */
+/* RASR, DisableExec=1, cache sans buffer write-through */
 #define ARM_MPU_RASR(DisableExec, AccessPermission, TypeExtField, IsShareable, IsCacheable, IsBufferable, SubRegionDisable, Size) \
   ARM_MPU_RASR_EX(DisableExec, AccessPermission, ARM_MPU_ACCESS_(TypeExtField, IsShareable, IsCacheable, IsBufferable), SubRegionDisable, Size)
 
-/* MPU strongly ordered : partagé, sans cache/buffer, TEX=000 */
+/* MPU strongly ordered, partagé, sans cache/buffer, TEX=000 */
 #define ARM_MPU_ACCESS_ORDERED ARM_MPU_ACCESS_(0U, 1U, 0U, 0U)
 
-/* MPU device : partagé TEX=000 bufferable ; sinon TEX=010 */
+/* MPU device, partagé TEX=000 bufferable, sinon TEX=010 */
 #define ARM_MPU_ACCESS_DEVICE(IsShareable) ((IsShareable) ? ARM_MPU_ACCESS_(0U, 1U, 0U, 1U) : ARM_MPU_ACCESS_(2U, 0U, 0U, 0U))
 
-/* MPU normal : TEX=1BB ; cache interne/externe configurables */
+/* MPU normal, TEX=1BB, cache interne/externe configurables */
 #define ARM_MPU_ACCESS_NORMAL(OuterCp, InnerCp, IsShareable) ARM_MPU_ACCESS_((4U | (OuterCp)), IsShareable, ((InnerCp) >> 1U), ((InnerCp) & 1U))
 
-/* MPU : politique sans cache */
+/* MPU, politique sans cache */
 #define ARM_MPU_CACHEP_NOCACHE 0U
 
 /* MPU write-back avec allocation lecture/écriture */
@@ -119,7 +114,7 @@ typedef struct {
   uint32_t RASR; /* Valeur RASR */
 } ARM_MPU_Region_t;
     
-/* MPU_Control définit les permissions des régions non configurées */
+/* MPU_Control, permissions des régions non configurées */
 __STATIC_INLINE void ARM_MPU_Enable(uint32_t MPU_Control)
 {
   __DMB();
@@ -161,7 +156,7 @@ __STATIC_INLINE void ARM_MPU_SetRegionEx(uint32_t rnr, uint32_t rbar, uint32_t r
   MPU->RASR = rasr;
 }
 
-/* Copie ordonnée ; len compte les words */
+/* Copie ordonnée, len compte les words */
 __STATIC_INLINE void ARM_MPU_OrderedMemcpy(volatile uint32_t* dst, const uint32_t* __RESTRICT src, uint32_t len)
 {
   uint32_t i;

@@ -1,6 +1,6 @@
 
 
-// Reverse engineering and parser written by @Torron (Github: @zinongli)
+// Reverse engineering + parser @Torron (Github @zinongli)
 #include "nfc_supported_card_plugin.h"
 #include <flipper_application.h>
 #include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
@@ -187,7 +187,7 @@ bool hworld_parse(const NfcDevice* device, FuriString* parsed_data) {
         uint8_t check_in_hour = data->block[ACCESS_INFO_BLOCK].data[5];
         uint8_t check_in_minute = data->block[ACCESS_INFO_BLOCK].data[6];
 
-        // Expire date & time
+        // Date et heure d'expiration
         uint16_t expire_year = data->block[ACCESS_INFO_BLOCK].data[7] + H_WORLD_YEAR_OFFSET;
         uint8_t expire_month = data->block[ACCESS_INFO_BLOCK].data[8];
         uint8_t expire_day = data->block[ACCESS_INFO_BLOCK].data[9];
@@ -234,7 +234,7 @@ static const FlipperAppPluginDescriptor hworld_plugin_descriptor = {
     .entry_point = &hworld_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* hworld_plugin_ep(void) {
     return &hworld_plugin_descriptor;
 }

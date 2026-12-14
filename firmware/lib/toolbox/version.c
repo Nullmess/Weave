@@ -25,7 +25,7 @@ struct Version {
     const char* git_origin;
 };
 
-/* Version firmware exécuté : bootloader/Flipper */
+/* Version firmware exécuté = bootloader/Flipper */
 static const Version version = {
     .magic = VERSION_MAGIC,
     .major = VERSION_MAJOR,

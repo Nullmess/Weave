@@ -9,7 +9,7 @@
 
 #define TAG "LfRfidWorker"
 
-/* READ_DEBUG_GPIO : PA7 signal comparator, PA6 charge decoder */
+/* READ_DEBUG_GPIO, PA7 signal comparator, PA6 charge decoder */
 
 // #define LFRFID_WORKER_READ_DEBUG_GPIO 1
 

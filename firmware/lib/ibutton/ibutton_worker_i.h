@@ -1,8 +1,4 @@
-/**
- * @file ibutton_worker_i.h
- * 
- * iButton worker, internal definitions 
- */
+/** Worker iButton, définitions internes */
 
 #pragma once
 

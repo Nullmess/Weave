@@ -213,19 +213,15 @@ void subghz_protocol_decoder_marantec24_feed(void* context, bool level, volatile
     furi_assert(context);
     SubGhzProtocolDecoderMarantec24* instance = context;
 
-    // Marantec24 Decoder
-    // 2024 - @xMasterX (MMX)
+    // Marantec24 Decoder 2024 - @xMasterX (MMX)
 
-    /* Protocole différent de Marantec, nom historique conservé */
-    /* Clone chinois apparenté visuellement à Marantec, protocole distinct */
-    /* Inscription clone inconnue ; nom historique Marantec conservé */
+    /* Protocole distinct de Marantec, nom historique */
+    /* Clone chinois proche de Marantec, protocole distinct */
+    /* Clone inconnu ; nom historique Marantec conservé */
     /* Nom marantec24 pour frame 24 bits */
 
     /* Échantillons clé */
-    // 101011000000010111001000 = AC05C8
-    // 101011000000010111000100 = AC05C4
-    // 101011000000010111001100 = AC05CC
-    // 101011000000010111000000 = AC05C0
+    // Exemples Marantec24 AC05C0 à AC05CC
 
     switch(instance->decoder.parser_step) {
     case Marantec24DecoderStepReset:
@@ -247,14 +243,14 @@ void subghz_protocol_decoder_marantec24_feed(void* context, bool level, volatile
         break;
     case Marantec24DecoderStepCheckDuration:
         if(!level) {
-            /* Bit0 : HIGH1600 µs, LOW2400 µs */
+            /* Bit0 = HIGH1600 µs, LOW2400 µs */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_marantec24_const.te_long) <
                 subghz_protocol_marantec24_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_marantec24_const.te_short * 3) <
                 subghz_protocol_marantec24_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = Marantec24DecoderStepSaveDuration;
-                /* Bit1 : HIGH800 µs, LOW3200 µs */
+                /* Bit1 = HIGH800 µs, LOW3200 µs */
             } else if(
                 (DURATION_DIFF(
                      instance->decoder.te_last, subghz_protocol_marantec24_const.te_short) <
@@ -267,7 +263,7 @@ void subghz_protocol_decoder_marantec24_feed(void* context, bool level, volatile
                 /* Fin de clé */
                 DURATION_DIFF(duration, subghz_protocol_marantec24_const.te_long * 9) <
                 subghz_protocol_marantec24_const.te_delta * 6) {
-                /* GAP suivant : bit 0/1, seul 0 observé sur remotes */
+                /* GAP suivant = bit 0/1, seul 0 observé sur remotes */
                 if((DURATION_DIFF(
                         instance->decoder.te_last, subghz_protocol_marantec24_const.te_long) <
                     subghz_protocol_marantec24_const.te_delta)) {

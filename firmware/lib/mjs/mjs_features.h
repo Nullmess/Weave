@@ -14,7 +14,7 @@
 #define MJS_MEMORY_STATS 0
 #endif
 
-/* GENERATE_JSC et MMAP : jsc créé puis mmap remplace bytecode RAM */
+/* GENERATE_JSC et MMAP, jsc créé puis mmap remplace bytecode RAM */
 
 #if !defined(MJS_GENERATE_JSC)
 #if defined(CS_MMAP)

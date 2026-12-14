@@ -108,7 +108,7 @@ AccessorApp::Scene AccessorApp::get_previous_scene() {
     return scene;
 }
 
-/***************************** NOTIFY *******************************/
+/** NOTIFY */
 
 void AccessorApp::notify_green_blink() {
     notification_message(notification, &sequence_blink_green_10);
@@ -118,7 +118,7 @@ void AccessorApp::notify_success() {
     notification_message(notification, &sequence_success);
 }
 
-/*************************** TEXT STORE *****************************/
+/** TEXT STORE */
 
 char* AccessorApp::get_text_store() {
     return text_store;
@@ -137,7 +137,7 @@ void AccessorApp::set_text_store(const char* text...) {
     va_end(args);
 }
 
-/*************************** APP RESOURCES *****************************/
+/** APP RESOURCES */
 
 WIEGAND* AccessorApp::get_wiegand() {
     return &wiegand;

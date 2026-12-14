@@ -18,7 +18,7 @@ typedef struct {
 } ClockSettingsAlramModel;
 
 const NotificationSequence sequence_alarm = {
-    /* Respect Sound & Vibration settings for the daily alarm. */
+    /* Respecte réglages Sound et Vibration pour alarme quotidienne */
     &message_force_display_brightness_setting_1f,
     &message_vibro_on,
 
@@ -63,7 +63,7 @@ static void clock_settings_alarm_draw_callback(Canvas* canvas, void* ctx) {
         model->now.year);
     canvas_draw_str(canvas, 60, 44, buffer);
 
-    // Preserve the original animated Flipper alarm, with explicit actions.
+    // Conserve alarme Flipper animée d'origine, actions explicites
     canvas_set_color(canvas, ColorBlack);
     canvas_draw_rframe(canvas, 0, 51, 60, 13, 2);
     canvas_draw_rframe(canvas, 66, 51, 62, 13, 2);
@@ -111,33 +111,32 @@ int32_t clock_settings_alarm(void* p) {
     gui_add_view_port(gui, view_port, GuiLayerFullscreen);
 
     NotificationApp* notification = furi_record_open(RECORD_NOTIFICATION);
-    /* Alarm alert profile independently controls sound, volume and vibration.
-     * The RTC schedule and snooze remain owned by Clock & Alarm. */
+    /* Profil alerte alarme gère son, volume et vibro, RTC et snooze restent à Clock & Alarm */
     weave_ringtone_start_profile(WeaveAlertAlarm);
 
     icon_animation_set_update_callback(
         model.icon, clock_settings_alarm_animation_callback, view_port);
     icon_animation_start(model.icon);
 
-    // Process events
+    // Traite events
     InputEvent event;
     bool running = true;
     while(running) {
         if(furi_message_queue_get(event_queue, &event, 2000) == FuriStatusOk) {
             if(event.type == InputTypeShort) {
                 if(event.key == InputKeyOk) {
-                    // A software timer does not replace the daily hardware RTC alarm.
+                    // Un timer logiciel ne remplace pas l'alarme RTC matérielle quotidienne
                     if(clock_settings_snooze_timer) {
                         furi_timer_start(clock_settings_snooze_timer, furi_ms_to_ticks(120000));
                     }
                     running = false;
                 } else if(event.key == InputKeyBack) {
-                    // The original RTC alarm remains enabled for tomorrow.
+                    // L'alarme RTC d'origine reste active pour demain
                     running = false;
                 }
             }
         } else {
-            /* The chiptune worker repeats until OK/BACK or snooze. */
+            /* Le worker chiptune répète jusqu'à OK/BACK ou snooze */
             furi_hal_rtc_get_datetime(&model.now);
             view_port_update(view_port);
         }

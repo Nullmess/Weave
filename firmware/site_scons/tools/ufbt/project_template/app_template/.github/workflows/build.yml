@@ -1,16 +1,12 @@
 name: "FAP: Build for multiple SDK sources"
-# This will build your app for dev and release channels on GitHub. 
-# It will also build your app every day to make sure it's up to date with the latest SDK changes.
-# See https://github.com/marketplace/actions/build-flipper-application-package-fap for more information
+# Build dev + release sur GitHub, chaque jour aussi, doc ufbt action
 
 on:
   push:
-    ## put your main branch name under "branches"
-    #branches: 
-    #  - master 
+    # Mettre le nom de la branche principale sous branches (ex. master)
   pull_request:
   schedule: 
-    # do a build every day
+    # Build chaque jour
     - cron: "1 1 * * *"
 
 jobs:
@@ -23,7 +19,7 @@ jobs:
             sdk-channel: dev
           - name: release channel
             sdk-channel: release
-          # You can add unofficial channels here. See ufbt action docs for more info.
+          # Canaux non officiels ajoutables ici, voir doc ufbt action
     name: 'ufbt: Build for ${{ matrix.name }}'
     steps:
       - name: Checkout
@@ -36,6 +32,6 @@ jobs:
       - name: Upload app artifacts
         uses: actions/upload-artifact@v4
         with:
-          # See ufbt action docs for other output variables
+          # Autres variables de sortie, voir doc ufbt action
           name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
           path: ${{ steps.build-app.outputs.fap-artifacts }}

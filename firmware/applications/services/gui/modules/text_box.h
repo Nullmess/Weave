@@ -1,7 +1,4 @@
-/**
- * @file text_box.h
- * GUI: TextBox view module API
- */
+/** API module TextBox GUI */
 
 #pragma once
 
@@ -11,7 +8,7 @@
 extern "C" {
 #endif
 
-/** TextBox anonymous structure */
+/** Struct TextBox anonyme */
 typedef struct TextBox TextBox;
 
 typedef enum {
@@ -30,10 +27,7 @@ void text_box_free(TextBox* text_box);
 
 View* text_box_get_view(TextBox* text_box);
 
-/** Clean text_box
- *
- * @param      text_box  TextBox instance
- */
+/** Nettoie text_box */
 void text_box_reset(TextBox* text_box);
 
 void text_box_set_text(TextBox* text_box, const char* text);

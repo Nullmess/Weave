@@ -167,11 +167,11 @@ static void js_badusb_setup(struct mjs* mjs) {
     bool args_correct = false;
     size_t num_args = mjs_nargs(mjs);
     if(num_args == 0) {
-        /* Sans arguments : USB HID avec settings par défaut */
+        /* Sans args, USB HID avec settings par défaut */
         args_correct = true;
     } else if(num_args == 1) {
         badusb->hid_cfg = malloc(sizeof(FuriHalUsbHidConfig));
-        // Parse argument object
+        // Parse arg object
         args_correct = setup_parse_params(badusb, mjs, mjs_arg(mjs, 0), badusb->hid_cfg);
     }
     if(!args_correct) {
@@ -224,7 +224,7 @@ static void js_badusb_is_connected(struct mjs* mjs) {
 }
 
 uint16_t get_keycode_by_name(JsBadusbInst* badusb, const char* key_name, size_t name_len) {
-    if(name_len == 1) { // Single char
+    if(name_len == 1) { // Caractère unique
         return (ASCII_TO_KEY(badusb->layout, key_name[0]));
     }
 
@@ -250,12 +250,12 @@ static bool parse_keycode(JsBadusbInst* badusb, struct mjs* mjs, size_t nargs, u
             size_t name_len = 0;
             const char* key_name = mjs_get_string(mjs, &arg, &name_len);
             if((key_name == NULL) || (name_len == 0)) {
-                // String error
+                // Err string
                 return false;
             }
             uint16_t str_key = get_keycode_by_name(badusb, key_name, name_len);
             if(str_key == HID_KEYBOARD_NONE) {
-                // Unknown key code
+                // Key code inconnu
                 return false;
             }
             if((str_key & 0xFF) && (key_tmp & 0xFF)) {
@@ -378,7 +378,7 @@ static void ducky_numlock_on() {
     }
 }
 
-// Simulate pressing a character using ALT+Numpad ASCII code
+// Simule char via ALT+Numpad code ASCII
 static void ducky_altchar(JsBadusbInst* badusb, const char* ascii_code) {
 
     furi_hal_hid_kb_press(KEY_MOD_LEFT_ALT);

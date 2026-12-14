@@ -66,7 +66,7 @@ static bool
     furi_assert(update_manifest);
     furi_assert(flipper_file);
 
-    /* Reinitialization must not reuse optional values from a prior parse. */
+    /* Réinit ne doit pas réutiliser les valeurs optionnelles */
     furi_string_reset(update_manifest->version);
     furi_string_reset(update_manifest->staged_loader_file);
     furi_string_reset(update_manifest->firmware_dfu_image);
@@ -180,7 +180,7 @@ bool update_manifest_has_obdata(UpdateManifest* update_manifest) {
     for(size_t idx = 0; !ob_data_valid && (idx < FURI_HAL_FLASH_OB_RAW_SIZE_BYTES); ++idx) {
         ob_data_valid |= update_manifest->ob_reference.bytes[idx] != 0;
     }
-    // sanity checks
+    // Sanity checks
     ob_data_valid &= ob_data_check_mask_valid(&update_manifest->ob_write_mask);
     ob_data_valid &= ob_data_check_mask_valid(&update_manifest->ob_compare_mask);
     ob_data_valid &= ob_data_check_masked_values_valid(
@@ -189,8 +189,7 @@ bool update_manifest_has_obdata(UpdateManifest* update_manifest) {
 }
 
 #ifdef WEAVE_BOOT_OTP_AUTHENTICATION
-/* This format only authorizes CPU1 firmware. Never apply unsigned radio,
- * option-byte, resource or splash changes in the authenticated profile. */
+/* Format autorise seulement firmware CPU1 ; jamais radio/option-byte non signés */
 bool update_manifest_boot_allowed(const UpdateManifest* m) {
     if(!m || !m->valid || m->manifest_version != 2U || m->target != 7U ||
        furi_string_empty(m->firmware_dfu_image) ||

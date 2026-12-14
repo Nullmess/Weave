@@ -9,7 +9,7 @@ extern "C" {
 #define PRETTY_FORMAT_FONT_BOLD      "\e#"
 #define PRETTY_FORMAT_FONT_MONOSPACE "\e*"
 
-/* String résultat initialisée ; HEX/ASCII num_places octets par ligne */
+/* String résultat initialisée ; HEX/ASCII num_places par ligne */
 
 void pretty_format_bytes_hex_canonical(
     FuriString* result,

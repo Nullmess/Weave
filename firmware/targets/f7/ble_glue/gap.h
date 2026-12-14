@@ -8,7 +8,7 @@
 #define GAP_MAC_ADDR_SIZE (6)
 #define GAP_KEY_SIZE      (0x10)
 
-/* GAP thread background pour events/advertising */
+/* Thread GAP en fond pour events/advertising */
 
 #ifdef __cplusplus
 extern "C" {
@@ -85,9 +85,9 @@ typedef struct {
 } GapConfig;
 
 typedef struct {
-    /* Encryption root key unique par device/application */
+    /* Encryption root key unique par device/app */
     uint8_t erk[GAP_KEY_SIZE];
-    /* Identity root key pour résolution RPA si configurée */
+    /* Identity root key pour résolution RPA si conf */
     uint8_t irk[GAP_KEY_SIZE];
 } GapRootSecurityKeys;
 

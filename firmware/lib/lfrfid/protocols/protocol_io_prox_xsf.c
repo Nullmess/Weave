@@ -53,7 +53,7 @@ void protocol_io_prox_xsf_decoder_start(ProtocolIOProxXSF* protocol) {
 }
 
 static uint8_t protocol_io_prox_xsf_compute_checksum(const uint8_t* data) {
-    // Packet structure:
+    // Structure packet
 
     //0        1        2         3         4         5         6         7
     //v        v        v         v         v         v         v         v
@@ -73,7 +73,7 @@ static uint8_t protocol_io_prox_xsf_compute_checksum(const uint8_t* data) {
 }
 
 static bool protocol_io_prox_xsf_can_be_decoded(const uint8_t* encoded_data) {
-    // Packet framing
+    // Framing packet
 
     //0        1        2        3        4        5        6        7
     //v        v        v        v        v        v        v        v
@@ -81,10 +81,7 @@ static bool protocol_io_prox_xsf_can_be_decoded(const uint8_t* encoded_data) {
 
     //00000000 01______ _1______ __1_____ ___1____ ____1___ _____1XX XXXXXX11
 
-    // _ = variable data
-    // 0 = preamble 0
-    // 1 = framing 1
-    // X = checksum
+    // _ = data variable, 0 = preamble, 1 = framing, X = checksum
 
     if(encoded_data[0] != 0b00000000) {
         return false;
@@ -126,9 +123,9 @@ static bool protocol_io_prox_xsf_can_be_decoded(const uint8_t* encoded_data) {
 }
 
 void protocol_io_prox_xsf_decode(const uint8_t* encoded_data, uint8_t* decoded_data) {
-    // Packet structure:
+    // Structure packet
     /* Deuxième word probablement fixe, sans garantie */
-    //  it currently has no meaning.)
+    // Actuellement sans signification
 
     //0        1        2        3        4        5        6        7
     //v        v        v        v        v        v        v        v
@@ -136,10 +133,7 @@ void protocol_io_prox_xsf_decode(const uint8_t* encoded_data, uint8_t* decoded_d
 
     //00000000 01111000 01FFFFFF FF1VVVVV VVV1CCCC CCCC1CCC CCCCC1XX XXXXXX11
 
-    // F = facility code
-    // V = version
-    // C = code
-    // X = checksum
+    // F facility, V version, C code, X checksum
 
     // Facility code
     decoded_data[0] = bit_lib_get_bits(encoded_data, 18, 8);

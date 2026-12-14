@@ -6,24 +6,24 @@
 extern "C" {
 #endif
 
-/** File type */
+/** Type fichier */
 typedef enum {
-    FileTypeClosed, /**< Closed file */
-    FileTypeOpenDir, /**< Open dir */
-    FileTypeOpenFile, /**< Open file */
+    FileTypeClosed, /**< Fichier fermé */
+    FileTypeOpenDir, /**< Dossier ouvert */
+    FileTypeOpenFile, /**< Fichier ouvert */
 } FileType;
 
 struct File {
     uint32_t file_id;
     FileType type;
     FS_Error error_id; /* Erreur API standard depuis FS_Error */
-    int32_t internal_error_id; /**< Internal API error value */
+    int32_t internal_error_id; /**< Valeur erreur API interne */
     void* storage;
 };
 
-/* Lecture bornée à taille buffer ; retours : octets réels */
+/* Lecture bornée à taille buffer, retourne octets réels */
 /* Seek depuis début ou curseur selon from_start */
-/* Truncate à position courante ; sync flush cache */
+/* Truncate à position courante, sync flush cache */
 
 typedef struct {
     bool (*const open)(
@@ -44,7 +44,7 @@ typedef struct {
 } FS_File_Api;
 
 /* fileinfo/name NULL admis */
-/* Fin répertoire : false avec FSE_NOT_EXIST */
+/* Fin dossier, false avec FSE_NOT_EXIST */
 
 typedef struct {
     bool (*const open)(void* context, File* file, const char* path);
@@ -58,8 +58,8 @@ typedef struct {
     bool (*const rewind)(void* context, File* file);
 } FS_Dir_Api;
 
-/* Remove : dossier vide, objet fermé, sans FSF_READ_ONLY */
-/* Equivalent paths selon filesystem ; truncate compare longueur path1 */
+/* Remove, dossier vide, objet fermé, sans FSF_READ_ONLY */
+/* Chemins équivalents selon FS, truncate compare longueur path1 */
 
 typedef struct {
     FS_Error (*const stat)(void* context, const char* path, FileInfo* fileinfo);
@@ -73,7 +73,7 @@ typedef struct {
     bool (*const equivalent_path)(const char* path1, const char* path2);
 } FS_Common_Api;
 
-/** Full filesystem api structure */
+/** Struct API filesystem complète */
 typedef struct {
     const FS_File_Api file;
     const FS_Dir_Api dir;

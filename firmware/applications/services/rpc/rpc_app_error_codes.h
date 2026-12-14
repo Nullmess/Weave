@@ -2,7 +2,7 @@
 
 typedef enum {
     RpcAppSystemErrorCodeNone,
-    RpcAppSystemErrorCodeParseFile, /* Parsing/structure/paramètres invalides ; détails via debug */
+    RpcAppSystemErrorCodeParseFile, /* Parsing/structure/params invalides, détails via debug */
     RpcAppSystemErrorCodeRegionLock, /* Fonction interdite par région */
-    RpcAppSystemErrorCodeInternalParse, /* Paramètres protocole invalides ou données non supportées */
+    RpcAppSystemErrorCodeInternalParse, /* Params protocole invalides ou données non supportées */
 } RpcAppSystemErrorCode;

@@ -152,7 +152,7 @@ static NfcCommand
             mf_ultralight_event->data->auth_context.password = instance->mf_ul_auth->password;
 
             if(data->type == MfUltralightTypeMfulC) {
-                /* tdes_key uniquement auth Manual/Reader, pas dictionary attack */
+                /* tdes_key uniquement auth Manual/Reader, pas dict attack */
                 if(instance->mf_ul_auth->type == MfUltralightAuthTypeManual ||
                    instance->mf_ul_auth->type == MfUltralightAuthTypeReader) {
                     mf_ultralight_event->data->key_request_data.key =
@@ -187,7 +187,7 @@ bool nfc_scene_read_on_event_mf_ultralight(NfcApp* instance, SceneManagerEvent e
                 nfc_device_get_data(instance->nfc_device, NfcProtocolMfUltralight);
             if(data->type == MfUltralightTypeMfulC &&
                instance->mf_ul_auth->type == MfUltralightAuthTypeNone) {
-                /* Dict attack MFUL C uniquement sans auth spécifique préalable */
+                /* Dict attack MFUL C uniquement sans auth préalable */
                 scene_manager_next_scene(instance->scene_manager, NfcSceneMfUltralightCDictAttack);
             } else {
                 if(data->pages_read == data->pages_total) {

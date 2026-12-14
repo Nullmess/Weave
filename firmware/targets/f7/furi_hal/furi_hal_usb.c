@@ -95,7 +95,7 @@ static void reset_evt(usbd_device* dev, uint8_t event, uint8_t ep);
 static void susp_evt(usbd_device* dev, uint8_t event, uint8_t ep);
 static void wkup_evt(usbd_device* dev, uint8_t event, uint8_t ep);
 
-/* Low-level init */
+/* Init bas niveau */
 void furi_hal_usb_init(void) {
     LL_RCC_SetUSBClockSource(LL_RCC_USB_CLKSOURCE_PLLSAI1);
 
@@ -119,7 +119,7 @@ void furi_hal_usb_init(void) {
     usbd_reg_descr(&udev, usb_descriptor_get);
     usbd_reg_event(&udev, usbd_evt_susp, susp_evt);
     usbd_reg_event(&udev, usbd_evt_wkup, wkup_evt);
-    /* Reset callback après premier changement mode contre faux events */
+    /* Callback reset après le 1er changement de mode, contre faux events */
 
     usb.enabled = false;
     usb.interface = NULL;

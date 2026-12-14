@@ -23,13 +23,13 @@
 #include <sys/mman.h>
 #endif
 
-/* Offset bytecode global ; retval_stack_idx désigne futur retour */
+/* Offset bytecode global, retval_stack_idx désigne futur retour */
 
 static void call_stack_push_frame(struct mjs* mjs, size_t offset, mjs_val_t retval_stack_idx) {
 
     mjs_val_t this_obj = mjs_pop_val(&mjs->arg_stack);
 
-    /* NOTE: layout défini par mjs_call_stack_frame_item */
+    /* NOTE layout défini par mjs_call_stack_frame_item */
 
     push_mjs_val(&mjs->call_stack, mjs->vals.this_obj);
     mjs->vals.this_obj = this_obj;
@@ -41,13 +41,13 @@ static void call_stack_push_frame(struct mjs* mjs, size_t offset, mjs_val_t retv
     push_mjs_val(&mjs->call_stack, retval_stack_idx);
 }
 
-/* Restaure frame ; renvoie adresse retour */
+/* Restaure frame, renvoie adresse retour */
 
 static size_t call_stack_restore_frame(struct mjs* mjs) {
     size_t retval_stack_idx, return_address, scope_index, loop_addr_index;
     assert(mjs_stack_size(&mjs->call_stack) >= CALL_STACK_FRAME_ITEMS_CNT);
 
-    /* NOTE: layout défini par mjs_call_stack_frame_item */
+    /* NOTE layout défini par mjs_call_stack_frame_item */
 
     retval_stack_idx = mjs_get_int(mjs, mjs_pop_val(&mjs->call_stack));
     loop_addr_index = mjs_get_int(mjs, mjs_pop_val(&mjs->call_stack));
@@ -99,12 +99,12 @@ static double do_arith_op(double da, double db, int op, bool* resnan) {
       if (db != 0) {
         return da / db;
       } else {
-        /* TODO(dfrank): supporter Infinity et le renvoyer ici */
+        /* TODO(dfrank) supporter Infinity et le renvoyer ici */
         *resnan = true;
         return 0;
       }
     case TOK_REM:
-      /* TODO(dfrank): remainder JS avec diviseur non entier */
+      /* TODO(dfrank) remainder JS avec diviseur non entier */
 
       db = (int) db;
       if (db != 0) {
@@ -149,12 +149,12 @@ static mjs_val_t do_op(struct mjs* mjs, mjs_val_t a, mjs_val_t b, int op) {
         double da, db, result;
 
         if(mjs_is_foreign(a) && mjs_is_foreign(b)) {
-            /* Deux pointeurs : soustraction uniquement */
+            /* Deux pointeurs, soustraction seulement */
             if(op != TOK_MINUS) {
                 mjs_prepend_errorf(mjs, MJS_TYPE_ERROR, "invalid operands");
             }
         } else if(mjs_is_foreign(a) || mjs_is_foreign(b)) {
-            /* Un pointeur : + ou - uniquement, résultat pointeur */
+            /* Un pointeur, + ou - seulement, résultat pointeur */
 
             if(op != TOK_MINUS && op != TOK_PLUS) {
                 mjs_prepend_errorf(mjs, MJS_TYPE_ERROR, "invalid operands");
@@ -167,7 +167,7 @@ static mjs_val_t do_op(struct mjs* mjs, mjs_val_t a, mjs_val_t b, int op) {
         if(resnan) {
             ret = MJS_TAG_NAN;
         } else {
-            /* Opérande pointeur : résultat pointeur */
+            /* Opérande pointeur, résultat pointeur */
 
             ret = is_result_ptr ? mjs_mk_foreign(mjs, (void*)(uintptr_t)result) :
                                   mjs_mk_number(mjs, result);
@@ -305,7 +305,7 @@ static void exec_expr(struct mjs* mjs, int op) {
                 mjs_prepend_errorf(mjs, err, "");
             }
         } else if(mjs_is_foreign(obj)) {
-            /* Sans setters/prototypes intégrés : analyser key directement */
+            /* Sans setters/prototypes intégrés, analyser key directement */
 
             int ikey = mjs_get_int(mjs, key);
             int ival = mjs_get_int(mjs, val);
@@ -378,7 +378,7 @@ static void exec_expr(struct mjs* mjs, int op) {
         }
         break;
     }
-        /* NOTE: AND/OR gérés par short-circuit ; voir PARSE_LTR_BINOP */
+        /* NOTE AND/OR gérés par short-circuit, voir PARSE_LTR_BINOP */
 
         /* clang-format off */
     case TOK_MINUS_ASSIGN:    op_assign(mjs, TOK_MINUS);    break;
@@ -433,7 +433,7 @@ static int getprop_builtin_string(
         *res = mjs_mk_foreign_func(mjs, (mjs_func_ptr_t)mjs_string_to_lower_case);
         return 1;
     } else if(isnum) {
-        /* String indexée : nouvelle string un octet si index valide */
+        /* String indexée, nouvelle string 1 octet si index valide */
 
         size_t val_len;
         const char* str = mjs_get_string(mjs, &val, &val_len);
@@ -604,7 +604,7 @@ MJS_PRIVATE mjs_err_t mjs_execute(struct mjs* mjs, size_t off, mjs_val_t* res) {
     uint8_t prev_opcode = OP_MAX;
     uint8_t opcode = OP_MAX;
 
-    /* Mémoriser longueurs stacks pour rollback sur erreur */
+    /* Mémoriser longueurs stacks pour rollback */
 
     int stack_len = mjs->stack.len;
     int call_stack_len = mjs->call_stack.len;
@@ -747,11 +747,11 @@ MJS_PRIVATE mjs_err_t mjs_execute(struct mjs* mjs, size_t off, mjs_val_t* res) {
 
             mjs_push(mjs, val);
             if(prev_opcode != OP_FIND_SCOPE) {
-                /* Objet hors scope : conserver pour this */
+                /* Objet hors scope, conserver pour this */
 
                 mjs->vals.last_getprop_obj = obj;
             } else {
-                /* Valeur issue scope : ne pas utiliser comme this */
+                /* Valeur issue scope, ne pas utiliser comme this */
 
                 mjs->vals.last_getprop_obj = MJS_UNDEFINED;
             }
@@ -791,7 +791,7 @@ MJS_PRIVATE mjs_err_t mjs_execute(struct mjs* mjs, size_t off, mjs_val_t* res) {
             break;
         }
         case OP_FOR_IN_NEXT: {
-            /* Stack bas→haut : nom variable, objet itéré, iterator pointer */
+            /* Stack bas→haut, nom variable, objet itéré, iterator pointer */
 
             mjs_val_t* iterator = vptr(&mjs->stack, -1);
             mjs_val_t obj = *vptr(&mjs->stack, -2);
@@ -823,13 +823,13 @@ MJS_PRIVATE mjs_err_t mjs_execute(struct mjs* mjs, size_t off, mjs_val_t* res) {
             break;
         }
         case OP_ARGS: {
-            /* OP_ARGS après OP_GET conserve this ; sinon undefined */
+            /* OP_ARGS après OP_GET garde this, sinon undefined */
 
             if(prev_opcode != OP_GET) {
                 mjs->vals.last_getprop_obj = MJS_UNDEFINED;
             }
 
-            /* last_getprop_obj sera this ; voir OP_CALL */
+            /* last_getprop_obj sera this, voir OP_CALL */
 
             push_mjs_val(&mjs->arg_stack, mjs->vals.last_getprop_obj);
             /* Taille stack nécessaire pour positionner arguments */
@@ -1005,7 +1005,7 @@ MJS_PRIVATE mjs_err_t mjs_execute(struct mjs* mjs, size_t off, mjs_val_t* res) {
             mjs->scopes.len = scopes_len;
             mjs->loop_addresses.len = loop_addresses_len;
 
-            /* Résultat script : undefined */
+            /* Résultat script undefined */
             mjs_push(mjs, MJS_UNDEFINED);
             break;
         }
@@ -1049,7 +1049,7 @@ MJS_PRIVATE mjs_err_t mjs_exec_internal(
 
                 struct mjs_bcode_part* bp = mjs_bcode_part_get(mjs, mjs_bcode_parts_cnt(mjs) - 1);
 
-                /* TODO(dfrank): stocker CRC32 pour éviter comparaison bytecode complet */
+                /* TODO(dfrank) stocker CRC32 pour éviter comparaison bytecode complet */
 
                 {
                     size_t size;
@@ -1183,7 +1183,7 @@ mjs_err_t mjs_apply(
         if(res != NULL) *res = r;
     }
 
-    /* Erreur : cleanup frame normalement effectué par OP_RETURN */
+    /* Erreur, cleanup frame normalement fait par OP_RETURN */
 
     if(mjs->error != MJS_OK) {
         call_stack_restore_frame(mjs);

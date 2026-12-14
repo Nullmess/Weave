@@ -155,7 +155,7 @@ LevelDuration protocol_fdx_a_encoder_yield(ProtocolFDXA* protocol) {
     bool level = 0;
     uint32_t duration = 0;
 
-    /* Pulse nul : niveau haut, sinon bas */
+    /* Pulse nul, niveau haut sinon bas */
     if(protocol->encoder.pulse == 0) {
 
         uint8_t bit = bit_lib_get_bit(protocol->encoded_data, protocol->encoder.encoded_index);
@@ -167,7 +167,7 @@ LevelDuration protocol_fdx_a_encoder_yield(ProtocolFDXA* protocol) {
             bit_lib_increment_index(protocol->encoder.encoded_index, FDXA_ENCODED_BIT_SIZE);
         }
 
-        /* Durée divisée par deux pour sortie haut/bas */
+        /* Durée divisée par 2 pour sortie haut/bas */
         duration = duration / 2;
         protocol->encoder.pulse = duration;
         level = true;

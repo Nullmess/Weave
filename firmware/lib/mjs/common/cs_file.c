@@ -38,7 +38,7 @@ char* cs_read_file(const char* path, size_t* size) {
         *size = ftell(fp);
         data = (char*)malloc(*size + 1);
         if(data != NULL) {
-            fseek(fp, 0, SEEK_SET); /* rewind indisponible sur certaines plateformes */
+            fseek(fp, 0, SEEK_SET); /* rewind indispo sur certaines plateformes */
             if(fread(data, 1, *size, fp) != *size) {
                 free(data);
                 return NULL;

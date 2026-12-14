@@ -12,9 +12,7 @@ import weave_deps
 
 
 def dependency_files(root):
-    # The root may be a managed cache link. Internal source symlinks (e.g.
-    # Nanopb's SwiftPM headers) are exported under their logical names, but
-    # only when their resolved targets remain inside this dependency.
+    # Racine peut être un lien cache géré, symlinks internes exportés si cibles dedans
     root = root.resolve(strict=True)
 
     def visit(directory, relative, ancestors):
@@ -69,7 +67,7 @@ def export(output, roots):
                 'upstream_ref_requested': os.environ.get('WEAVE_UPSTREAM_REF', '1.5.1'),
                 'files_sha256': entries,
             }, indent=2, sort_keys=True) + '\n')
-        # Link rather than overwrite an existing output, even on a race.
+        # Lien plutôt qu'écrasement, même en course
         os.link(staged, output)
     print(f'Exported {len(entries)} dependency files to {output}')
 

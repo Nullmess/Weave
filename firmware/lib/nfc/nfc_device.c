@@ -238,7 +238,7 @@ static bool nfc_device_load_unified(NfcDevice* instance, FlipperFormat* ff, uint
 
         if(!flipper_format_read_string(ff, NFC_DEVICE_TYPE_KEY, temp_str)) break;
 
-        // Detect protocol
+        // Détection protocole
         NfcProtocol protocol;
         for(protocol = 0; protocol < NfcProtocolNum; ++protocol) {
             if(furi_string_equal(temp_str, nfc_devices[protocol]->protocol_name)) {
@@ -283,12 +283,12 @@ static bool nfc_device_load_legacy(NfcDevice* instance, FlipperFormat* ff, uint3
 
         nfc_device_clear(instance);
 
-        // Detect protocol
+        // Détection protocole
         for(NfcProtocol protocol = 0; protocol < NfcProtocolNum; protocol++) {
             instance->protocol = protocol;
             instance->protocol_data = nfc_devices[protocol]->alloc();
 
-            // Verify protocol
+            // Vérif protocole
             if(nfc_devices[protocol]->verify(instance->protocol_data, temp_str)) {
                 uint8_t uid[NFC_DEVICE_UID_MAX_LEN];
                 uint32_t uid_len;
@@ -332,7 +332,7 @@ bool nfc_device_load(NfcDevice* instance, const char* path) {
         if(furi_string_cmp_str(temp_str, NFC_FILE_HEADER)) break;
         if(version < NFC_MINIMUM_SUPPORTED_FORMAT_VERSION) break;
 
-        // Select loading method
+        // Choix méthode de chargement
         loaded = (version < NFC_UNIFIED_FORMAT_VERSION) ?
                      nfc_device_load_legacy(instance, ff, version) :
                      nfc_device_load_unified(instance, ff, version);

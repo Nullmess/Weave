@@ -12,7 +12,7 @@ struct TextInput {
     FuriTimer* timer;
     FuriThread* weave_bridge_thread;
     volatile bool weave_bridge_running;
-    /* Never invoke result callbacks while holding the ViewModel lock. */
+    /* Jamais de callback résultat sous lock ViewModel */
     TextInputCallback pending_callback;
     void* pending_context;
 };
@@ -355,7 +355,7 @@ static bool text_input_view_input_callback(InputEvent* event, void* context) {
 
     bool consumed = false;
 
-    // Acquire model
+    // Acquiert model
     TextInputModel* model = view_get_model(text_input->view);
 
     if((!(event->type == InputTypePress) && !(event->type == InputTypeRelease)) &&
@@ -436,8 +436,7 @@ static bool text_input_view_input_callback(InputEvent* event, void* context) {
     // Commit model
     view_commit_model(text_input->view, consumed);
 
-    /* Switching views can synchronously stop/join the Weave bridge worker.
-     * The worker also reads the model, so first release the GUI model lock. */
+    /* Changer de vue peut stopper/join le worker Weave, libérer lock model d'abord */
     TextInputCallback callback = text_input->pending_callback;
     void* callback_context = text_input->pending_context;
     text_input->pending_callback = NULL;
@@ -458,10 +457,7 @@ void text_input_timer_callback(void* context) {
         true);
 }
 
-/* Weave remote keyboard: the companion can type into any stock TextInput
- * view using a one-use, authenticated RPC-storage handshake. The UI remains
- * authoritative: the user still confirms with OK on the Flipper's Save key.
- * Custom keyboard widgets in third-party FAPs are not intercepted. */
+/* Clavier distant Weave, companion tape via handshake RPC-storage à usage unique */
 #define WEAVE_TEXT_REQUEST EXT_PATH(".weave/text-input.req")
 #define WEAVE_TEXT_REPLY EXT_PATH(".weave/text-input.reply")
 
@@ -487,8 +483,7 @@ static int32_t text_input_weave_bridge_worker(void* context) {
                 if(model->header) strlcpy(header, model->header, sizeof(header));
             }, false);
             if(cap < 2) {
-                /* Some apps configure the callback AFTER switching to the view.
-                 * Stay alive until the input is ready or the view is closed. */
+                /* Certaines apps configurent callback après switch, attendre input prêt ou fermeture */
                 furi_delay_ms(200);
                 continue;
             }
@@ -519,9 +514,7 @@ static int32_t text_input_weave_bridge_worker(void* context) {
                    strncmp(response, token, prefix) == 0 &&
                    response[prefix] == '|' && response[size - 1] == '\n') {
                     response[size - 1] = '\0';
-                    /* P = live preview, F = final. Backwards compatible with
-                     * the original token|text\n format. A preview stays on SD
-                     * until overwritten, preventing a read/delete/write race. */
+                    /* P = preview live, F = final, compatible token|text, preview reste sur SD */
                     bool preview = response[prefix + 1] == 'P' &&
                         response[prefix + 2] == '|';
                     bool final = response[prefix + 1] == 'F' &&
@@ -540,8 +533,7 @@ static int32_t text_input_weave_bridge_worker(void* context) {
                                     model->text_buffer_size);
                                 model->clear_default_text = false;
                                 if(!preview) {
-                                    /* Final value is NOT submitted here: the
-                                     * native Save key/validator remains authoritative. */
+                                    /* Valeur finale non soumise ici, Save natif reste autoritaire */
                                     model->selected_row = 2;
                                     model->selected_column = 8;
                                 }
@@ -627,7 +619,7 @@ void text_input_free(TextInput* text_input) {
         false);
 
     furi_timer_stop(text_input->timer);
-    // Release allocated memory
+    // Libère mémoire allouée
     furi_timer_free(text_input->timer);
 
     view_free(text_input->view);

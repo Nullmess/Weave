@@ -33,32 +33,7 @@ eventLoop.subscribe(button.interrupt(), function (_, _item, pot) {
 // Event loop requis pour maintenir programme actif
 eventLoop.run();
 
-// Pins : https://docs.flipper.net/gpio-and-modules#miFsS
-// "PA7" équivaut à 2
-// "PA6" équivaut à 3
-// "PA4" équivaut à 4
-// "PB3" équivaut à 5
-// "PB2" équivaut à 6
-// "PC3" équivaut à 7
-// "PA14" équivaut à 10
-// "PA13" équivaut à 12
-// "PB6" équivaut à 13
-// "PB7" équivaut à 14
-// "PC1" équivaut à 15
-// "PC0" équivaut à 16
-// "PB14" équivaut à 17
+// Pins PA7=2 PA6=3 PA4=4 PB3=5 ... Réf https://docs.flipper.net/gpio-and-modules#miFsS
 
 
-// { direction: "out", outMode: "push_pull" }
-// { direction: "out", outMode: "open_drain" }
-// { direction: "out", outMode: "push_pull", altFn: true }
-// { direction: "out", outMode: "open_drain", altFn: true }
-// { direction: "in", inMode: "analog" }
-// { direction: "in", inMode: "plain_digital" }
-// { direction: "in", inMode: "interrupt", edge: "rising" }
-// { direction: "in", inMode: "interrupt", edge: "falling" }
-// { direction: "in", inMode: "interrupt", edge: "both" }
-// { direction: "in", inMode: "event", edge: "rising" }
-// { direction: "in", inMode: "event", edge: "falling" }
-// { direction: "in", inMode: "event", edge: "both" }
-// Champ pull optionnel : undefined, up ou down
+// Options out push_pull open_drain in analog digital interrupt event Pull undefined up down

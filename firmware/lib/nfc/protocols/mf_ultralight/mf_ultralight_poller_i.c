@@ -222,7 +222,7 @@ MfUltralightError mf_ultralight_poller_read_page_from_sector(
             instance->rx_buffer,
             MF_ULTRALIGHT_POLLER_STANDARD_FWT_FC);
         if(error != Iso14443_3aErrorTimeout) {
-            /* ACK tag : aucune réponse pendant 1 ms */
+            /* ACK tag, aucune réponse pendant 1 ms */
             FURI_LOG_D(TAG, "Sector %u select NAK'd", sector);
             ret = MfUltralightErrorProtocol;
             break;

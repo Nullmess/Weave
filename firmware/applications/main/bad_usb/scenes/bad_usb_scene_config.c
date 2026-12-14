@@ -174,7 +174,7 @@ bool bad_usb_scene_config_on_event(void* context, SceneManagerEvent event) {
                 furi_hal_random_fill_buf(
                     bad_usb->script_hid_cfg.ble.mac, sizeof(bad_usb->script_hid_cfg.ble.mac));
                 bad_usb->script_hid_cfg.ble.mac[sizeof(bad_usb->script_hid_cfg.ble.mac) - 1] |=
-                    0b11 << 6; /* Random Static Address : deux MSB actifs */
+                    0b11 << 6; /* Random Static Address, deux MSB actifs */
                 hid->adjust_config(&bad_usb->script_hid_cfg);
                 /* Configuration utilisateur persistante */
                 memcpy(

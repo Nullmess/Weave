@@ -1,5 +1,4 @@
-/* Opt-in target smoke test. Only built for the experimental restricted port.
- * This executes firmware-owned code, not an arbitrary ELF or native FAP. */
+/* Smoke test opt-in, build seulement pour le port restreint expérimental, code firmware */
 #ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
 #include "weave_mpu_arena.h"
 #include "weave_mpu_context.h"
@@ -35,11 +34,9 @@ typedef struct {
 } SmokeData;
 _Static_assert(offsetof(SmokeData,completed)==20U,"Smoke code ABI");
 
-/* Thumb: mov r4,r0; svc #127; str r0,[r4,#20]; b .
- * The trusted owner deletes the non-returning test task after observing the
- * result or timeout. No kernel function address is exposed to user code. */
+/* Thumb mov r4,r0; svc #127; str r0,[r4,#20]; b. Owner supprime la task test */
 static const uint16_t code[] = {0x4604U,0xdf7fU,0x6160U,0xe7feU};
-/* movs r0,#0; ldr r1,[r0]; b . : exercise the real MemManage vector. */
+/* movs r0,#0; ldr r1,[r0]; b. Teste le vecteur MemManage réel */
 static const uint16_t fault_code[] = {0x2000U,0x6801U,0xe7feU};
 static const uint8_t abc_digest[32] = {
     0xba,0x78,0x16,0xbf,0x8f,0x01,0xcf,0xea,0x41,0x41,0x40,0xde,0x5d,0xae,0x22,0x23,
@@ -79,7 +76,7 @@ static bool run_smoke(bool trigger_fault) {
     const TickType_t timeout=pdMS_TO_TICKS(250U);
     while(!weave_port_mpu_faulted(task) && data->completed==UINT32_MAX && (TickType_t)(xTaskGetTickCount()-start)<timeout)
         vTaskDelay(1U);
-    /* Owner runs privileged; its own switch must have removed the user map. */
+    /* Owner privilégié, son switch doit avoir retiré la map user */
     vTaskSuspendAll();
     const bool memory_fault=weave_port_mpu_faulted(task);
     if(!weave_port_mpu_unregister(task)) furi_crash("MPU smoke teardown");
@@ -102,8 +99,7 @@ bool weave_mpu_selftest(void) {
     if(busy) { (void)xTaskResumeAll(); return false; }
     busy=true;
     (void)xTaskResumeAll();
-    /* Successful syscall, deliberate MPU violation, then a new successful
-     * task: the last run proves that the fault state and map were retired. */
+    /* Syscall OK, violation MPU, puis nouvelle task OK, prouve retrait état fault et map */
     const bool success=run_smoke(false) && run_smoke(true) && run_smoke(false);
     vTaskSuspendAll(); busy=false; (void)xTaskResumeAll();
     return success;

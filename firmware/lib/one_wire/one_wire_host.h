@@ -1,8 +1,4 @@
-/**
- * @file one_wire_host.h
- * 
- * 1-Wire host (master) library
- */
+/** Lib 1-Wire host (master) */
 
 #pragma once
 #include <stdint.h>
@@ -24,7 +20,7 @@ OneWireHost* onewire_host_alloc(const GpioPin* gpio_pin);
 
 void onewire_host_free(OneWireHost* host);
 
-/* true si presence détectée */
+/* true si présence détectée */
 
 bool onewire_host_reset(OneWireHost* host);
 

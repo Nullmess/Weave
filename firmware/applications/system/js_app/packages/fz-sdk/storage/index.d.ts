@@ -4,7 +4,7 @@
 
 
 
-// r lecture ; w écriture ; rw lecture/écriture
+// r lecture, w écriture, rw lecture/écriture
 
 
 
@@ -13,9 +13,7 @@
 
 export type AccessMode = "r" | "w" | "rw";
 
-// open_existing exige existence ; open_always crée si absent
-// open_append curseur EOF ; crée si absent
-// create_new exige absence ; create_always tronque ou crée
+// Modes open_*, crée, tronque, append ou exige existence
 
 
 
@@ -35,7 +33,7 @@ export type Timestamp = number;
 
 
 export declare class FileInfo {
-    // stat : chemin complet ; readDirectory : nom seul
+    // stat chemin complet, readDirectory nom seul
 
 
 
@@ -46,7 +44,7 @@ export declare class FileInfo {
 
 
     isDirectory: boolean;
-    // Taille octets ; dossier : zéro
+    // Taille en octets, dossier = zéro
 
 
 
@@ -94,7 +92,7 @@ export declare class File {
 
 
     isOpen(): boolean;
-    // Lecture r/rw : ASCII ou binary ; quantité réelle potentiellement partielle
+    // Lecture r/rw, ASCII ou binary, quantité réelle possiblement partielle
 
 
 
@@ -105,7 +103,7 @@ export declare class File {
 
 
     read<T extends ArrayBuffer | string>(mode: T extends ArrayBuffer ? "binary" : "ascii", bytes: number): T;
-    // Écriture w/rw : ASCII ou ArrayBuffer ; octets réellement écrits
+    // Écriture w/rw, ASCII ou ArrayBuffer, octets réellement écrits
 
 
 
@@ -132,7 +130,7 @@ export declare class File {
 
 
     tell(): number;
-    // Fichier w/rw : tronque après curseur courant
+    // Fichier w/rw, tronque après curseur courant
 
 
 
@@ -160,7 +158,7 @@ export declare class File {
     copyTo(dest: File, bytes: number): boolean;
 }
 
-// File si succès ; undefined si échec
+// File si succès, undefined si échec
 
 
 
@@ -224,7 +222,7 @@ export declare function stat(path: string): FileInfo | undefined;
 
 
 export declare function remove(path: string): boolean;
-// Dossier non vide : suppression récursive
+// Dossier non vide, suppression récursive
 
 
 
@@ -254,8 +252,7 @@ export declare function copy(oldPath: string, newPath: string): boolean;
 
 
 export declare function fsInfo(filesystem: string): FsInfo | undefined;
-// Renvoie basename avec suffixe numérique disponible, sans extension/répertoire
-// maxLen borne nom avec suffixe
+// Basename avec suffixe numérique dispo, maxLen borne nom + suffixe
 
 
 

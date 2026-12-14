@@ -1,4 +1,4 @@
 #pragma once
 
-/* Shared message until BLE/USB gateway transport is implemented. */
+/* Message partagé en attendant transport gateway BLE/USB */
 #define WEAVE_GATEWAY_UNAVAILABLE "Gateway unavailable\nUSB/BLE not ready"

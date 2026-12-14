@@ -1,5 +1,4 @@
-/* Verify in an isolated kernel-owned stack, rather than in the 2 KiB loader
- * service stack. The worker only reads its private copied inputs. */
+/* Vérif sur stack kernel isolée, pas stack 2 KiB, worker lit copies privées */
 #ifdef WEAVE_NATIVE_FAP_AUTH
 #include "weave_fap_auth.h"
 #include <furi.h>
@@ -26,7 +25,7 @@ static void weave_fap_auth_worker(void* context) {
     job->valid = valid;
     job->complete = true;
     taskEXIT_CRITICAL();
-    /* The caller deletes this task (never self-delete a static TCB). */
+    /* Appelant supprime la task, jamais self-delete (TCB statique) */
     for(;;) vTaskSuspend(NULL);
 }
 
@@ -51,8 +50,7 @@ bool weave_fap_auth_verify_task(const uint8_t record[WEAVE_FAP_AUTH_SIZE],
         const TickType_t start = xTaskGetTickCount();
         while(!job->complete && (TickType_t)(xTaskGetTickCount()-start) < pdMS_TO_TICKS(5000U))
             vTaskDelay(1U);
-        /* On a single core the worker cannot execute while the caller deletes
-         * its TCB; FreeRTOS immediately reclaims a non-current static task. */
+        /* Mono-coeur, worker ne tourne pas pendant suppression TCB */
         vTaskDelete(task);
         if(job->complete && job->valid) {
             memcpy(digest, job->digest, sizeof(job->digest));

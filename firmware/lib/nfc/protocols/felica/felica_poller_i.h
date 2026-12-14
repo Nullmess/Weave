@@ -11,7 +11,7 @@ extern "C" {
 
 #define FELICA_POLLER_POLLING_FWT (200000U)
 
-// FeliCa spec section 4.4.3: 1 ≤ n ≤ 32
+// FeliCa spec section 4.4.3, 1 ≤ n ≤ 32
 #define FELICA_REQUEST_SERVICE_MAX_NODES (32U)
 
 #define FELICA_POLLER_CMD_POLLING_REQ_CODE  (0x00U)
@@ -52,7 +52,7 @@ struct FelicaPoller {
     /* IDm/PMm carte issus du Polling wildcard initial */
     /* Identité carte indépendante du System courant */
 
-    /* Identité restaurée après succès/échec pour sauvegarde et affichage */
+    /* Identité restaurée après succès/échec, pour sauvegarde et affichage */
 
     FelicaIDm card_idm;
     FelicaPMm card_pmm;
@@ -77,14 +77,14 @@ typedef union {
 
 const FelicaData* felica_poller_get_data(FelicaPoller* instance);
 
-/* Polling pendant activation ; FelicaErrorNone si succès */
+/* Polling pendant activation, FelicaErrorNone si succès */
 
 FelicaError felica_poller_polling(
     FelicaPoller* instance,
     const FelicaPollerPollingCommand* cmd,
     FelicaPollerPollingResponse* resp);
 
-/* Données alignées sur block_numbers ; FelicaErrorNone si succès */
+/* Données alignées sur block_numbers, FelicaErrorNone si succès */
 
 FelicaError felica_poller_write_blocks(
     const FelicaPoller* instance,
@@ -93,7 +93,7 @@ FelicaError felica_poller_write_blocks(
     const uint8_t* data,
     FelicaPollerWriteCommandResponse** const response_ptr);
 
-/* CRC ajouté avant échange ; timeout fwt */
+/* CRC ajouté avant échange, timeout fwt */
 
 FelicaError felica_poller_frame_exchange(
     const FelicaPoller* instance,

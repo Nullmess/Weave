@@ -195,12 +195,10 @@ void subghz_protocol_decoder_elplast_feed(void* context, bool level, volatile ui
     furi_assert(context);
     SubGhzProtocolDecoderElplast* instance = context;
 
-    // Elplast/P-11B/3BK/E.C.A Decoder
-    // 2025.09 - @xMasterX (MMX)
+    // Elplast Decoder 2025.09 - @xMasterX (MMX)
 
     /* Échantillons clé */
-    // 00110010110000001010 = 32C0A
-    // 00110010110010000010 = 32C82
+    // Exemples trames Elplast binaire et hex
 
     switch(instance->decoder.parser_step) {
     case ElplastDecoderStepReset:
@@ -222,14 +220,14 @@ void subghz_protocol_decoder_elplast_feed(void* context, bool level, volatile ui
         break;
     case ElplastDecoderStepCheckDuration:
         if(!level) {
-            /* Bit1 : HIGH1550 µs, LOW230 µs */
+            /* Bit1 = HIGH1550 µs, LOW230 µs */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_elplast_const.te_long) <
                 subghz_protocol_elplast_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_elplast_const.te_short) <
                 subghz_protocol_elplast_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 1);
                 instance->decoder.parser_step = ElplastDecoderStepSaveDuration;
-                /* Bit0 : HIGH230 µs, LOW1550 µs */
+                /* Bit0 = HIGH230 µs, LOW1550 µs */
             } else if(
                 (DURATION_DIFF(instance->decoder.te_last, subghz_protocol_elplast_const.te_short) <
                  subghz_protocol_elplast_const.te_delta) &&
@@ -241,7 +239,7 @@ void subghz_protocol_decoder_elplast_feed(void* context, bool level, volatile ui
                 /* Fin de clé */
                 DURATION_DIFF(duration, subghz_protocol_elplast_const.te_long * 8) <
                 subghz_protocol_elplast_const.te_delta * 13) {
-                /* GAP suivant : bit 0/1, seul 0 observé sur remotes */
+                /* GAP suivant = bit 0/1, seul 0 observé sur remotes */
                 if((DURATION_DIFF(
                         instance->decoder.te_last, subghz_protocol_elplast_const.te_long) <
                     subghz_protocol_elplast_const.te_delta)) {

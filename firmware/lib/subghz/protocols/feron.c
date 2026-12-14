@@ -213,21 +213,10 @@ void subghz_protocol_decoder_feron_feed(void* context, bool level, volatile uint
     furi_assert(context);
     SubGhzProtocolDecoderFeron* instance = context;
 
-    // Feron Decoder
-    // 2025.04 - @xMasterX (MMX)
+    // Feron Decoder 2025.04 - @xMasterX (MMX)
 
     /* Échantillons clé */
-    /*
-    0110001100111000 1000010101111010 - ON
-    0110001100111000 1000010001111011 - OFF
-    0110001100111000 1000011001111001 - brightness up
-    0110001100111000 1000011101111000 - brightness down
-    0110001100111000 1000001001111101 - scroll mode command
-    ------------------------------------------
-    0110001100111000 0111000010001111 - R
-    0110001100111000 0001101011100101 - B
-    0110001100111000 0100000010111111 - G
-    */
+    /* Trames Feron ON OFF brightness up down scroll R B G */
 
     switch(instance->decoder.parser_step) {
     case FeronDecoderStepReset:
@@ -249,14 +238,14 @@ void subghz_protocol_decoder_feron_feed(void* context, bool level, volatile uint
         break;
     case FeronDecoderStepCheckDuration:
         if(!level) {
-            /* Bit0 : HIGH350 µs, LOW750 µs */
+            /* Bit0 = HIGH350 µs, LOW750 µs */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_feron_const.te_short) <
                 subghz_protocol_feron_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_feron_const.te_long) <
                 subghz_protocol_feron_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = FeronDecoderStepSaveDuration;
-                /* Bit1 : HIGH750 µs, LOW350 µs */
+                /* Bit1 = HIGH750 µs, LOW350 µs */
             } else if(
                 (DURATION_DIFF(instance->decoder.te_last, subghz_protocol_feron_const.te_long) <
                  subghz_protocol_feron_const.te_delta) &&
@@ -265,7 +254,7 @@ void subghz_protocol_decoder_feron_feed(void* context, bool level, volatile uint
                 subghz_protocol_blocks_add_bit(&instance->decoder, 1);
                 instance->decoder.parser_step = FeronDecoderStepSaveDuration;
             } else if(
-                /* Fin clé : 500 µs bas puis 500 µs haut */
+                /* Fin clé = 500 µs bas puis 500 µs haut */
                 DURATION_DIFF(
                     duration, (uint16_t)(subghz_protocol_feron_const.te_short + (uint16_t)150)) <
                 subghz_protocol_feron_const.te_delta) {

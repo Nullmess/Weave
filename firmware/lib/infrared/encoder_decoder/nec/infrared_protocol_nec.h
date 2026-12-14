@@ -2,9 +2,9 @@
 
 #include "../infrared_i.h"
 
-/* NEC : https://radioparty.ru/manuals/encyclopedia/213-ircontrol?start=1 */
-/* Préambule 9000/4500 ; 32 bits + stop ; période 110000 */
-/* Répétition : préambule 9000/2250 + stop */
+/* NEC Réf https://radioparty.ru/manuals/encyclopedia/213-ircontrol?start=1 */
+/* Préambule 9000/4500, 32 bits + stop, période 110000 */
+/* Répétition, préambule 9000/2250 + stop */
 
 void* infrared_decoder_nec_alloc(void);
 void infrared_decoder_nec_reset(void* decoder);

@@ -53,7 +53,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
     canvas_set_font(canvas, FontSecondary);
     elements_multiline_text_aligned(canvas, 127, 3, AlignRight, AlignTop, "Hold to exit");
 
-    // Up
+    // Haut
     canvas_draw_icon(canvas, 21, 24, &I_Button_18x18);
     if(model->up_pressed) {
         elements_slightly_rounded_box(canvas, 24, 26, 13, 13);
@@ -62,7 +62,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
     hid_keynote_draw_arrow(canvas, 30, 30, CanvasDirectionBottomToTop);
     canvas_set_color(canvas, ColorBlack);
 
-    // Down
+    // Bas
     canvas_draw_icon(canvas, 21, 45, &I_Button_18x18);
     if(model->down_pressed) {
         elements_slightly_rounded_box(canvas, 24, 47, 13, 13);
@@ -71,7 +71,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
     hid_keynote_draw_arrow(canvas, 30, 55, CanvasDirectionTopToBottom);
     canvas_set_color(canvas, ColorBlack);
 
-    // Left
+    // Gauche
     canvas_draw_icon(canvas, 0, 45, &I_Button_18x18);
     if(model->left_pressed) {
         elements_slightly_rounded_box(canvas, 3, 47, 13, 13);
@@ -80,7 +80,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
     hid_keynote_draw_arrow(canvas, 7, 53, CanvasDirectionRightToLeft);
     canvas_set_color(canvas, ColorBlack);
 
-    // Right
+    // Droite
     canvas_draw_icon(canvas, 42, 45, &I_Button_18x18);
     if(model->right_pressed) {
         elements_slightly_rounded_box(canvas, 45, 47, 13, 13);
@@ -99,7 +99,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
     elements_multiline_text_aligned(canvas, 91, 36, AlignLeft, AlignBottom, "Space");
     canvas_set_color(canvas, ColorBlack);
 
-    // Back
+    // Retour
     canvas_draw_icon(canvas, 63, 45, &I_Space_65x18);
     if(model->back_pressed) {
         elements_slightly_rounded_box(canvas, 66, 47, 60, 13);
@@ -137,7 +137,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
     const uint8_t y_1 = 44;
     const uint8_t y_2 = 65;
 
-    // Up
+    // Haut
     canvas_draw_icon(canvas, x_2, y_1, &I_Button_18x18);
     if(model->up_pressed) {
         elements_slightly_rounded_box(canvas, x_2 + 3, y_1 + 2, 13, 13);
@@ -146,7 +146,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
     hid_keynote_draw_arrow(canvas, x_2 + 9, y_1 + 6, CanvasDirectionBottomToTop);
     canvas_set_color(canvas, ColorBlack);
 
-    // Down
+    // Bas
     canvas_draw_icon(canvas, x_2, y_2, &I_Button_18x18);
     if(model->down_pressed) {
         elements_slightly_rounded_box(canvas, x_2 + 3, y_2 + 2, 13, 13);
@@ -155,7 +155,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
     hid_keynote_draw_arrow(canvas, x_2 + 9, y_2 + 10, CanvasDirectionTopToBottom);
     canvas_set_color(canvas, ColorBlack);
 
-    // Left
+    // Gauche
     canvas_draw_icon(canvas, x_1, y_2, &I_Button_18x18);
     if(model->left_pressed) {
         elements_slightly_rounded_box(canvas, x_1 + 3, y_2 + 2, 13, 13);
@@ -164,7 +164,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
     hid_keynote_draw_arrow(canvas, x_1 + 7, y_2 + 8, CanvasDirectionRightToLeft);
     canvas_set_color(canvas, ColorBlack);
 
-    // Right
+    // Droite
     canvas_draw_icon(canvas, x_3, y_2, &I_Button_18x18);
     if(model->right_pressed) {
         elements_slightly_rounded_box(canvas, x_3 + 3, y_2 + 2, 13, 13);
@@ -183,7 +183,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
     elements_multiline_text_aligned(canvas, 26, 98, AlignLeft, AlignBottom, "Space");
     canvas_set_color(canvas, ColorBlack);
 
-    // Back
+    // Retour
     canvas_draw_icon(canvas, 2, 107, &I_Space_60x18);
     if(model->back_pressed) {
         elements_slightly_rounded_box(canvas, 5, 109, 55, 13);

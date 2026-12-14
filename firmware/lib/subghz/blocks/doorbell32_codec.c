@@ -62,7 +62,7 @@ bool subghz_doorbell32_codec_feed(
             const bool valid = codec->bits == DB32_BITS &&
                                within(codec->high, DB32_SHORT, 200U) &&
                                codec->data != 0;
-            /* Require the second matching frame before exposing a signal. */
+            /* Exige 2e frame identique avant exposer signal */
             const bool repeated = valid && codec->last_valid && codec->data == codec->last_data;
             if(repeated) {
                 *key = codec->data;

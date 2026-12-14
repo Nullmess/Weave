@@ -1,4 +1,4 @@
-/* Worker : dix blocs de 32 bytes ; trigger à demi-capacité */
+/* Worker ; 10 blocs de 32 o, trigger à mi-capacité */
 /* Données lues/imprimées par event loop puis sortie */
 
 #include <furi.h>
@@ -26,7 +26,7 @@ static int32_t event_loop_stream_buffer_app_worker_thread(void* context) {
     FURI_LOG_I(TAG, "Worker thread started");
 
     for(uint32_t i = 0; i < WORKER_ITERATION_COUNT; ++i) {
-        /* Production de 32 bytes de données simulées */
+        /* Production de 32 o de données simulées */
         for(uint32_t j = 0; j < STREAM_BUFFER_SIZE; ++j) {
 
             uint8_t data = furi_hal_random_get() % 0xFF;

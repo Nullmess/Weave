@@ -251,7 +251,7 @@ void js_math_random(struct mjs* mjs) {
     }
 
     /* double offre davantage de bits que le packing */
-    /* TODO: vérifier limite 32 bits */
+    /* TODO vérifier limite 32 bits */
     const uint32_t random_val = furi_hal_random_get();
     double rnd = (double)random_val / (double)FURI_HAL_RANDOM_MAX;
 

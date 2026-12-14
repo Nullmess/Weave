@@ -23,9 +23,7 @@ __attribute__((noreturn)) static void halt(void) {
     for(;;) __WFI();
 }
 
-/* Require the protected reset verifier to cover pages 0..7. This checks
- * necessary local configuration, not immunity to destructive reprovisioning
- * or a hostile CPU2. Never modify any option byte here. */
+/* Verifier couvre pages 0..7, jamais modifier les option bytes ici */
 static bool wrp_covers(uint32_t wrp) {
     return (wrp & 0xffU) == 0U && ((wrp >> 16U) & 0xffU) >= 7U;
 }
@@ -51,7 +49,7 @@ static bool authorize(const WeaveBootTable* table) {
             BOOT_OTP_SIZE, scope, root, digest) == WeaveTrustOk;
 }
 
-/* Called after all verification, with no stack access after changing MSP. */
+/* Appelé après vérif, aucun accès pile après changement MSP */
 __attribute__((naked, noreturn)) static void branch_to(uint32_t sp, uint32_t entry) {
     __asm volatile("msr msp, r0\n"
                    "dsb\n"
@@ -74,9 +72,7 @@ __attribute__((noreturn)) static void handoff(uint32_t base) {
     branch_to(vector[0], vector[1]);
 }
 
-/* Dedicated recovery transport: USART1 PB6/PB7, 115200 8N1, no DMA. It can
- * receive only an OTP-authorized table and its exact signed RAM updater.
- * The established updater, not this verifier, programs CPU1 Flash. */
+/* Recovery dédié USART1 PB6/PB7, 115200 8N1, sans DMA, table OTP seule */
 static bool uart_open(void) {
     RCC->CR |= RCC_CR_HSION;
     for(unsigned n = 0; !(RCC->CR & RCC_CR_HSIRDY); ++n) if(n == 1000000U) return false;
@@ -102,7 +98,7 @@ static bool uart_put(uint8_t byte) {
     return true;
 }
 static bool uart_get(uint8_t* byte) {
-    /* Bounded per-byte polling; a lost connection returns to recovery sync. */
+    /* Polling borné par octet, connexion perdue = retour à la sync recovery */
     for(unsigned n = 0; n < 4000000U; ++n) {
         const uint32_t status = USART1->ISR;
         if(status & (USART_ISR_ORE | USART_ISR_FE | USART_ISR_NE | USART_ISR_PE)) {
@@ -136,8 +132,7 @@ __attribute__((noreturn)) static void recover(void) {
     if(!uart_open()) halt();
     uint8_t* stage = (uint8_t*)WEAVE_BOOT_RAM_BASE;
     for(;;) {
-        /* Host sends only after READY; header, table and stage are separately
-         * acknowledged so signing verification cannot cause an RX overrun. */
+        /* Hôte envoie après READY, acks séparés, pas d'overrun RX */
         uint8_t header[16];
         if(!uart_put(0x52U)) halt(); /* READY */
         if(!uart_read(header, sizeof(header)) || memcmp(header, magic, 8U)) continue;
@@ -154,7 +149,7 @@ __attribute__((noreturn)) static void recover(void) {
             uart_put(0x15U);
             continue;
         }
-        /* Recheck the OTP authorization immediately before execution. */
+        /* Revérifie l'autorisation OTP juste avant exécution */
         if(!authorize(&recovery_table)) { memset(stage, 0, stage_len); uart_put(0x15U); continue; }
         if(!uart_put(0x06U)) halt();
         uart_close();
@@ -167,7 +162,7 @@ __attribute__((used, noreturn)) static void boot_reset(void) {
     memcpy(_data_start, _data_load, (uintptr_t)_data_end - (uintptr_t)_data_start);
     memset(_bss_start, 0, (uintptr_t)_bss_end - (uintptr_t)_bss_start);
     if(!boot_hardware_ready()) halt();
-    /* No untrusted DMA master may modify the candidate RAM stage or table. */
+    /* Aucun maître DMA non fiable ne doit modifier stage ou table RAM */
     const DMA_Channel_TypeDef* channels[] = {DMA1_Channel1,DMA1_Channel2,DMA1_Channel3,
         DMA1_Channel4,DMA1_Channel5,DMA1_Channel6,DMA1_Channel7,DMA2_Channel1,DMA2_Channel2,
         DMA2_Channel3,DMA2_Channel4,DMA2_Channel5,DMA2_Channel6,DMA2_Channel7};

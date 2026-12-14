@@ -1,9 +1,4 @@
-/**************************************************************************//**
- * @file     cmsis_armclang.h
- * @brief    CMSIS compiler armclang (Arm Compiler 6) header file
- * @version  V5.5.0
- * @date     20. January 2023
- ******************************************************************************/
+/** Header CMSIS compiler armclang (Arm Compiler 6) */
 /*
  * Copyright (c) 2009-2023 Arm Limited. All rights reserved.
  *
@@ -22,7 +17,7 @@
  * limitations under the License.
  */
 
-/*lint -esym(9058, IRQn)*/ /* disable MISRA 2012 Rule 2.4 for IRQn */
+/*lint -esym(9058, IRQn)*/ /* Désactive MISRA 2012 règle 2.4 pour IRQn */
 
 #ifndef __CMSIS_ARMCLANG_H
 #define __CMSIS_ARMCLANG_H
@@ -63,7 +58,7 @@
 #ifndef   __UNALIGNED_UINT32        /* Obsolète */
   #pragma clang diagnostic push
   #pragma clang diagnostic ignored "-Wpacked"
-  /* Exception MISRA 2012 2.4 : T_UINT32 */
+  /* Exception MISRA 2012 2.4, T_UINT32 */
   /*lint -esym(9058, T_UINT32)*/
   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
   #pragma clang diagnostic pop
@@ -72,7 +67,7 @@
 #ifndef   __UNALIGNED_UINT16_WRITE
   #pragma clang diagnostic push
   #pragma clang diagnostic ignored "-Wpacked"
-  /* Exception MISRA 2012 2.4 : T_UINT16_WRITE */
+  /* Exception MISRA 2012 2.4, T_UINT16_WRITE */
   /*lint -esym(9058, T_UINT16_WRITE)*/
   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
   #pragma clang diagnostic pop
@@ -81,7 +76,7 @@
 #ifndef   __UNALIGNED_UINT16_READ
   #pragma clang diagnostic push
   #pragma clang diagnostic ignored "-Wpacked"
-  /* Exception MISRA 2012 2.4 : T_UINT16_READ */
+  /* Exception MISRA 2012 2.4, T_UINT16_READ */
   /*lint -esym(9058, T_UINT16_READ)*/
   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
   #pragma clang diagnostic pop
@@ -90,7 +85,7 @@
 #ifndef   __UNALIGNED_UINT32_WRITE
   #pragma clang diagnostic push
   #pragma clang diagnostic ignored "-Wpacked"
-  /* Exception MISRA 2012 2.4 : T_UINT32_WRITE */
+  /* Exception MISRA 2012 2.4, T_UINT32_WRITE */
   /*lint -esym(9058, T_UINT32_WRITE)*/
   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
   #pragma clang diagnostic pop
@@ -99,7 +94,7 @@
 #ifndef   __UNALIGNED_UINT32_READ
   #pragma clang diagnostic push
   #pragma clang diagnostic ignored "-Wpacked"
-  /* Exception MISRA 2012 2.4 : T_UINT32_READ */
+  /* Exception MISRA 2012 2.4, T_UINT32_READ */
   /*lint -esym(9058, T_UINT32_READ)*/
   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
   #pragma clang diagnostic pop
@@ -159,7 +154,7 @@ __STATIC_FORCEINLINE void __TZ_set_STACKSEAL_S (uint32_t* stackTop) {
 }
 #endif
 
-/* Thumb1 : contrainte l, r0-r7 ; Thumb2 : contrainte r */
+/* Thumb1 contrainte l, r0-r7, Thumb2 contrainte r */
 #if defined (__thumb__) && !defined (__thumb2__)
 #define __CMSIS_GCC_OUT_REG(r) "=l" (r)
 #define __CMSIS_GCC_RW_REG(r) "+l" (r)
@@ -172,22 +167,22 @@ __STATIC_FORCEINLINE void __TZ_set_STACKSEAL_S (uint32_t* stackTop) {
 
 #define __NOP          __builtin_arm_nop
 
-/* WFI : suspension jusqu’à interrupt */
+/* WFI, suspension jusqu'à interrupt */
 #define __WFI          __builtin_arm_wfi
 
-/* WFE : veille jusqu’à événement */
+/* WFE, veille jusqu'à événement */
 #define __WFE          __builtin_arm_wfe
 
-/* SEV : signalement événement au CPU */
+/* SEV, signale événement au CPU */
 #define __SEV          __builtin_arm_sev
 
-/* ISB : pipeline vidé avant instructions suivantes */
+/* ISB, pipeline vidé avant instructions suivantes */
 #define __ISB()        __builtin_arm_isb(0xF)
 
-/* DSB : attente achèvement des accès mémoire */
+/* DSB, attente fin des accès mémoire */
 #define __DSB()        __builtin_arm_dsb(0xF)
 
-/* DMB : ordre mémoire sans attendre achèvement */
+/* DMB, ordre mémoire sans attendre fin */
 #define __DMB()        __builtin_arm_dmb(0xF)
 
 /* Inversion ordre des bytes sur 32 bits */
@@ -210,7 +205,7 @@ __STATIC_FORCEINLINE uint32_t __ROR(uint32_t op1, uint32_t op2)
   return (op1 >> op2) | (op1 << (32U - op2));
 }
 
-/* Breakpoint : valeur ignorée par le CPU */
+/* Breakpoint, valeur ignorée par le CPU */
 #define __BKPT(value)     __ASM volatile ("bkpt "#value)
 
 /* Inversion ordre des bits */
@@ -219,7 +214,7 @@ __STATIC_FORCEINLINE uint32_t __ROR(uint32_t op1, uint32_t op2)
 /* Comptage des zéros de poids fort */
 __STATIC_FORCEINLINE uint8_t __CLZ(uint32_t value)
 {
-  /* __builtin_clz(0) indéfini : traiter zéro explicitement */
+  /* __builtin_clz(0) indéfini, traiter zéro à part */
   if (value == 0U)
   {
     return 32U;
@@ -242,13 +237,13 @@ __STATIC_FORCEINLINE uint8_t __CLZ(uint32_t value)
 /* Lecture exclusive 32 bits */
 #define __LDREXW        (uint32_t)__builtin_arm_ldrex
 
-/* Écriture exclusive 8 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 8 bits, 0 succès, 1 échec */
 #define __STREXB        (uint32_t)__builtin_arm_strex
 
-/* Écriture exclusive 16 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 16 bits, 0 succès, 1 échec */
 #define __STREXH        (uint32_t)__builtin_arm_strex
 
-/* Écriture exclusive 32 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 32 bits, 0 succès, 1 échec */
 #define __STREXW        (uint32_t)__builtin_arm_strex
 
 /* Suppression du verrou créé par LDREX */
@@ -261,13 +256,13 @@ __STATIC_FORCEINLINE uint8_t __CLZ(uint32_t value)
      (defined (__ARM_ARCH_8M_MAIN__  ) && (__ARM_ARCH_8M_MAIN__   == 1)) || \
      (defined (__ARM_ARCH_8_1M_MAIN__) && (__ARM_ARCH_8_1M_MAIN__ == 1))     )
 
-/* Saturation signée : sat dans [1,32] */
+/* Saturation signée, sat dans [1,32] */
 #define __SSAT             __builtin_arm_ssat
 
-/* Saturation non signée : sat dans [0,31] */
+/* Saturation non signée, sat dans [0,31] */
 #define __USAT             __builtin_arm_usat
 
-/* Rotation droite : carry injecté à gauche */
+/* Rotation droite, carry injecté à gauche */
 __STATIC_FORCEINLINE uint32_t __RRX(uint32_t value)
 {
   uint32_t result;
@@ -323,7 +318,7 @@ __STATIC_FORCEINLINE void __STRT(uint32_t value, volatile uint32_t *ptr)
 
 #else
 
-/* Saturation signée : sat dans [1,32] */
+/* Saturation signée, sat dans [1,32] */
 __STATIC_FORCEINLINE int32_t __SSAT(int32_t val, uint32_t sat)
 {
   if ((sat >= 1U) && (sat <= 32U))
@@ -342,7 +337,7 @@ __STATIC_FORCEINLINE int32_t __SSAT(int32_t val, uint32_t sat)
   return val;
 }
 
-/* Saturation non signée : sat dans [0,31] */
+/* Saturation non signée, sat dans [0,31] */
 __STATIC_FORCEINLINE uint32_t __USAT(int32_t val, uint32_t sat)
 {
   if (sat <= 31U)
@@ -420,18 +415,18 @@ __STATIC_FORCEINLINE void __STL(uint32_t value, volatile uint32_t *ptr)
 /* Lecture exclusive acquire 32 bits */
 #define     __LDAEX                  (uint32_t)__builtin_arm_ldaex
 
-/* Écriture exclusive release 8 bits ; 0 succès, 1 échec */
+/* Écriture exclusive release 8 bits, 0 succès, 1 échec */
 #define     __STLEXB                 (uint32_t)__builtin_arm_stlex
 
-/* Écriture exclusive release 16 bits ; 0 succès, 1 échec */
+/* Écriture exclusive release 16 bits, 0 succès, 1 échec */
 #define     __STLEXH                 (uint32_t)__builtin_arm_stlex
 
-/* Écriture exclusive release 32 bits ; 0 succès, 1 échec */
+/* Écriture exclusive release 32 bits, 0 succès, 1 échec */
 #define     __STLEX                  (uint32_t)__builtin_arm_stlex
 
 #endif
 
-/* PRIMASK effacé ; mode privilégié requis */
+/* PRIMASK effacé, mode privilégié requis */
 #ifndef __ARM_COMPAT_H
 __STATIC_FORCEINLINE void __enable_irq(void)
 {
@@ -439,7 +434,7 @@ __STATIC_FORCEINLINE void __enable_irq(void)
 }
 #endif
 
-/* PRIMASK activé ; mode privilégié requis */
+/* PRIMASK activé, mode privilégié requis */
 #ifndef __ARM_COMPAT_H
 __STATIC_FORCEINLINE void __disable_irq(void)
 {
@@ -622,13 +617,13 @@ __STATIC_FORCEINLINE void __TZ_set_PRIMASK_NS(uint32_t priMask)
      (defined (__ARM_ARCH_7EM__      ) && (__ARM_ARCH_7EM__       == 1)) || \
      (defined (__ARM_ARCH_8M_MAIN__  ) && (__ARM_ARCH_8M_MAIN__   == 1)) || \
      (defined (__ARM_ARCH_8_1M_MAIN__) && (__ARM_ARCH_8_1M_MAIN__ == 1))     )
-/* FAULTMASK effacé ; mode privilégié requis */
+/* FAULTMASK effacé, mode privilégié requis */
 __STATIC_FORCEINLINE void __enable_fault_irq(void)
 {
   __ASM volatile ("cpsie f" : : : "memory");
 }
 
-/* FAULTMASK activé ; mode privilégié requis */
+/* FAULTMASK activé, mode privilégié requis */
 __STATIC_FORCEINLINE void __disable_fault_irq(void)
 {
   __ASM volatile ("cpsid f" : : : "memory");

@@ -18,8 +18,7 @@ WeaveTrustResult weave_otp_anchor_scan(const volatile uint8_t* bytes, size_t siz
     *out = (WeaveTrustAnchor){0};
     if(!bytes || !scope || !root_key || !size || size > 1024U ||
        size % WEAVE_OTP_ANCHOR_RECORD_SIZE) return WeaveTrustInvalid;
-    /* Reject obviously unprovisioned roots. The trusted caller must authenticate
-     * the actual key and ensure its Ed25519 key generation was valid. */
+    /* Rejette roots non provisionnées, appelant de confiance authentifie la clé réelle */
     uint8_t zero[32] = {0};
     if(equal(root_key, zero, sizeof(zero)) || erased(root_key, 32))
         return WeaveTrustUnavailable;
@@ -29,7 +28,7 @@ WeaveTrustResult weave_otp_anchor_scan(const volatile uint8_t* bytes, size_t siz
         uint8_t record[WEAVE_OTP_ANCHOR_RECORD_SIZE];
         for(size_t i = 0; i < sizeof(record); ++i) record[i] = bytes[pos+i];
         if(erased(record, sizeof(record))) { gap = true; continue; }
-        /* No skipping partial writes, invalid records or holes: fail closed. */
+        /* Pas de saut d'écritures partielles, records invalides ou trous, fail closed */
         if(gap || !equal(record, weave_otp_anchor_magic, 8) ||
            !equal(record+8, scope, 32) ||
            crypto_ed25519_check(record+WEAVE_OTP_ANCHOR_SIGNED_SIZE, root_key,
@@ -55,10 +54,7 @@ static bool otp_matches(const volatile uint8_t* p, const uint8_t* expected, size
     for(size_t i = 0; i < n; ++i) diff |= p[i] ^ expected[i];
     return diff == 0;
 }
-/* Recover only a final, uncommitted slot with an erased magic word. The
- * committed prefix must still verify; no hole or committed corruption can
- * be hidden by recovery. Already programmed words must match the signed
- * candidate and form a prefix of the actual programming order. */
+/* Récupère seulement dernier slot non commit avec magic effacé, préfixe commit doit vérifier */
 static bool recover_slot(const volatile uint8_t* bytes, size_t size,
     const uint8_t scope[32], const uint8_t root_key[32], const uint8_t* record,
     WeaveTrustAnchor* current, size_t* position) {
@@ -92,7 +88,7 @@ WeaveTrustResult weave_otp_anchor_advance(const volatile uint8_t* bytes, size_t 
     const uint8_t candidate[WEAVE_OTP_ANCHOR_RECORD_SIZE], WeaveOtpProgramWord program_word,
     void* context, WeaveTrustAnchor* out) {
     if(!out) return WeaveTrustInvalid;
-    /* Permit expected/out alias; make a single trusted copy of inputs. */
+    /* Alias expected/out permis, une seule copie de confiance des entrées */
     WeaveTrustAnchor prior = {0};
     if(expected) prior = *expected;
     *out = (WeaveTrustAnchor){0};
@@ -110,8 +106,7 @@ WeaveTrustResult weave_otp_anchor_advance(const volatile uint8_t* bytes, size_t 
         recovering = recover_slot(bytes, size, scope, root_key, record, &current, &pos);
         if(!recovering) return result;
     } else if(result != WeaveTrustOk && result != WeaveTrustUnavailable) return result;
-    /* No implicit provisioning of a nonzero starting generation. A retry of an
-     * already committed identical record never consumes another OTP word. */
+    /* Pas de provisioning implicite de génération non nulle, retry identique ne consomme rien */
     if(prior.generation == UINT64_MAX || next.generation != prior.generation + 1U)
         return WeaveTrustConflict;
     if(result == WeaveTrustOk && anchor_equal(&current, &next)) {
@@ -124,8 +119,7 @@ WeaveTrustResult weave_otp_anchor_advance(const volatile uint8_t* bytes, size_t 
         if(pos == size) return WeaveTrustUnavailable;
     }
     uint8_t ff[8] = {255,255,255,255,255,255,255,255};
-    /* Never program an all-ones doubleword (ECC would still be programmed).
-     * Recheck the destination before the first irreversible write. */
+    /* Ne jamais programmer un doubleword tout à 1, revérifier destination avant écriture */
     for(size_t i = 0; i < sizeof(record); i += 8U)
         if(!otp_matches(bytes + pos + i, ff, 8U) &&
            (!recovering || !i || !otp_matches(bytes+pos+i, record+i, 8U)))

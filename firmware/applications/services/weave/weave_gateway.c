@@ -35,7 +35,7 @@ static void session_update(Weave* weave, const WeaveOperation* op,
     WeaveSocketType type;
     if(session_operation(op->request.method,"OPEN",&type)) {
         if(!response->http_status) return;
-        /* Never reassign an already live remote session ID. */
+        /* Jamais réassigner un ID session distante encore vivant */
         for(size_t i=0; i<COUNT_OF(weave->sessions); i++)
             if(weave->sessions[i].id == response->http_status && weave->sessions[i].type == type) return;
         if(op->detached) {
@@ -52,7 +52,7 @@ static void session_update(Weave* weave, const WeaveOperation* op,
                 return;
             }
         }
-        /* Admission in submit reserves capacity for every pending OPEN. */
+        /* Admission submit réserve capacité pour chaque OPEN en attente */
         furi_check(false);
         return;
     }
@@ -92,8 +92,7 @@ void weave_gateway_attach(Weave* weave, WeaveTransport transport) {
             ids[i] = weave->queue[i].request.id;
             strcpy(appids[i],weave->queue[i].appid);
         }
-        /* Aborting a transport frees the whole FIFO, including its unused
-         * capacity. Callback IDs/contexts have already been copied above. */
+        /* Abort transport libère toute la FIFO, IDs/contextes déjà copiés */
         free(weave->queue);
         weave->queue = NULL;
         memset(weave->sessions, 0, sizeof(weave->sessions));
@@ -184,9 +183,7 @@ bool weave_gateway_reply(Weave* weave, const WeaveResponse* response) {
     return accepted;
 }
 
-/* Deliver events only to a listener sharing the owner's callback context.
- * NULL owner/listener remains available for legacy FAPs without a context;
- * pointer equality is cooperative routing, not process isolation. */
+/* Events livrés seulement au listener du même contexte owner, routage coopératif */
 void weave_gateway_socket_event(Weave* weave, const WeaveSocketEvent* event) {
     if(!weave || !event || (event->size && !event->data) || !event->session ||
        event->type > WeaveSocketWebSocket || event->size > WEAVE_RESPONSE_MAX ||

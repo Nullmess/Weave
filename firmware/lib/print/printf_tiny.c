@@ -384,14 +384,14 @@ static size_t _ftoa(
 
     if(diff > 0.5) {
         ++frac;
-        /* Report décimal : 0.99 devient 1.0 */
+        /* Report décimal, 0.99 devient 1.0 */
         if(frac >= pow10[prec]) {
             frac = 0;
             ++whole;
         }
     } else if(diff < 0.5) {
     } else if((frac == 0U) || (frac & 1U)) {
-        /* Demi-unité : arrondi si impair ou zéro */
+        /* Demi-unité, arrondi si impair ou zéro */
         ++frac;
     }
 
@@ -399,7 +399,7 @@ static size_t _ftoa(
         diff = value - (double)whole;
         if((!(diff < 0.5) || (diff > 0.5)) && (whole & 1)) {
             /* Demi-unité impaire arrondie au supérieur */
-            /* 1.5 → 2 ; 2.5 → 2 */
+            /* 1.5 → 2, 2.5 → 2 */
             ++whole;
         }
     } else {
@@ -452,7 +452,7 @@ static size_t _ftoa(
 }
 
 #if defined(PRINTF_SUPPORT_EXPONENTIAL)
-// internal ftoa variant for exponential floating-point type, contributed by Martijn Jasperse <m.jasperse@gmail.com>
+// Variante ftoa interne pour flottants exponentiels (Martijn Jasperse)
 static size_t _etoa(
     out_fct_type out,
     char* buffer,
@@ -476,7 +476,7 @@ static size_t _etoa(
         prec = PRINTF_DEFAULT_FLOAT_PRECISION;
     }
 
-    /* Algorithme David Gay : https://www.ampl.com/netlib/fp/dtoa.c */
+    /* Algorithme David Gay (dtoa.c) */
     union {
         uint64_t U;
         double F;
@@ -485,7 +485,7 @@ static size_t _etoa(
     conv.F = value;
     int exp2 = (int)((conv.U >> 52U) & 0x07FFU) - 1023; /* Équivalent log2 */
     conv.U = (conv.U & ((1ULL << 52U) - 1U)) |
-             (1023ULL << 52U); /* Exposant retiré : mantisse dans [1,2) */
+             (1023ULL << 52U); /* Exposant retiré, mantisse dans [1,2) */
     /* Approximation log10 via log2 et ln autour de 1.5 */
     int expval =
         (int)(0.1760912590558 + exp2 * 0.301029995663981 + (conv.F - 1.5) * 0.289529654602168);
@@ -502,10 +502,10 @@ static size_t _etoa(
         conv.F /= 10;
     }
 
-    /* Exposant %+03d : réserver 4 à 5 caractères */
+    /* Exposant %+03d, réserver 4 à 5 caractères */
     unsigned int minwidth = ((expval < 100) && (expval > -100)) ? 4U : 5U;
 
-    /* %g : chiffres significatifs, pas décimales */
+    /* %g, chiffres significatifs, pas décimales */
     if(flags & FLAGS_ADAPT_EXP) {
 
         if((value >= 1e-4) && (value < 1e6)) {

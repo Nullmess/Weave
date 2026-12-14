@@ -1,4 +1,4 @@
-/* Enregistrer chaque nouveau device protocolaire ici */
+/* Enregistrer nouveau device protocolaire ici */
 
 #include "nfc_device_base_i.h"
 #include "nfc_protocol.h"
@@ -18,7 +18,7 @@
 #include <nfc/protocols/ntag4xx/ntag4xx.h>
 #include <nfc/protocols/type_4_tag/type_4_tag.h>
 
-/* Ajouter implémentation à index défini dans nfc_protocol.h */
+/* Ajouter implémentation à l'index défini dans nfc_protocol.h */
 
 const NfcDeviceBase* const nfc_devices[NfcProtocolNum] = {
     [NfcProtocolIso14443_3a] = &nfc_device_iso14443_3a,
@@ -35,5 +35,5 @@ const NfcDeviceBase* const nfc_devices[NfcProtocolNum] = {
     [NfcProtocolSt25tb] = &nfc_device_st25tb,
     [NfcProtocolNtag4xx] = &nfc_device_ntag4xx,
     [NfcProtocolType4Tag] = &nfc_device_type_4_tag,
-    /* Add new protocols here */
+    /* Ajouter nouveaux protocoles ici */
 };

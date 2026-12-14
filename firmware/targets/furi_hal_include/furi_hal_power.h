@@ -23,13 +23,13 @@ bool furi_hal_power_gauge_is_ok(void);
 
 bool furi_hal_power_is_shutdown_requested(void);
 
-/* Insomnia : 0 inactif, sinon nombre de détenteurs */
+/* Insomnia, 0 inactif, sinon nombre de détenteurs */
 uint16_t furi_hal_power_insomnia_level(void);
 
-/* Incrémente insomnia ; associer avec insomnia_exit */
+/* Incrémente insomnia, à associer avec insomnia_exit */
 void furi_hal_power_insomnia_enter(void);
 
-/* Décrémente insomnia ; associer avec insomnia_enter */
+/* Décrémente insomnia, à associer avec insomnia_enter */
 void furi_hal_power_insomnia_exit(void);
 
 bool furi_hal_power_sleep_available(void);
@@ -53,10 +53,10 @@ void furi_hal_power_off(void);
 
 FURI_NORETURN void furi_hal_power_reset(void);
 
-/* Contrôle bas niveau : privilégier le service power */
+/* Contrôle bas niveau, privilégier le service power */
 bool furi_hal_power_enable_otg(void);
 
-/* Contrôle bas niveau : privilégier le service power */
+/* Contrôle bas niveau, privilégier le service power */
 void furi_hal_power_disable_otg(void);
 
 bool furi_hal_power_check_otg_fault(void);

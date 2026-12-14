@@ -1,19 +1,19 @@
 #include <furi.h>
 
-/* Timings AN126 : https://www.analog.com/media/en/technical-documentation/tech-articles/1wire-communication-through-software--maxim-integrated.pdf */
+/* Timings AN126 Réf https://www.analog.com/media/en/technical-documentation/tech-articles/1wire-communication-through-software--maxim-integrated.pdf */
 
 #include "one_wire_host.h"
 
 typedef struct {
-    uint16_t a; /* Write 1 : phase basse */
-    uint16_t b; /* Write 1 : phase haute */
-    uint16_t c; /* Write 0 : phase basse */
-    uint16_t d; /* Write 0 : phase haute */
-    uint16_t e; /* Lecture : phase basse */
-    uint16_t f; /* Lecture : phase haute */
+    uint16_t a; /* Write 1, phase basse */
+    uint16_t b; /* Write 1, phase haute */
+    uint16_t c; /* Write 0, phase basse */
+    uint16_t d; /* Write 0, phase haute */
+    uint16_t e; /* Lecture, phase basse */
+    uint16_t f; /* Lecture, phase haute */
     uint16_t g; /* Délai avant reset */
     uint16_t h; /* Pulse reset */
-    uint16_t i; // Presence detect
+    uint16_t i; // Détection présence
     uint16_t j; /* Délai après reset */
 } OneWireHostTimings;
 
@@ -43,7 +43,7 @@ static const OneWireHostTimings onewire_host_timings_overdrive = {
     .j = 40,
 };
 
-// TM01x specific timings
+// Timings spécifiques TM01x
 static const OneWireHostTimings onewire_host_timings_tm01x = {
     .a = 5,
     .b = 80,
@@ -60,7 +60,7 @@ static const OneWireHostTimings onewire_host_timings_tm01x = {
 struct OneWireHost {
     const GpioPin* gpio_pin;
     const OneWireHostTimings* timings;
-    unsigned char saved_rom[8]; /** < global search state */
+    unsigned char saved_rom[8]; /** État global de recherche */
     uint8_t last_discrepancy;
     uint8_t last_family_discrepancy;
     bool last_device_flag;
@@ -98,14 +98,14 @@ bool onewire_host_reset(OneWireHost* host) {
         furi_delay_us(2);
     } while(!furi_hal_gpio_read(host->gpio_pin));
 
-    // pre delay
+    // Délai pré
     furi_delay_us(timings->g);
 
-    // drive low
+    // Drive low
     furi_hal_gpio_write(host->gpio_pin, false);
     furi_delay_us(timings->h);
 
-    // release
+    // Relâche
     furi_hal_gpio_write(host->gpio_pin, true);
     furi_delay_us(timings->i);
 
@@ -122,11 +122,11 @@ bool onewire_host_read_bit(OneWireHost* host) {
 
     const OneWireHostTimings* timings = host->timings;
 
-    // drive low
+    // Drive low
     furi_hal_gpio_write(host->gpio_pin, false);
     furi_delay_us(timings->a);
 
-    // release
+    // Relâche
     furi_hal_gpio_write(host->gpio_pin, true);
     furi_delay_us(timings->e);
 
@@ -165,19 +165,19 @@ void onewire_host_write_bit(OneWireHost* host, bool value) {
     const OneWireHostTimings* timings = host->timings;
 
     if(value) {
-        // drive low
+        // Drive low
         furi_hal_gpio_write(host->gpio_pin, false);
         furi_delay_us(timings->a);
 
-        // release
+        // Relâche
         furi_hal_gpio_write(host->gpio_pin, true);
         furi_delay_us(timings->b);
     } else {
-        // drive low
+        // Drive low
         furi_hal_gpio_write(host->gpio_pin, false);
         furi_delay_us(timings->c);
 
-        // release
+        // Relâche
         furi_hal_gpio_write(host->gpio_pin, true);
         furi_delay_us(timings->d);
     }
@@ -285,16 +285,16 @@ bool onewire_host_search(OneWireHost* host, uint8_t* new_addr, OneWireHostSearch
                 if(id_bit != cmp_id_bit)
                     search_direction = id_bit;
                 else {
-                    /* Discrepancy avant précédente : reprendre même choix */
+                    /* Discrepancy avant précédente, reprendre même choix */
 
                     if(id_bit_number < host->last_discrepancy)
                         search_direction =
                             ((host->saved_rom[rom_byte_number] & rom_byte_mask) > 0);
                     else
-                        /* Discrepancy identique dernière : choisir 1 ; sinon 0 */
+                        /* Discrepancy identique dernière, choisir 1, sinon 0 */
                         search_direction = (id_bit_number == host->last_discrepancy);
 
-                    /* Zéro choisi : enregistrer position dans LastZero */
+                    /* Zéro choisi, enregistrer position dans LastZero */
                     if(search_direction == 0) {
                         last_zero = id_bit_number;
 
@@ -308,7 +308,7 @@ bool onewire_host_search(OneWireHost* host, uint8_t* new_addr, OneWireHostSearch
                 else
                     host->saved_rom[rom_byte_number] &= ~rom_byte_mask;
 
-                // serial number search direction write bit
+                // Bit écriture direction recherche serial number
                 onewire_host_write_bit(host, search_direction);
 
                 id_bit_number++;
@@ -319,10 +319,10 @@ bool onewire_host_search(OneWireHost* host, uint8_t* new_addr, OneWireHostSearch
                     rom_byte_mask = 1;
                 }
             }
-        } while(rom_byte_number < 8); // loop until through all ROM bytes 0-7
+        } while(rom_byte_number < 8); // Boucle sur tous les ROM bytes 0-7
 
         if(!(id_bit_number < 65)) {
-            // search successful so set last_Discrepancy, last_device_flag, search_result
+            // Recherche réussie, set last_Discrepancy, last_device_flag, search_result
             host->last_discrepancy = last_zero;
 
             if(host->last_discrepancy == 0) host->last_device_flag = true;
@@ -331,7 +331,7 @@ bool onewire_host_search(OneWireHost* host, uint8_t* new_addr, OneWireHostSearch
         }
     }
 
-    /* Aucun device : reset compteurs pour nouvelle recherche */
+    /* Aucun device, reset compteurs pour nouvelle recherche */
     if(!search_result || !host->saved_rom[0]) {
         host->last_discrepancy = 0;
         host->last_device_flag = false;

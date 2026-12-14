@@ -7,8 +7,7 @@
 #include <stm32wbxx.h>
 #include "weave_svc_router.h"
 
-/* Single restricted-task profile. A kernel-owned descriptor never comes from
- * the application. An owner must arrange bus-master exclusion before launch. */
+/* Profil tâche restreinte unique, descriptor kernel-owned */
 static WeavePortMpuTask restricted;
 static bool mapped;
 static volatile bool faulted;
@@ -45,10 +44,7 @@ bool weave_port_mpu_faulted(void* task) {
            task && task == restricted.task && faulted;
 }
 
-/* Discard the interrupted frame, including a failed hardware stack push.
- * The replacement lies wholly in the trusted descriptor's stack region;
- * never dereference the faulting PSP or MMFAR. The RX stub cannot invoke
- * syscalls or access resources while its privileged owner is being scheduled. */
+/* Jette la frame interrompue, remplacement dans la stack de confiance */
 static uint32_t quarantine(void) {
     const uint64_t end = (uint64_t)restricted.bounds.stack_base + restricted.bounds.stack_size;
     const uint32_t psp = (uint32_t)(end - 40U);
@@ -66,11 +62,10 @@ __attribute__((used,noinline)) uint32_t weave_port_mpu_memmanage(uint32_t exc_re
        xTaskGetCurrentTaskHandle()!=restricted.task || exc_return!=UINT32_C(0xfffffffd) ||
        !(control & CONTROL_nPRIV_Msk) || (control & CONTROL_FPCA_Msk)) return 0;
     const uint32_t status=SCB->CFSR;
-    /* IACCVIOL, DACCVIOL, MSTKERR and optional MMARVALID only. A fault
-     * during unstacking, lazy FP stacking, or another handler is fatal. */
+    /* IACCVIOL, DACCVIOL, MSTKERR, MMARVALID seulement, autres fautes fatales */
     if(!(status & 0x13U) || (status & ~0x93U)) return 0;
     const uint32_t psp=quarantine();
-    SCB->CFSR=status; /* write-one-to-clear, not a read-modify-write */
+    SCB->CFSR=status; /* Write-one-to-clear, pas de read-modify-write */
     SCB->ICSR=SCB_ICSR_PENDSVSET_Msk;
     __DSB(); __ISB();
     return psp;
@@ -83,8 +78,7 @@ static bool frame_ok(uint32_t psp, uint32_t exc_return) {
            weave_port_frame_contents(restricted.bounds, psp, f[6], f[7]);
 }
 
-/* Before the upstream-style save, check the actual outgoing frame with no
- * writes to user-selected addresses. The masked handler owns the mapping. */
+/* Avant save, vérifie la frame sortante sans écriture vers adresses user */
 __attribute__((used,noinline)) uint32_t weave_port_mpu_before_save(uint32_t psp,
         uint32_t exc_return, uint32_t control, void* task) {
     if(__get_IPSR()!=14U || !__get_PRIMASK()) furi_crash("MPU switch context");
@@ -99,8 +93,7 @@ __attribute__((used,noinline)) uint32_t weave_port_mpu_before_save(uint32_t psp,
     return psp;
 }
 
-/* Called after vTaskSwitchContext, even if the scheduler remained on the same
- * task. All previous mappings and the syscall callback are revoked first. */
+/* Appelé après vTaskSwitchContext, révoque mappings et callback syscall */
 __attribute__((used,noinline)) uint32_t weave_port_mpu_after_select(void* task, uint32_t sp) {
     if(__get_IPSR()!=14U || !__get_PRIMASK()) furi_crash("MPU switch context");
     weave_port_svc_switch();
@@ -115,17 +108,14 @@ __attribute__((used,noinline)) uint32_t weave_port_mpu_after_select(void* task, 
             furi_crash("MPU incoming frame");
         mapped = true;
     }
-    /* For this restricted profile FPU instructions are privileged-only. The
-     * normal port retains full FPU access for all trusted firmware tasks. */
+    /* Profil restreint, instructions FPU privilégiées seulement */
     const uint32_t cp_mask = 0xfU << 20;
     SCB->CPACR = (SCB->CPACR & ~cp_mask) | ((user ? 5U : 15U) << 20);
     __DSB(); __ISB();
     return user ? 1U : 0U;
 }
 
-/* FreeRTOS 10.6.2 ARM_CM4F context layout, but the two trust-boundary hooks
- * execute on MSP with PRIMASK set. Never patch the downloaded kernel source.
- * The standard port remains selected when the experimental flag is absent. */
+/* Layout ARM_CM4F FreeRTOS 10.6.2, hooks sur MSP, ne jamais patcher kernel */
 #if defined(__arm__) || defined(__thumb__)
 __attribute__((naked,used)) void PendSV_Handler(void) {
     __asm volatile(

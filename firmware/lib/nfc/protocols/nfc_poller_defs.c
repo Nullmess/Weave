@@ -30,5 +30,5 @@ const NfcPollerBase* const nfc_pollers_api[NfcProtocolNum] = {
     [NfcProtocolSt25tb] = &nfc_poller_st25tb,
     [NfcProtocolNtag4xx] = &ntag4xx_poller,
     [NfcProtocolType4Tag] = &type_4_tag_poller,
-    /* Add new pollers here */
+    /* Ajouter nouveaux pollers ici */
 };

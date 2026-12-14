@@ -21,7 +21,7 @@ extern "C" {
 
 #define FELICA_SYSTEM_NODE_CODE (0xFFFFU)
 
-/* Ancien format <3 : placeholders conformes réponse node inconnu */
+/* Ancien format <3, placeholders conformes réponse node inconnu */
 
 #define FELICA_KEY_VERSION_UNKNOWN   (0xFFFFU)
 #define FELICA_AREA_END_CODE_UNKNOWN (0xFFFFU)
@@ -108,13 +108,13 @@ typedef struct {
     bool external : 1;
 } FelicaAuthenticationStatus;
 
-/* État auth transmis à l’application pour renseigner les clés */
+/* État auth transmis à l'app pour renseigner les clés */
 
 typedef struct {
-    bool skip_auth; /* true par défaut : auth ignorée ; false déclenche auth */
+    bool skip_auth; /* true par défaut, auth ignorée, false déclenche auth */
     FelicaCardKey
         card_key; /* Clé carte connue à renseigner pour auth */
-    FelicaAuthenticationStatus auth_status; /**< Authentication status*/
+    FelicaAuthenticationStatus auth_status; /**< Status authentification */
 } FelicaAuthenticationContext;
 
 /* Clé session calculée depuis rc et ck */
@@ -125,16 +125,16 @@ typedef struct {
 
 typedef struct {
     mbedtls_des3_context des_context; /* Contexte des fonctions mbedtls DES */
-    FelicaSessionKey session_key; /**< Calculated session key. */
+    FelicaSessionKey session_key; /**< Clé session calculée */
     FelicaAuthenticationContext context; /* Contexte authentification fourni aux couches supérieures */
 } FelicaAuthentication;
 
-/** @brief Felica ID block */
+/** Bloc ID FeliCa */
 typedef struct {
     uint8_t data[FELICA_IDM_SIZE];
 } FelicaIDm;
 
-/** @brief Felica PMm block */
+/** Bloc PMm FeliCa */
 typedef struct {
     uint8_t data[FELICA_PMM_SIZE];
 } FelicaPMm;
@@ -142,12 +142,12 @@ typedef struct {
 /* Status bloc selon manuel Felica */
 
 typedef struct {
-    uint8_t SF1; /* SF1=0 : succès */
-    uint8_t SF2; /* SF2=0 : succès */
+    uint8_t SF1; /* SF1=0, succès */
+    uint8_t SF2; /* SF2=0, succès */
     uint8_t data[FELICA_DATA_BLOCK_SIZE]; /**< Block data */
 } FelicaBlock;
 
-/** @brief Felica filesystem structure */
+/** Structure filesystem FeliCa */
 typedef struct {
     FelicaBlock spad[14];
     FelicaBlock reg;

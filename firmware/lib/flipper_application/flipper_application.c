@@ -142,7 +142,7 @@ static FlipperApplicationPreloadStatus
         return FlipperApplicationPreloadStatusTargetMismatch;
     }
 
-    /* FAP portable : l'API majeure est ignorée, les imports restent résolus par nom. */
+    /* FAP portable, API majeure ignorée, imports résolus par nom */
     if(!elf_file_section_absent(app->elf, ".note.weaveportable")) {
         return FlipperApplicationPreloadStatusSuccess;
     }
@@ -161,7 +161,7 @@ static FlipperApplicationPreloadStatus
 }
 
 #ifndef WEAVE_RESTRICTED_FAP
-/* Contexte const char* interdit : perte du qualifier const */
+/* Contexte const char* interdit, perte du qualifier const */
 typedef struct {
     const char* path;
 } FlipperApplicationPreloadAssetsContext;
@@ -178,9 +178,7 @@ static bool flipper_application_process_assets_section(
 #endif
 
 #ifdef WEAVE_NATIVE_FAP_AUTH
-/* Read exactly one detached authorization record before opening executable
- * bytes. The verified ELF reader binds every subsequent read to this digest.
- * A caller-provided digest never overrides the firmware's signing policy. */
+/* Lit un seul record d'autorisation détaché avant bytes exec */
 static bool flipper_application_authorize(FlipperApplication* app, const char* path,
     const uint8_t* expected, uint8_t digest[32]) {
     uint8_t key[32], record[WEAVE_FAP_AUTH_SIZE];
@@ -203,7 +201,7 @@ static bool flipper_application_authorize(FlipperApplication* app, const char* p
 static FlipperApplicationPreloadStatus
     flipper_application_load(FlipperApplication* app, const char* path, bool load_full,
         const uint8_t* expected) {
-    /* A failed or metadata-only instance cannot be reused for execution. */
+    /* Instance échouée ou metadata seule, pas de réutilisation exec */
     if(app->preload_attempted) return FlipperApplicationPreloadStatusInvalidFile;
     app->preload_attempted = true;
     const uint8_t* load_digest = expected;
@@ -219,8 +217,7 @@ static FlipperApplicationPreloadStatus
         return FlipperApplicationPreloadStatusInvalidFile;
     }
 
-    /* Reject incompatible metadata before allocating executable sections or
-     * extracting assets to persistent storage. */
+    /* Rejet metadata incompatible avant alloc sections exec et assets */
     if(!elf_file_read_section(app->elf, ".fapmeta", &app->manifest, sizeof(app->manifest))) {
         return FlipperApplicationPreloadStatusInvalidFile;
     }
@@ -233,14 +230,14 @@ static FlipperApplicationPreloadStatus
     if(validation != FlipperApplicationPreloadStatusSuccess || !load_full) return validation;
 
 #ifdef WEAVE_RESTRICTED_FAP
-    /* No legacy ELF execution or fallback in this profile, even for plugins. */
+    /* Pas d'exec ELF legacy ni fallback, même pour plugins */
     if(flipper_application_is_plugin(app) ||
        !weave_fap_iso_load(&app->isolated,app->elf,app->manifest.stack_size))
         return FlipperApplicationPreloadStatusInvalidFile;
     app->ready_to_map=true;
     return FlipperApplicationPreloadStatusSuccess;
 #else
-    /* Never run the legacy template of a restricted payload in this build. */
+    /* Jamais de template legacy pour payload restreint */
     if(!elf_file_section_absent(app->elf,".weaveiso"))
         return FlipperApplicationPreloadStatusInvalidFile;
     const ElfLoadSectionTableResult load_result = elf_file_load_section_table(app->elf);
@@ -258,7 +255,7 @@ static FlipperApplicationPreloadStatus
 #endif
 }
 
-/* Parse headers, load manifest */
+/* Parse headers, charge manifest */
 FlipperApplicationPreloadStatus
     flipper_application_preload_manifest(FlipperApplication* app, const char* path) {
     furi_check(app);
@@ -267,7 +264,7 @@ FlipperApplicationPreloadStatus
     return flipper_application_load(app, path, false, NULL);
 }
 
-/* Parse headers, load full file */
+/* Parse headers, charge fichier complet */
 FlipperApplicationPreloadStatus
     flipper_application_preload(FlipperApplication* app, const char* path) {
     furi_check(app);
@@ -356,7 +353,7 @@ FuriThread* flipper_application_alloc_thread(FlipperApplication* app, const char
     app->thread = furi_thread_alloc_ex(
         manifest->name,
 #ifdef WEAVE_RESTRICTED_FAP
-        (app->isolated.capabilities & WEAVE_MPU_CAP_LOCAL) ? 8192U : 4096U, /* Kernel-owned coordinator. */
+        (app->isolated.capabilities & WEAVE_MPU_CAP_LOCAL) ? 8192U : 4096U, /* Coordinateur possédé par le kernel */
 #else
         manifest->stack_size,
 #endif

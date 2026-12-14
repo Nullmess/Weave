@@ -6,16 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://wiki.cuvoodoo.info/doku.php?id=megacode
- * https://wiki.cuvoodoo.info/lib/exe/fetch.php?media=megacode:megacode_1.pdf
- * https://fccid.io/EF4ACP00872/Test-Report/Megacode-2-112615.pdf
- * https://github.com/aaronsp777/megadecoder
- * https://github.com/rjmendez/Linear_keyfob
- * https://github.com/j07rdi/Linear_MegaCode_Garage_Remote
- *
- */
+/* Réf https://wiki.cuvoodoo.info/doku.php?id=megacode https://wiki.cuvoodoo.info/lib/exe/fetch.php?media=megacode:megacode_1.pdf https://fccid.io/EF4ACP00872/Test-Report/Megacode-2-112615.pdf https://github.com/aaronsp777/megadecoder https://github.com/rjmendez/Linear_keyfob https://github.com/j07rdi/Linear_MegaCode_Garage_Remote */
 
 #define TAG "SubGhzProtocolMegaCode"
 
@@ -112,7 +103,7 @@ static bool subghz_protocol_encoder_megacode_get_upload(SubGhzProtocolEncoderMeg
         instance->encoder.size_upload = size_upload;
     }
 
-    /* Construction upload à rebours simplifie représentation pulses */
+    /* Upload à rebours simplifie représentation pulses */
 
     size_t index = size_upload - 1;
 
@@ -127,14 +118,14 @@ static bool subghz_protocol_encoder_megacode_get_upload(SubGhzProtocolEncoderMeg
     /* Émission clé */
     for(uint8_t i = 1; i < instance->generic.data_count_bit; i++) {
         if(bit_read(instance->generic.data, i)) {
-            //if bit 1
+            // Si bit 1
             instance->encoder.upload[index--] = level_duration_make(
                 false,
                 last_bit ? (uint32_t)subghz_protocol_megacode_const.te_short * 5 :
                            (uint32_t)subghz_protocol_megacode_const.te_short * 2);
             last_bit = 1;
         } else {
-            //if bit 0
+            // Si bit 0
             instance->encoder.upload[index--] = level_duration_make(
                 false,
                 last_bit ? (uint32_t)subghz_protocol_megacode_const.te_short * 8 :
@@ -147,11 +138,11 @@ static bool subghz_protocol_encoder_megacode_get_upload(SubGhzProtocolEncoderMeg
 
     /* Émission PT_GUARD */
     if(bit_read(instance->generic.data, 0)) {
-        //if end bit 1
+        // Si end bit 1
         instance->encoder.upload[index] =
             level_duration_make(false, (uint32_t)subghz_protocol_megacode_const.te_short * 11);
     } else {
-        //if end bit 1
+        // Si end bit 1
         instance->encoder.upload[index] =
             level_duration_make(false, (uint32_t)subghz_protocol_megacode_const.te_short * 14);
     }
@@ -236,14 +227,14 @@ void subghz_protocol_decoder_megacode_feed(void* context, bool level, uint32_t d
     case MegaCodeDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_megacode_const.te_short * 13) <
                         subghz_protocol_megacode_const.te_delta * 17)) { //10..16ms
-            //Found header MegaCode
+            // Header MegaCode trouvé
             instance->decoder.parser_step = MegaCodeDecoderStepFoundStartBit;
         }
         break;
     case MegaCodeDecoderStepFoundStartBit:
         if(level && (DURATION_DIFF(duration, subghz_protocol_megacode_const.te_short) <
                      subghz_protocol_megacode_const.te_delta)) {
-            //Found start bit MegaCode
+            // Start bit MegaCode trouvé
             instance->decoder.parser_step = MegaCodeDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
@@ -309,12 +300,12 @@ void subghz_protocol_decoder_megacode_feed(void* context, bool level, uint32_t d
 
 /* Décodage des données reçues */
 static void subghz_protocol_megacode_check_remote_controller(SubGhzBlockGeneric* instance) {
-    /* Linear Megacode : frame24 bits, MSB d’abord */
-    /* Bit6 ms avec unique pulse1 ms ; sinon frame invalide */
+    /* Linear Megacode = frame24 bits, MSB d’abord */
+    /* 6 ms avec pulse 1 ms unique ; sinon frame invalide */
     /* Start toujours1 ; bit1 000001, bit0 001000 */
-    /* Layout : start1/facility4/key16/button3 */
+    /* Layout = start1/facility4/key16/button3 */
     /* Gap réception 11000..14000 µs ; retransmission gap9000 µs */
-    /* Exemple key17316/facility3/button1 : 1|0011|0100001110100100|001 */
+    /* Exemple key17316/facility3/button1 = 1|0011|0100001110100100|001 */
 
     if((instance->data >> 23) == 1) {
         instance->serial = (instance->data >> 3) & 0xFFFF;

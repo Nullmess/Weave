@@ -131,7 +131,7 @@ static bool protocol_gallagher_can_be_decoded(ProtocolGallagher* protocol) {
 
     uint8_t checksum_arr[8] = {0};
     for(int i = 0, pos = 0; i < 8; i++) {
-        /* Après préambule : chaque neuvième bit checksum octet précédent */
+        /* Après préambule, chaque 9e bit = checksum octet précédent */
         pos = 16 + (9 * i);
         checksum_arr[i] = bit_lib_get_bits(protocol->encoded_data, pos, 8);
     }

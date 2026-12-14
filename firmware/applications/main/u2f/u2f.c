@@ -21,11 +21,11 @@
 #define U2F_CMD_VERSION      0x03
 
 typedef enum {
-    U2fCheckOnly = 0x07, /* check-only : vérifier handle sans réponse authentification */
+    U2fCheckOnly = 0x07, /* check-only, vérifie handle sans réponse auth */
     U2fEnforce =
-        0x03, /* enforce-user-presence-and-sign : auth seulement si utilisateur présent */
+        0x03, /* enforce-user-presence-and-sign, auth si user présent */
     U2fDontEnforce =
-        0x08, /* dont-enforce-user-presence-and-sign : auth sans présence utilisateur */
+        0x08, /* dont-enforce-user-presence-and-sign, auth sans présence user */
 } U2fAuthMode;
 
 #define U2F_HASH_SIZE      32
@@ -163,10 +163,10 @@ void u2f_confirm_user_present(U2fData* U2F) {
 }
 
 static uint8_t u2f_der_encode_int(uint8_t* der, uint8_t* val, uint8_t val_len) {
-    der[0] = 0x02; // Integer
+    der[0] = 0x02; // Entier
 
     uint8_t len = 2;
-    // Omit leading zeros
+    // Omet les zéros de tête
     while(val[0] == 0 && val_len > 0) {
         ++val;
         --val_len;
@@ -257,7 +257,7 @@ static uint16_t u2f_register(U2fData* U2F, uint8_t* buf) {
 
     handle.len = U2F_HASH_SIZE * 2;
 
-    // Generate random nonce
+    // Génère nonce aléatoire
     furi_hal_random_fill_buf(handle.nonce, 32);
 
     {
@@ -266,14 +266,14 @@ static uint16_t u2f_register(U2fData* U2F, uint8_t* buf) {
         MCHECK(mbedtls_md_setup(&hmac_ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1));
         MCHECK(mbedtls_md_hmac_starts(&hmac_ctx, U2F->device_key, sizeof(U2F->device_key)));
 
-        // Generate private key
+        // Génère clé privée
         MCHECK(mbedtls_md_hmac_update(&hmac_ctx, req->app_id, sizeof(req->app_id)));
         MCHECK(mbedtls_md_hmac_update(&hmac_ctx, handle.nonce, sizeof(handle.nonce)));
         MCHECK(mbedtls_md_hmac_finish(&hmac_ctx, private));
 
         MCHECK(mbedtls_md_hmac_reset(&hmac_ctx));
 
-        // Generate private key handle
+        // Génère handle clé privée
         MCHECK(mbedtls_md_hmac_update(&hmac_ctx, private, sizeof(private)));
         MCHECK(mbedtls_md_hmac_update(&hmac_ctx, req->app_id, sizeof(req->app_id)));
         MCHECK(mbedtls_md_hmac_finish(&hmac_ctx, handle.hash));
@@ -281,10 +281,10 @@ static uint16_t u2f_register(U2fData* U2F, uint8_t* buf) {
         mbedtls_md_free(&hmac_ctx);
     }
 
-    // Generate public key
+    // Génère clé publique
     u2f_ecc_compute_public_key(&U2F->group, private, &pub_key);
 
-    // Generate signature
+    // Génère signature
     {
         uint8_t reserved_byte = 0;
 
@@ -303,10 +303,10 @@ static uint16_t u2f_register(U2fData* U2F, uint8_t* buf) {
         mbedtls_sha256_free(&sha_ctx);
     }
 
-    // Sign hash
+    // Signe hash
     u2f_ecc_sign(&U2F->group, U2F->cert_key, hash, signature);
 
-    // Encode response message
+    // Encode message de réponse
     resp->reserved = 0x05;
     memcpy(&(resp->pub_key), &pub_key, sizeof(U2fPubKey));
     memcpy(&(resp->key_handle), &handle, sizeof(U2fKeyHandle));
@@ -349,10 +349,10 @@ static uint16_t u2f_authenticate(U2fData* U2F, uint8_t* buf) {
     }
     U2F->user_present = false;
 
-    /* Compteur quatre octets big endian ; incrément avant usage */
+    /* Compteur 4 octets big endian, incrément avant usage */
     be_u2f_counter = u2f_to_big_endian(U2F->counter + 1);
 
-    // Generate hash
+    // Génère hash
     {
         mbedtls_sha256_context sha_ctx;
 
@@ -374,7 +374,7 @@ static uint16_t u2f_authenticate(U2fData* U2F, uint8_t* buf) {
         MCHECK(mbedtls_md_setup(&hmac_ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1));
         MCHECK(mbedtls_md_hmac_starts(&hmac_ctx, U2F->device_key, sizeof(U2F->device_key)));
 
-        // Recover private key
+        // Récupère clé privée
         MCHECK(mbedtls_md_hmac_update(&hmac_ctx, req->app_id, sizeof(req->app_id)));
         MCHECK(mbedtls_md_hmac_update(
             &hmac_ctx, req->key_handle.nonce, sizeof(req->key_handle.nonce)));
@@ -395,12 +395,12 @@ static uint16_t u2f_authenticate(U2fData* U2F, uint8_t* buf) {
         return 2;
     }
 
-    if(req->p1 == U2fCheckOnly) { /* Check-only : réponse complète inutile */
+    if(req->p1 == U2fCheckOnly) { /* Check-only, réponse complète inutile */
         memcpy(&buf[0], state_user_missing, 2);
         return 2;
     }
 
-    // Sign hash
+    // Signe hash
     u2f_ecc_sign(&U2F->group, priv_key, hash, signature);
 
     resp->user_present = flags;
@@ -421,10 +421,10 @@ uint16_t u2f_msg_parse(U2fData* U2F, uint8_t* buf, uint16_t len) {
     furi_assert(U2F);
     if(!U2F->ready) return 0;
     if((buf[0] != 0x00) && (len < 5)) return 0;
-    if(buf[1] == U2F_CMD_REGISTER) { // Register request
+    if(buf[1] == U2F_CMD_REGISTER) { // Requête register
         return u2f_register(U2F, buf);
 
-    } else if(buf[1] == U2F_CMD_AUTHENTICATE) { // Authenticate request
+    } else if(buf[1] == U2F_CMD_AUTHENTICATE) { // Requête authenticate
         return u2f_authenticate(U2F, buf);
 
     } else if(buf[1] == U2F_CMD_VERSION) {

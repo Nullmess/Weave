@@ -1,8 +1,7 @@
 #pragma once
 #include <furi.h>
 
-/* All alert melodies are stored under /ext/.weave/ringtones/. Supported
- * files: simple Hz + milliseconds .tone, Flipper Music .fmf, RTTTL .txt/.rtttl. */
+/* Mélodies dans /ext/.weave/ringtones/, formats .tone, .fmf, .txt/.rtttl supportés */
 typedef enum {
     WeaveAlertCall = 0,
     WeaveAlertSms = 1,
@@ -14,7 +13,7 @@ typedef struct {
     bool enabled;
     uint8_t volume; /* 0..100 */
     bool vibro;
-    char ringtone[40]; /* empty = built-in */
+    char ringtone[40]; /* Vide = intégré */
 } WeaveAlertSettings;
 
 bool weave_alert_load(WeaveAlertType type, WeaveAlertSettings* settings);

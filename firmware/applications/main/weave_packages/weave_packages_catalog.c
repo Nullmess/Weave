@@ -7,12 +7,8 @@
 #include <gui/weave_ui.h>
 #include <gui/elements.h>
 
-/* A Weave companion syncs a bounded subset of the *real* public catalog.
- * A native device has no independent internet link; all installs are requested
- * through the connected companion and confirmed by RPC before reporting success. */
-/* Keep all private state out of the public /ext/apps FAP directory.
- * Only the catalog cache and one compact version database are persistent.
- * Request/result/ack files are transaction-scoped and cleaned on completion. */
+/* Companion Weave sync sous-ensemble catalogue public, install via RPC */
+/* État privé hors /ext/apps, catalogue cache + DB version compacte */
 #define SHOP_DIR EXT_PATH(".weave")
 #define SHOP_CACHE EXT_PATH(".weave/shop.catalog")
 #define SHOP_REQUEST EXT_PATH(".weave/shop.request")
@@ -32,7 +28,7 @@
 #define SHOP_DETAIL_COLUMNS 19
 #define SHOP_SEARCH (WEAVE_FAP_ENTRY_LIMIT + 4)
 
-/* Search is local: never sends partial queries to the companion. */
+/* Search locale, jamais de requête partielle au companion */
 static bool weave_shop_matches(const char* text, const char* query) {
     if(!query[0]) return true;
     for(const char* hay = text; *hay; hay++) {
@@ -51,9 +47,7 @@ static bool weave_shop_matches(const char* text, const char* query) {
 }
 
 
-/* The public catalog uses categories beyond the fixed Flipper filesystem
- * folders. Normalize them here and in both companions; never create arbitrary
- * category directories that Installed FAPs cannot browse. */
+/* Catégories hors dossiers FS, normalisées, pas de dossiers arbitraires */
 static const char* weave_shop_folder(const char* category) {
     if(weave_shop_matches(category, "usb")) return "USB";
     if(weave_shop_matches(category, "nfc")) return "NFC";
@@ -90,8 +84,7 @@ static bool weave_shop_installed_path(
         int n = snprintf(out, size, "/ext/apps/%s/%s.fap", folders[i], id);
         if(n > 0 && (size_t)n < size && storage_common_exists(app->storage, out)) return true;
     }
-    /* Pre-existing installations from the old Android installer could have
-     * arbitrary noncanonical directories. Search one level for that filename. */
+    /* Installs Android anciennes, cherche filename un niveau plus bas */
     File* dir = storage_file_alloc(app->storage);
     if(storage_dir_open(dir, EXT_PATH("apps"))) {
         FileInfo info;
@@ -114,9 +107,7 @@ static bool weave_shop_installed_path(
     return false;
 }
 
-/* One shared database replaces per-FAP .weave-installed-*.txt files.
- * Database: id|catalog-version|exact-fap-path\n (not user-visible content).
- * Small bounded streaming buffers avoid allocating the database in Flipper RAM. */
+/* DB partagée remplace .txt par FAP, format id|version|chemin, buffers bornés */
 static bool weave_shop_version_line_matches(const char* line, const char* id) {
     size_t n = strlen(id);
     return !strncmp(line, id, n) && line[n] == '|';
@@ -134,7 +125,7 @@ static bool weave_shop_version_fields_valid(const char* id, const char* version,
     return !strstr(path, "..");
 }
 
-/* Rewrite via a temporary file and a recoverable backup, never in-place. */
+/* Réécriture via fichier tmp + backup récupérable, jamais in-place */
 static bool weave_shop_versions_rewrite(
     WeavePackageApp* app, const char* id, const char* version, const char* path) {
     if(!weave_shop_valid_id(id) ||
@@ -185,7 +176,7 @@ static bool weave_shop_versions_rewrite(
     storage_file_free(source);
     storage_file_free(target);
     if(!ok) { storage_common_remove(app->storage, SHOP_VERSIONS_TEMP); return false; }
-    /* Restore an interrupted previous commit before replacing the DB. */
+    /* Restaure commit interrompu avant remplacement DB */
     if(storage_common_exists(app->storage, SHOP_VERSIONS)) {
         storage_common_remove(app->storage, SHOP_VERSIONS_BACKUP);
         if(storage_common_rename(app->storage, SHOP_VERSIONS, SHOP_VERSIONS_BACKUP) != FSE_OK)
@@ -278,9 +269,7 @@ void weave_packages_shop_moved_path(
         weave_shop_remember_version(app, id, version, new_path);
 }
 
-/* One-time migration: preserve valid installed-version metadata and the cached
- * Shop, remove only Weave's own obsolete top-level temporary files. Never touch
- * user applications, FAP partials/backups, or unrelated .txt files. */
+/* Migration unique, préserve versions et Shop, ne touche pas apps user */
 void weave_packages_catalog_migrate_storage(WeavePackageApp* app) {
     storage_simply_mkdir(app->storage, SHOP_DIR);
     if(storage_common_exists(app->storage, SHOP_VERSIONS_BACKUP)) {
@@ -326,7 +315,7 @@ void weave_packages_catalog_migrate_storage(WeavePackageApp* app) {
                     if(weave_shop_version_fields_valid(id, buffer, newline) &&
                        storage_common_exists(app->storage, newline))
                         ok = weave_shop_versions_rewrite(app, id, buffer, newline);
-                    else ok = true; /* obsolete metadata for missing/invalid FAP */
+                    else ok = true; /* Métadonnées obsolètes, FAP absent/invalide */
                 }
             }
             storage_file_free(file);
@@ -346,8 +335,7 @@ void weave_packages_catalog_migrate_storage(WeavePackageApp* app) {
         storage_common_remove(app->storage, temporary[i]);
 }
 
-/* Numeric version parts can be compared without guessing at opaque tags.
- * 1.2 and 1.2.0 compare equal; an unknown version never triggers Update. */
+/* Compare versions numériques, 1.2 = 1.2.0, version inconnue ne déclenche pas Update */
 static bool weave_shop_parse_version(const char* text, uint32_t parts[4], bool* prerelease) {
     if(!text || !*text) return false;
     if(*text == 'v' || *text == 'V') ++text;
@@ -380,7 +368,7 @@ static bool weave_shop_version_newer(const char* remote, const char* installed) 
     return installed_preview && !remote_preview;
 }
 
-/* Called only for a selected catalog entry, never for every list row. */
+/* Appelé seulement pour entrée sélectionnée, pas chaque ligne */
 static bool weave_shop_entry_installed(WeavePackageApp* app, uint32_t index,
                                       char* path, size_t size, bool* update) {
     const char* id = furi_string_get_cstr(app->entries[index]);
@@ -496,12 +484,11 @@ static bool weave_shop_load(WeavePackageApp* app, bool* more) {
     return true;
 }
 
-/* One request per installation, with a fresh token. The Flipper's UI observes
- * the result file automatically instead of asking the user to check status. */
-#define SHOP_POLL_TICKS 3U  /* 600 ms; keep Storage RPC traffic low */
-#define SHOP_WAIT_TIMEOUT 450U /* 90 seconds without companion response */
-#define SHOP_INSTALL_TIMEOUT 9000U /* 30-minute absolute safety cap */
-#define SHOP_IDLE_TIMEOUT 1500U /* 5 minutes without meaningful progress */
+/* Une requête par install avec token frais, UI observe fichier résultat */
+#define SHOP_POLL_TICKS 3U  /* 600 ms, garder trafic Storage RPC bas */
+#define SHOP_WAIT_TIMEOUT 450U /* 90 s sans réponse companion */
+#define SHOP_INSTALL_TIMEOUT 9000U /* Plafond de sécurité absolu, 30 min */
+#define SHOP_IDLE_TIMEOUT 1500U /* 5 min sans progrès réel */
 
 static bool weave_shop_install_finished(const WeavePackageApp* app) {
     return app->catalog_install_state == WeaveInstallDone ||
@@ -535,12 +522,12 @@ static void weave_shop_write_request(WeavePackageApp* app, const char* id) {
     strlcpy(app->catalog_install_title,
         furi_string_get_cstr(app->labels[app->catalog_detail_index]),
         sizeof(app->catalog_install_title));
-    /* Comme Firmware Updater : backlight maintenu durant le transfert. */
+    /* Comme Firmware Updater, backlight maintenu pdt transfert */
     if(!app->catalog_install_backlight_locked) {
         app->catalog_install_backlight_locked = true;
         notification_message(app->notification, &sequence_display_backlight_enforce_on);
     }
-    /* Enter the progress screen before writing: errors use the same UI. */
+    /* Entre écran progression avant écriture, erreurs même UI */
     app->page = WeavePackagePageCatalogInstall;
     view_dispatcher_switch_to_view(app->dispatcher, 6);
 
@@ -556,10 +543,7 @@ static void weave_shop_write_request(WeavePackageApp* app, const char* id) {
     view_commit_model(app->catalog_install, true);
 }
 
-/* WN shop status v2 (still reads v1): token|phase|percent|eta|total|path.
- * Percent is optional while the server does not report a Content-Length.
- * During Storage RPC upload the link is occupied: derive transfer progress
- * from the actual SD file size rather than reporting imaginary percentages. */
+/* Shop status v2 token|phase|percent|eta|total|path, % optionnel, taille SD pour progress */
 static bool weave_shop_uint(const char* value, uint32_t* output) {
     if(!value || !*value) return false;
     uint32_t result = 0;
@@ -571,9 +555,7 @@ static bool weave_shop_uint(const char* value, uint32_t* output) {
     return true;
 }
 
-/* Android and the native Shop share this exact updater-style screen.
- * Only an explicit RPC app-start argument enables the remote path: a stale
- * SD marker cannot hijack a normal Weave Apps launch. */
+/* Android et Shop natif partagent cet écran, remote seulement via App.Start explicite */
 bool weave_packages_catalog_remote_install_init(WeavePackageApp* app) {
     char request[420] = {0};
     File* file = storage_file_alloc(app->storage);
@@ -587,8 +569,7 @@ bool weave_packages_catalog_remote_install_init(WeavePackageApp* app) {
     storage_file_free(file);
     if(!opened) return false;
 
-    /* token|id|title|version|total-bytes|staging-path. All fields sanitized
-     * by the companion and validated again before becoming UI state. */
+    /* token|id|title|version|total-bytes|staging-path, champs validés */
     char* save = NULL;
     char* token = strtok_r(request, "|\r\n", &save);
     char* id = strtok_r(NULL, "|\r\n", &save);
@@ -639,9 +620,7 @@ bool weave_packages_catalog_remote_install_init(WeavePackageApp* app) {
     return true;
 }
 
-/* A successful App.Start RPC is not proof that a native view was opened.
- * The firmware acknowledges the exact phone token AFTER activating the
- * install view. Android waits for this marker before downloading the FAP. */
+/* App.Start RPC ne prouve pas vue ouverte, ack token après activation vue */
 void weave_packages_catalog_remote_ready(WeavePackageApp* app) {
     if(!app->catalog_install_remote || !app->catalog_install_request[0]) return;
     File* file = storage_file_alloc(app->storage);
@@ -657,12 +636,9 @@ void weave_packages_catalog_remote_ready(WeavePackageApp* app) {
     else FURI_LOG_E("WeaveApps", "Unable to acknowledge native install screen");
 }
 
-/* One-shot completion token, written only AFTER the native GUI event loop
- * exits and its views are freed. Both successful and failed installations
- * must unblock the companion; a failed transfer must not strand its queue. */
+/* Token one-shot écrit après sortie GUI, débloque companion même en échec */
 void weave_packages_catalog_remote_complete(WeavePackageApp* app) {
-    /* Once the native GUI has exited, no further status polling needs these.
-     * The phone alone removes its HOME ack after consuming it. */
+    /* GUI quitté, plus de polling, le phone retire seul son ack HOME */
     if(weave_shop_install_finished(app)) {
         storage_common_remove(app->storage, SHOP_RESULT);
         storage_common_remove(app->storage, SHOP_REQUEST);
@@ -683,10 +659,7 @@ void weave_packages_catalog_remote_complete(WeavePackageApp* app) {
     if(!ok) FURI_LOG_E("WeaveApps", "Unable to acknowledge native install close");
 }
 
-/* If Weave Apps was already opened locally, Loader rejects another App.Start.
- * Watch for a NEW phone request and enter the very same native progress view.
- * Initial scan captures the old marker so a stale file cannot hijack a
- * normal user-initiated launch of Weave Apps. */
+/* Si Weave Apps déjà ouverte, attend NOUVELLE requête, scan initial ignore ancien marker */
 void weave_packages_catalog_remote_install_watch(WeavePackageApp* app, bool accept_new) {
     if(app->catalog_install_request[0]) return;
     File* file = storage_file_alloc(app->storage);
@@ -729,11 +702,10 @@ static void weave_shop_install_poll(WeavePackageApp* app) {
         char path[192] = {0};
         const char* installed_path = app->catalog_install_path;
         if(app->catalog_install_remote) {
-            /* Companion supplied the precise path after its RPC inventory check.
-             * Do not mistake a partial .weave-part upload for a completed FAP. */
-            strtok(NULL, "|\r\n"); // percentage
+            /* Chemin précis fourni après inventaire RPC, ne pas confondre .weave-part avec FAP */
+            strtok(NULL, "|\r\n"); // Pourcentage
             strtok(NULL, "|\r\n"); // ETA
-            strtok(NULL, "|\r\n"); // total bytes
+            strtok(NULL, "|\r\n"); // Total octets
             const char* verified = strtok(NULL, "|\r\n");
             bool valid = verified && !strncmp(verified, "/ext/apps/", 10) &&
                 !strstr(verified, "..") && !strchr(verified, '\\') &&
@@ -786,7 +758,7 @@ static void weave_shop_install_poll(WeavePackageApp* app) {
         } else if(app->catalog_install_state != WeaveInstallInstalling) {
             app->catalog_install_state = WeaveInstallDownloading;
             app->catalog_install_last_activity_tick = app->catalog_install_ticks;
-        } else return; /* Never regress from transfer to download. */
+        } else return; /* Jamais revenir de transfer à download */
         uint32_t number;
         const char* pct = strtok(NULL, "|\r\n");
         const char* eta = strtok(NULL, "|\r\n");
@@ -821,8 +793,7 @@ static void weave_shop_install_poll(WeavePackageApp* app) {
     }
 }
 
-/* Existing file size on SD is the verified source of truth while the RPC
- * transport is busy. Never display 100% before the companion confirms it. */
+/* Taille fichier SD = source fiable pendant RPC, jamais 100% avant confirmation */
 static void weave_shop_install_measure(WeavePackageApp* app) {
     if(app->catalog_install_state != WeaveInstallInstalling ||
        !app->catalog_install_total_bytes || !app->catalog_install_path[0]) return;
@@ -830,8 +801,7 @@ static void weave_shop_install_measure(WeavePackageApp* app) {
     if(storage_common_stat(app->storage, app->catalog_install_path, &info) != FSE_OK ||
        info.size > app->catalog_install_total_bytes) return;
     uint32_t bytes = (uint32_t)info.size;
-    /* On upgrades, ignore a pre-existing complete FAP until the RPC upload
-     * has visibly truncated or overwritten it. Never count stale bytes. */
+    /* Upgrade, ignore FAP complet existant jusqu'à écrasement RPC, jamais compter octets périmés */
     if(!app->catalog_install_new_file) {
         if(bytes < app->catalog_install_initial_bytes ||
            bytes > app->catalog_install_initial_bytes)
@@ -852,10 +822,7 @@ static void weave_shop_install_measure(WeavePackageApp* app) {
     }
 }
 
-/* Keep the infinite ring through the whole transfer and verification.
- * Only the verified DONE state starts the independent 0..100% animation.
- * The native app exits automatically after a brief 100% hold.
- */
+/* Ring infini jusqu'à DONE vérifié, puis animation 0..100%, auto-exit après 100% */
 void weave_packages_catalog_install_tick(WeavePackageApp* app) {
     if(!app->catalog_install_request[0]) return;
     app->catalog_install_ticks++;
@@ -874,8 +841,7 @@ void weave_packages_catalog_install_tick(WeavePackageApp* app) {
             app->catalog_install_state = WeaveInstallFailed;
     }
     if(app->catalog_install_state == WeaveInstallDone) {
-        /* Real FAP verified. Start the cosmetic progress at 0%, never during
-         * the upload. At 200 ms/tick, 8% per tick runs for ~2.6 seconds. */
+        /* FAP vérifié, progress cosmétique à 0%, pas pendant upload, 8% par tick 200 ms, ~2.6 s */
         if(app->catalog_install_visual_percent < 100) {
             const uint8_t left = 100 - app->catalog_install_visual_percent;
             app->catalog_install_visual_percent += left > 8 ? 8 : left;
@@ -886,8 +852,7 @@ void weave_packages_catalog_install_tick(WeavePackageApp* app) {
             return;
         }
     } else if(app->catalog_install_state == WeaveInstallFailed) {
-        /* A failed queued job must not keep the viewer open forever and
-         * prevent Android from launching the next app. Show the error first. */
+        /* Job en échec ne doit pas bloquer viewer, affiche erreur d'abord */
         if(++app->catalog_install_done_ticks >= 15) {
             app->catalog_install_request[0] = 0;
             view_dispatcher_stop(app->dispatcher);
@@ -900,8 +865,7 @@ void weave_packages_catalog_install_tick(WeavePackageApp* app) {
         view_commit_model(app->catalog_detail, true);
 }
 
-/* 16 points on a 12-pixel circle. A 5-segment rotating arc uses no floating
- * point/trigonometry and stays well inside the Flipper's 128x64 framebuffer. */
+/* 16 points cercle 12 px, arc rotatif 5 segments sans float ni trigo */
 static void weave_shop_draw_spinner(Canvas* canvas, uint8_t frame) {
     static const int8_t xs[16] = {12,11,8,5,0,-5,-8,-11,-12,-11,-8,-5,0,5,8,11};
     static const int8_t ys[16] = {0,5,8,11,12,11,8,5,0,-5,-8,-11,-12,-11,-8,-5};
@@ -940,7 +904,7 @@ void weave_packages_catalog_install_draw(Canvas* canvas, void* model) {
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str_aligned(canvas, 64, 43, AlignCenter, AlignCenter, "FAILED");
     } else {
-        /* Bar appears only after the FAP has been verified as installed. */
+        /* Barre visible seulement après vérification install FAP */
         elements_progress_bar(canvas, 14, 31, 100,
             (float)app->catalog_install_visual_percent / 100.0f);
         char value[8];
@@ -952,7 +916,7 @@ void weave_packages_catalog_install_draw(Canvas* canvas, void* model) {
 
 bool weave_packages_catalog_install_input(InputEvent* event, void* context) {
     WeavePackageApp* app = context;
-    /* Completion is automatic; prevent accidental early exit while animating. */
+    /* Fin auto, bloque sortie accidentelle pdt animation */
     if(app->catalog_install_state != WeaveInstallFailed) return true;
     if(event->type == InputTypeShort &&
        (event->key == InputKeyOk || event->key == InputKeyBack)) {
@@ -964,7 +928,7 @@ bool weave_packages_catalog_install_input(InputEvent* event, void* context) {
 
 static void weave_shop_search_done(void* context) {
     WeavePackageApp* app = context;
-    /* Commit only when the user confirms; BACK keeps the previous filter. */
+    /* Commit seulement si user confirme, BACK garde filtre précédent */
     strlcpy(app->catalog_query, app->catalog_query_draft, sizeof(app->catalog_query));
     app->catalog_offset = 0;
     app->catalog_selected = 0;
@@ -1017,9 +981,7 @@ void weave_packages_catalog(WeavePackageApp* app) {
     view_dispatcher_switch_to_view(app->dispatcher, 5);
 }
 
-/* Search stays at the top of a vertically scrolling list. There are no
- * visible list pages or left/right navigation; 12-entry windows are loaded
- * transparently as the selection reaches a cache boundary. */
+/* Search en haut de liste verticale, fenêtres 12 entrées chargées transparent */
 static const Icon* weave_shop_list_icon(const WeavePackageApp* app, uint32_t index) {
     const char* description = furi_string_get_cstr(app->catalog_descriptions[index]);
     char category[24] = {0};
@@ -1060,7 +1022,7 @@ void weave_packages_catalog_draw(Canvas* canvas, void* model) {
         canvas_set_color(canvas, ColorBlack);
     }
     if(!app->entry_count) canvas_draw_str(canvas, 4, 38, "No matching apps");
-    /* An understated scrollbar communicates more entries without page controls. */
+    /* Scrollbar discrète, plus d'entrées sans contrôles de page */
     if(app->entry_count > SHOP_VISIBLE || app->catalog_has_more || app->catalog_offset) {
         uint8_t height = 8;
         uint8_t range = app->entry_count > SHOP_VISIBLE ? app->entry_count - SHOP_VISIBLE : 0;
@@ -1085,7 +1047,7 @@ bool weave_packages_catalog_input(InputEvent* event, void* context) {
     WeavePackageApp* app = context;
     if(event->type != InputTypeShort && event->type != InputTypeRepeat) return false;
     if(event->key == InputKeyLeft || event->key == InputKeyRight) {
-        /* Horizontal navigation belongs exclusively to the detail screen. */
+        /* Navigation horizontale réservée à l'écran détail */
         return true;
     }
     if(event->key == InputKeyUp) {
@@ -1095,7 +1057,7 @@ bool weave_packages_catalog_input(InputEvent* event, void* context) {
             app->catalog_offset -= SHOP_WINDOW_SIZE;
             bool more = false;
             if(weave_shop_load(app, &more) && app->entry_count) {
-                app->catalog_has_more = true; /* Current window has a successor. */
+                app->catalog_has_more = true; /* La fenêtre courante a une suite */
                 app->catalog_selected = app->entry_count;
                 app->catalog_scroll = app->entry_count > SHOP_VISIBLE ?
                     app->entry_count - SHOP_VISIBLE : 0;
@@ -1112,7 +1074,7 @@ bool weave_packages_catalog_input(InputEvent* event, void* context) {
     }
     if(event->key == InputKeyDown) {
         if(app->catalog_selected == 0 && app->entry_count) {
-            /* Search is the first element, even after a completed search. */
+            /* Search reste premier élément, même après recherche terminée */
             app->catalog_selected = 1;
         } else if(app->catalog_selected < app->entry_count) {
             app->catalog_selected++;
@@ -1137,8 +1099,7 @@ bool weave_packages_catalog_input(InputEvent* event, void* context) {
     return false;
 }
 
-/* One-screen native app details on the 128x64 display. No modal dialog
- * nested inside another modal; Back returns to the same catalog page. */
+/* Détails app sur un écran 128x64, pas de modal imbriquée, Back revient à la page */
 static void weave_shop_draw_line(Canvas* canvas, int y, const char* text, size_t offset) {
     char row[27] = {0};
     size_t length = strlen(text);
@@ -1216,7 +1177,7 @@ void weave_packages_catalog_detail_draw(Canvas* canvas, void* model) {
     }
     const bool active = app->catalog_install_request[0] &&
         !weave_shop_install_finished(app);
-    /* Compare alias before the token separator. */
+    /* Compare alias avant le séparateur token */
     size_t alias_len = strcspn(app->catalog_install_request, "|");
     const char* id = furi_string_get_cstr(app->entries[index]);
     const bool installing = active && strlen(id) == alias_len &&

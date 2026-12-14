@@ -34,7 +34,7 @@ DRESULT disk_ioctl (BYTE pdrv, BYTE cmd, void* buff);
 #define STA_NODISK		0x02	/* Aucun support dans le lecteur */
 #define STA_PROTECT		0x04	/* Protégé en écriture */
 
-#define CTRL_SYNC		0	/* Flush des writes pending requis si _FS_READONLY=0 */
+#define CTRL_SYNC		0	/* Flush writes pending requis si _FS_READONLY=0 */
 #define GET_SECTOR_COUNT	1	/* Taille support requise si _USE_MKFS=1 */
 #define GET_SECTOR_SIZE		2	/* Taille secteur requise si _MAX_SS !=_MIN_SS */
 #define GET_BLOCK_SIZE		3	/* Taille erase block requise si _USE_MKFS=1 */

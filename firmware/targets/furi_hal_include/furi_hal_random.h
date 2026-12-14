@@ -10,7 +10,7 @@ extern "C" {
 
 void furi_hal_random_init(void);
 
-/* Random 32 bits <= FURI_HAL_RANDOM_MAX ; rand/random <= RAND_MAX */
+/* Random 32 bits <= FURI_HAL_RANDOM_MAX, rand/random <= RAND_MAX */
 uint32_t furi_hal_random_get(void);
 
 void furi_hal_random_fill_buf(uint8_t* buf, uint32_t len);

@@ -43,7 +43,7 @@ static void furi_event_loop_schedule_timer(FuriEventLoop* instance, FuriEventLoo
     } else {
         TimerList_push_front(instance->timer_list, timer);
     }
-    /* Premier timer de la liste : expiration la plus proche */
+    /* Premier timer de la liste, expiration la plus proche */
 }
 
 static void furi_event_loop_timer_enqueue_request(
@@ -111,7 +111,7 @@ bool furi_event_loop_process_expired_timers(FuriEventLoop* instance) {
     if(TimerList_empty_p(instance->timer_list)) {
         return false;
     }
-    /* Premier timer de la liste : expiration la plus proche */
+    /* Premier timer de la liste, expiration la plus proche */
     FuriEventLoopTimer* timer = TimerList_front(instance->timer_list);
 
     if(!furi_event_loop_timer_is_expired(timer)) {

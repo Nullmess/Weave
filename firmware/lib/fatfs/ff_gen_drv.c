@@ -15,13 +15,13 @@
   *
   ******************************************************************************
 **/
-/* Includes ------------------------------------------------------------------*/
+/* Inclusions */
 #include "ff_gen_drv.h"
 
 Disk_drvTypeDef disk = {{0},{0},{0},0};
 
-/* Dix volumes maximum ; retour 0 succès, 1 échec */
-/* LUN réservé aux USB disks ; sinon 0 obligatoire */
+/* Dix volumes max, renvoie 0 succès, 1 échec */
+/* LUN réservé aux USB disks, sinon 0 obligatoire */
 uint8_t FATFS_LinkDriverEx(const Diskio_drvTypeDef *drv, char *path, uint8_t lun)
 {
   uint8_t ret = 1;
@@ -43,13 +43,13 @@ uint8_t FATFS_LinkDriverEx(const Diskio_drvTypeDef *drv, char *path, uint8_t lun
   return ret;
 }
 
-/* Dix volumes maximum ; retour 0 succès, 1 échec */
+/* Dix volumes max, renvoie 0 succès, 1 échec */
 uint8_t FATFS_LinkDriver(const Diskio_drvTypeDef *drv, char *path)
 {
   return FATFS_LinkDriverEx(drv, path, 0);
 }
 
-/* LUN inutilisé ; retour 0 succès, 1 échec */
+/* LUN inutilisé, renvoie 0 succès, 1 échec */
 uint8_t FATFS_UnLinkDriverEx(char *path, uint8_t lun)
 {
   (void)lun;

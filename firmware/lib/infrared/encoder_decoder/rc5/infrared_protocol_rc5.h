@@ -2,10 +2,10 @@
 
 #include "../infrared_i.h"
 
-/* RC5/RC5X Manchester : quantums 888/1776, débute Space */
-/* Start=1 ; si : start RC5 ou extension RC5X */
-/* Toggle change à chaque press ; address 5 bits, command 6/7 */
-/* Source : mikrocontroller.net/articles/IRMP_-_english#RC5_.2B_RC5X */
+/* RC5/RC5X Manchester, quantums 888/1776, débute Space */
+/* Start=1, si start RC5 ou extension RC5X */
+/* Toggle change à chaque press, address 5 bits, command 6/7 */
+/* Source mikrocontroller.net/articles/IRMP_-_english#RC5_.2B_RC5X */
 
 void* infrared_decoder_rc5_alloc(void);
 void infrared_decoder_rc5_reset(void* decoder);

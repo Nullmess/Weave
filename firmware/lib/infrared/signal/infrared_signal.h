@@ -1,4 +1,4 @@
-/* Signals parsed décodés ; raw décrit par timings */
+/* Signaux parsed décodés, raw décrit par timings */
 
 #pragma once
 
@@ -12,7 +12,7 @@ extern "C" {
 
 typedef struct InfraredSignal InfraredSignal;
 
-/* Temps µs ; fréquence Hz ; duty_cycle entre 0 et 1 */
+/* Temps µs, fréquence Hz, duty_cycle entre 0 et 1 */
 
 typedef struct {
     size_t timings_size;
@@ -33,7 +33,7 @@ bool infrared_signal_is_valid(const InfraredSignal* signal);
 
 void infrared_signal_set_signal(InfraredSignal* signal, const InfraredSignal* other);
 
-/* Copie raw, remplace contenu ; fréquence Hz, duty_cycle 0..1 */
+/* Copie raw, remplace contenu, fréquence Hz, duty_cycle 0..1 */
 
 void infrared_signal_set_raw_signal(
     InfraredSignal* signal,
@@ -42,7 +42,7 @@ void infrared_signal_set_raw_signal(
     uint32_t frequency,
     float duty_cycle);
 
-/* Signal raw obligatoire ; sinon comportement indéfini */
+/* Signal raw obligatoire, sinon comportement indéfini */
 
 const InfraredRawSignal* infrared_signal_get_raw_signal(const InfraredSignal* signal);
 
@@ -50,31 +50,31 @@ const InfraredRawSignal* infrared_signal_get_raw_signal(const InfraredSignal* si
 
 void infrared_signal_set_message(InfraredSignal* signal, const InfraredMessage* message);
 
-/* Signal parsed obligatoire ; sinon comportement indéfini */
+/* Signal parsed obligatoire, sinon comportement indéfini */
 
 const InfraredMessage* infrared_signal_get_message(const InfraredSignal* signal);
 
-/* Fichier ouvert et name alloué ; lecture depuis curseur courant */
+/* Fichier ouvert et name alloué, lecture depuis curseur */
 
 InfraredErrorCode
     infrared_signal_read(InfraredSignal* signal, FlipperFormat* ff, FuriString* name);
 
-/* Fichier ouvert et name alloué ; lecture depuis curseur courant */
+/* Fichier ouvert et name alloué, lecture depuis curseur */
 
 InfraredErrorCode infrared_signal_read_name(FlipperFormat* ff, FuriString* name);
 
-/* Fichier ouvert et signal alloué ; lecture depuis curseur courant */
+/* Fichier ouvert et signal alloué, lecture depuis curseur */
 
 InfraredErrorCode infrared_signal_read_body(InfraredSignal* signal, FlipperFormat* ff);
 
-/* Fichier ouvert requis ; recherche nom puis lecture */
+/* Fichier ouvert requis, recherche nom puis lecture */
 
 InfraredErrorCode infrared_signal_search_by_name_and_read(
     InfraredSignal* signal,
     FlipperFormat* ff,
     const char* name);
 
-/* Fichier ouvert requis ; recherche index puis lecture */
+/* Fichier ouvert requis, recherche index puis lecture */
 
 InfraredErrorCode infrared_signal_search_by_index_and_read(
     InfraredSignal* signal,

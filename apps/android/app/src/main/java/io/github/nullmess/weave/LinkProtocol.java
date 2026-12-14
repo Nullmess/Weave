@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
-/** Wire codec shared by USB CDC and BLE. Pure Java for platform-independent protocol encoding. */
+/** Codec wire partagé USB CDC et BLE ; Java pur, indép. de la plateforme */
 final class LinkProtocol {
     static final int MAX_LINE = 1024;
     static final int MAX_BODY = 512;
@@ -43,7 +43,7 @@ final class LinkProtocol {
     static String b64(byte[] data) { return Base64.getUrlEncoder().withoutPadding().encodeToString(data); }
     static byte[] fromB64(String data) { return Base64.getUrlDecoder().decode(data); }
 
-    /** Reassembles lines fragmented across BLE ATT and USB read callbacks. */
+    /** Réassemble les lignes fragmentées entre callbacks de lecture BLE ATT et USB */
     static final class Lines {
         final ByteArrayOutputStream pending = new ByteArrayOutputStream();
         synchronized List<byte[]> accept(byte[] packet) {

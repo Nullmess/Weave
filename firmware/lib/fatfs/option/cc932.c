@@ -1,7 +1,5 @@
-/*------------------------------------------------------------------------*/
 /* Unicode - OEM code bidirectional converter  (C)ChaN, 2015              */
 /* CP932 (Japanese Shift-JIS)                                             */
-/*------------------------------------------------------------------------*/
 
 #include "../ff.h"
 
@@ -3719,9 +3717,9 @@ const WCHAR sjis2uni[] = {
 };
 #endif
 
-WCHAR ff_convert (	/* Code converti ; 0 erreur conversion */
+WCHAR ff_convert (	/* Code converti, 0 erreur conversion */
 	WCHAR	chr,	/* Code caractère à convertir */
-	UINT	dir		/* 0 Unicode vers OEM ; 1 OEM vers Unicode */
+	UINT	dir		/* 0 Unicode vers OEM, 1 OEM vers Unicode */
 )
 {
 	const WCHAR *p;

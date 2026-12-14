@@ -41,8 +41,8 @@ static void ble_profile_serial_stop(FuriHalBleProfileBase* profile) {
     ble_svc_serial_stop(serial_profile->serial_svc);
 }
 
-/* AN5289 §4.7 : intervalle Flash >=25 ms +advertising, soit 30 ms */
-/* Sans flash controller : intervalle minimal réduit à 7.5 ms */
+/* AN5289 §4.7, intervalle Flash >=25 ms + advertising, soit 30 ms */
+/* Sans flash controller, intervalle min réduit à 7.5 ms */
 #define CONNECTION_INTERVAL_MIN (0x06)
 /* Jusqu’à 45 ms */
 #define CONNECTION_INTERVAL_MAX (0x24)

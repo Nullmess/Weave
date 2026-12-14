@@ -60,8 +60,7 @@ static NfcCommand type_4_tag_poller_handler_request_mode(Type4TagPoller* instanc
     instance->mode = instance->type_4_tag_event.data->poller_mode.mode;
     if(instance->mode == Type4TagPollerModeWrite) {
         const Type4TagData* data = instance->type_4_tag_event.data->poller_mode.data;
-        /* A companion or FAP may request a write without a prepared NDEF image.
-         * Report a normal poller failure instead of dereferencing NULL. */
+        /* Companion/FAP peut écrire sans image NDEF, erreur poller normale, pas NULL */
         if(!data) {
             instance->error = Type4TagErrorWrongFormat;
             instance->state = Type4TagPollerStateFailed;

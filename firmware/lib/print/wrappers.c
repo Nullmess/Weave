@@ -80,14 +80,14 @@ char* __wrap_fgets(char* str, size_t n, FILE* stream) {
         return str;
     }
 
-    // read characters
+    // Lecture caractères
     int c;
     do {
         c = __wrap_fgetc(stdin);
         if(c > 0) *(str++) = c;
     } while(c != EOF && c != '\n' && --n);
 
-    // place zero terminator
+    // Place zero terminator
     *str = '\0';
     return str;
 }

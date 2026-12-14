@@ -1,10 +1,6 @@
-# File: Types.py
-# Author: Carl Allendorph
-# Date: 05NOV2014
+# Types.py - Carl Allendorph - 05NOV2014
 
-# Description:
-#    This file contains the implementation of some
-# standard types
+# Types standards pour l'inspection FreeRTOS
 
 import gdb
 

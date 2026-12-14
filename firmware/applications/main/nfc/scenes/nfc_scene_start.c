@@ -66,7 +66,7 @@ bool nfc_scene_start_on_event(void* context, SceneManagerEvent event) {
             scene_manager_next_scene(nfc->scene_manager, NfcSceneMfClassicDetectReader);
             consumed = true;
         } else if(event.event == SubmenuIndexSaved) {
-            /* Sauver state par branche pour resélection Saved après annulation */
+            /* Sauve state par branche, resélection Saved après annulation */
 
             scene_manager_set_scene_state(nfc->scene_manager, NfcSceneStart, SubmenuIndexSaved);
             scene_manager_next_scene(nfc->scene_manager, NfcSceneFileSelect);

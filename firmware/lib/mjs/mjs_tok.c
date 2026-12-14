@@ -18,7 +18,7 @@ MJS_PRIVATE void pinit(const char* file_name, const char* buf, struct pstate* p)
     mbuf_init(&p->offset_lineno_map, 0);
 }
 
-/* ctype libc évité : gestion arguments négatifs parfois incorrecte */
+/* ctype libc évité, gestion args négatifs parfois incorrecte */
 
 static int mjs_is_space(int c) {
     return c == ' ' || c == '\r' || c == '\n' || c == '\t' || c == '\f' || c == '\v';
@@ -216,7 +216,7 @@ MJS_PRIVATE int pnext(struct pstate* p) {
         tok = getstr(p);
     } else if(mjs_is_ident(p->pos[0])) {
         tok = getident(p);
-        /* NOTE: getident modifie p ; appeler is_reserved_word_token séparément */
+        /* NOTE getident modifie p, appeler is_reserved_word_token à part */
 
         tok += is_reserved_word_token(p->tok.ptr, p->tok.len);
     } else if(strchr(",.:;{}[]()?", p->pos[0]) != NULL) {

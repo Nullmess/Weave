@@ -1,4 +1,4 @@
-/* Explicit, bounded hardware AES-GCM. Software remains the default backend. */
+/* AES-GCM matériel explicite et borné, logiciel reste le backend par défaut */
 #include "weave_security.h"
 #include <furi_hal_crypto.h>
 #include <string.h>

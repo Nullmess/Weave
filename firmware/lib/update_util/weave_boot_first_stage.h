@@ -2,11 +2,9 @@
 #include "weave_boot_policy.h"
 #include "weave_boot_layout.h"
 
-/* Call only after authenticating the exact table against the committed OTP
- * generation. These helpers do not read hardware or grant trust themselves. */
+/* Appeler après authentification de la table contre la génération OTP */
 bool weave_boot_installed_matches(const WeaveBootTable*, const uint8_t*, size_t available);
 bool weave_boot_recovery_matches(const WeaveBootTable*, const uint8_t*, size_t length);
 
-/* Encode one page of the durable installed-table slot, with erased padding.
- * The caller commits only after validating the written image. */
+/* Encode une page du slot table ; commit après validation */
 bool weave_boot_encode_table_page(const WeaveBootTable*, size_t offset, uint8_t* page);

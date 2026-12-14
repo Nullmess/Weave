@@ -7,21 +7,13 @@ class BlackmagicResolver:
     def __init__(self, env):
         self.env = env
 
-    # Sous Windows :
-    #    'location': '1-5:x.0', 'name': 'COM4',
-    #    'location': '1-5:x.2', 'name': 'COM13',
-    # Sous Linux :
-    #    'location': '1-1.2:1.0', 'name': 'ttyACM0',
-    #    'location': '1-1.2:1.2', 'name': 'ttyACM1',
-    # Sous macOS :
-    #    'location': '0-1.3', 'name': 'cu.usbmodemblackmagic1',
-    #    'location': '0-1.3', 'name': 'cu.usbmodemblackmagic3',
+    # Formats ports Blackmagic (Windows COMx, Linux ttyACMx, macOS cu.usbmodem)
     def _find_probe(self):
         import serial.tools.list_ports as list_ports
 
         ports = list(list_ports.grep("blackmagic"))
         if len(ports) == 0:
-            # Port Blackmagic absent : traitement différé
+            # Port Blackmagic absent, traitement différé
             pass
         elif len(ports) > 2:
             raise StopError("More than one Blackmagic probe found")

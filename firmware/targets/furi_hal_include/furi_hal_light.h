@@ -14,7 +14,7 @@ void furi_hal_light_init(void);
 /* Luminosité dans [0,255] */
 void furi_hal_light_set(Light light, uint8_t value);
 
-/* Luminosité [0,255] ; on_time et period en ms */
+/* Luminosité [0,255], on_time et period en ms */
 void furi_hal_light_blink_start(Light light, uint8_t brightness, uint16_t on_time, uint16_t period);
 
 void furi_hal_light_blink_stop(void);

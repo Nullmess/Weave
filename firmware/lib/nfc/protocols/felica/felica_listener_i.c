@@ -187,7 +187,7 @@ bool felica_listener_check_block_list_size(
         return true;
     }
 
-    /* Mode standard : packets multi-services parsés par handlers */
+    /* Mode standard, packets multi-services parsés par handlers */
     if(instance->data->workflow_type == FelicaStandard &&
        (req->header.code == FELICA_CMD_READ_WITHOUT_ENCRYPTION ||
         req->header.code == FELICA_CMD_WRITE_WITHOUT_ENCRYPTION)) {
@@ -217,10 +217,10 @@ FelicaIDm felica_listener_get_current_idm(const FelicaListener* instance) {
 
     FelicaIDm idm = instance->data->idm;
     /* System0 conserve IDm carte intact */
-    /* Index non nul encodé dans nibble haut ; pas de masque System0 */
+    /* Index non nul encodé dans nibble haut, pas de masque System0 */
     /* Masquer System0 corromprait nibble réel non nul */
 
-    /* IDm doit rester cohérent avec Polling wildcard hardware initial */
+    /* IDm cohérent avec Polling wildcard hardware initial */
     if(instance->current_system_idx != 0) {
         idm.data[0] = (uint8_t)((idm.data[0] & 0x0F) | (instance->current_system_idx << 4));
     }

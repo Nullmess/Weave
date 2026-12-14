@@ -52,7 +52,7 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
             canvas_draw_rbox(canvas, 2, y, 124, 16, 2);
             canvas_set_color(canvas, ColorWhite);
         }
-        /* Center each icon against the text row, independently of its size. */
+        /* Centre chaque icône sur la ligne texte, indép de sa taille */
         const int16_t icon_height = icon_animation_get_height(item->icon);
         const int16_t icon_y = (int16_t)y + (16 - icon_height) / 2;
         canvas_draw_icon_animation(canvas, 6, icon_y, item->icon);

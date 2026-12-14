@@ -10,7 +10,7 @@ import android.os.ParcelFileDescriptor;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** Read-only bridge for downloaded APK/firmware supplied to Android installers. */
+/** Pont lecture seule pour APK/firmware téléchargés, fournis aux installeurs Android */
 public final class WeaveUpdateProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
     @Override public String getType(Uri uri) {

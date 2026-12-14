@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 typedef enum {
-    GuiLayerDesktop, /* Desktop interne : fullscreen avec status bar */
+    GuiLayerDesktop, /* Desktop interne, fullscreen avec status bar */
 
     GuiLayerWindow, /* Window avec status bar */
 
@@ -19,7 +19,7 @@ typedef enum {
 
     GuiLayerFullscreen, /* Fullscreen sans status bar */
 
-    GuiLayerMAX /* Valeur spéciale ; ne pas utiliser ni déplacer */
+    GuiLayerMAX /* Valeur spéciale, ne pas utiliser ni déplacer */
 } GuiLayer;
 
 typedef void (*GuiCanvasCommitCallback)(
@@ -54,15 +54,15 @@ void gui_remove_framebuffer_callback(Gui* gui, GuiCanvasCommitCallback callback,
 
 size_t gui_get_framebuffer_size(const Gui* gui);
 
-/* Lockdown : seul GuiLayerDesktop visible */
+/* Lockdown, seul GuiLayerDesktop visible */
 
 void gui_set_lockdown(Gui* gui, bool lockdown);
 
-/* Direct draw exclusif : bloque inputs et dessin GUI jusqu’à release */
+/* Direct draw exclusif, bloque inputs et dessin GUI jusqu'à release */
 
 Canvas* gui_direct_draw_acquire(Gui* gui);
 
-/* Release réactive GUI ; canvas acquis devient invalide */
+/* Release réactive GUI, canvas acquis devient invalide */
 
 void gui_direct_draw_release(Gui* gui);
 

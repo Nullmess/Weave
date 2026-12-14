@@ -43,7 +43,7 @@ static void loading_enter_callback(void* context) {
     furi_assert(context);
     Loading* instance = context;
     LoadingModel* model = view_get_model(instance->view);
-    /* Loading avec ViewStacks multiples : réassigner Update callback après écrasement */
+    /* Loading avec ViewStacks multiples, réassigner Update callback après écrasement */
 
     view_tie_icon_animation(instance->view, model->icon);
     icon_animation_start(model->icon);

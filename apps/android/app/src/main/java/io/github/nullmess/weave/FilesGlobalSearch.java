@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Nonblocking, bounded traversal of Flipper /ext using one standard RPC listing at a time. */
+/** Parcours non bloquant et borné de /ext, 1 listing RPC standard à la fois */
 final class FilesGlobalSearch {
     static final int MAX_DIRECTORIES = 256;
     static final int MAX_MATCHES = 150;
@@ -110,6 +110,6 @@ final class FilesGlobalSearch {
     private static int pathDepth(String path) {
         int count = 0;
         for (int i = 0; i < path.length(); i++) if (path.charAt(i) == '/') count++;
-        return count - 1; // /ext itself is depth zero.
+        return count - 1; // /ext lui-même = profondeur zéro
     }
 }

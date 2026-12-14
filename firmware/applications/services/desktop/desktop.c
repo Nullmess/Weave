@@ -55,9 +55,7 @@ static void desktop_dummy_mode_icon_draw_callback(Canvas* canvas, void* context)
     canvas_draw_icon(canvas, 0, 0, &I_GameMode_11x8);
 }
 
-/* Global, nonblocking long-Back shortcut. PubSub events can originate from
- * the input timer thread, so we only queue an event here. GUI changes and
- * power operations happen on their respective service threads. */
+/* Shortcut global long-Back non bloquant, events PubSub mis en queue seulement */
 static void desktop_power_menu_input_subscriber(const void* message, void* context) {
     Desktop* desktop = context;
     const InputEvent* event = message;
@@ -66,8 +64,7 @@ static void desktop_power_menu_input_subscriber(const void* message, void* conte
     }
 }
 
-/* Small 4x6 glyphs keep every power label inside a 42px tile.
- * Avoid U8G2 proportional fonts here: Poweroff was wider than its tile. */
+/* Glyphes 4x6 gardent labels power dans tile 42px, pas de fonts U8G2 proportionnelles */
 static void desktop_power_label(Canvas* canvas, int32_t center, int32_t top, const char* label) {
     static const struct {
         char letter;
@@ -88,7 +85,7 @@ static void desktop_power_label(Canvas* canvas, int32_t center, int32_t top, con
     };
     size_t count = 0;
     while(label[count]) count++;
-    /* Each glyph is 4px wide with 1px letter spacing. */
+    /* Chaque glyphe 4 px, espacement 1 px */
     const int32_t left = center - (int32_t)(count * 5U - 1U) / 2;
     for(size_t i = 0; i < count; i++) {
         for(size_t j = 0; j < COUNT_OF(glyphs); j++) {
@@ -126,16 +123,16 @@ static void desktop_power_menu_draw(Canvas* canvas, void* context) {
             canvas_draw_rframe(canvas, x, 19, 42, 37, 3);
         }
         if(i == 0) {
-            /* Crescent moon. */
+            /* Lune croissant */
             canvas_draw_disc(canvas, cx, 31, 5);
             canvas_set_color(canvas, selected ? ColorBlack : ColorWhite);
             canvas_draw_disc(canvas, cx + 3, 29, 4);
             canvas_set_color(canvas, selected ? ColorWhite : ColorBlack);
         } else if(i == 1) {
-            /* Built-in 18px asset rather than a fragile set of canvas lines. */
+            /* Asset intégré 18 px plutôt que lignes canvas fragiles */
             canvas_draw_icon(canvas, cx - 9, 22, &I_WeaveReboot_18x18);
         } else {
-            /* Poweroff ring with a gap for the vertical stem. */
+            /* Anneau poweroff avec trou pour la tige verticale */
             canvas_draw_circle(canvas, cx, 31, 5);
             canvas_set_color(canvas, selected ? ColorBlack : ColorWhite);
             canvas_draw_box(canvas, cx - 2, 26, 5, 3);
@@ -242,8 +239,7 @@ static bool desktop_custom_event_callback(void* context, uint32_t event) {
     } else if(event == DesktopGlobalPowerMenuClose) {
         desktop_power_menu_close(desktop);
     } else if(event == DesktopGlobalPowerMenuSleep) {
-        /* Ask active FAPs and native WEAVE screens to close gracefully.
-         * Apps that do not handle FuriSignalExit cannot be killed safely. */
+        /* Demande aux FAP et écrans WEAVE natifs de fermer, kill impossible sinon */
         bool accepted = true;
         if(loader_is_locked(desktop->loader)) {
             accepted = loader_signal(desktop->loader, FuriSignalExit, NULL);
@@ -258,7 +254,7 @@ static bool desktop_custom_event_callback(void* context, uint32_t event) {
             FURI_LOG_W(TAG, "Active app does not support clean exit");
             desktop->power_menu_exit_error = true;
             view_port_update(desktop->power_menu_viewport);
-            /* Keep the menu visible; don't claim that an app was closed. */
+            /* Menu visible, ne pas annoncer une app fermée */
         }
     } else if(event == DesktopGlobalPowerMenuReboot) {
         desktop_power_menu_close(desktop);
@@ -384,7 +380,7 @@ static void desktop_apply_settings(Desktop* desktop) {
     animation_manager_set_dummy_mode_state(
         desktop->animation_manager, desktop->settings.dummy_mode);
 
-    /* Home WEAVE : aucune animation ni verrouillage automatique. */
+    /* Home WEAVE, pas d'animation ni verrouillage auto */
 
     desktop->in_transition = false;
 }
@@ -435,7 +431,7 @@ static Desktop* desktop_alloc(void) {
     View* dolphin_view = animation_manager_get_animation_view(desktop->animation_manager);
     view_stack_add_view(desktop->main_view_stack, desktop_main_get_view(desktop->main_view));
 
-    /* Vue verrouillée partagée ; affiche Unlocked sur principale */
+    /* Vue verrouillée partagée, affiche Unlocked sur principale */
 
     desktop->locked_view_stack = view_stack_alloc();
     view_stack_add_view(desktop->locked_view_stack, dolphin_view);
@@ -471,7 +467,7 @@ static Desktop* desktop_alloc(void) {
         DesktopViewIdSlideshow,
         desktop_view_slideshow_get_view(desktop->slideshow_view));
 
-    // Lock icon
+    // Icône lock
     desktop->lock_icon_viewport = view_port_alloc();
     view_port_set_width(desktop->lock_icon_viewport, icon_get_width(&I_Lock_7x8));
     view_port_draw_callback_set(
@@ -479,7 +475,7 @@ static Desktop* desktop_alloc(void) {
     view_port_enabled_set(desktop->lock_icon_viewport, false);
     gui_add_view_port(desktop->gui, desktop->lock_icon_viewport, GuiLayerStatusBarLeft);
 
-    // Dummy mode icon
+    // Icône dummy mode
     desktop->dummy_mode_icon_viewport = view_port_alloc();
     view_port_set_width(desktop->dummy_mode_icon_viewport, icon_get_width(&I_GameMode_11x8));
     view_port_draw_callback_set(
@@ -487,14 +483,14 @@ static Desktop* desktop_alloc(void) {
     view_port_enabled_set(desktop->dummy_mode_icon_viewport, false);
     gui_add_view_port(desktop->gui, desktop->dummy_mode_icon_viewport, GuiLayerStatusBarLeft);
 
-    // Clock
+    // Horloge
     desktop->clock_viewport = view_port_alloc();
     view_port_set_width(desktop->clock_viewport, 25);
     view_port_draw_callback_set(desktop->clock_viewport, desktop_clock_draw_callback, desktop);
     view_port_enabled_set(desktop->clock_viewport, false);
     gui_add_view_port(desktop->gui, desktop->clock_viewport, GuiLayerStatusBarRight);
 
-    // Stealth mode icon
+    // Icône stealth mode
     desktop->stealth_mode_icon_viewport = view_port_alloc();
     view_port_set_width(desktop->stealth_mode_icon_viewport, icon_get_width(&I_Muted_8x8));
     view_port_draw_callback_set(
@@ -538,9 +534,7 @@ static Desktop* desktop_alloc(void) {
     return desktop;
 }
 
-/*
- * Private API
- */
+/* API privée */
 
 void desktop_lock(Desktop* desktop) {
     furi_assert(!desktop->locked);
@@ -616,9 +610,7 @@ void desktop_set_stealth_mode_state(Desktop* desktop, bool enabled) {
     desktop->in_transition = false;
 }
 
-/*
- *  Public API
- */
+/* API publique */
 
 bool desktop_api_is_locked(Desktop* instance) {
     furi_assert(instance);
@@ -655,9 +647,7 @@ void desktop_api_set_settings(Desktop* instance, const DesktopSettings* settings
     view_dispatcher_send_custom_event(instance->view_dispatcher, DesktopGlobalSaveSettings);
 }
 
-/*
- * Application thread
- */
+/* Thread application */
 
 int32_t desktop_srv(void* p) {
     UNUSED(p);
@@ -710,6 +700,6 @@ int32_t desktop_srv(void* p) {
 
     view_dispatcher_run(desktop->view_dispatcher);
 
-    /* Thread service : retour interdit, crash automatique */
+    /* Thread service, retour interdit, crash auto */
     return 0;
 }

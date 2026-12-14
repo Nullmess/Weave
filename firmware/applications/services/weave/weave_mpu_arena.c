@@ -11,7 +11,7 @@ static void wipe(void* ptr, size_t size) {
 
 bool weave_mpu_arena_alloc(WeaveMpuArena* out, const uint32_t bytes[4], size_t reserve) {
     if(!out || out->allocation || !bytes) return false;
-    /* Sorted placement at a base aligned to the largest region has no gaps. */
+    /* Placement trié, base alignée sur la plus grande région, sans trous */
     uint64_t total = 0;
     uint32_t alignment = 32;
     for(unsigned i=0;i<4;++i) {

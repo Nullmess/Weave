@@ -65,7 +65,7 @@ typedef struct {
     Elf64_Half e_shstrndx; /* Index table string des sections */
 } Elf64_Ehdr;
 
-/* EI_* : index dans e_ident ; sous-macros : valeurs possibles */
+/* EI_*, index dans e_ident, sous-macros valeurs possibles */
 
 #define EI_MAG0 0
 #define ELFMAG0 0x7f
@@ -112,11 +112,11 @@ typedef struct {
 #define ELFOSABI_MODESTO 11 /* Novell Modesto. */
 #define ELFOSABI_OPENBSD 12 /* OpenBSD. */
 #define ELFOSABI_ARM 97 /* ARM */
-#define ELFOSABI_STANDALONE 255 /* Application embarquée standalone */
+#define ELFOSABI_STANDALONE 255 /* App embarquée standalone */
 
 #define EI_ABIVERSION 8 /* Version ABI */
 
-#define EI_PAD 9 /* Index premier byte de padding */
+#define EI_PAD 9 /* Idx premier byte de padding */
 
 #define ET_NONE 0 /* Aucun type fichier */
 #define ET_REL 1 /* Fichier relogeable */
@@ -187,12 +187,12 @@ typedef struct {
 #define EM_SVX 73 /* Silicon Graphics SVx */
 #define EM_ST19 74 /* STMicroelectronics ST19 8 bit mc */
 #define EM_VAX 75 /* Digital VAX */
-#define EM_CRIS 76 /* Axis Communications 32-bit processeur embarqué */
-#define EM_JAVELIN 77 /* Infineon Technologies 32-bit processeur embarqué */
-#define EM_FIREPATH 78 /* Element 14 64-bit DSP processeur */
-#define EM_ZSP 79 /* LSI Logic 16-bit DSP processeur */
-#define EM_MMIX 80 /* Donald Knuth's éducatif 64-bit processeur */
-#define EM_HUANY 81 /* Harvard University objets indépendants de la machine */
+#define EM_CRIS 76 /* Axis 32-bit embarqué */
+#define EM_JAVELIN 77 /* Infineon 32-bit embarqué */
+#define EM_FIREPATH 78 /* Element 14 64-bit DSP */
+#define EM_ZSP 79 /* LSI Logic 16-bit DSP */
+#define EM_MMIX 80 /* Knuth 64-bit éducatif */
+#define EM_HUANY 81 /* Harvard objets indép. machine */
 #define EM_PRISM 82 /* SiTera Prism */
 #define EM_AVR 83 /* Atmel AVR 8-bit microcontrôleur */
 #define EM_FR30 84 /* Fujitsu FR30 */
@@ -203,7 +203,7 @@ typedef struct {
 #define EM_MN10300 89 /* Matsushita MN10300 */
 #define EM_MN10200 90 /* Matsushita MN10200 */
 #define EM_PJ 91 /* picoJava */
-#define EM_OPENRISC 92 /* OpenRISC 32-bit processeur embarqué */
+#define EM_OPENRISC 92 /* OpenRISC 32-bit embarqué */
 #define EM_ARC_A5 93 /* ARC Cores Tangent-A5 */
 #define EM_XTENSA 94 /* Tensilica Xtensa */
 #define EM_NUM 95
@@ -213,44 +213,44 @@ typedef struct {
 #define EV_NUM 2
 
 typedef struct {
-    Elf32_Word sh_name; /* Index nom section dans table string */
+    Elf32_Word sh_name; /* Idx nom section ds table string */
     Elf32_Word sh_type; /* Type section */
     Elf32_Word sh_flags; /* Flags section */
-    Elf32_Addr sh_addr; /* Adresse virtuelle section pendant exécution */
-    Elf32_Off sh_offset; /* Offset section dans fichier */
-    Elf32_Word sh_size; /* Taille section en bytes */
-    Elf32_Word sh_link; /* Lien vers une autre section */
-    Elf32_Word sh_info; /* Informations complémentaires section */
+    Elf32_Addr sh_addr; /* Adresse virtuelle section (exec) */
+    Elf32_Off sh_offset; /* Offset section ds fichier */
+    Elf32_Word sh_size; /* Taille section (bytes) */
+    Elf32_Word sh_link; /* Lien vers autre section */
+    Elf32_Word sh_info; /* Infos complémentaires section */
     Elf32_Word sh_addralign; /* Alignement section */
-    Elf32_Word sh_entsize; /* Taille entrée si section contenant une table */
+    Elf32_Word sh_entsize; /* Taille entrée si section table */
 } Elf32_Shdr;
 
 typedef struct {
-    Elf64_Word sh_name; /* Index nom section dans table string */
+    Elf64_Word sh_name; /* Idx nom section ds table string */
     Elf64_Word sh_type; /* Type section */
     Elf64_Xword sh_flags; /* Flags section */
-    Elf64_Addr sh_addr; /* Adresse virtuelle section pendant exécution */
-    Elf64_Off sh_offset; /* Offset section dans fichier */
-    Elf64_Xword sh_size; /* Taille section en bytes */
-    Elf64_Word sh_link; /* Lien vers une autre section */
-    Elf64_Word sh_info; /* Informations complémentaires section */
+    Elf64_Addr sh_addr; /* Adresse virtuelle section (exec) */
+    Elf64_Off sh_offset; /* Offset section ds fichier */
+    Elf64_Xword sh_size; /* Taille section (bytes) */
+    Elf64_Word sh_link; /* Lien vers autre section */
+    Elf64_Word sh_info; /* Infos complémentaires section */
     Elf64_Xword sh_addralign; /* Alignement section */
-    Elf64_Xword sh_entsize; /* Taille entrée si section contenant une table */
+    Elf64_Xword sh_entsize; /* Taille entrée si section table */
 } Elf64_Shdr;
 
 #define SHN_UNDEF 0 /* Section indéfinie */
 #define SHN_LORESERVE 0xff00 /* Début indices réservés */
-#define SHN_LOPROC 0xff00 /* Début spécifique au processeur */
+#define SHN_LOPROC 0xff00 /* Début spécifique CPU */
 #define SHN_BEFORE \
-    0xff00 /* Section avant toutes les autres, Solaris */
+    0xff00 /* Section avant toutes, Solaris */
 #define SHN_AFTER \
-    0xff01 /* Section après toutes les autres, Solaris */
-#define SHN_HIPROC 0xff1f /* Fin spécifique au processeur */
+    0xff01 /* Section après toutes, Solaris */
+#define SHN_HIPROC 0xff1f /* Fin spécifique CPU */
 #define SHN_LOOS 0xff20 /* Début plage propre à l’OS */
 #define SHN_HIOS 0xff3f /* Fin plage propre à l’OS */
 #define SHN_ABS 0xfff1 /* Symbole associé absolu */
 #define SHN_COMMON 0xfff2 /* Symbole associé common */
-#define SHN_XINDEX 0xffff /* Index dans table supplémentaire */
+#define SHN_XINDEX 0xffff /* Idx ds table supplémentaire */
 #define SHN_HIRESERVE 0xffff /* Fin indices réservés */
 
 #define SHT_NULL 0 /* Entrée section header inutilisée */
@@ -259,17 +259,17 @@ typedef struct {
 #define SHT_STRTAB 3 /* Table string */
 #define SHT_RELA 4 /* Relocations avec addends */
 #define SHT_HASH 5 /* Table hash des symboles */
-#define SHT_DYNAMIC 6 /* Informations de dynamic linking */
+#define SHT_DYNAMIC 6 /* Infos dynamic linking */
 #define SHT_NOTE 7 /* Notes */
-#define SHT_NOBITS 8 /* Espace programme sans données, BSS */
+#define SHT_NOBITS 8 /* Espace programme sans données (BSS) */
 #define SHT_REL 9 /* Relocations sans addends */
 #define SHT_SHLIB 10 /* Réservé */
-#define SHT_DYNSYM 11 /* Table symboles du dynamic linker */
+#define SHT_DYNSYM 11 /* Table symboles dynamic linker */
 #define SHT_INIT_ARRAY 14 /* Table constructors */
 #define SHT_FINI_ARRAY 15 /* Table destructors */
 #define SHT_PREINIT_ARRAY 16 /* Table pre-constructors */
 #define SHT_GROUP 17 /* Groupe sections */
-#define SHT_SYMTAB_SHNDX 18 /* Indices sections étendus */
+#define SHT_SYMTAB_SHNDX 18 /* Idx sections étendus */
 #define SHT_NUM 19 /* Nombre types définis */
 #define SHT_LOOS 0x60000000 /* Début plage propre à l’OS */
 #define SHT_GNU_ATTRIBUTES 0x6ffffff5 /* Attributs objet */
@@ -280,25 +280,25 @@ typedef struct {
 #define SHT_SUNW_move 0x6ffffffa
 #define SHT_SUNW_COMDAT 0x6ffffffb
 #define SHT_SUNW_syminfo 0x6ffffffc
-#define SHT_GNU_verdef 0x6ffffffd /* Section définitions de versions */
+#define SHT_GNU_verdef 0x6ffffffd /* Section définitions versions */
 #define SHT_GNU_verneed 0x6ffffffe /* Section versions requises */
-#define SHT_GNU_versym 0x6fffffff /* Table symboles de versions */
+#define SHT_GNU_versym 0x6fffffff /* Table symboles versions */
 #define SHT_HISUNW 0x6fffffff /* Borne haute propre à Sun */
-#define SHT_HIOS 0x6fffffff /* Fin plage types propres à l’OS */
-#define SHT_LOPROC 0x70000000 /* Début spécifique au processeur */
-#define SHT_HIPROC 0x7fffffff /* Fin spécifique au processeur */
-#define SHT_LOUSER 0x80000000 /* Début plage propre à l’application */
-#define SHT_HIUSER 0x8fffffff /* Fin plage propre à l’application */
+#define SHT_HIOS 0x6fffffff /* Fin plage types OS */
+#define SHT_LOPROC 0x70000000 /* Début spécifique CPU */
+#define SHT_HIPROC 0x7fffffff /* Fin spécifique CPU */
+#define SHT_LOUSER 0x80000000 /* Début plage propre appli */
+#define SHT_HIUSER 0x8fffffff /* Fin plage propre appli */
 
 #define SHF_WRITE (1 << 0) /* Écriture permise */
-#define SHF_ALLOC (1 << 1) /* Mémoire occupée pendant exécution */
+#define SHF_ALLOC (1 << 1) /* Mémoire occupée pendant exec */
 #define SHF_EXECINSTR (1 << 2) /* Exécutable */
 #define SHF_MERGE (1 << 4) /* Fusion possible */
 #define SHF_STRINGS (1 << 5) /* Strings terminées par NUL */
-#define SHF_INFO_LINK (1 << 6) /* Sh_info contient un index SHT */
-#define SHF_LINK_ORDER (1 << 7) /* Ordre conservé après combinaison */
+#define SHF_INFO_LINK (1 << 6) /* Sh_info = index SHT */
+#define SHF_LINK_ORDER (1 << 7) /* Ordre conservé après merge */
 #define SHF_OS_NONCONFORMING \
-    (1 << 8) /* Traitement spécifique non standard par l’OS */
+    (1 << 8) /* Traitement OS non standard */
 #define SHF_GROUP (1 << 9) /* Section membre d’un groupe */
 #define SHF_TLS (1 << 10) /* Données thread-local */
 #define SHF_MASKOS 0x0ff00000 /* Propre à l’OS */
@@ -306,12 +306,12 @@ typedef struct {
 #define SHF_ORDERED \
     (1 << 30) /* Ordre spécifique requis, Solaris */
 #define SHF_EXCLUDE \
-    (1 << 31) /* Section exclue sauf si référencée/allouée, Solaris */
+    (1 << 31) /* Section exclue si non référencée, Solaris */
 
 #define GRP_COMDAT 0x1 /* Groupe marqué COMDAT */
 
 typedef struct {
-    Elf32_Word st_name; /* Index nom symbole dans table string */
+    Elf32_Word st_name; /* Idx nom symbole ds table string */
     Elf32_Addr st_value; /* Valeur symbole */
     Elf32_Word st_size; /* Taille symbole */
     unsigned char st_info; /* Type et binding symbole */
@@ -320,7 +320,7 @@ typedef struct {
 } Elf32_Sym;
 
 typedef struct {
-    Elf64_Word st_name; /* Index nom symbole dans table string */
+    Elf64_Word st_name; /* Idx nom symbole ds table string */
     unsigned char st_info; /* Type et binding symbole */
     unsigned char st_other; /* Visibilité symbole */
     Elf64_Section st_shndx; /* Index section */
@@ -328,15 +328,15 @@ typedef struct {
     Elf64_Xword st_size; /* Taille symbole */
 } Elf64_Sym;
 
-/* Syminfo optionnel : informations complémentaires par symbole dynamique */
+/* Syminfo optionnel, infos par symbole dynamique */
 
 typedef struct {
-    Elf32_Half si_boundto; /* Direct binding : symbole lié à */
+    Elf32_Half si_boundto; /* Direct binding, symbole lié à */
     Elf32_Half si_flags; /* Flags par symbole */
 } Elf32_Syminfo;
 
 typedef struct {
-    Elf64_Half si_boundto; /* Direct binding : symbole lié à */
+    Elf64_Half si_boundto; /* Direct binding, symbole lié à */
     Elf64_Half si_flags; /* Flags par symbole */
 } Elf64_Syminfo;
 
@@ -358,7 +358,7 @@ typedef struct {
 #define ELF32_ST_TYPE(val) ((val)&0xf)
 #define ELF32_ST_INFO(bind, type) (((bind) << 4) + ((type)&0xf))
 
-/* Elf32_Sym et Elf64_Sym : st_info sur un byte */
+/* Elf32_Sym et Elf64_Sym, st_info 1 byte */
 #define ELF64_ST_BIND(val) ELF32_ST_BIND(val)
 #define ELF64_ST_TYPE(val) ELF32_ST_TYPE(val)
 #define ELF64_ST_INFO(bind, type) ELF32_ST_INFO((bind), (type))
@@ -370,8 +370,8 @@ typedef struct {
 #define STB_LOOS 10 /* Début plage propre à l’OS */
 #define STB_GNU_UNIQUE 10 /* Symbole unique */
 #define STB_HIOS 12 /* Fin plage propre à l’OS */
-#define STB_LOPROC 13 /* Début spécifique au processeur */
-#define STB_HIPROC 15 /* Fin spécifique au processeur */
+#define STB_LOPROC 13 /* Début spécifique CPU */
+#define STB_HIPROC 15 /* Fin spécifique CPU */
 
 #define STT_NOTYPE 0 /* Type symbole non spécifié */
 #define STT_OBJECT 1 /* Symbole objet données */
@@ -384,10 +384,10 @@ typedef struct {
 #define STT_LOOS 10 /* Début plage propre à l’OS */
 #define STT_GNU_IFUNC 10 /* Symbole objet code indirect */
 #define STT_HIOS 12 /* Fin plage propre à l’OS */
-#define STT_LOPROC 13 /* Début spécifique au processeur */
-#define STT_HIPROC 15 /* Fin spécifique au processeur */
+#define STT_LOPROC 13 /* Début spécifique CPU */
+#define STT_HIPROC 15 /* Fin spécifique CPU */
 
-/* Index terminal du bucket : fin de chaîne hash */
+/* Idx terminal bucket, fin chaîne hash */
 
 #define STN_UNDEF 0 /* Fin de chaîne */
 
@@ -396,37 +396,37 @@ typedef struct {
 /* Définitions identiques pour ELF64 */
 #define ELF64_ST_VISIBILITY(o) ELF32_ST_VISIBILITY(o)
 
-/* Visibilité symbole encodée dans st_other */
+/* Visibilité encodée ds st_other */
 #define STV_DEFAULT 0 /* Règles de visibilité par défaut */
 #define STV_INTERNAL 1 /* Classe hidden propre au processeur */
 #define STV_HIDDEN 2 /* Symbole indisponible aux autres modules */
-#define STV_PROTECTED 3 /* Visible externe, non préemptible dans le module */
+#define STV_PROTECTED 3 /* Visible ext, non préemptible */
 
-/* Relocation sans addend dans section SHT_REL */
+/* Reloc sans addend, SHT_REL */
 
 typedef struct {
     Elf32_Addr r_offset; /* Adresse */
-    Elf32_Word r_info; /* Type relocation et index symbole */
+    Elf32_Word r_info; /* Type reloc et idx symbole */
 } Elf32_Rel;
 
-/* Format utilisé sur SPARC v9, MIPS et Alpha */
+/* Format SPARC v9, MIPS, Alpha */
 
 typedef struct {
     Elf64_Addr r_offset; /* Adresse */
-    Elf64_Xword r_info; /* Type relocation et index symbole */
+    Elf64_Xword r_info; /* Type reloc et idx symbole */
 } Elf64_Rel;
 
-/* Relocation avec addend dans section SHT_RELA */
+/* Reloc avec addend, SHT_RELA */
 
 typedef struct {
     Elf32_Addr r_offset; /* Adresse */
-    Elf32_Word r_info; /* Type relocation et index symbole */
+    Elf32_Word r_info; /* Type reloc et idx symbole */
     Elf32_Sword r_addend; /* Addend */
 } Elf32_Rela;
 
 typedef struct {
     Elf64_Addr r_offset; /* Adresse */
-    Elf64_Xword r_info; /* Type relocation et index symbole */
+    Elf64_Xword r_info; /* Type reloc et idx symbole */
     Elf64_Sxword r_addend; /* Addend */
 } Elf64_Rela;
 
@@ -440,10 +440,10 @@ typedef struct {
 
 typedef struct {
     Elf32_Word p_type; /* Type segment */
-    Elf32_Off p_offset; /* Offset segment dans fichier */
+    Elf32_Off p_offset; /* Offset segment ds fichier */
     Elf32_Addr p_vaddr; /* Adresse virtuelle segment */
     Elf32_Addr p_paddr; /* Adresse physique segment */
-    Elf32_Word p_filesz; /* Taille segment dans fichier */
+    Elf32_Word p_filesz; /* Taille segment ds fichier */
     Elf32_Word p_memsz; /* Taille segment en mémoire */
     Elf32_Word p_flags; /* Flags segment */
     Elf32_Word p_align; /* Alignement segment */
@@ -452,17 +452,17 @@ typedef struct {
 typedef struct {
     Elf64_Word p_type; /* Type segment */
     Elf64_Word p_flags; /* Flags segment */
-    Elf64_Off p_offset; /* Offset segment dans fichier */
+    Elf64_Off p_offset; /* Offset segment ds fichier */
     Elf64_Addr p_vaddr; /* Adresse virtuelle segment */
     Elf64_Addr p_paddr; /* Adresse physique segment */
-    Elf64_Xword p_filesz; /* Taille segment dans fichier */
+    Elf64_Xword p_filesz; /* Taille segment ds fichier */
     Elf64_Xword p_memsz; /* Taille segment en mémoire */
     Elf64_Xword p_align; /* Alignement segment */
 } Elf64_Phdr;
 
 #define PT_NULL 0 /* Entrée program header inutilisée */
 #define PT_LOAD 1 /* Segment programme chargeable */
-#define PT_DYNAMIC 2 /* Informations de dynamic linking */
+#define PT_DYNAMIC 2 /* Infos dynamic linking */
 #define PT_INTERP 3 /* Interpreter programme */
 #define PT_NOTE 4 /* Informations auxiliaires */
 #define PT_SHLIB 5 /* Réservé */
@@ -478,8 +478,8 @@ typedef struct {
 #define PT_SUNWSTACK 0x6ffffffb /* Segment stack */
 #define PT_HISUNW 0x6fffffff
 #define PT_HIOS 0x6fffffff /* Fin plage propre à l’OS */
-#define PT_LOPROC 0x70000000 /* Début spécifique au processeur */
-#define PT_HIPROC 0x7fffffff /* Fin spécifique au processeur */
+#define PT_LOPROC 0x70000000 /* Début spécifique CPU */
+#define PT_HIPROC 0x7fffffff /* Fin spécifique CPU */
 
 #define PF_X (1 << 0) /* Segment exécutable */
 #define PF_W (1 << 1) /* Segment modifiable */
@@ -565,8 +565,8 @@ typedef struct {
 #define DT_NUM 34 /* Nombre utilisé */
 #define DT_LOOS 0x6000000d /* Début plage propre à l’OS */
 #define DT_HIOS 0x6ffff000 /* Fin plage propre à l’OS */
-#define DT_LOPROC 0x70000000 /* Début spécifique au processeur */
-#define DT_HIPROC 0x7fffffff /* Fin spécifique au processeur */
+#define DT_LOPROC 0x70000000 /* Début spécifique CPU */
+#define DT_HIPROC 0x7fffffff /* Fin spécifique CPU */
 #define DT_PROCNUM DT_MIPS_NUM /* Maximum utilisé par un processeur */
 
 /* DT_VALRNGLO..HI utilisent Dyn.d_un.d_val, selon Sun */
@@ -587,7 +587,7 @@ typedef struct {
 #define DT_VALTAGIDX(tag) (DT_VALRNGHI - (tag)) /* Ordre inverse */
 #define DT_VALNUM 12
 
-/* DT_ADDRRNGLO..HI utilisent d_ptr, à ajuster si objet modifié */
+/* DT_ADDRRNGLO..HI, d_ptr à ajuster si modifié */
 #define DT_ADDRRNGLO 0x6ffffe00
 #define DT_GNU_HASH 0x6ffffef5 /* Table hash GNU */
 #define DT_TLSDESC_PLT 0x6ffffef6
@@ -604,7 +604,7 @@ typedef struct {
 #define DT_ADDRTAGIDX(tag) (DT_ADDRRNGHI - (tag)) /* Ordre inverse */
 #define DT_ADDRNUM 11
 
-/* Types d’entrées de version : extension GNU */
+/* Types entrées version, ext GNU */
 #define DT_VERSYM 0x6ffffff0
 
 #define DT_RELACOUNT 0x6ffffff9
@@ -621,7 +621,7 @@ typedef struct {
 #define DT_VERSIONTAGIDX(tag) (DT_VERNEEDNUM - (tag)) /* Ordre inverse */
 #define DT_VERSIONTAGNUM 16
 
-/* Extensions Sun indépendantes du processeur dans plage processor-specific */
+/* Extensions Sun indép. CPU (plage processor-specific) */
 #define DT_AUXILIARY 0x7ffffffd /* Objet partagé à charger avant celui-ci */
 #define DT_FILTER 0x7fffffff /* Objet partagé source des valeurs */
 #define DT_EXTRATAGIDX(tag) ((Elf32_Word) - ((Elf32_Sword)(tag) << 1 >> 1) - 1)
@@ -654,10 +654,10 @@ typedef struct {
 #define DTF_1_PARINIT 0x00000001
 #define DTF_1_CONFEXP 0x00000002
 
-/* Flags DT_POSFLAG_1 appliqués uniquement au DT_* suivant */
+/* Flags DT_POSFLAG_1 pour DT_* suivant */
 #define DF_P1_LAZYLOAD 0x00000001 /* Chargement paresseux de l’objet suivant */
 #define DF_P1_GROUPPERM \
-    0x00000002 /* Symboles de l’objet suivant non disponibles globalement */
+    0x00000002 /* Symboles objet suivant non globaux */
 
 typedef struct {
     Elf32_Half vd_version;
@@ -739,14 +739,14 @@ typedef struct {
 
 #define VER_FLG_WEAK 0x2
 
-/* Vecteur auxiliaire pour interpreter, renommé pour éviter conflits auxv_t */
-/* Tailles convenues entre exec server et interpreter, non spécifiées ici */
+/* Vecteur auxiliaire interpreter, renommé (conflit auxv_t) */
+/* Tailles convenues exec server/interpreter, non spécifiées */
 
 typedef struct {
     uint32_t a_type; /* Type entrée */
     union {
         uint32_t a_val; /* Valeur entière */
-        /* Pointers exclus : incompatibilité entre définitions 32/64 bits */
+        /* Pointers exclus, incompatibles 32/64 bits */
     } a_un;
 } Elf32_auxv_t;
 
@@ -754,7 +754,7 @@ typedef struct {
     uint64_t a_type; /* Type entrée */
     union {
         uint64_t a_val; /* Valeur entière */
-        /* Pointers exclus : incompatibilité entre définitions 32/64 bits */
+        /* Pointers exclus, incompatibles 32/64 bits */
     } a_un;
 } Elf64_auxv_t;
 
@@ -779,14 +779,14 @@ typedef struct {
 #define AT_HWCAP \
     16 /* Capabilities processeur propres à la machine */
 
-/* Informations sur initialisation FPU par le kernel */
+/* Infos init FPU par kernel */
 #define AT_FPUCW 18 /* Control word FPU utilisé */
 
 #define AT_DCACHEBSIZE 19 /* Taille bloc cache données */
 #define AT_ICACHEBSIZE 20 /* Taille bloc cache instructions */
 #define AT_UCACHEBSIZE 21 /* Taille bloc cache unifié */
 
-/* PPC : valeur ignorée de contrôle AUXV, obligatoirement >16 */
+/* PPC, valeur AUXV ignorée, >16 obligatoire */
 #define AT_IGNOREPPC 22 /* Entrée à ignorer */
 
 #define AT_SECURE 23 /* Booléen exec de type setuid */
@@ -797,11 +797,11 @@ typedef struct {
 
 #define AT_EXECFN 31 /* Nom fichier exécutable */
 
-/* Pointer page système globale pour syscalls */
+/* Pointer page système globale syscalls */
 #define AT_SYSINFO 32
 #define AT_SYSINFO_EHDR 33
 
-/* Cache : associativité bits0..3, log2 ligne bits4..7 ; reste taille */
+/* Cache, assoc bits0..3, log2 ligne bits4..7 */
 #define AT_L1I_CACHESHAPE 34
 #define AT_L1D_CACHESHAPE 35
 #define AT_L2_CACHESHAPE 36
@@ -825,28 +825,28 @@ typedef struct {
 /* Nom des notes GNU */
 #define ELF_NOTE_GNU "GNU"
 
-/* Descripteur WORD : taille page souhaitée pour le binaire */
+/* Descripteur WORD, taille page souhaitée */
 #define ELF_NOTE_PAGESIZE_HINT 1
 
-/* Descripteur ABI : word0 OS, word1 version majeure */
-/* Word2 version mineure, word3 version submineure */
+/* Descripteur ABI, word0 OS, word1 version maj */
+/* Word2 version min, word3 version submin */
 #define NT_GNU_ABI_TAG 1
 #define ELF_NOTE_ABI NT_GNU_ABI_TAG /* Ancien nom */
 
-/* OS connus : word0 d’une note NT_GNU_ABI_TAG */
+/* OS connus, word0 de NT_GNU_ABI_TAG */
 #define ELF_NOTE_OS_LINUX 0
 #define ELF_NOTE_OS_GNU 1
 #define ELF_NOTE_OS_SOLARIS2 2
 #define ELF_NOTE_OS_FREEBSD 3
 
-/* Hwcap : word0 nombre entrées, word1 masque activations */
-/* Entrées : byte numéro bit puis nom terminé par NUL */
+/* Hwcap, word0 nb entrées, word1 masque */
+/* Entrées, byte n° bit puis nom NUL */
 #define NT_GNU_HWCAP 2
 
-/* Build ID ld --build-id : nombre quelconque de bytes non nul */
+/* Build ID ld --build-id, bytes non nuls */
 #define NT_GNU_BUILD_ID 3
 
-/* Version string produite par GNU gold */
+/* Version string GNU gold */
 #define NT_GNU_GOLD_VERSION 4
 
 typedef struct {
@@ -873,7 +873,7 @@ typedef struct {
 #define ELF64_M_SIZE(info) ELF32_M_SIZE(info)
 #define ELF64_M_INFO(sym, size) ELF32_M_INFO(sym, size)
 
-/* Flags e_flags propres au processeur */
+/* Flags e_flags CPU */
 #define EF_ARM_RELEXEC 0x01
 #define EF_ARM_HASENTRY 0x02
 #define EF_ARM_INTERWORK 0x04
@@ -887,7 +887,7 @@ typedef struct {
 #define EF_ARM_VFP_FLOAT 0x400
 #define EF_ARM_MAVERICK_FLOAT 0x800
 
-/* NOTE: conflit avec les valeurs définies précédemment */
+/* NOTE conflit avec valeurs précédentes */
 #define EF_ARM_SYMSARESORTED 0x04
 #define EF_ARM_DYNSYMSUSESEGIDX 0x08
 #define EF_ARM_MAPSYMSFIRST 0x10
@@ -904,17 +904,17 @@ typedef struct {
 #define EF_ARM_EABI_VER4 0x04000000
 #define EF_ARM_EABI_VER5 0x05000000
 
-/* Types symboles supplémentaires pour Thumb */
+/* Types symboles Thumb */
 #define STT_ARM_TFUNC STT_LOPROC /* Fonction Thumb */
 #define STT_ARM_16BIT STT_HIPROC /* Label Thumb */
 
-#define SHF_ARM_ENTRYSECT 0x10000000 /* Section contenant un point d’entrée */
+#define SHF_ARM_ENTRYSECT 0x10000000 /* Section point d'entrée */
 #define SHF_ARM_COMDEF \
-    0x80000000 /* Section définissable plusieurs fois parmi les inputs du link */
+    0x80000000 /* Section multiple parmi inputs du link */
 
 #define PF_ARM_SB \
-    0x10000000 /* Segment contenant l’adresse ciblée par la base statique */
-#define PF_ARM_PI 0x20000000 /* Segment indépendant de sa position */
+    0x10000000 /* Segment de la base statique ciblée */
+#define PF_ARM_PI 0x20000000 /* Segment position-indépendant */
 #define PF_ARM_ABS 0x40000000 /* Segment absolu */
 
 #define PT_ARM_EXIDX (PT_LOPROC + 1) /* Segment ARM unwind */
@@ -924,7 +924,7 @@ typedef struct {
 #define SHT_ARM_ATTRIBUTES (SHT_LOPROC + 3) /* Section attributs ARM */
 
 #define R_ARM_NONE 0 /* Aucune relocation */
-#define R_ARM_PC24 1 /* Branche PC-relative sur 26 bits */
+#define R_ARM_PC24 1 /* Branche PC-relative 26 bits */
 #define R_ARM_ABS32 2 /* Direct 32 bits */
 #define R_ARM_REL32 3 /* PC-relative sur 32 bits */
 #define R_ARM_PC13 4
@@ -965,13 +965,13 @@ typedef struct {
 #define R_ARM_THM_PC11 102 /* Branche Thumb inconditionnelle */
 #define R_ARM_THM_PC9 103 /* Branche Thumb conditionnelle */
 #define R_ARM_TLS_GD32 \
-    104 /* PC-relative 32 bits pour données TLS global-dynamic */
+    104 /* PC-relative 32 bits, TLS global-dynamic */
 #define R_ARM_TLS_LDM32 \
-    105 /* PC-relative 32 bits pour données TLS local-dynamic */
+    105 /* PC-relative 32 bits, TLS local-dynamic */
 #define R_ARM_TLS_LDO32 \
     106 /* Offset relatif au bloc TLS sur 32 bits */
 #define R_ARM_TLS_IE32 \
-    107 /* PC-relative 32 bits pour entrée GOT de l’offset TLS statique */
+    107 /* PC-relative 32 bits, GOT offset TLS statique */
 #define R_ARM_TLS_LE32 \
     108 /* Offset relatif au bloc TLS statique sur 32 bits */
 #define R_ARM_RXPC25 249

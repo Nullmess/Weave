@@ -10,16 +10,16 @@ extern "C" {
 
 typedef struct {
     FuriThread* thread; /* NULL pour une tâche interne au noyau. Non propriétaire. */
-    const char* app_id; /* Snapshot: valide jusqu’à la prochaine énumération. */
-    const char* name; /* Snapshot: valide jusqu’à la prochaine énumération. */
+    const char* app_id; /* Snapshot valide jusqu'à la prochaine énumération */
+    const char* name; /* Snapshot valide jusqu'à la prochaine énumération */
     FuriThreadPriority priority;
     uint32_t stack_address;
-    size_t heap; /* Heap tracé en bytes ; 0 si traçage désactivé */
+    size_t heap; /* Heap tracé en bytes, 0 si traçage désactivé */
     uint32_t stack_size;
     uint32_t stack_min_free; /* Minimum de stack libre atteint */
     const char*
         state;
-    float cpu; /* Charge CPU en pourcentage, interrupts incluses */
+    float cpu; /* Charge CPU en %, interrupts incluses */
 
     uint32_t counter_previous;
     uint32_t counter_current;

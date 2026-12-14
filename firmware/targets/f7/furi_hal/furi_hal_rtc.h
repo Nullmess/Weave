@@ -26,16 +26,16 @@ typedef enum {
 typedef enum {
     FuriHalRtcBootModeNormal = 0, /* Boot normal par défaut */
     FuriHalRtcBootModeDfu, /* Boot DFU via bootloader MCU ST */
-    FuriHalRtcBootModePreUpdate, /* Boot update : préparation */
-    FuriHalRtcBootModeUpdate, /* Boot update : phase principale */
-    FuriHalRtcBootModePostUpdate, /* Boot update : finalisation */
+    FuriHalRtcBootModePreUpdate, /* Boot update, préparation */
+    FuriHalRtcBootModeUpdate, /* Boot update, phase principale */
+    FuriHalRtcBootModePostUpdate, /* Boot update, finalisation */
 } FuriHalRtcBootMode;
 
 typedef enum {
     FuriHalRtcHeapTrackModeNone = 0,
-    FuriHalRtcHeapTrackModeMain, /* Tracking allocations : thread application principal */
-    FuriHalRtcHeapTrackModeTree, /* Tracking allocations : thread application et enfants */
-    FuriHalRtcHeapTrackModeAll, /* Tracking allocations : tous les threads */
+    FuriHalRtcHeapTrackModeMain, /* Tracking allocations, thread app principal */
+    FuriHalRtcHeapTrackModeTree, /* Tracking allocations, thread app et enfants */
+    FuriHalRtcHeapTrackModeAll, /* Tracking allocations, tous les threads */
 } FuriHalRtcHeapTrackMode;
 
 typedef enum {
@@ -69,8 +69,8 @@ typedef enum {
 } FuriHalRtcLocaleDateFormat;
 
 typedef enum {
-    FuriHalRtcLogDeviceUsart = 0x0, /* Par défaut : USART */
-    FuriHalRtcLogDeviceLpuart = 0x1, /* Par défaut : LPUART */
+    FuriHalRtcLogDeviceUsart = 0x0, /* Par défaut USART */
+    FuriHalRtcLogDeviceLpuart = 0x1, /* Par défaut LPUART */
     FuriHalRtcLogDeviceReserved = 0x2, /* Réservé */
     FuriHalRtcLogDeviceNone = 0x3, /* Désactive les logs série */
 } FuriHalRtcLogDevice;
@@ -93,7 +93,7 @@ void furi_hal_rtc_deinit_early(void);
 void furi_hal_rtc_init(void);
 
 /* Appeler avant transport mode pour réveiller le chargeur */
-/* ALARM configurée sur PC13, bouton Back */
+/* ALARM sur PC13, bouton Back */
 
 void furi_hal_rtc_prepare_for_shutdown(void);
 
@@ -147,7 +147,7 @@ void furi_hal_rtc_set_datetime(DateTime* datetime);
 
 void furi_hal_rtc_get_datetime(DateTime* datetime);
 
-/* datetime=NULL conserve l’heure ; enabled contrôle l’alarme */
+/* datetime=NULL conserve l'heure, enabled contrôle l'alarme */
 
 void furi_hal_rtc_set_alarm(const DateTime* datetime, bool enabled);
 
@@ -158,7 +158,7 @@ bool furi_hal_rtc_get_alarm(DateTime* datetime);
 typedef void (*FuriHalRtcAlarmCallback)(void* context);
 
 /* Callback indépendant de la configuration alarme */
-/* Normalement en ISR ; possible immédiatement si alarme déjà déclenchée */
+/* Normalement en ISR, possible direct si alarme déjà déclenchée */
 
 void furi_hal_rtc_set_alarm_callback(FuriHalRtcAlarmCallback callback, void* context);
 
@@ -174,7 +174,7 @@ void furi_hal_rtc_set_pin_value(uint32_t value);
 
 uint32_t furi_hal_rtc_get_pin_value(void);
 
-/* Secondes depuis UNIX epoch */
+/* Secondes depuis l'epoch UNIX */
 
 uint32_t furi_hal_rtc_get_timestamp(void);
 

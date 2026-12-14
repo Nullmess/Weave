@@ -3,10 +3,7 @@
 #include <string.h>
 #include <furi.h>
 
-/* Keep two complete copies. Unlike storage_common_rename (copy then delete),
- * writing the inactive slot never destroys the currently selected record.
- * The trailer covers header+encrypted data, and is written last. No claim of
- * secure anti-rollback or FAT-level atomicity. */
+/* Deux copies complètes, slot inactif jamais record courant, trailer écrit en dernier */
 #define JOURNAL_HEADER 16U
 #define JOURNAL_DIGEST 32U
 #define JOURNAL_MAX (JOURNAL_HEADER + WEAVE_VAULT_RECORD_MAX + JOURNAL_DIGEST)
@@ -63,7 +60,7 @@ static WeaveSecurityResult inspect(Storage* storage, const char* path,
     *slot = (Slot){true, generation, (size_t)size};
     return WeaveSecurityOk;
 }
-/* All functions run under vault_mutex. Never silently ignore I/O errors. */
+/* Toutes les fonctions sous vault_mutex, jamais ignorer silencieusement les erreurs I/O */
 static WeaveSecurityResult select_slot(Storage* storage, const char* path, uint8_t* buffer,
     Slot slots[2], unsigned* chosen) {
     char slot_path[JOURNAL_PATH_MAX];
@@ -92,7 +89,7 @@ static WeaveSecurityResult read_legacy(Storage* storage, const char* path,
     return result;
 }
 static uint8_t* journal_alloc(void) {
-    /* Furi malloc is fatal on exhaustion. Check largest contiguous block first. */
+    /* malloc Furi fatal si épuisé, vérifier d'abord plus grand bloc contigu */
     const int32_t lock = furi_kernel_lock();
     uint8_t* buffer = NULL;
     if(memmgr_heap_get_max_free_block() >= JOURNAL_MAX + 64U) buffer = malloc(JOURNAL_MAX);
@@ -121,7 +118,7 @@ WeaveSecurityResult weave_vault_read(Storage* storage, const char* path,
         }
     } else if(result == WeaveSecurityNotFound ||
               (result == WeaveSecurityAuthenticationFailed && !slots[0].valid && !slots[1].valid)) {
-        /* A torn first migration can leave the old WVS1 file intact. */
+        /* Migration initiale interrompue peut laisser ancien fichier WVS1 intact */
         WeaveSecurityResult legacy = read_legacy(storage, path, record, size);
         if(legacy != WeaveSecurityNotFound) result = legacy;
     }
@@ -132,9 +129,7 @@ static bool remove_if_present(Storage* storage, const char* path) {
     FS_Error result = storage_common_remove(storage, path);
     return result == FSE_OK || result == FSE_NOT_EXIST;
 }
-/* Recompute usage on every write; no mutable counter can be lost on reset.
- * Charge all files (including torn writes) and the exact destination slot.
- * A directory entry or unreadable listing fails closed. */
+/* Recalcule usage à chaque écriture, compte fichiers torn et slot destination, échec fermé */
 static WeaveSecurityResult quota_check(Storage* storage, const char* dir,
     const char* target, size_t length) {
     File* file = storage_file_alloc(storage);
@@ -227,8 +222,7 @@ static WeaveSecurityResult vault_write(Storage* storage, const char* owner_dir,
        !weave_security_equal(record, buffer + JOURNAL_HEADER, size)) {
         result = WeaveSecurityStorageError; goto done;
     }
-    /* Best effort legacy cleanup after the new copy is verified. Do not delete
-     * the other journal slot. A later delete removes all representations. */
+    /* Nettoyage legacy best-effort après vérification, ne pas supprimer l'autre slot */
     char old[JOURNAL_PATH_MAX];
     (void)remove_if_present(storage, path);
     if(path_suffix(old, path, ".bak")) (void)remove_if_present(storage, old);
@@ -251,8 +245,7 @@ WeaveSecurityResult weave_vault_write_scoped(Storage* storage, const char* owner
     return vault_write(storage, owner_dir, path, record, size, create_only);
 }
 WeaveSecurityResult weave_vault_remove(Storage* storage, const char* path) {
-    /* Remove the older slot first: a crash in between must leave the current
-     * value, never resurrect a stale secret. */
+    /* Supprime l'ancien slot d'abord, crash entre deux ne ressuscite jamais un secret périmé */
     const char* older = ".0";
     const char* newest = ".1";
     uint8_t* buffer = journal_alloc();

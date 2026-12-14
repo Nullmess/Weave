@@ -21,10 +21,7 @@ typedef struct {
 
 typedef struct SubmenuSettingsHelper SubmenuSettingsHelper;
 
-/**
- * @brief Allocates a submenu-based settings helper
- * @param descriptor settings descriptor
- */
+/** Alloue un helper de settings submenu */
 SubmenuSettingsHelper*
     submenu_settings_helpers_alloc(const SubmenuSettingsHelperDescriptor* descriptor);
 
@@ -36,13 +33,10 @@ void submenu_settings_helpers_assign_objects(
     uint32_t submenu_view_id,
     uint32_t main_scene_id);
 
-/**
- * @brief Frees a submenu-based settings helper
- * @param helper helper object
- */
+/** Libère un helper de settings submenu */
 void submenu_settings_helpers_free(SubmenuSettingsHelper* helper);
 
-/* arg NULL admis ; setting fourni ouvre scène correspondante */
+/* arg NULL admis ; setting ouvre la scène correspondante */
 
 bool submenu_settings_helpers_app_start(SubmenuSettingsHelper* helper, void* arg);
 

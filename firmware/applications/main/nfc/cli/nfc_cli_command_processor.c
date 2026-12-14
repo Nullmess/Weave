@@ -19,11 +19,11 @@ typedef enum {
 } NfcCliArgumentType;
 
 typedef enum {
-    NfcCliProcessorErrorNone, /* Parsing réussi : exécuter callback */
-    NfcCliProcessorErrorNoneButHelp, /* Help sans erreur : commande non exécutée */
+    NfcCliProcessorErrorNone, /* Parsing réussi, exécute callback */
+    NfcCliProcessorErrorNoneButHelp, /* Help sans err, commande non exécutée */
     NfcCliProcessorErrorActionNotFound,
     NfcCliProcessorErrorKeyNotSupported, /* Clé non supportée, détails dans erro_message */
-    NfcCliProcessorErrorKeyParameterInGroup, /* Valeur requise interdite en groupe, exemple -sckd */
+    NfcCliProcessorErrorKeyParameterInGroup, /* Valeur requise interdite en groupe, ex -sckd */
     NfcCliProcessorErrorKeyParameterValueMissing, /* Valeur obligatoire manquante */
     NfcCliProcessorErrorKeyDuplication,
     NfcCliProcessorErrorKeyParseError,

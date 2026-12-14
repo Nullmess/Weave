@@ -1,4 +1,4 @@
-# Monocypher 4.0.3; downloaded and checksum-verified by weave_deps.py.
+# Monocypher 4.0.3, téléchargé et vérifié par weave_deps.py
 Import("env")
 
 env.AppendUnique(CPPPATH=[
@@ -9,18 +9,17 @@ env.AppendUnique(CPPPATH=[
 libenv = env.Clone(FW_LIB_NAME="monocypher")
 libenv.ApplyLibFlags()
 
-# Compact main firmware only; keep ordinary object code available for non-LTO users.
+# Compact firmware principal seulement, objets normaux pour non-LTO
 if env["IS_BASE_FIRMWARE"] and env["COMPACT"]:
     libenv.AppendUnique(CCFLAGS=["-flto", "-ffat-lto-objects"])
     libenv.Replace(
         AR=libenv.subst("${TOOLCHAIN_PREFIX}gcc-ar"),
         RANLIB=libenv.subst("${TOOLCHAIN_PREFIX}gcc-ranlib"),
-        # GCC 12 gcc-ar treats a leading @response-file as an operation.
-        # Pass the operation, archive and object paths directly for LTO archives.
+        # GCC 12 gcc-ar lit @response-file comme opération, passer chemins directement
         ARCOM="$AR $ARFLAGS $TARGET $SOURCES",
     )
 
-# Keep function/data section GC enabled. No Monocypher headers in SDK_HEADERS.
+# Garder GC sections function/data, pas de header Monocypher dans SDK_HEADERS
 sources = [
     File("monocypher-4.0.3/src/monocypher.c"),
     File("monocypher-4.0.3/src/optional/monocypher-ed25519.c"),

@@ -18,8 +18,8 @@ typedef struct {
     void* context;
 } JsModuleData;
 
-/* Dict inutilisé : ordre requis */
-//   - a bptree because it forces a sorted ordering
+/* Dict inutilisé, ordre requis */
+// bptree car force un ordre trié
 /* rbtree inutile pour moins de dix modules généralement */
 
 ARRAY_DEF(JsModuleArray, JsModuleData, M_POD_OPLIST); //-V658
@@ -105,7 +105,7 @@ mjs_val_t js_module_require(JsModules* modules, const char* name, size_t name_le
         }
     }
 
-    // External module load
+    // Chargement module externe
     if(!module_found) {
         FuriString* deslashed_name = furi_string_alloc_set_str(name);
         furi_string_replace_all_str(deslashed_name, "/", "__");
@@ -151,7 +151,7 @@ mjs_val_t js_module_require(JsModules* modules, const char* name, size_t name_le
         furi_string_free(deslashed_name);
     }
 
-    // Run module constructor
+    // Lance constructor du module
     mjs_val_t module_object = MJS_UNDEFINED;
     if(module_found) {
         module_inst = js_find_loaded_module(modules, name);
@@ -255,7 +255,7 @@ void js_check_sdk_compatibility(struct mjs* mjs) {
 }
 
 static const char* extra_features[] = {
-    "baseline", // dummy "feature"
+    "baseline", // Feature dummy
 };
 
 static bool js_internal_supports(const char* feature) {

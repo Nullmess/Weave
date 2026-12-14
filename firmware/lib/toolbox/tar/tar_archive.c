@@ -74,7 +74,7 @@ typedef struct {
     CompressStreamDecoder* decoder;
 } HeatshrinkStream;
 
-/* HSDS 'heatshrink data stream' header magic */
+/* Magic header HSDS heatshrink */
 static const uint32_t HEATSHRINK_MAGIC = 0x53445348;
 
 typedef struct {
@@ -313,7 +313,7 @@ static bool archive_extract_current_file(TarArchive* archive, const char* dst_pa
         }
 
         while(!mtar_eof_data(tar)) {
-            /* Échec mtar_read_data : code erreur MTAR_* négatif */
+            /* Échec mtar_read_data = code erreur MTAR_* négatif */
             int32_t readcnt = mtar_read_data(tar, readbuf, FILE_BLOCK_SIZE);
             if((readcnt <= 0) || !storage_file_write(out_file, readbuf, readcnt)) {
                 success = false;
@@ -458,7 +458,7 @@ bool tar_archive_add_dir(TarArchive* archive, const char* fs_full_path, const ch
 
         while(true) {
             if(!storage_dir_read(directory, &file_info, name, MAX_NAME_LEN)) {
-                success = true; /* empty dir / no more files */
+                success = true; /* Dir vide / plus de fichiers */
                 break;
             }
 

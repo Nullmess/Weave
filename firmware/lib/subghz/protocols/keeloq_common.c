@@ -8,7 +8,7 @@
 #define g5(x, a, b, c, d, e) \
     (bit(x, a) + bit(x, b) * 2 + bit(x, c) * 4 + bit(x, d) * 8 + bit(x, e) * 16)
 
-/* Encrypt Simple Learning : B 4 bits, serial&0x3FF 10 bits, compteur 16 bits */
+/* Encrypt Simple Learning = B 4 bits, serial&0x3FF 10 bits, compteur 16 bits */
 
 inline uint32_t subghz_protocol_keeloq_common_encrypt(const uint32_t data, const uint64_t key) {
     uint32_t x = data, r;
@@ -19,7 +19,7 @@ inline uint32_t subghz_protocol_keeloq_common_encrypt(const uint32_t data, const
     return x;
 }
 
-/* Decrypt Simple Learning : B 4 bits, serial&0x3FF 10 bits, compteur 16 bits */
+/* Decrypt Simple Learning = B 4 bits, serial&0x3FF 10 bits, compteur 16 bits */
 
 inline uint32_t subghz_protocol_keeloq_common_decrypt(const uint32_t data, const uint64_t key) {
     uint32_t x = data, r;
@@ -29,7 +29,7 @@ inline uint32_t subghz_protocol_keeloq_common_decrypt(const uint32_t data, const
     return x;
 }
 
-/* Normal Learning : serial28, key64 ; résultat key64 */
+/* Normal Learning = serial28, key64 ; résultat key64 */
 
 inline uint64_t subghz_protocol_keeloq_common_normal_learning(uint32_t data, const uint64_t key) {
     uint32_t k1, k2;
@@ -45,7 +45,7 @@ inline uint64_t subghz_protocol_keeloq_common_normal_learning(uint32_t data, con
     return ((uint64_t)k2 << 32) | k1; // key - shifrovanoya
 }
 
-/* Secure Learning : serial28, seed32, key64 ; résultat key64 */
+/* Secure Learning = serial28, seed32, key64 ; résultat key64 */
 
 inline uint64_t subghz_protocol_keeloq_common_secure_learning(
     uint32_t data,
@@ -60,7 +60,7 @@ inline uint64_t subghz_protocol_keeloq_common_secure_learning(
     return ((uint64_t)k1 << 32) | k2;
 }
 
-/* Magic XOR Learning : serial28, XOR64 ; résultat key64 */
+/* Magic XOR Learning = serial28, XOR64 ; résultat key64 */
 
 inline uint64_t
     subghz_protocol_keeloq_common_magic_xor_type1_learning(uint32_t data, uint64_t xor) {
@@ -68,7 +68,7 @@ inline uint64_t
     return (((uint64_t)data << 32) | data) ^ xor;
 }
 
-/* Magic serial Learning : serial28, man64 ; résultat key64 */
+/* Magic serial Learning = serial28, man64 ; résultat key64 */
 
 inline uint64_t
     subghz_protocol_keeloq_common_magic_serial_type1_learning(uint32_t data, uint64_t man) {
@@ -76,7 +76,7 @@ inline uint64_t
            ((uint64_t)(((data & 0xff) + ((data >> 8) & 0xFF)) & 0xFF) << 32);
 }
 
-/* Magic serial type2 : bouton+serial32, man64 ; résultat key64 */
+/* Magic serial type2 = bouton+serial32, man64 ; résultat key64 */
 
 inline uint64_t
     subghz_protocol_keeloq_common_magic_serial_type2_learning(uint32_t data, uint64_t man) {
@@ -89,7 +89,7 @@ inline uint64_t
     return man;
 }
 
-/* Magic serial type3 : serial24, man64 ; résultat key64 */
+/* Magic serial type3 = serial24, man64 ; résultat key64 */
 
 inline uint64_t
     subghz_protocol_keeloq_common_magic_serial_type3_learning(uint32_t data, uint64_t man) {

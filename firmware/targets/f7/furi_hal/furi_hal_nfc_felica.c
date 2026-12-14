@@ -18,7 +18,7 @@ typedef struct {
 #pragma pack(pop)
 
 static FuriHalNfcError furi_hal_nfc_felica_poller_init(const FuriHalSpiBusHandle* handle) {
-    /* FeliCa : modulation AM */
+    /* FeliCa, modulation AM */
     st25r3916_change_reg_bits(
         handle,
         ST25R3916_REG_MODE,
@@ -32,7 +32,7 @@ static FuriHalNfcError furi_hal_nfc_felica_poller_init(const FuriHalSpiBusHandle
         ST25R3916_REG_TX_DRIVER_am_mod_mask,
         ST25R3916_REG_TX_DRIVER_am_mod_10percent);
 
-    // Use regulator AM, resistive AM disabled
+    // Régulateur AM, AM résistive désactivée
     st25r3916_clear_reg_bits(
         handle,
         ST25R3916_REG_AUX_MOD,
@@ -49,7 +49,7 @@ static FuriHalNfcError furi_hal_nfc_felica_poller_init(const FuriHalSpiBusHandle
         ST25R3916_REG_RX_CONF1,
         ST25R3916_REG_RX_CONF1_lp0 | ST25R3916_REG_RX_CONF1_hz_12_80khz);
 
-    // Correlator setup
+    // Config du corrélateur
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_CORR_CONF1,
@@ -74,7 +74,7 @@ static FuriHalNfcError furi_hal_nfc_felica_listener_init(const FuriHalSpiBusHand
         ST25R3916_REG_OP_CONTROL_en | ST25R3916_REG_OP_CONTROL_rx_en |
             ST25R3916_REG_OP_CONTROL_en_fd_auto_efd);
 
-    /* Target FeliCa : modulation AM */
+    /* Target FeliCa, modulation AM */
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_MODE,
@@ -91,27 +91,27 @@ static FuriHalNfcError furi_hal_nfc_felica_listener_init(const FuriHalSpiBusHand
         ST25R3916_REG_RX_CONF1,
         ST25R3916_REG_RX_CONF1_lp0 | ST25R3916_REG_RX_CONF1_hz_12_80khz);
 
-    /* AGC actif, ratio 3:1, squelch après TX */
+    /* AGC actif ratio 3/1 squelch après TX */
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_RX_CONF2,
         ST25R3916_REG_RX_CONF2_agc6_3 | ST25R3916_REG_RX_CONF2_agc_m |
             ST25R3916_REG_RX_CONF2_agc_en | ST25R3916_REG_RX_CONF2_sqm_dyn);
-    /* HF : gain maximal AM/PM */
+    /* HF, gain max AM/PM */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF3, 0x00);
     /* AM/PM sans réduction gain */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF4, 0x00);
     // 40% ASK modulation
     st25r3916_write_reg(handle, ST25R3916_REG_TX_DRIVER, ST25R3916_REG_TX_DRIVER_am_mod_40percent);
 
-    // Correlator setup
+    // Config du corrélateur
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_CORR_CONF1,
         ST25R3916_REG_CORR_CONF1_corr_s6 | ST25R3916_REG_CORR_CONF1_corr_s4 |
             ST25R3916_REG_CORR_CONF1_corr_s2);
 
-    // Sleep mode disable, 424kHz mode off
+    // Sleep mode off, mode 424 kHz off
     st25r3916_write_reg(handle, ST25R3916_REG_CORR_CONF2, 0x00);
 
     st25r3916_write_reg(handle, ST25R3916_REG_MASK_RX_TIMER, 0x02);
@@ -123,7 +123,7 @@ static FuriHalNfcError furi_hal_nfc_felica_listener_init(const FuriHalSpiBusHand
          ST25R3916_IRQ_MASK_ERR1 | ST25R3916_IRQ_MASK_ERR2 | ST25R3916_IRQ_MASK_NRE |
          ST25R3916_IRQ_MASK_EON | ST25R3916_IRQ_MASK_EOF | ST25R3916_IRQ_MASK_WU_A_X |
          ST25R3916_IRQ_MASK_WU_A);
-    /* Effacement interrupts */
+    /* Efface les interruptions */
     st25r3916_get_irq(handle);
 
     st25r3916_write_reg(
@@ -131,7 +131,7 @@ static FuriHalNfcError furi_hal_nfc_felica_listener_init(const FuriHalSpiBusHand
         ST25R3916_REG_PASSIVE_TARGET,
         ST25R3916_REG_PASSIVE_TARGET_d_106_ac_a | ST25R3916_REG_PASSIVE_TARGET_d_ac_ap2p |
             ST25R3916_REG_PASSIVE_TARGET_fdel_1);
-    /* Activation interrupts */
+    /* Active les interruptions */
     st25r3916_mask_irq(handle, ~interrupts);
     st25r3916_direct_cmd(handle, ST25R3916_CMD_GOTO_SENSE);
 

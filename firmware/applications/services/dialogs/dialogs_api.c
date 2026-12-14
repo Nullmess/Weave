@@ -89,7 +89,7 @@ DialogMessageButton dialog_message_show(DialogsApp* context, const DialogMessage
     return return_data.dialog_value;
 }
 
-/****************** Storage error ******************/
+/** Erreur storage */
 
 void dialog_message_show_storage_error(DialogsApp* context, const char* error_text) {
     furi_check(context);

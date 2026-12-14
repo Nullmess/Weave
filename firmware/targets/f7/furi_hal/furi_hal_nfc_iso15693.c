@@ -20,7 +20,7 @@
 #define FURI_HAL_NFC_ISO15693_RESP_PATTERN_0    (0x01U)
 #define FURI_HAL_NFC_ISO15693_RESP_PATTERN_1    (0x02U)
 
-// Derived experimentally
+// Dérivé expérimentalement
 #define FURI_HAL_NFC_ISO15693_POLLER_FWT_COMP_FC   (-1300)
 #define FURI_HAL_NFC_ISO15693_LISTENER_FDT_COMP_FC (2850)
 
@@ -34,7 +34,7 @@ typedef struct {
 } FuriHalNfcIso15693Listener;
 
 typedef struct {
-    /* Transmission : 4 bits par bit de données */
+    /* Transmission, 4 bits par bit de données */
     uint8_t fifo_buf[FURI_HAL_NFC_ISO15693_POLLER_MAX_BUFFER_SIZE * FURI_HAL_NFC_ISO15693_BIT_LEN];
     size_t fifo_buf_bits;
     uint8_t frame_buf[FURI_HAL_NFC_ISO15693_POLLER_MAX_BUFFER_SIZE * FURI_HAL_NFC_ISO15693_BIT_LEN];
@@ -76,9 +76,9 @@ static void furi_hal_nfc_iso15693_poller_free(FuriHalNfcIso15693Poller* instance
 }
 
 static FuriHalNfcError furi_hal_nfc_iso15693_common_init(const FuriHalSpiBusHandle* handle) {
-    // Common NFC-V settings, 26.48 kbps
+    // Réglages NFC-V communs, 26.48 kbps
 
-    // 1st stage zero = 12 kHz, 3rd stage zero = 80 kHz, low-pass = 600 kHz
+    // 1er zéro 12 kHz, 3e zéro 80 kHz, low-pass 600 kHz
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_RX_CONF1,
@@ -87,7 +87,7 @@ static FuriHalNfcError furi_hal_nfc_iso15693_common_init(const FuriHalSpiBusHand
 
     // AGC Ratio 6
     /* AGC RESET recommandé ISO15693 */
-    // AGC operation during complete receive period
+    // AGC actif pendant toute la réception
     /* Squelch automatique après fin TX */
     st25r3916_write_reg(
         handle,
@@ -95,12 +95,12 @@ static FuriHalNfcError furi_hal_nfc_iso15693_common_init(const FuriHalSpiBusHand
         ST25R3916_REG_RX_CONF2_agc6_3 | ST25R3916_REG_RX_CONF2_agc_m |
             ST25R3916_REG_RX_CONF2_agc_en | ST25R3916_REG_RX_CONF2_sqm_dyn);
 
-    /* HF : gain maximal AM/PM */
+    /* HF, gain max AM/PM */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF3, 0x00);
     /* AM/PM sans réduction gain */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF4, 0x00);
 
-    // Collision detection level 53%
+    // Niveau de détection de collision 53%
     /* Somme AM/PM avant digitizing */
     st25r3916_write_reg(
         handle,
@@ -117,7 +117,7 @@ static FuriHalNfcError furi_hal_nfc_iso15693_poller_init(const FuriHalSpiBusHand
 
     furi_hal_nfc_iso15693_poller = furi_hal_nfc_iso15693_poller_alloc();
 
-    /* Subcarrier Stream : modulation OOK */
+    /* Subcarrier Stream, modulation OOK */
     st25r3916_change_reg_bits(
         handle,
         ST25R3916_REG_MODE,
@@ -132,7 +132,7 @@ static FuriHalNfcError furi_hal_nfc_iso15693_poller_init(const FuriHalSpiBusHand
         ST25R3916_REG_STREAM_MODE_scf_sc424 | ST25R3916_REG_STREAM_MODE_stx_106 |
             ST25R3916_REG_STREAM_MODE_scp_8pulses);
 
-    // Use regulator AM, resistive AM disabled
+    // Régulateur AM, AM résistive désactivée
     st25r3916_clear_reg_bits(
         handle,
         ST25R3916_REG_AUX_MOD,
@@ -171,7 +171,7 @@ static void iso15693_3_poller_encode_frame(
             frame_buf[byte_pos++] = bit_patterns_1_out_of_4[bit_pair];
         }
     }
-    // Add EOF
+    // Ajoute EOF
     frame_buf[byte_pos++] = 0x04;
     *frame_buf_bits = byte_pos * BITS_IN_BYTE;
 }
@@ -198,7 +198,7 @@ static FuriHalNfcError iso15693_3_poller_decode_frame(
             break;
         }
 
-        // 2 response bits = 1 data bit
+        // 2 bits de réponse = 1 bit de données
         for(uint32_t i = FURI_HAL_NFC_ISO15693_RESP_SOF_SIZE;
             i < buf_bits - FURI_HAL_NFC_ISO15693_RESP_SOF_SIZE;
             i += BITS_IN_BYTE / 4) {
@@ -293,7 +293,7 @@ static void
 
 static void
     furi_hal_nfc_iso15693_listener_transparent_mode_exit(const FuriHalSpiBusHandle* handle) {
-    /* Retour GPIO en SPI, sortie transparent mode */
+    /* Retour GPIO en SPI, sortie du mode transparent */
     furi_hal_nfc_init_gpio_isr();
     furi_hal_spi_bus_handle_init(handle);
 

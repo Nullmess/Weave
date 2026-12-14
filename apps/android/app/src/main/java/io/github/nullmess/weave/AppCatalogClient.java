@@ -42,7 +42,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Read-only public catalog. No local install or version state is inferred from these records. */
+/** Catalogue public lecture seule ; aucun état d'install/version déduit de ces records */
 final class AppCatalogClient {
     static final class Entry {
         final String id, title, category, version, iconUrl, pageUrl, description;
@@ -122,7 +122,7 @@ final class AppCatalogClient {
                 "weave-resolved-icon-urls", Context.MODE_PRIVATE);
     }
 
-    /** Persist only published metadata, never app files or device installation state. */
+    /** Persister seulement metadata publiée ; jamais fichiers appli ni état d'install device */
     private List<Entry> cachedCatalog() {
         if (catalogCacheFile == null || !catalogCacheFile.isFile() ||
                 catalogCacheFile.length() > CATALOG_CACHE_MAX_BYTES) return Collections.emptyList();
@@ -190,20 +190,20 @@ final class AppCatalogClient {
                 stream.getFD().sync();
             }
             if (!temp.renameTo(catalogCacheFile)) {
-                // Leave the last complete cache intact on a failed replacement.
+                // Garder le dernier cache complet intact si remplacement raté
                 temp.delete();
             }
-        } catch (Exception ignored) { /* An inaccessible cache must not break browsing. */ }
+        } catch (Exception ignored) { /* Cache inaccessible ne doit pas casser la navigation */ }
     }
 
-    /** Optional 10x10 monochrome artwork for the Flipper's 128x64 Shop. */
+    /** Artwork 10x10 monochrome optionnel pour le Shop 128x64 du Flipper */
     String cachedDeviceIconHex(Entry entry) {
         if (entry == null || entry.id == null) return null;
         Bitmap bitmap = appIcons.get(entry.id.toLowerCase(Locale.ROOT));
         if (bitmap == null && entry.iconUrl != null) bitmap = images.get(entry.iconUrl);
         if (bitmap == null) return null;
-        byte[] data = new byte[20]; // 2 bytes per row, 10 rows.
-        // Échantillonne le centre de chaque pixel FAP 10x10, sans colonne dupliquée.
+        byte[] data = new byte[20]; // 2 o par ligne, 10 lignes
+        // Échantillonne centre de chaque pixel 10x10, sans colonne dupliquée
         for (int y = 0; y < 10; y++) for (int x = 0; x < 10; x++) {
             int pixel = bitmap.getPixel(Math.min(bitmap.getWidth() - 1, (2 * x + 1) * bitmap.getWidth() / 20),
                     Math.min(bitmap.getHeight() - 1, (2 * y + 1) * bitmap.getHeight() / 20));
@@ -221,17 +221,15 @@ final class AppCatalogClient {
     private static final String TREE = "https://api.github.com/repos/flipperdevices/flipper-application-catalog/git/trees/main?recursive=1";
     private static final String RAW = "https://raw.githubusercontent.com/flipperdevices/flipper-application-catalog/main/";
     private final ExecutorService worker = Executors.newFixedThreadPool(6);
-    // User search is replace-latest; never let old queries keep fetching tens
-    // of pages while Refresh, icons and a newer search compete for bandwidth.
+    // Recherche remplace la dernière ; anciennes requêtes ne saturent pas la bande
     private final AtomicInteger searchGeneration = new AtomicInteger();
     private Future<?> activeSearchTask;
     private final Handler main = new Handler(Looper.getMainLooper());
-    // RAM LRU : le cache persistant reste sur disque, pas en heap Android.
+    // LRU RAM ; cache persistant reste sur disque, pas ds heap Android
     private final LruCache<String, Bitmap> images = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
     };
-    // Resolve missing/broken published icons using the official catalog manifest,
-    // then the app's committed application.fam. One lookup per app at a time.
+    // Icône manquante, manifeste officiel puis application.fam, 1 lookup par appli
     private final LruCache<String, Bitmap> appIcons = new LruCache<String, Bitmap>(12 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
     };
@@ -243,11 +241,11 @@ final class AppCatalogClient {
     private final Map<String, Entry> resolvedManifests = new ConcurrentHashMap<>();
     private final Map<String, String> publishedMarkdownCache = new ConcurrentHashMap<>();
     private final Map<String, Integer> descriptionEpochs = new ConcurrentHashMap<>();
-    // The catalog archive owns the built .fap. A source repository release may contain none.
+    // L'archive catalogue possède le .fap buildé ; une release repo source peut n'en avoir aucun
     private final Map<String, Long> archivedFapSizes = new ConcurrentHashMap<>();
     private final Map<String, String> resolvedFapSizes = new ConcurrentHashMap<>();
     private final Set<String> sizeLookupsStarted = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
-    // A detail view may re-render during lookup. Notify all awaiting views, not just the first.
+    // Vue détail peut se re-rendre pendant lookup ; notifier toutes les vues en attente
     private final Map<String, List<DetailCallback>> sizeCallbacks = new ConcurrentHashMap<>();
 
     void load(Callback callback) { load(callback, false); }
@@ -266,7 +264,7 @@ final class AppCatalogClient {
                 if (refreshFinished != null) main.post(refreshFinished);
                 return;
             }
-            // Only remote refresh invalidates metadata and lookup failures.
+            // Seul un refresh distant invalide metadata et échecs de lookup
             sizeLookupsStarted.clear();
             sizeCallbacks.clear();
             iconLastFailedAt.clear();
@@ -284,16 +282,13 @@ final class AppCatalogClient {
                     error = "Catalog unavailable. Tap refresh to retry.";
                 }
             }
-            // Keep the public TOTP record visible even when older catalog API pages
-            // omit it. The actual .fap must still be verified before installation.
+            // Garder fiche TOTP publique même si anciennes pages API l'omettent
             if (!entries.isEmpty()) entries = withKnownPublicApps(entries);
             if (!entries.isEmpty()) cacheCatalog(entries);
             List<Entry> result = entries;
             String message = !cached.isEmpty() && entries.isEmpty() ? null : error;
             main.post(() -> callback.completed(result, message));
-            // Some installations of the public archive API return only the first
-            // page repeatedly. Show that page immediately, then supplement it
-            // from the official GitHub manifest index in the background.
+            // API archive renvoie souvent 1re page seule ; compléter en fond via index GitHub
             if (error == null && entries.size() <= 150) {
                 try {
                     List<Entry> fromGitHub = loadGithubManifests();
@@ -306,7 +301,7 @@ final class AppCatalogClient {
                         main.post(() -> callback.completed(expanded, null));
                     }
                 } catch (Exception ignored) {
-                    // Keep the already published official archive records.
+                    // Garder les records archive officiels déjà publiés
                 }
             }
             if (refreshFinished != null) main.post(refreshFinished);
@@ -321,16 +316,14 @@ final class AppCatalogClient {
             Entry entry = complete.get(i);
             if (!"totp".equalsIgnoreCase(entry.id)) continue;
             if (TOTP_ARCHIVE_ID.equals(entry.archiveId)) return entries;
-            // A GitHub manifest may lack the archive ID; retain real metadata
-            // and fill only the known canonical public catalogue identity.
+            // Manifeste GitHub sans ID archive ; garder metadata réelle, identité canonique seule
             complete.set(i, new Entry(entry.id, "Authenticator", entry.category,
                     entry.version, entry.iconUrl, HOST + "/application/" + TOTP_ARCHIVE_ID + "/page",
                     entry.description, entry.sourceUrl, entry.manifestUrl,
                     entry.descriptionFileUrl, entry.screenshots, entry.updated, entry.views, TOTP_ARCHIVE_ID));
             return complete;
         }
-        // Public record from catalog.flipperzero.one/application/672735a56cb04a64f7ee03ab/page.
-        // The version and build are deliberately left unset until resolved live.
+        // Fiche publique catalogue (ID 672735a56cb04a64f7ee03ab), version/build non résolus
         complete.add(new Entry("totp", "Authenticator", "Tools", "", null,
                 HOST + "/application/" + TOTP_ARCHIVE_ID + "/page",
                 "Time-based and HMAC one-time password authenticator", null, null,
@@ -342,7 +335,7 @@ final class AppCatalogClient {
         return loadArchivarius(null, 10000);
     }
 
-    /** Remote search is debounced by MainActivity; the local catalog remains available offline. */
+    /** Recherche distante debouncée par MainActivity ; catalogue local dispo hors ligne */
     synchronized void cancelSearch() {
         searchGeneration.incrementAndGet();
         if (activeSearchTask != null) activeSearchTask.cancel(true);
@@ -377,8 +370,7 @@ final class AppCatalogClient {
 
     private List<Entry> loadArchivarius(String search, int maxOffset, int searchToken) throws Exception {
         Map<String, Entry> entries = new LinkedHashMap<>();
-        // The catalog contains substantially more than the first 300 apps.
-        // Fetch every available page so search includes the whole official catalog.
+        // Catalogue > 300 apps ; récupérer toutes les pages pour la recherche
         for (int offset = 0; offset < maxOffset; offset += 100) {
             if (Thread.currentThread().isInterrupted() ||
                     (searchToken >= 0 && searchToken != searchGeneration.get()))
@@ -409,9 +401,7 @@ final class AppCatalogClient {
                 String id = first(obj.optString("alias"), obj.optString("slug"), obj.optString("appid"), obj.optString("id"));
                 String title = first(obj.optString("name"), obj.optString("title"));
                 if (id == null || title == null || !id.matches("[A-Za-z0-9_-]{2,100}")) continue;
-                // Do not re-filter official search results by their title. Flipper Lab
-                // also matches app metadata, descriptions and tags (e.g. "auth").
-                // Archivarius uses a 24-character application ID distinct from its alias.
+                // Ne pas re-filtrer par titre ; Flipper Lab matche aussi metadata et tags
                 String archiveId = first(obj.optString("_id"), obj.optString("id"));
                 if (archiveId != null && !archiveId.matches("[a-fA-F0-9]{24}")) archiveId = null;
                 String version = first(publishedVersion(obj),
@@ -454,9 +444,7 @@ final class AppCatalogClient {
             if (!categories.containsKey(category)) categories.put(category, new ArrayList<>());
             categories.get(category).add(path);
         }
-        // The Git tree is itself the complete list of public manifest paths.
-        // Fetch details for a bounded subset, but show ALL remaining aliases as
-        // catalog entries rather than silently dropping hundreds of apps.
+        // Arbre Git = liste complète des manifestes ; afficher TOUS les alias restants
         List<String> allPaths = new ArrayList<>();
         for (int pos = 0; ; pos++) {
             boolean found = false;
@@ -495,7 +483,7 @@ final class AppCatalogClient {
             if (parts.length != 4) continue;
             String alias = parts[2];
             if (!alias.matches("[A-Za-z0-9_-]{2,100}") || entries.containsKey(alias)) continue;
-            // Name is a neutral alias label until a real manifest can be retrieved.
+            // Nom = alias neutre tant qu'aucun manifeste réel n'est récupéré
             entries.put(alias, new Entry(alias, alias.replace('_', ' '), parts[1], "", null,
                     "https://lab.flipper.net/apps/" + alias, null, null, null,
                     null, Collections.emptyList(), 0, 0));
@@ -515,7 +503,7 @@ final class AppCatalogClient {
         String descFile = scalar(document, "description");
         String source = null, base = null, fileUrl = null, descriptionFallback = null;
         List<String> screenshots = new ArrayList<>();
-        // origin, commit_sha, and subdir are under sourcecode.location, NOT manifest root.
+        // origin, commit_sha et subdir sont ds sourcecode.location, PAS à la racine du manifeste
         String origin = scalar(document, "origin");
         String sha = scalar(document, "commit_sha");
         String subdir = scalar(document, "subdir");
@@ -527,7 +515,7 @@ final class AppCatalogClient {
                 base = "https://raw.githubusercontent.com/" + repo + "/" + sha + "/" + folder;
                 descriptionFallback = base + "README.md";
                 if (icon == null || version == null || name == null) {
-                    // These fields are often declared in application.fam instead of manifest.yml.
+                    // Ces champs sont souvent déclarés ds application.fam plutôt que manifest.yml
                     try {
                         String fam = downloadText(base + "application.fam", 60_000);
                         if (icon == null) icon = pythonScalar(fam, "fap_icon");
@@ -611,7 +599,7 @@ final class AppCatalogClient {
         return null;
     }
 
-    /** Versions in Archivarius vary between strings and nested release records. */
+    /** Versions Archivarius ; chaînes ou records release imbriqués */
     private String publishedVersion(JSONObject data) {
         if (data == null) return null;
         Object raw = data.opt("version");
@@ -667,7 +655,7 @@ final class AppCatalogClient {
         return null;
     }
 
-    /** Enrich only when an app's detail is opened; no guessed icons or release numbers. */
+    /** Enrichir seulement à l'ouverture du détail ; pas d'icônes ni numéros devinés */
     void enrichMetadata(Entry entry, java.util.function.Consumer<Entry> callback) {
         if (entry == null) { main.post(() -> callback.accept(null)); return; }
         worker.execute(() -> {
@@ -724,7 +712,7 @@ final class AppCatalogClient {
         return null;
     }
 
-    /** Expire only the selected app's README for an explicit detail refresh. */
+    /** Expirer seulement le README de l'appli sélectionnée, refresh explicite */
     void invalidateDescription(String normalizedId) {
         if (normalizedId == null) return;
         String key = normalizedId.toLowerCase(Locale.ROOT);
@@ -738,15 +726,13 @@ final class AppCatalogClient {
         final int epoch = descriptionEpochs.getOrDefault(key, 0);
         String saved = publishedMarkdownCache.get(key);
         if (saved != null) { main.post(() -> callback.ready(saved)); return; }
-        // An API snippet is not the whole app README. First resolve the
-        // published manifest, then prefer its Markdown documentation when present.
+        // Extrait API ≠ README complet ; résoudre manifeste publié, puis doc Markdown si présente
         worker.execute(() -> {
             Entry resolved = resolveCatalogManifest(entry);
             String text = entry.description;
             if (text != null && text.trim().startsWith("@")) text = null;
             if (text == null && resolved != null) text = resolved.description;
-            // A description may reference @docs/catalog.md, @README.md, etc.
-            // Missing optional files never turn into an error or invalid link.
+            // Description peut citer @docs/catalog.md etc ; fichier absent ≠ erreur ni lien invalide
             String primary = entry.descriptionFileUrl != null ? entry.descriptionFileUrl :
                     resolved == null ? null : resolved.descriptionFileUrl;
             String fallback = entry.descriptionFallbackUrl != null ? entry.descriptionFallbackUrl :
@@ -756,10 +742,10 @@ final class AppCatalogClient {
                 try {
                     String content = downloadText(candidate, 100_000);
                     if (!content.trim().isEmpty()) { text = content; break; }
-                } catch (IOException ignored) { /* Description file is optional. */ }
+                } catch (IOException ignored) { /* Fichier description optionnel */ }
             }
             String desc = text;
-            // An older in-flight fetch must not repopulate an explicitly expired README.
+            // Fetch ancien en vol ne doit pas repeupler un README expiré explicitement
             if (desc != null && !key.isEmpty() &&
                     epoch == descriptionEpochs.getOrDefault(key, 0))
                 publishedMarkdownCache.put(key, desc);
@@ -767,7 +753,7 @@ final class AppCatalogClient {
         });
     }
 
-    /** Load the real Archivarius record for a locally installed FAP alias. */
+    /** Charger la vraie fiche Archivarius pour un alias FAP installé localement */
     void loadInstalledMetadata(String alias, java.util.function.Consumer<Entry> callback) {
         if (alias == null || !alias.matches("[A-Za-z0-9_-]{2,100}")) {
             main.post(() -> callback.accept(null)); return;
@@ -799,7 +785,7 @@ final class AppCatalogClient {
         });
     }
 
-    /** Select only SDK builds actually published on the official application page. */
+    /** Choisir seulement les builds SDK publiés sur la page officielle */
     void listOfficialBuildApis(Entry entry, BuildChoicesCallback callback) {
         worker.execute(() -> {
             java.util.LinkedHashSet<String> apis = new java.util.LinkedHashSet<>();
@@ -836,7 +822,7 @@ final class AppCatalogClient {
         return result;
     }
 
-    /** Download a build for the firmware API obtained from the connected Flipper RPC. */
+    /** Télécharger le build pour l'API firmware lue via RPC du Flipper connecté */
     void downloadOfficialFap(Entry entry, String firmwareApi, FapCallback callback) {
         if (entry == null || entry.id == null || !entry.id.matches("[A-Za-z0-9_-]{2,100}")) {
             main.post(() -> callback.ready(null, "Unknown Flipper catalog application"));
@@ -887,11 +873,7 @@ final class AppCatalogClient {
         void ready(byte[] data, String publishedApi, boolean verifiedCompatible, String error);
     }
 
-    /**
-     * Install workflow: use the firmware's real reported API if available. If the archive
-     * has no matching build, allow a real published binary rather than inventing a
-     * different firmware API. Incompatible builds may still be rejected on launch.
-     */
+    /** API firmware réelle si dispo, sinon binaire publié réel ; jamais API inventée */
     void downloadAvailableOfficialFap(Entry entry, String deviceApi, PublishedFapCallback callback) {
         downloadAvailableOfficialFap(entry, deviceApi, null, callback);
     }
@@ -964,7 +946,7 @@ final class AppCatalogClient {
         });
     }
 
-    /** Import user-selected .fap binaries from HTTPS links, independent of Flipper Lab. */
+    /** Import de .fap choisis via liens HTTPS, indép. de Flipper Lab */
     void downloadExternalFap(String url, FapCallback callback) {
         worker.execute(() -> {
             byte[] result = null;
@@ -1000,7 +982,7 @@ final class AppCatalogClient {
         });
     }
 
-    /** Resolve aliases to the archive's 24-character application ID. Never guess a build ID. */
+    /** Résoudre alias vers ID archive 24 car ; jamais deviner un ID de build */
     private String resolveOfficialApplicationId(String alias) {
         try {
             JSONObject data = new JSONObject(downloadText(HOST + "/api/v0/application/" + alias, 500_000));
@@ -1008,7 +990,7 @@ final class AppCatalogClient {
                     data.optString("application_id"));
             if (id != null && id.matches("[a-fA-F0-9]{24}")) return id;
         } catch (Exception ignored) { }
-        // The official list carries both the app alias and its archive ID.
+        // La liste officielle porte alias et ID archive
         for (int offset = 0; offset < 2500; offset += 100) {
             try {
                 String text = downloadText(HOST + "/api/v0/application?limit=100&offset=" + offset, 5_000_000);
@@ -1037,7 +1019,7 @@ final class AppCatalogClient {
         return null;
     }
 
-    /** The FAP API major must equal the device's API major; choose the newest minor <= device. */
+    /** Major API FAP = major du device ; prendre le plus récent minor <= device */
     private List<String> compatibleBuilds(List<String> builds, String firmwareApi) {
         List<String> result = new ArrayList<>();
         String[] target = firmwareApi.split("\\.");
@@ -1067,20 +1049,17 @@ final class AppCatalogClient {
             main.post(() -> callback.ready(cached));
             return;
         }
-        // Re-rendering the same detail page must not silently lose the callback.
+        // Re-rendre la même fiche ne doit pas perdre le callback silencieusement
         sizeCallbacks.computeIfAbsent(entry.id, key -> new CopyOnWriteArrayList<>()).add(callback);
         if (!sizeLookupsStarted.add(entry.id)) return;
         worker.execute(() -> {
             long bytes = -1;
-            // Flipper Lab uses Archivarius-built binaries, not the developer's
-            // repository releases. The official application page exposes the exact
-            // /api/v0/1/application/version/{id}/build/f7/{sdk} links.
+            // Flipper Lab = binaires Archivarius, pas releases repo ; liens build/f7/{sdk} exacts
             try {
                 bytes = sizeFromOfficialPage(entry);
             } catch (Exception ignored) { }
             if (bytes <= 0) {
-                // Some catalog versions are accessible by alias even when the
-                // application listing lacks the Archivarius UUID.
+                // Certaines versions accessibles par alias même si la liste n'a pas l'UUID Archivarius
                 String version = entry.version == null ? "" : entry.version.trim();
                 if (version.matches("[0-9A-Za-z._-]{1,40}")) {
                     try {
@@ -1091,21 +1070,19 @@ final class AppCatalogClient {
                 }
             }
             if (bytes <= 0) {
-                // Explicitly published FAP size fields are acceptable, but a
-                // general application ZIP size is not a binary's size.
+                // Tailles FAP publiées explicitement OK ; taille ZIP générale ≠ taille du binaire
                 try {
                     bytes = fapBytesInResponse(downloadText(HOST + "/api/v0/application/" + entry.id,
                             2_000_000));
                 } catch (Exception ignored) { }
             }
-            // Do not substitute files from developer GitHub releases. Their
-            // artifacts may not match what Flipper Lab actually distributes.
+            // Jamais remplacer par releases GitHub dev ; artefacts peuvent différer de Flipper Lab
             String result = bytes > 0 ? humanBytes(bytes) : null;
             if (bytes > 0) {
                 archivedFapSizes.put(entry.id, bytes);
                 resolvedFapSizes.put(entry.id, result);
             }
-            // No negative-cache lockout: reopening the page can retry a failed network call.
+            // Pas de blocage par cache négatif ; rouvrir la page peut retenter un appel raté
             sizeLookupsStarted.remove(entry.id);
             List<DetailCallback> waiting = sizeCallbacks.remove(entry.id);
             if (waiting != null) main.post(() -> {
@@ -1114,9 +1091,7 @@ final class AppCatalogClient {
         });
     }
 
-    // Archivarius serves already-built Flipper packages. Example verified from
-    // its public application page:
-    // /api/v0/1/application/version/68b03a50721e74ef7e62c036/build/f7/87.1
+    // Archivarius sert des paquets buildés (ex build/f7/87.1 vérifié)
     private static final Pattern OFFICIAL_F7_BUILD = Pattern.compile(
             "(?:https?://catalog\\.flipperzero\\.one)?(/api/v0/1/application/version/[a-fA-F0-9]{24}/build/f7/[0-9]+\\.[0-9]+)");
     private static final Pattern VERSION_ROW = Pattern.compile(
@@ -1124,14 +1099,13 @@ final class AppCatalogClient {
     private static final Pattern CELL = Pattern.compile("(?is)<td\\b[^>]*>(.*?)</td>");
 
     private long sizeFromOfficialPage(Entry entry) throws IOException {
-        // Public alias and Archivarius application UUID are different identifiers.
+        // Alias public et UUID Archivarius = identifiants différents
         List<String> candidates = new ArrayList<>();
         if (entry.archiveId != null) candidates.add(entry.archiveId);
         if (entry.id.matches("[a-fA-F0-9]{24}") && !candidates.contains(entry.id))
             candidates.add(entry.id);
 
-        // GitHub-manifest fallback entries don't know the application UUID.
-        // Resolve it from the official catalog before reading the build table.
+        // Fallback GitHub sans UUID, le résoudre via catalogue officiel avant table build
         if (candidates.isEmpty()) {
             try {
                 String response = downloadText(HOST + "/api/v0/application/" + entry.id, 500_000);
@@ -1156,7 +1130,7 @@ final class AppCatalogClient {
         return -1;
     }
 
-    /** Keep links to real downloadable binaries; prefer the displayed app version. */
+    /** Garder liens vers binaires réels téléchargeables ; préférer la version affichée */
     private List<String> officialBuildLinks(String html, String version) {
         List<String> matching = new ArrayList<>();
         List<String> other = new ArrayList<>();
@@ -1174,7 +1148,7 @@ final class AppCatalogClient {
                 } else if (!other.contains(path)) other.add(path);
             }
         }
-        // Handle pages where the HTML is not table-based.
+        // Gérer pages où le HTML n'est pas en tableau
         if (matching.isEmpty() && other.isEmpty()) {
             Matcher links = OFFICIAL_F7_BUILD.matcher(html.replace("&amp;", "&"));
             while (links.find() && matching.size() < 24) {
@@ -1182,8 +1156,7 @@ final class AppCatalogClient {
                 if (!matching.contains(path)) matching.add(path);
             }
         }
-        // The official page lists the newest SDK builds first. Do not use an
-        // older app version if a version filter matched something explicitly.
+        // Page officielle liste SDK récents d'abord ; pas de vieille version si filtre matche
         if (!matching.isEmpty()) return matching;
         return other;
     }
@@ -1196,8 +1169,7 @@ final class AppCatalogClient {
             long bytes = remoteFapLength(link);
             if (bytes > 0) return bytes;
         }
-        // A version ID without a build's SDK/API cannot establish an artifact.
-        // No fabricated SDK versions or guessed binary URLs here.
+        // ID version sans SDK/API de build ≠ artefact ; pas de versions SDK ni URL binaire devinées
         return -1;
     }
 
@@ -1205,8 +1177,7 @@ final class AppCatalogClient {
         Object data = response.trim().startsWith("[") ? new JSONArray(response) : new JSONObject(response);
         long size = extractFapSize(data, 0, false);
         if (size > 0) return size;
-        // The official version/build record can carry the download URL rather than
-        // the size. Request only the headers of a real .fap, never download it here.
+        // Fiche build porte l'URL, pas la taille ; headers seuls, jamais télécharger ici
         for (String url : fapUrls(data, 0)) {
             size = remoteFapLength(url);
             if (size > 0) return size;
@@ -1256,8 +1227,7 @@ final class AppCatalogClient {
 
     private long remoteFapLength(String url) {
         if (!isTrustedArtifactUrl(url)) return -1;
-        // HEAD often works for binaries; some object-storage backends only
-        // allow GET. The Range request does not download the whole FAP.
+        // HEAD souvent OK, certains stockages veulent GET ; Range ne télécharge pas tout
         for (String method : new String[]{"HEAD", "GET"}) {
             HttpURLConnection conn = null;
             try {
@@ -1293,7 +1263,7 @@ final class AppCatalogClient {
         return -1;
     }
 
-    /** Extract actual binary sizes, not ZIPs, screenshots, or repository archive sizes. */
+    /** Extraire tailles réelles des binaires, pas ZIP, captures ni archives repo */
     private long extractFapSize(Object node, int depth, boolean buildContext) {
         if (depth > 7 || node == null || node == JSONObject.NULL) return -1;
         if (node instanceof JSONArray) {
@@ -1312,7 +1282,7 @@ final class AppCatalogClient {
             long bytes = positiveSize(value.opt(key));
             if (bytes > 0) return bytes;
         }
-        // A generic size field is trustworthy only when tied to an actual .fap artifact.
+        // Champ taille générique fiable seulement lié à un vrai artefact .fap
         String assetName = first(value.optString("filename"), value.optString("name"),
                 value.optString("path"), value.optString("file_name"));
         boolean fapArtifact = assetName != null && assetName.toLowerCase(Locale.ROOT).endsWith(".fap");
@@ -1381,12 +1351,12 @@ final class AppCatalogClient {
             if (bytes <= 0) continue;
             count++;
             single = bytes;
-            // A monorepo can have many unrelated FAPs; never use a random first match.
+            // Monorepo peut avoir plein de FAP sans rapport ; jamais prendre le 1er match au hasard
             String normalized = filename.substring(0, filename.length() - 4).replaceAll("[^a-z0-9]", "");
             if (normalized.equals(requestedId) || normalized.startsWith(requestedId + "f7")
                     || normalized.startsWith(requestedId + "v")) return bytes;
         }
-        // A single .fap asset is safe if the repository itself is named after the app.
+        // Un seul asset .fap sûr si le repo porte le nom de l'appli
         return count == 1 && (repoName.equals(requestedId) || repoName.startsWith(requestedId)) ? single : -1;
     }
 
@@ -1406,7 +1376,7 @@ final class AppCatalogClient {
     void loadIcon(String url, IconCallback callback) { loadImage(url, true, callback); }
     void loadScreenshot(String url, IconCallback callback) { loadImage(url, false, callback); }
 
-    /** Use the app identity, not just an optional icon URL, when loading its icon. */
+    /** Utiliser l'identité de l'appli, pas seulement une URL d'icône optionnelle */
     void loadIcon(Entry entry, IconCallback callback) {
         if (entry == null || entry.id == null || !entry.id.matches("[A-Za-z0-9_-]{2,100}")) {
             main.post(() -> callback.ready(null)); return;
@@ -1491,7 +1461,7 @@ final class AppCatalogClient {
         return resolved == null ? null : imageUrl(resolved.iconUrl);
     }
 
-    /** Resolve official manifest metadata without assuming a docs/catalog.md file exists. */
+    /** Résoudre metadata manifeste officiel sans supposer docs/catalog.md */
     private Entry resolveCatalogManifest(Entry entry) {
         if (entry == null || entry.id == null || !entry.id.matches("[A-Za-z0-9_-]{2,100}"))
             return null;
@@ -1518,8 +1488,7 @@ final class AppCatalogClient {
                 }
             } catch (Exception ignored) { }
         }
-        // Only query the public tree when neither the published manifest URL
-        // nor the API category identifies an existing manifest.
+        // Interroger l'arbre public seulement si ni URL manifeste ni catégorie API ne le donne
         try {
             String path = indexedCatalogManifest(entry.id);
             if (path != null && !paths.contains(path)) {
@@ -1578,7 +1547,7 @@ final class AppCatalogClient {
             File temp = new File(iconCacheDir, file.getName() + ".tmp");
             try (FileOutputStream out = new FileOutputStream(temp)) { out.write(data); }
             if (!temp.renameTo(file)) temp.delete();
-            // Trim LRU limite a 1/min pour ne pas scanner le disque par image.
+            // Trim LRU max 1/min pour ne pas scanner le disque à chaque image
             long now = System.currentTimeMillis();
             if (now - lastImageCacheTrimAt < 60000) return;
             lastImageCacheTrimAt = now;
@@ -1593,7 +1562,7 @@ final class AppCatalogClient {
                 long length = candidate.length();
                 if (candidate.delete()) total -= length;
             }
-        } catch (Exception ignored) { /* Network imagery works without disk cache. */ }
+        } catch (Exception ignored) { /* Images réseau OK sans cache disque */ }
     }
 
     private void loadImage(String url, boolean icon, IconCallback callback) {
@@ -1666,8 +1635,7 @@ final class AppCatalogClient {
         } finally { conn.disconnect(); }
     }
 
-    /** Reports received bytes, never a guessed percentage. A negative total
-     * means the server did not supply a usable Content-Length. */
+    /** Affiche octets reçus, jamais un % deviné ; total négatif = Content-Length inexploitable */
     private byte[] readLimitedWithProgress(InputStream stream, int limit, long length,
             DownloadProgress progress) throws IOException {
         if(length > limit) throw new IOException("FAP exceeds size limit");

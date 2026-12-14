@@ -48,7 +48,7 @@ typedef struct {
 #define ROW_COUNT    7
 #define COLUMN_COUNT 12
 
-/* Largeur zéro : valeur utilisée sans rendu */
+/* Largeur zéro, valeur utilisée sans rendu */
 const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
     {
         {.width = 1, .icon = &I_ButtonF1_5x8, .value = HID_KEYBOARD_F1},
@@ -204,7 +204,7 @@ static void hid_keyboard_draw_key(
     canvas_set_color(canvas, ColorBlack);
     uint8_t keyWidth = KEY_WIDTH * key.width + KEY_PADDING * (key.width - 1);
     if(selected) {
-        // Draw a filled box
+        // Dessine un rectangle plein
         elements_slightly_rounded_box(
             canvas,
             MARGIN_LEFT + x * (KEY_WIDTH + KEY_PADDING),
@@ -213,7 +213,7 @@ static void hid_keyboard_draw_key(
             KEY_HEIGHT);
         canvas_set_color(canvas, ColorWhite);
     } else {
-        // Draw a framed box
+        // Dessine un rectangle encadré
         elements_slightly_rounded_frame(
             canvas,
             MARGIN_LEFT + x * (KEY_WIDTH + KEY_PADDING),
@@ -358,7 +358,7 @@ static uint8_t hid_keyboard_get_selected_key(HidKeyboardModel* model) {
 }
 
 static void hid_keyboard_get_select_key(HidKeyboardModel* model, HidKeyboardPoint delta) {
-    /* Chercher emplacement valide, map accepte nulls et largeur zéro */
+    /* Cherche emplacement valide, map accepte nulls et largeur zéro */
     do {
         const int delta_sum = model->y + delta.y;
         model->y = delta_sum < 0 ? ROW_COUNT - 1 : delta_sum % ROW_COUNT;
@@ -409,7 +409,7 @@ static void hid_keyboard_process(HidKeyboard* hid_keyboard, InputEvent* event) {
                     }
 
                 } else if(event->type == InputTypeRelease) {
-                    /* Release après Short/Long */
+                    /* Release après short/long */
                     hid_hal_keyboard_release(hid_keyboard->hid, model->last_key_code);
                     model->ok_pressed = false;
                 }

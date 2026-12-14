@@ -1,10 +1,6 @@
-# File: GDBCommands.py
-# Author: Carl Allendorph
-# Date: 05NOV2014
+# GDBCommands.py - Carl Allendorph - 05NOV2014
 
-# Description:
-#   This file contains the implementation of some custom
-# GDB commands for Inspecting the FreeRTOS state
+# Commandes GDB personnalisées, état FreeRTOS
 
 
 import gdb

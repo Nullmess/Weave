@@ -16,10 +16,10 @@ typedef void (*SubGhzProtocolDecoderBaseSerialize)(
     FuriString* output);
 
 struct SubGhzProtocolDecoderBase {
-    // Decoder general section
+    // Section decoder générale
     const SubGhzProtocol* protocol;
 
-    // Callback section
+    // Section callback
     SubGhzProtocolDecoderBaseRxCallback callback;
     void* context;
 };
@@ -45,14 +45,14 @@ SubGhzProtocolStatus subghz_protocol_decoder_base_deserialize(
 
 uint8_t subghz_protocol_decoder_base_get_hash_data(SubGhzProtocolDecoderBase* decoder_base);
 
-// Encoder Base
+// Base encoder
 typedef struct SubGhzProtocolEncoderBase SubGhzProtocolEncoderBase;
 
 struct SubGhzProtocolEncoderBase {
-    // Decoder general section
+    // Section decoder générale
     const SubGhzProtocol* protocol;
 
-    // Callback section
+    // Section callback
 };
 
 #ifdef __cplusplus

@@ -2,9 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-// Versions are injected at build time so they track the single sources of
-// truth (package.json and the repo VERSION file) instead of rotting as
-// hand-edited literals.
+// Versions injectées au build depuis package.json et VERSION, pas de littéraux
 const appVersion = JSON.parse(
   readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version;
 const firmwareVersion = readFileSync(

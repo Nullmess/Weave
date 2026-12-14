@@ -18,7 +18,7 @@ static void gui_widget_view_draw_callback(Canvas* canvas, void* _model) {
     GuiWidgetModel* model = _model;
     canvas_clear(canvas);
 
-    // Draw all elements
+    // Dessine tous les éléments
     ElementArray_it_t it;
     ElementArray_it(it, model->element);
     while(!ElementArray_end_p(it)) {
@@ -34,7 +34,7 @@ static bool gui_widget_view_input_callback(InputEvent* event, void* context) {
     Widget* widget = context;
     bool consumed = false;
 
-    // Call all Widget Elements input handlers
+    // Appelle handlers input de tous les éléments
     with_view_model(
         widget->view,
         GuiWidgetModel * model,

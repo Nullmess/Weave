@@ -1,7 +1,6 @@
 #pragma once
 #include "weave_nfc.h"
-/* CID/NAD-free ISO-DEP PICC state machine, used only by the Weave broker.
- * Input/output frames exclude CRC, which the native 3A listener handles. */
+/* Machine d'état ISO-DEP sans CID/NAD, pour broker Weave, CRC géré par listener 3A natif */
 #define WEAVE_ISODEP_FRAME_MAX 254U
 #define WEAVE_ISODEP_WTX_MULTIPLIER 8U
 typedef enum { WeaveIsoIgnore, WeaveIsoSend, WeaveIsoRequest, WeaveIsoWait,

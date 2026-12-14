@@ -30,7 +30,7 @@ static bool mykey_get_production_date(
     uint8_t year = date_block >> 16 & 0xFF;
     uint8_t month = date_block >> 8 & 0xFF;
     uint8_t day = date_block & 0xFF;
-    /* Dates : valeur hex interprétée en décimal */
+    /* Dates, valeur hex lue en décimal */
     /* Nibbles A..F invalides */
     if(day > 0x31 || month > 0x12 || day == 0 || month == 0 || year == 0) {
         return false;
@@ -150,7 +150,7 @@ static const FlipperAppPluginDescriptor mykey_plugin_descriptor = {
     .entry_point = &mykey_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* mykey_plugin_ep(void) {
     return &mykey_plugin_descriptor;
 }

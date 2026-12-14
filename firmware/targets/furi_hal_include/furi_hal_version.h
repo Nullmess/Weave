@@ -12,7 +12,7 @@ extern "C" {
 
 #define FURI_HAL_VERSION_NAME_LENGTH        (8)
 #define FURI_HAL_VERSION_ARRAY_NAME_LENGTH  (FURI_HAL_VERSION_NAME_LENGTH + 1)
-/* BLE : 31-3-2-4-3=19 bytes ; NUL hors paquet */
+/* BLE, 31-3-2-4-3 = 19 octets, NUL hors paquet */
 #define FURI_HAL_BT_ADV_NAME_LENGTH         (20)
 /* Symbole BLE puis nom */
 #define FURI_HAL_VERSION_DEVICE_NAME_LENGTH (1 + FURI_HAL_BT_ADV_NAME_LENGTH)
@@ -96,7 +96,7 @@ const uint8_t* furi_hal_version_get_ble_mac(void);
 
 const struct Version* furi_hal_version_get_firmware_version(void);
 
-/* Taille UID en bytes */
+/* Taille UID en octets */
 size_t furi_hal_version_uid_size(void);
 
 const uint8_t* furi_hal_version_uid(void);

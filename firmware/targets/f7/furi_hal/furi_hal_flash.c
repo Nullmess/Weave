@@ -39,9 +39,9 @@
 #define FURI_HAL_FLASH_OPT_KEY2       (0x4C5D6E7FU)
 #define FURI_HAL_FLASH_OB_TOTAL_WORDS (0x80 / (sizeof(uint32_t) * 2))
 
-/* CubeWB flash_driver.c, ProcessSingleFlashOperation : attente CPU2 nécessaire */
-/* CPU2 généralement bloqué moins de 1000 ms */
-/* Blocage permanent : reset requis */
+/* CubeWB flash_driver.c, ProcessSingleFlashOperation, attente CPU2 requise */
+/* CPU2 bloqué généralement moins de 1000 ms */
+/* Blocage permanent, reset requis */
 
 #define FURI_HAL_FLASH_C2_LOCK_TIMEOUT_MS (3000U) /* 3 secondes */
 
@@ -96,7 +96,7 @@ size_t furi_hal_flash_get_free_page_count(void) {
 }
 
 void furi_hal_flash_init(void) {
-    /* Errata 2.2.9 : OPTVERR toujours actif après reset */
+    /* Errata 2.2.9, OPTVERR toujours actif après reset */
 
     if(READ_BIT(FLASH->SR, FURI_HAL_FLASH_SR_ERRORS)) {
         FURI_LOG_W(TAG, "FLASH->SR 0x%08lX(Known ERRATA)", FLASH->SR);
@@ -119,7 +119,7 @@ static void furi_hal_flash_lock(void) {
 
     furi_check(READ_BIT(FLASH->CR, FLASH_CR_LOCK) == 0U);
 
-    /* CPU1/CPU2 : lock/unlock uniquement via CR */
+    /* CPU1/CPU2, lock/unlock uniquement via CR */
     SET_BIT(FLASH->CR, FLASH_CR_LOCK);
 
     furi_check(READ_BIT(FLASH->CR, FLASH_CR_LOCK) != 0U);
@@ -173,7 +173,7 @@ static void furi_hal_flash_begin(bool erase_flag) {
 
     furi_hal_bt_lock_core2();
 
-    /* CPU2 actif : verrouillage IPC */
+    /* CPU2 actif, verrouillage IPC */
     if(furi_hal_bt_is_alive()) {
         furi_hal_flash_begin_with_core2(erase_flag);
     } else {
@@ -200,7 +200,7 @@ static void furi_hal_flash_end_with_core2(bool erase_flag) {
 }
 
 static void furi_hal_flash_end(bool erase_flag) {
-    /* CPU2 actif : verrouillage IPC */
+    /* CPU2 actif, verrouillage IPC */
     if(furi_hal_bt_is_alive()) {
         furi_hal_flash_end_with_core2(erase_flag);
     } else {
@@ -236,7 +236,7 @@ static void furi_hal_flush_cache(void) {
 bool furi_hal_flash_wait_last_operation(uint32_t timeout) {
     uint32_t error = 0;
 
-    /* BUSY retombe même en erreur ; vérifier les flags */
+    /* BUSY retombe même en erreur, vérifier les flags */
 
     FuriHalCortexTimer timer = furi_hal_cortex_timer_get(timeout * 1000);
     while(READ_BIT(FLASH->SR, FLASH_SR_BSY)) {
@@ -299,7 +299,7 @@ static inline void furi_hal_flash_write_dword_internal_nowait(size_t address, ui
 
     *(uint32_t*)address = (uint32_t)*data;
 
-    /* Barrier impose deux écritures ordonnées malgré optimisation */
+    /* Barrier impose 2 écritures ordonnées malgré optimisation */
 
     __ISB();
 
@@ -497,7 +497,7 @@ static const FuriHalFlashObMapping furi_hal_flash_ob_reg_map[FURI_HAL_FLASH_OB_T
 
 void furi_hal_flash_ob_apply(void) {
     furi_hal_flash_ob_unlock();
-    /* OBL_LAUNCH recharge les options ; interdit si OPTLOCK actif */
+    /* OBL_LAUNCH recharge les options, interdit si OPTLOCK actif */
 
     SET_BIT(FLASH->CR, FLASH_CR_OBL_LAUNCH);
     furi_check(furi_hal_flash_wait_last_operation(FURI_HAL_FLASH_TIMEOUT));
@@ -543,9 +543,7 @@ const FuriHalFlashRawOptionByteData* furi_hal_flash_ob_get_raw_ptr(void) {
 }
 
 #ifdef WEAVE_OTP_PROVISIONING_ENABLED
-/* Provisioning-only writer, intentionally not in the public HAL header or SDK.
- * A physically approved window and exclusive privileged coordinator are
- * prerequisites. Never call from an ISR or automatically during normal boot. */
+/* Writer provisioning seul, fenêtre physique approuvée requise, jamais depuis ISR ni au boot */
 #if !defined(WEAVE_BOOT_OTP_OFFSET) || !defined(WEAVE_BOOT_OTP_SIZE)
 #error "Explicit OTP provisioning window required"
 #endif
@@ -563,8 +561,7 @@ bool furi_hal_flash_program_weave_otp_word(size_t address, uint64_t word) {
     if(ok && !(FLASH->SR & (FLASH_SR_BSY | FLASH_SR_CFGBSY | FURI_HAL_FLASH_SR_ERRORS))) {
         SET_BIT(FLASH->CR, FLASH_CR_PG);
         furi_hal_flash_write_dword_internal_nowait(address, &word);
-        /* Existing HAL timeout/crash policy is retained: a torn OTP slot must
-         * fail closed; do not attempt to rewrite it after an error. */
+        /* Politique timeout/crash HAL conservée, slot OTP déchiré = échec fermé, pas de réécriture */
         ok = furi_hal_flash_wait_last_operation(FURI_HAL_FLASH_TIMEOUT);
         CLEAR_BIT(FLASH->CR, FLASH_CR_PG);
         furi_hal_flush_cache();

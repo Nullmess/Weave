@@ -82,15 +82,13 @@ bool weave_security_aead_decrypt(
     return ok;
 }
 
-/* Filename is SHA-256(owner NUL namespace NUL name), not user-provided path material.
- * The full namespace/name also enter GCM AAD, preventing substitution. */
+/* Nom fichier = SHA-256(owner NUL namespace NUL name), namespace/name dans AAD GCM */
 static bool vault_identifiers(
     bool keystore, const char* ns, const char* name, char path[VAULT_PATH_SIZE],
     char dir[VAULT_OWNER_DIR_SIZE], char legacy[sizeof(VAULT_DIR) + 65U],
     uint8_t aad[VAULT_AAD_MAX], size_t* aad_len) {
     if(!ns || !name) return false;
-    /* Furi app ID is assigned by the loader (and inherited by child threads).
-     * It is a logical owner identifier, not a hardware-enforced identity. */
+    /* ID app Furi assigné par loader, identifiant logique, pas identité matérielle */
     const char* owner = weave_caller_appid();
     if(!owner) return false;
     const size_t owner_len = strnlen(owner, 64);
@@ -105,8 +103,7 @@ static bool vault_identifiers(
     memcpy(aad + owner_len + a + 2, name, b);
     aad[owner_len + a + b + 2] = 0;
     *aad_len = owner_len + a + b + 3;
-    /* Domain separation: public vault labels cannot address keystore objects.
-     * Preserve the exact historical AAD for ordinary secrets. */
+    /* Séparation de domaine, labels vault publics ne ciblent pas keystore, AAD historique */
     if(keystore) {
         memcpy(aad + *aad_len, "KEYSTORE", 8);
         *aad_len += 8;
@@ -157,8 +154,7 @@ static bool vault_mkdir(Storage* storage, const char* path) {
     return (err == FSE_OK || err == FSE_EXIST) &&
            storage_common_stat(storage, path, &info) == FSE_OK && file_info_is_dir(&info);
 }
-/* Old flat names are one-way hashes, so existing records cannot be enumerated
- * by owner. Keep read/delete compatibility, never create new flat records. */
+/* Anciens noms plats = hash à sens unique, garder lecture/suppression, ne plus en créer */
 static WeaveSecurityResult vault_legacy_absent(Storage* storage, const char* path) {
     static const char* const suffixes[] = {"", ".bak", ".tmp", ".0", ".1"};
     char candidate[sizeof(VAULT_DIR) + 70U];
@@ -209,7 +205,7 @@ WeaveSecurityResult weave_vault_store_internal(
             result = weave_vault_write_scoped(storage, dir, path, record,
                 VAULT_HEADER_SIZE + value_size, create_only);
             if(result == WeaveSecurityOk) {
-                /* Never discard old data until the new journal slot is verified. */
+                /* Ne jamais supprimer anciennes données avant vérification du nouveau slot journal */
                 WeaveSecurityResult removed = weave_vault_remove(storage, legacy);
                 if(removed != WeaveSecurityOk && removed != WeaveSecurityNotFound)
                     result = removed;
@@ -285,7 +281,7 @@ WeaveSecurityResult weave_vault_delete_internal(bool keystore, const char* names
     if(!weave_permission_check(keystore ? WeavePermissionKeystore : WeavePermissionVault)) return WeaveSecurityDenied;
     furi_mutex_acquire(vault_mutex, FuriWaitForever);
     Storage* storage = furi_record_open(RECORD_STORAGE);
-    /* Delete legacy first, so it cannot reappear after deleting a scoped record. */
+    /* Supprime legacy en premier, pour ne pas réapparaître après suppression scoped */
     WeaveSecurityResult old = weave_vault_remove(storage, legacy);
     WeaveSecurityResult result = old;
     if(old == WeaveSecurityOk || old == WeaveSecurityNotFound) {

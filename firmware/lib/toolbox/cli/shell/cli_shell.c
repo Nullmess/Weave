@@ -136,7 +136,7 @@ void cli_command_exit(PipeSide* pipe, FuriString* args, void* context) {
     furi_event_loop_stop(shell->event_loop);
 }
 
-// Internal functions
+// Fonctions internes
 
 static int32_t cli_command_thread(void* context) {
     CliCommandThreadData* thread_data = context;
@@ -165,7 +165,7 @@ void cli_shell_execute_command(CliShell* cli_shell, FuriString* command) {
     CliRegistryCommand command_data;
 
     do {
-        // find handler
+        // Recherche handler
         if(!cli_registry_get_command(cli_shell->registry, command_name, &command_data)) {
             printf(
                 ANSI_FG_RED "could not find command `%s`, try `help`" ANSI_RESET,
@@ -173,7 +173,7 @@ void cli_shell_execute_command(CliShell* cli_shell, FuriString* command) {
             break;
         }
 
-        // load external command
+        // Load commande externe
         if(command_data.flags & CliCommandFlagExternal) {
             const CliCommandExternalConfig* ext_config = cli_shell->ext_config;
             plugin_manager = plugin_manager_alloc(
@@ -243,7 +243,7 @@ void cli_shell_execute_command(CliShell* cli_shell, FuriString* command) {
     if(loader_locked) loader_unlock(loader);
     furi_record_close(RECORD_LOADER);
 
-    // unload external command
+    // Unload commande externe
     if(plugin_manager) plugin_manager_free(plugin_manager);
 }
 
@@ -251,7 +251,7 @@ const char* cli_shell_get_prompt(CliShell* cli_shell) {
     return cli_shell->prompt;
 }
 
-// Event handlers
+// Handlers d'événements
 
 static void cli_shell_signal_storage_event(CliShell* cli_shell, CliShellStorageEvent event) {
     furi_check(!(furi_event_flag_set(cli_shell->storage.event_flag, event) & FuriFlagError));
@@ -319,7 +319,7 @@ static void cli_shell_data_available(PipeSide* pipe, void* context) {
 
     furi_event_loop_timer_start(cli_shell->ansi_parsing_timer, furi_ms_to_ticks(ANSI_TIMEOUT_MS));
 
-    // process ANSI escape sequences
+    // Traite séquences ANSI escape
     int c = getchar();
     furi_assert(c >= 0);
     cli_shell_process_parser_result(cli_shell, cli_ansi_parser_feed(cli_shell->ansi_parser, c));

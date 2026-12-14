@@ -56,7 +56,7 @@ bool infrared_decoder_nec_interpret(InfraredCommonDecoder* decoder) {
     return result;
 }
 
-/* Premier timing Space entre message et repeat */
+/* Premier Space entre message et repeat */
 InfraredStatus infrared_decoder_nec_decode_repeat(InfraredCommonDecoder* decoder) {
     furi_assert(decoder);
 

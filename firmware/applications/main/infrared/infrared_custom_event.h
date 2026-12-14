@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 typedef enum {
-    /* Events 0..99 réservés aux boutons et index */
+    /* Events 0..99 réservés boutons et idx */
     InfraredCustomEventTypeReserved = 100,
     InfraredCustomEventTypeMenuSelected,
     InfraredCustomEventTypeTransmitStarted,

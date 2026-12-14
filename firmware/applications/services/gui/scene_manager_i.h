@@ -1,7 +1,4 @@
-/**
- * @file scene_manager_i.h
- * GUI: internal SceneManager API
- */
+/** API SceneManager interne GUI */
 
 #pragma once
 

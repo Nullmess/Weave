@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→sous-module ; trois boutons maximum
+// Ordre imports event_loop→gui→sous-module, 3 boutons max
 
 
 

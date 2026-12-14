@@ -76,7 +76,7 @@ KeysDict* keys_dict_alloc(const char* path, KeysDictMode mode, size_t key_size) 
     FS_OpenMode open_mode = (mode == KeysDictModeOpenAlways) ? FSOM_OPEN_ALWAYS :
                                                                FSOM_OPEN_EXISTING;
 
-    /* Octet : 2 caractères et fin de ligne */
+    /* Octet = 2 caractères et fin de ligne */
     instance->key_size = key_size;
     instance->key_size_symbols = key_size * 2 + 1;
 

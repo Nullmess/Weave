@@ -173,7 +173,7 @@ void subghz_protocol_decoder_somfy_telis_feed(void* context, bool level, uint32_
                              subghz_protocol_somfy_telis_const.te_delta)) {
                 if(instance->decoder.decode_count_bit ==
                    subghz_protocol_somfy_telis_const.min_count_bit_for_found) {
-                    //check crc
+                    // Check CRC
                     uint64_t data_tmp = instance->decoder.decode_data ^
                                         (instance->decoder.decode_data >> 8);
                     if(((data_tmp >> 40) & 0xF) == subghz_protocol_somfy_telis_crc(data_tmp)) {
@@ -229,11 +229,11 @@ void subghz_protocol_decoder_somfy_telis_feed(void* context, bool level, uint32_
 /* Décodage des données reçues */
 static void subghz_protocol_somfy_telis_check_remote_controller(SubGhzBlockGeneric* instance) {
     //https://pushstack.wordpress.com/somfy-rts-protocol/
-    /* Somfy56 : quantum604 µs ; hardware sync2416, software4550 */
-    /* Gap inter-frame67648 µs ; autre durée indiquée30415 µs */
-    /* Key MSB souvent A, variable selon remote ; LSB compteur */
-    /* Bouton4/CRC4/counter16 big endian/serial24 little endian */
-    /* Décryptage : frame XOR(frame>>8) ; CRC XOR nibbles, masque F */
+    /* Somfy56 = quantum 604 µs ; hardware sync 2416, software 4550 */
+    /* Gap inter-frame 67648 µs ; autre durée 30415 µs */
+    /* Key MSB souvent A, variable ; LSB compteur */
+    /* Bouton4/CRC4/counter16 BE/serial24 LE */
+    /* Décryptage = frame XOR(frame>>8) ; CRC XOR nibbles, masque F */
     /* Boutons1 My, 2 Up, 3 My+Up limite haute */
     /* 4 Down, 5 My+Down limite basse, 6 Up+Down programmation */
     /* 8 Prog enregistrement, 9 Sun+Flag active soleil/vent, A Flag désactive soleil */

@@ -160,12 +160,12 @@ const NfcListenerBase nfc_listener_iso14443_4a = {
     .run = (NfcListenerRun)iso14443_4a_listener_run,
 };
 
-/* Internal broker accessor, valid inside the NFC callback only. */
+/* Accesseur broker interne, valide dans callback NFC seulement */
 uint16_t iso14443_4a_listener_peer_frame_size(const Iso14443_4aListener* instance) {
     return instance->peer_frame_size;
 }
 
-/* Internal, not SDK exports. Configure before starting the listener. */
+/* Interne, pas exporté SDK, configurer avant start listener */
 void iso14443_4a_listener_enable_raw(Iso14443_4aListener* instance) { instance->raw_blocks=true; }
 bool iso14443_4a_listener_send_raw(Iso14443_4aListener* instance,const BitBuffer* frame) {
     return instance->raw_blocks && iso14443_3a_listener_send_standard_frame(instance->iso14443_3a_listener,frame)==Iso14443_3aErrorNone;

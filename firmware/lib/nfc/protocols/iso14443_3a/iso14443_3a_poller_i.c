@@ -112,7 +112,7 @@ Iso14443_3aError
     bit_buffer_reset(instance->tx_buffer);
     bit_buffer_reset(instance->rx_buffer);
 
-    // Halt if necessary
+    // Halt si besoin
     if(instance->state != Iso14443_3aPollerStateIdle) {
         iso14443_3a_poller_halt(instance);
         instance->state = Iso14443_3aPollerStateIdle;
@@ -222,7 +222,7 @@ Iso14443_3aError
                         ret = Iso14443_3aErrorColResFailed;
                         break;
                     }
-                    /* UID incomplet : conserver trois octets après cascade tag */
+                    /* UID incomplet, conserver 3 octets après cascade tag */
                     memcpy(
                         &instance->data->uid[instance->data->uid_len],
                         &instance->col_res.sel_req.nfcid[1],

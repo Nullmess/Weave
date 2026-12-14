@@ -7,7 +7,7 @@ typedef enum {
     iButtonProtocolDS1992,
     iButtonProtocolDS1996,
     iButtonProtocolDS1971,
-    /* Add new 1-Wire protocols here */
+    /* Ajouter nouveaux protocoles 1-Wire ici */
 
     /* Protocole 1-Wire générique par défaut */
     iButtonProtocolDSGeneric,

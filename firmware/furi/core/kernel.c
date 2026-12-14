@@ -28,7 +28,7 @@ bool furi_kernel_is_irq_or_masked(void) {
         }
     }
 
-    /* Contexte : 0 thread, 1 IRQ */
+    /* Contexte, 0 thread, 1 IRQ */
     return irq;
 }
 

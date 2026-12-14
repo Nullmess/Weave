@@ -161,7 +161,7 @@ mjs_err_t mjs_prepend_errorf(struct mjs* mjs, mjs_err_t err, const char* fmt, ..
     assert(err != MJS_OK);
 
     mjs->error_msg = NULL;
-    /* Préserver l’erreur initiale */
+    /* Préserver l'erreur initiale */
     if(mjs->error == MJS_OK) {
         mjs->error = err;
     }
@@ -203,7 +203,7 @@ MJS_PRIVATE void mjs_die(struct mjs* mjs) {
 
     msg = mjs_get_string(mjs, &msg_v, &msg_len);
 
-    /* TODO(dfrank): passer type erreur en argument */
+    /* TODO(dfrank) passer type erreur en argument */
     mjs_prepend_errorf(mjs, MJS_TYPE_ERROR, "%.*s", (int)msg_len, msg);
 
 clean:
@@ -329,7 +329,7 @@ int mjs_disown(struct mjs* mjs, mjs_val_t* v) {
     return 0;
 }
 
-/* Position stack fonction appelée, remplacée ensuite par retour */
+/* Position stack fonction appelée, remplacée par retour */
 
 MJS_PRIVATE int mjs_getretvalpos(struct mjs* mjs) {
     int pos;

@@ -1,7 +1,4 @@
-/**
- * @file nfc_protocol_support_defs.h
- * @brief Application-level protocol support declarations.
- */
+/** Déclarations support protocole app */
 #pragma once
 
 #include "nfc_protocol_support_base.h"

@@ -8,31 +8,31 @@ extern "C" {
 #endif
 
 typedef enum {
-    // literal types
-    JsValueTypeAny, //<! Literal term
+    // Types littéraux
+    JsValueTypeAny, //< Terme littéral
     JsValueTypeAnyArray, /* Terme littéral validé comme array */
     JsValueTypeAnyObject, /* Terme littéral validé comme objet */
     JsValueTypeFunction, /* Terme littéral validé comme fonction */
 
-    // primitive types
-    JsValueTypeRawPointer, //<! Unchecked `void*`
+    // Types primitifs
+    JsValueTypeRawPointer, //< void* non vérifié
     JsValueTypeInt32, /* Conversion Number vers int32_t */
     JsValueTypeDouble, /* Conversion Number vers double */
     JsValueTypeString, /* Conversion string vers const char* */
     JsValueTypeBool, /* Conversion Bool vers bool */
 
-    JsValueTypeEnum, /* String parmi valeurs prédéfinies mapped vers enum C */
-    JsValueTypeObject, /* Champs objet récursifs mapped vers valeurs C */
+    JsValueTypeEnum, /* String parmi valeurs prédéfinies mappée vers enum C */
+    JsValueTypeObject, /* Champs objet récursifs mappés vers valeurs C */
 
     JsValueTypeMask = 0xff,
 
-    // enum sizes
+    // Tailles enum
     JsValueTypeEnumSize1 = (1 << 8),
     JsValueTypeEnumSize2 = (2 << 8),
     JsValueTypeEnumSize4 = (4 << 8),
 
-    // flags
-    JsValueTypePermitNull = (1 << 16), /* Valeur absente : assigner défaut */
+    // Flags
+    JsValueTypePermitNull = (1 << 16), /* Valeur absente, assigne défaut */
 } JsValueType;
 
 #define JS_VALUE_TYPE_ENUM_SIZE(x) ((x) << 8)
@@ -123,8 +123,8 @@ typedef enum {
 } JsValueParseFlag;
 
 typedef enum {
-    JsValueParseStatusOk, //<! Parsing completed successfully
-    JsValueParseStatusJsError, /* Parsing échoué : input JS incorrect */
+    JsValueParseStatusOk, //< Parsing réussi
+    JsValueParseStatusJsError, /* Parsing échoué, input JS incorrect */
 } JsValueParseStatus;
 
 typedef enum {
@@ -148,9 +148,9 @@ typedef struct {
 
 size_t js_value_buffer_size(const JsValueParseDeclaration declaration);
 
-/* Buffer temporaire dimensionné via js_value_buffer_size */
+/* Buffer tmp dimensionné via js_value_buffer_size */
 /* Valeurs invalides après fin de vie du buffer */
-/* buf_size : nombre entrées, pas octets */
+/* buf_size = nb entrées, pas octets */
 /* source NULL admis si declaration.source=Arguments */
 /* Ordre valeurs C selon ordre déclaration */
 

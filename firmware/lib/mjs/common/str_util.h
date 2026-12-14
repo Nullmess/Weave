@@ -58,14 +58,14 @@ int c_vsnprintf(char* buf, size_t buf_size, const char* format, va_list ap);
 
 const char* c_strnstr(const char* s, const char* find, size_t slen);
 
-/* Buffer hex : 2*taille_entrée+1 octets, NUL inclus */
+/* Buffer hex, 2*taille_entrée+1 octets, NUL inclus */
 
 void cs_to_hex(char* to, const unsigned char* p, size_t len);
 
 void cs_from_hex(char* to, const char* p, size_t len);
 
 #if CS_ENABLE_STRDUP
-/* strdup disponible uniquement si CS_ENABLE_STRDUP=1 */
+/* strdup seulement si CS_ENABLE_STRDUP=1 */
 
 char* strdup(const char* src);
 #endif
@@ -80,25 +80,25 @@ int mg_ncasecmp(const char* s1, const char* s2, size_t len);
 
 int mg_casecmp(const char* s1, const char* s2);
 
-/* Buffer insuffisant : allocation heap ; free si pointeur changé */
+/* Buffer insuffisant, alloc heap, free si pointeur changé */
 
 int mg_asprintf(char** buf, size_t size, const char* fmt, ...) PRINTF_LIKE(3, 4);
 
 int mg_avprintf(char** buf, size_t size, const char* fmt, va_list ap);
 
 /* Liste séparée par virgules, sans copie/allocation */
-/* x=y : val=x, eq_val=y ; sinon eq_val vide */
+/* x=y, val=x, eq_val=y, sinon eq_val vide */
 /* Renvoie entrée suivante ou NULL en fin */
 
 const char* mg_next_comma_list_entry(const char* list, struct mg_str* val, struct mg_str* eq_val);
 
-/* Tester .p, pas .len ; dernière entrée peut avoir len=0 */
+/* Tester .p, pas .len, dernière entrée peut avoir len=0 */
 
 struct mg_str
     mg_next_comma_list_entry_n(struct mg_str list, struct mg_str* val, struct mg_str* eq_val);
 
-/* Glob sans casse : * exclut slash ; ** inclut slash */
-/* ? : un caractère hors slash ; |/virgule : alternatives */
+/* Glob sans casse, * exclut slash, ** inclut slash */
+/* ? un caractère hors slash, |/virgule alternatives */
 /* Renvoie le nombre d’octets matched */
 
 size_t mg_match_prefix(const char* pattern, int pattern_len, const char* str);

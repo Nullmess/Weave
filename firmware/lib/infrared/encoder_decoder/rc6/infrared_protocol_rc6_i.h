@@ -10,7 +10,7 @@
 #define INFRARED_RC6_BIT                444 /* Demi-quantum temporel pour un bit */
 #define INFRARED_RC6_PREAMBLE_TOLERANCE 200 // us
 #define INFRARED_RC6_BIT_TOLERANCE      120 // us
-/* Silence 2700 autorisé ; émission unique sans repeat difficile */
+/* Silence 2700 OK, émission unique sans repeat difficile */
 #define INFRARED_RC6_SILENCE            (2700 * 10)
 #define INFRARED_RC6_MIN_SPLIT_TIME     2700
 #define INFRARED_RC6_REPEAT_COUNT_MIN   1

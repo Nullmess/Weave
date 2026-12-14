@@ -131,14 +131,14 @@ static bool lfrfid_cli_parse_args(FuriString* args, ProtocolDict* dict, Protocol
     uint8_t* data = malloc(data_size);
 
     do {
-        // load args
+        // Args load
         if(!args_read_string_and_trim(args, protocol_name) ||
            !args_read_string_and_trim(args, data_text)) {
             lfrfid_cli_print_usage();
             break;
         }
 
-        // check protocol arg
+        // Vérifie arg protocole
         *protocol = protocol_dict_get_protocol_by_name(dict, furi_string_get_cstr(protocol_name));
         if(*protocol == PROTOCOL_NO) {
             printf(
@@ -157,7 +157,7 @@ static bool lfrfid_cli_parse_args(FuriString* args, ProtocolDict* dict, Protocol
 
         data_size = protocol_dict_get_data_size(dict, *protocol);
 
-        // check data arg
+        // Vérifie arg data
         if(!args_read_hex_bytes(data_text, data, data_size)) {
             printf(
                 "%s data needs to be %zu bytes long\r\n",

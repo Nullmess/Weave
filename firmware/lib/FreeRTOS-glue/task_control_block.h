@@ -8,15 +8,15 @@
 #endif
 
 typedef struct {
-    volatile StackType_t * pxTopOfStack; /* Pointeur sommet stack obligatoirement premier membre TCB */
+    volatile StackType_t * pxTopOfStack; /* Pointeur sommet stack en premier membre TCB obligatoire */
 
     #if ( portUSING_MPU_WRAPPERS == 1 )
-        xMPU_SETTINGS xMPUSettings; /* Settings MPU obligatoirement deuxième membre TCB */
+        xMPU_SETTINGS xMPUSettings; /* Settings MPU en 2e membre TCB obligatoire */
     #endif
 
-    ListItem_t xStateListItem;                  /* Liste state task détermine Ready/Blocked/Suspended */
+    ListItem_t xStateListItem;                  /* Liste state détermine Ready/Blocked/Suspended */
     ListItem_t xEventListItem;                  /* Référence task depuis event list */
-    UBaseType_t uxPriority;                     /* Priorité : 0 minimale */
+    UBaseType_t uxPriority;                     /* Priorité min 0 */
     StackType_t * pxStack;                      /* Début stack */
     char pcTaskName[ configMAX_TASK_NAME_LEN ]; /* Nom task descriptif pour debug uniquement */ /*lint !e971 Unqualified char types are allowed for strings and single characters only. */
 
@@ -29,12 +29,12 @@ typedef struct {
     #endif
 
     #if ( configUSE_TRACE_FACILITY == 1 )
-        UBaseType_t uxTCBNumber;  /* Numéro incrémental TCB pour détecter recréation depuis debugger */
+        UBaseType_t uxTCBNumber;  /* Numéro incrémental TCB, détecte recréation depuis debugger */
         UBaseType_t uxTaskNumber; /* Compteur réservé aux outils de trace externes */
     #endif
 
     #if ( configUSE_MUTEXES == 1 )
-        UBaseType_t uxBasePriority; /* Dernière priorité assignée pour priority inheritance */
+        UBaseType_t uxBasePriority; /* Dernière priorité assignée, priority inheritance */
         UBaseType_t uxMutexesHeld;
     #endif
 
@@ -59,10 +59,10 @@ typedef struct {
         volatile uint8_t ucNotifyState[ configTASK_NOTIFICATION_ARRAY_ENTRIES ];
     #endif
 
-    /* Voir définition tskSTATIC_AND_DYNAMIC_ALLOCATION_POSSIBLE dans FreeRTOS.h */
+    /* Voir tskSTATIC_AND_DYNAMIC_ALLOCATION_POSSIBLE dans FreeRTOS.h */
 
     #if ( tskSTATIC_AND_DYNAMIC_ALLOCATION_POSSIBLE != 0 ) /*lint !e731 !e9029 Macro has been consolidated for readability reasons. */
-        uint8_t ucStaticallyAllocated;                     /* pdTRUE : allocation statique, aucune libération mémoire */
+        uint8_t ucStaticallyAllocated;                     /* pdTRUE, allocation statique, aucune libération mémoire */
     #endif
 
     #if ( INCLUDE_xTaskAbortDelay == 1 )

@@ -67,10 +67,10 @@ typedef enum {
     FuriHalBusMAX,
 } FuriHalBus;
 
-/** Early initialization */
+/** Init early */
 void furi_hal_bus_init_early(void);
 
-/** Early de-initialization */
+/** Deinit early */
 void furi_hal_bus_deinit_early(void);
 
 /* Périphérique doit être désactivé avant enable */
@@ -85,7 +85,7 @@ void furi_hal_bus_reset(FuriHalBus bus);
 
 void furi_hal_bus_disable(FuriHalBus bus);
 
-/* APB3 shared : clock CPU1 toujours active ; status reflète reset seulement */
+/* APB3 partagé, clock CPU1 toujours active, status reflète reset */
 
 bool furi_hal_bus_is_enabled(FuriHalBus bus);
 

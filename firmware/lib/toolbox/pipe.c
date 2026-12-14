@@ -3,11 +3,9 @@
 
 #define PIPE_DEFAULT_STATE_CHECK_PERIOD furi_ms_to_ticks(100)
 
-/**
- * Data shared between both sides.
- */
+/** Data partagée entre les 2 côtés */
 typedef struct {
-    FuriSemaphore* instance_count; /* 1 : deux côtés ; 0 : un seul */
+    FuriSemaphore* instance_count; /* 1 = deux côtés ; 0 = un seul */
     FuriMutex* state_transition;
 } PipeShared;
 

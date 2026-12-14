@@ -29,7 +29,7 @@ void subghz_protocol_decoder_ansonic_free(void* context);
 
 void subghz_protocol_decoder_ansonic_reset(void* context);
 
-/* Level true=haut ; durée en µs */
+/* Level true=haut ; durée µs */
 void subghz_protocol_decoder_ansonic_feed(void* context, bool level, uint32_t duration);
 
 uint8_t subghz_protocol_decoder_ansonic_get_hash_data(void* context);

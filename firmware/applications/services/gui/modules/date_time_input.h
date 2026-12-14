@@ -1,7 +1,4 @@
-/**
- * @file date_time_input.h
- * GUI: DateTimeInput view module API
- */
+/** API module DateTimeInput GUI */
 
 #pragma once
 
@@ -12,13 +9,13 @@
 extern "C" {
 #endif
 
-/** Date/time input anonymous structure */
+/** Struct DateTimeInput anonyme */
 typedef struct DateTimeInput DateTimeInput;
 
 /* Callback changement valeur */
 typedef void (*DateTimeChangedCallback)(void* context);
 
-/* Callback press Back */
+/* Callback appui Back */
 typedef void (*DateTimeDoneCallback)(void* context);
 
 DateTimeInput* date_time_input_alloc(void);

@@ -30,7 +30,7 @@ NODE_VERSION='22.16.0'
 class ToolUnavailable(RuntimeError):pass
 
 def _request(url: str, extra_headers: dict[str, str] | None = None) -> urllib.request.Request:
-    # Several binary/CDN endpoints reject Python's default urllib user agent.
+    # Certains CDN rejettent le user agent urllib par défaut
     headers = {
         'User-Agent': 'Weave-Build/' + (ROOT.parent / 'VERSION').read_text().strip(),
         'Accept': '*/*', 'Accept-Encoding': 'identity',
@@ -81,8 +81,7 @@ def _download_with_curl(url: str, target: Path, tmp: Path,
             tmp.replace(target)
             return True
         if result.returncode == 33 and tmp.exists() and attempt == 0:
-            # Some CDNs refuse HTTP Range requests. Restart the transfer
-            # instead of mistakenly appending a full archive to a partial one.
+            # Certains CDN refusent Range, on relance le transfert (pas d'append)
             print('Weave: server rejected resume; retrying from byte 0',
                   flush=True)
             tmp.unlink(missing_ok=True)
@@ -119,7 +118,7 @@ def _download(url: str, target: Path, *, expected_sha256: str | None = None) -> 
                         raise OSError('Invalid HTTP resume offset; restarting download')
                     append = bool(offset)
                 elif status == 200:
-                    append = False  # Server did not honor Range; start over.
+                    append = False  # Range non honoré, on repart de zéro
                 else:
                     raise OSError(f'Unexpected HTTP status {status}')
                 length = src.headers.get('Content-Length')
@@ -139,7 +138,7 @@ def _download(url: str, target: Path, *, expected_sha256: str | None = None) -> 
             tmp.replace(target)
             return
         except urllib.error.HTTPError as exc:
-            if exc.code == 416:  # Stale .part: download the complete archive.
+            if exc.code == 416:  # Vieux .part, on retélécharge l'archive complète
                 tmp.unlink(missing_ok=True)
             elif exc.code not in (408, 429, 500, 502, 503, 504):
                 raise
@@ -274,8 +273,7 @@ def gradle_command()->list[str]:
 
 
 
-# Gradle/AGP require Java 17+, and an old system `java` may shadow JAVA_HOME.
-# Use a working JDK explicitly for both sdkmanager and Gradle.
+# Gradle/AGP exigent Java 17+, un `java` système peut masquer JAVA_HOME
 def _java_major(java: Path) -> int | None:
     try:
         process = subprocess.run([str(java), '-version'], capture_output=True, text=True,
@@ -391,7 +389,7 @@ def _jdk_archive_extract(archive: Path, folder: Path) -> Path:
                 try:
                     tf.extractall(temp, filter='data')
                 except TypeError as exc:
-                    # Python <3.12: all paths and links were vetted above.
+                    # Python <3.12, chemins et liens déjà vérifiés
                     if 'filter' not in str(exc):
                         raise
                     tf.extractall(temp)
@@ -413,7 +411,7 @@ def _verified_jdk_download(url: str, digest: str, archive: Path, destination: Pa
     if not re.fullmatch(r'[0-9a-f]{64}', digest):
         raise ToolUnavailable('Invalid JDK SHA256 checksum')
     if archive.exists() and _sha256(archive) != digest:
-        archive.unlink()  # A cached older version must not be reused.
+        archive.unlink()  # Ne pas réutiliser un cache plus ancien
     if not archive.exists():
         _download(url, archive, expected_sha256=digest)
     if _sha256(archive) != digest:
@@ -480,8 +478,7 @@ def jdk_home() -> Path:
             print(f'Weave: ignoring Java {major} runtime without matching javac: {candidate}')
     if os.environ.get('WEAVE_NO_INSTALL') == '1':
         raise ToolUnavailable('Complete JDK 17-23 with javac required (WEAVE_NO_INSTALL=1)')
-    # Temurin/Corretto JDK 17 are reusable, SHA256-verified local build tools.
-    # No system package changes or administrator privileges are required.
+    # JDK 17 Temurin/Corretto, SHA256 vérifié, pas de root requis
     print('Weave: a complete JDK 17-23 (java + javac) was not found. '
           'Automatically preparing a verified JDK 17 in build/tools/ ...', flush=True)
     system, arch = _temurin_platform()
@@ -512,11 +509,10 @@ def jdk_environment() -> dict[str, str]:
     env['PATH'] = str(home / 'bin') + os.pathsep + env.get('PATH', '')
     return env
 
-# Fixed checksums published by Google on https://developer.android.com/studio
-# (command-line tools release 15859902). Never execute an unverified archive.
+# Checksums Google (cmdline tools 15859902), jamais d'archive non vérifiée
 ANDROID_TOOLS = {
     ('Linux','x86_64'):('commandlinetools-linux-15859902_latest.zip','4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583'),
-    ('Linux','aarch64'):None,  # Google's official command-line package has no Linux ARM host variant.
+    ('Linux','aarch64'):None,  # Pas de variante Linux ARM chez Google
     ('Windows','AMD64'):('commandlinetools-win-15859902_latest.zip','90ae805d20434428bffcb699c290860f19bb5f66a67e6b330067e3de801fb04a'),
     ('Windows','x86_64'):('commandlinetools-win-15859902_latest.zip','90ae805d20434428bffcb699c290860f19bb5f66a67e6b330067e3de801fb04a'),
     ('Darwin','x86_64'):('commandlinetools-mac_x86_64-15859902_latest.zip','c5a6378ab5cf7e0d5701921405115befff13e9ff7417fb588389338f8bd050f3'),
@@ -543,7 +539,7 @@ def _sdk_candidates() -> list[Path]:
     # Projects are often re-extracted from a ZIP, and fbt.py clean deletes build/.
     # Keep Google's downloaded tools and accepted license records between builds.
     candidates.append(_weave_sdk_cache_dir())
-    # Backward compatibility: a working SDK inside a previous build/ is reused.
+    # Compat, un SDK valide dans un ancien build/ est réutilisé
     candidates.append(TOOLS / 'android-sdk')
     system = platform.system()
     home = Path.home()
@@ -578,7 +574,7 @@ def _sdkmanager_path(sdk: Path) -> Path | None:
 
 def _android_host_tools() -> tuple[str, str]:
     system, machine = platform.system(), platform.machine()
-    # Normalize naming reported by Python and the OS (e.g. Windows AMD64).
+    # Normalise les noms Python/OS (ex. Windows AMD64)
     arch = machine.lower()
     if system == 'Windows' and arch in ('amd64', 'x86_64', 'x64'):
         key = ('Windows', 'AMD64')
@@ -689,7 +685,7 @@ def _approve_android_setup(sdk: Path) -> None:
         persistent_marker.parent.mkdir(parents=True, exist_ok=True)
         persistent_marker.write_text(content, encoding='utf-8')
     except OSError as exc:
-        # The transient marker still lets the current build continue.
+        # Le marqueur transitoire laisse le build continuer
         print(f'Weave: cannot persist installation preference ({exc}); '
               'future clean builds may ask again.', flush=True)
 
@@ -734,13 +730,12 @@ def android_sdk_dir(java_env: dict[str, str] | None = None) -> Path:
             return sdk
     if os.environ.get('WEAVE_NO_INSTALL') == '1':
         raise ToolUnavailable('Android SDK 35/build-tools 35 missing (WEAVE_NO_INSTALL=1)')
-    # Reuse an incomplete but writable SDK if the user configured/installed one.
-    # Never try to modify a system-owned read-only SDK.
+    # Réutilise un SDK incomplet inscriptible, jamais un SDK système en lecture seule
     sdk = next((p for p in candidates if p.is_dir() and os.access(p, os.W_OK)),
                _weave_sdk_cache_dir())
     executable = _sdkmanager_path(sdk)
     if executable is None:
-        # Report unsupported OS/architecture before asking consent.
+        # Signale OS/archi non supporté avant demande de consentement
         filename, expected = _android_host_tools()
     _approve_android_setup(sdk)
     sdk.mkdir(parents=True, exist_ok=True)
@@ -748,7 +743,7 @@ def android_sdk_dir(java_env: dict[str, str] | None = None) -> Path:
         archive = TOOLS / filename
         try:
             if archive.exists() and _sha256(archive) != expected:
-                archive.unlink()  # Repair an incomplete/corrupted previous cache.
+                archive.unlink()  # Répare un cache précédent incomplet ou corrompu
             if not archive.is_file():
                 print('Weave: downloading Google Android command-line tools '
                       '(interrupted downloads are resumed automatically)', flush=True)

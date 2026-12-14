@@ -1,8 +1,8 @@
 #pragma once
 
 typedef enum {
-    NxpNativeCommandModePlain, /**< Plain native commands. */
-    NxpNativeCommandModeIsoWrapped, /**< ISO 7816-wrapped commands. */
+    NxpNativeCommandModePlain, /**< Commandes natives en clair */
+    NxpNativeCommandModeIsoWrapped, /**< Commandes ISO 7816 wrapped */
 
     NxpNativeCommandModeMAX,
 } NxpNativeCommandMode;

@@ -32,9 +32,7 @@ extern const char* FLIPPER_AUTORUN_APP_NAME;
 extern const FlipperInternalApplication FLIPPER_SERVICES[];
 extern const size_t FLIPPER_SERVICES_COUNT;
 
-/* Apps list
- * Spawned by loader
- */
+/* Liste apps lancée par loader */
 extern const FlipperInternalApplication FLIPPER_APPS[];
 extern const size_t FLIPPER_APPS_COUNT;
 
@@ -43,26 +41,22 @@ extern const size_t FLIPPER_APPS_COUNT;
 extern const FlipperInternalOnStartHook FLIPPER_ON_SYSTEM_START[];
 extern const size_t FLIPPER_ON_SYSTEM_START_COUNT;
 
-/* Apps système : lancement par nom via loader uniquement */
+/* Apps système, lancement par nom via loader seulement */
 
 extern const FlipperInternalApplication FLIPPER_SYSTEM_APPS[];
 extern const size_t FLIPPER_SYSTEM_APPS_COUNT;
 
-/* Apps debug : lancement par nom via loader uniquement */
+/* Apps debug, lancement par nom via loader seulement */
 
 extern const FlipperInternalApplication FLIPPER_DEBUG_APPS[];
 extern const size_t FLIPPER_DEBUG_APPS_COUNT;
 
 extern const FlipperInternalApplication FLIPPER_ARCHIVE;
 
-/* Settings list
- * Spawned by loader
- */
+/* Liste settings lancée par loader */
 extern const FlipperInternalApplication FLIPPER_SETTINGS_APPS[];
 extern const size_t FLIPPER_SETTINGS_APPS_COUNT;
 
-/* External Menu Apps list
- * Spawned by loader
- */
+/* Liste External Menu Apps lancée par loader */
 extern const FlipperExternalApplication FLIPPER_EXTERNAL_APPS[];
 extern const size_t FLIPPER_EXTERNAL_APPS_COUNT;

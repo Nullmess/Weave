@@ -1,7 +1,4 @@
-/**
- * @file menu.h
- * GUI: Menu view module API
- */
+/** API module Menu GUI */
 
 #pragma once
 
@@ -11,10 +8,10 @@
 extern "C" {
 #endif
 
-/** Menu anonymous structure */
+/** Struct Menu anonyme */
 typedef struct Menu Menu;
 
-/** Menu Item Callback */
+/** Callback item de menu */
 typedef void (*MenuItemCallback)(void* context, uint32_t index);
 
 Menu* menu_alloc(void);
@@ -31,7 +28,7 @@ void menu_add_item(
     MenuItemCallback callback,
     void* context);
 
-/* Vide menu sans libérer instance */
+/* Vide le menu sans libérer instance */
 
 void menu_reset(Menu* menu);
 

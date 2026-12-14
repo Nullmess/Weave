@@ -172,7 +172,7 @@ static bool em4100_can_be_decoded(
     const EM4100DecodedData* card_data = (EM4100DecodedData*)encoded_data;
     const EM4100Epilogue* epilogue = (EM4100Epilogue*)encoded_epilogue;
 
-    /* Neuf octets epilogue contrôlés contre conflit Electra */
+    /* Neuf octets epilogue vs conflit Electra */
     if((*epilogue & EM_ENCODED_DATA_HEADER) != EM_ENCODED_DATA_HEADER) return false;
 
     if((*card_data & EM_HEADER_AND_STOP_MASK) != EM_HEADER_AND_STOP_DATA) return false;
@@ -368,8 +368,7 @@ bool protocol_em4100_write_data(ProtocolEM4100* protocol, void* data) {
     return result;
 }
 
-/* DEZ10 is the ten-digit decimal rendering of the low 32 bits of the ID.
- * Leave brief views unchanged so they continue to fit on the 128x64 display. */
+/* DEZ10, rendu décimal 10 chiffres des 32 bits bas, brief inchangé */
 void protocol_em4100_render_brief_data(ProtocolEM4100* protocol, FuriString* result) {
     const uint8_t* data = protocol->data;
     furi_string_printf(

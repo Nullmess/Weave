@@ -17,15 +17,15 @@ struct FuriStreamBuffer {
     uint8_t buffer[];
 };
 
-/* Container obligatoirement premier membre */
+/* Container en premier membre obligatoire */
 static_assert(offsetof(FuriStreamBuffer, container) == 0);
-/* Buffer obligatoirement dernier membre */
+/* Buffer en dernier membre obligatoire */
 static_assert(offsetof(FuriStreamBuffer, buffer) == sizeof(FuriStreamBuffer));
 
 FuriStreamBuffer* furi_stream_buffer_alloc(size_t size, size_t trigger_level) {
     furi_check(size != 0);
 
-    /* FreeRTOS : capacité utilisable inférieure d’un byte */
+    /* FreeRTOS, capacité utilisable inférieure d'1 byte */
     const size_t buffer_size = size + 1;
 
     FuriStreamBuffer* stream_buffer = malloc(sizeof(FuriStreamBuffer) + buffer_size);

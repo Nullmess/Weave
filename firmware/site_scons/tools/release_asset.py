@@ -18,7 +18,7 @@ class PackageError(RuntimeError):
 def package_firmware(source: Path, output: Path, version: str) -> Path:
     if not source.is_dir():
         raise PackageError(f"Firmware dist not found: {source}")
-    # A prior build can leave another version in dist/. Never publish it.
+    # Un build précédent peut laisser une autre version dans dist/, jamais publier
     packages = sorted(source.glob(f"*update-{version}.tgz"))
     if len(packages) != 1:
         raise PackageError(f"Expected exactly one firmware TGZ for {version} in {source}, found {len(packages)}")
@@ -60,7 +60,7 @@ def validate_sdk(path: Path, version: str) -> None:
         version_row = next((r for r in rows if r["entry"] == "Version"), None)
         if not version_row or version_row["name"] != "89.7" or version_row["status"] != "+":
             raise PackageError("Expected approved SDK ABI 89.7")
-        # Reject any stale or incomplete symbol table, including disabled exports.
+        # Rejette table de symboles périmée ou incomplète, exports désactivés inclus
         source = Path(__file__).resolve().parents[2] / "targets/f7/api_symbols.csv"
         with source.open(newline="", encoding="utf-8") as stream:
             expected = list(csv.DictReader(stream))
@@ -101,7 +101,7 @@ def package_desktop(source: Path, output: Path, version: str, platform: str) -> 
         raise PackageError(f"Desktop build not found: {source}")
     output.mkdir(parents=True, exist_ok=True)
     destination = output / f"Weave-{version}-{platform}.zip"
-    # Zip a single packaged executable or the macOS .app bundle, never sources.
+    # Zip un seul exécutable ou bundle .app macOS, jamais les sources
     if source.is_dir():
         files = [p for p in source.rglob("*") if p.is_file() or p.is_symlink()]
     else:

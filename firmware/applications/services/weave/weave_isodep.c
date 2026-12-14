@@ -24,7 +24,7 @@ WeaveIsoAction weave_isodep_input(WeaveIsoDep* s,const uint8_t* f,size_t n,size_
     if(!f||!n||n>WEAVE_ISODEP_FRAME_MAX||peer<16||peer>256) return WeaveIsoIgnore;
     const uint8_t pcb=f[0];
     if(pcb==0xc2 && n==1) { weave_isodep_reset(s);one(s,0xc2);return WeaveIsoHalt; }
-    /* Optional PPS at the advertised default bitrate only. */
+    /* PPS optionnel, seulement au bitrate par défaut annoncé */
     if(!s->started && pcb==0xd0 && ((n==2&&f[1]==0x01)||(n==3&&f[1]==0x11&&f[2]==0))) {
         return one(s,0xd0);
     }
@@ -34,24 +34,24 @@ WeaveIsoAction weave_isodep_input(WeaveIsoDep* s,const uint8_t* f,size_t n,size_
     if((pcb==0xa2||pcb==0xa3||pcb==0xb2||pcb==0xb3) && n==1) {
         const uint8_t number=pcb&1U;
         if(s->phase==WeaveIsoAck) {
-            if(number==s->tx_number) return WeaveIsoSend; /* R(NAK) or duplicate ACK */
+            if(number==s->tx_number) return WeaveIsoSend; /* R(NAK) ou ACK dupliqué */
             if(!(pcb&0x10U) && number==(s->tx_number^1U)) {s->tx_number^=1U;return next_response(s);}
         } else if(s->phase==WeaveIsoReceiving && s->frame_size &&
                   ((pcb&0x10U)||s->replay_ack) && number==(s->expected^1U)) return WeaveIsoSend;
         return WeaveIsoIgnore;
     }
-    /* I-block, fixed bits, no CID/NAD. Empty INF is not a Weave message. */
+    /* I-block, bits fixes, pas de CID/NAD, INF vide pas un message Weave */
     if((pcb&0xeeU)!=0x02U||n<2) return WeaveIsoIgnore;
     const uint8_t number=pcb&1U;
     if(s->phase!=WeaveIsoReceiving) {
-        /* A retry cannot trigger the application a second time. */
+        /* Un retry ne peut pas déclencher l'app une 2e fois */
         if(s->phase==WeaveIsoApp && number==(s->expected^1U) && s->wtx_pending)
             return WeaveIsoSend;
         return WeaveIsoIgnore;
     }
     if(number!=s->expected) return s->started&&s->frame_size?WeaveIsoSend:WeaveIsoIgnore;
     s->started=true;s->replay_ack=false;
-    s->payload_max=peer-3U; /* PCB and CRC. */
+    s->payload_max=peer-3U; /* PCB et CRC */
     if(n-1U>sizeof(s->request)-s->request_size) return WeaveIsoAbort;
     memcpy(s->request+s->request_size,f+1,n-1U);s->request_size+=n-1U;
     s->expected^=1U;

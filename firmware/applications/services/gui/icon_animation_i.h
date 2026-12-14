@@ -1,7 +1,4 @@
-/**
- * @file icon_animation_i.h
- * GUI: internal IconAnimation API
- */
+/** API IconAnimation interne GUI */
 
 #pragma once
 

@@ -109,7 +109,7 @@ void bt_set_settings(Bt* bt, const BtSettings* settings) {
 }
 
 #ifdef SRV_WEAVE
-/* Internal only; ownership checks are serialized on the BT service thread. */
+/* Interne, contrôles ownership sérialisés sur thread service BT */
 FuriHalBleProfileBase* bt_weave_profile_start(Bt* bt,
     const FuriHalBleProfileTemplate* profile, FuriHalBleProfileParams params, bool* reserved) {
     FuriHalBleProfileBase* instance = NULL;

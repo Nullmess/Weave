@@ -61,14 +61,14 @@ void generateKeyA(const uint8_t* uid, uint8_t uidSize, uint8_t keyA[]) {
 
     if(firstCharacter == 0x2 || firstCharacter == 0x3 || firstCharacter == 0xA ||
        firstCharacter == 0xB) {
-        // XOR WITH 0x40
+        // XOR avec 0x40
         for(size_t i = 0; i < sizeof(sumHex); i++) {
             keyA[i] = 0x40 ^ sumHex[i];
         }
     } else if(
         firstCharacter == 0x6 || firstCharacter == 0x7 || firstCharacter == 0xE ||
         firstCharacter == 0xF) {
-        // XOR WITH 0xC0
+        // XOR avec 0xC0
         for(size_t i = 0; i < sizeof(sumHex); i++) {
             keyA[i] = 0xC0 ^ sumHex[i];
         }
@@ -108,7 +108,7 @@ static bool microel_read(Nfc* nfc, NfcDevice* device) {
         FURI_LOG_D(TAG, "UID identified: %02X%02X%02X%02X", uid[0], uid[1], uid[2], uid[3]);
         if(uid_len != UID_LENGTH) break;
 
-        // Generate keys
+        // Génère clés
         uint8_t keyA[KEY_LENGTH];
         uint8_t keyB[KEY_LENGTH];
         generateKeyA(uid, UID_LENGTH, keyA);
@@ -222,7 +222,7 @@ static const FlipperAppPluginDescriptor microel_plugin_descriptor = {
     .entry_point = &microel_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* microel_plugin_ep(void) {
     return &microel_plugin_descriptor;
 }

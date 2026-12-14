@@ -8,13 +8,13 @@ typedef struct BubbleAnimationView BubbleAnimationView;
 
 typedef void (*BubbleAnimationInteractCallback)(void*);
 
-/* Animation bubble : phases active/passive */
+/* Animation bubble, phases active/passive */
 
 BubbleAnimationView* bubble_animation_view_alloc(void);
 
 void bubble_animation_view_free(BubbleAnimationView* view);
 
-/* Interact callback : bouton droit actuellement */
+/* Interact callback, bouton droit actuellement */
 
 void bubble_animation_view_set_interact_callback(
     BubbleAnimationView* view,

@@ -56,7 +56,7 @@ NfcApp* nfc_app_alloc(void) {
     instance->mfc_key_cache = mf_classic_key_cache_alloc();
     instance->nfc_supported_cards = nfc_supported_cards_alloc();
 
-    // Nfc device
+    // Device NFC
     instance->nfc_device = nfc_device_alloc();
     nfc_device_set_loading_callback(instance->nfc_device, nfc_show_loading_popup, instance);
 
@@ -81,7 +81,7 @@ NfcApp* nfc_app_alloc(void) {
     view_dispatcher_add_view(
         instance->view_dispatcher, NfcViewPopup, popup_get_view(instance->popup));
 
-    // Loading
+    // Chargement
     instance->loading = loading_alloc();
     view_dispatcher_add_view(
         instance->view_dispatcher, NfcViewLoading, loading_get_view(instance->loading));
@@ -106,12 +106,12 @@ NfcApp* nfc_app_alloc(void) {
     view_dispatcher_add_view(
         instance->view_dispatcher, NfcViewWidget, widget_get_view(instance->widget));
 
-    // Dict attack
+    // Attaque dictionnaire
     instance->dict_attack = dict_attack_alloc();
     view_dispatcher_add_view(
         instance->view_dispatcher, NfcViewDictAttack, dict_attack_get_view(instance->dict_attack));
 
-    // Detect Reader
+    // Détection lecteur
     instance->detect_reader = detect_reader_alloc();
     view_dispatcher_add_view(
         instance->view_dispatcher,
@@ -142,7 +142,7 @@ void nfc_app_free(NfcApp* instance) {
     mf_classic_key_cache_free(instance->mfc_key_cache);
     nfc_supported_cards_free(instance->nfc_supported_cards);
 
-    // Nfc device
+    // Device NFC
     nfc_device_free(instance->nfc_device);
 
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewMenu);
@@ -155,7 +155,7 @@ void nfc_app_free(NfcApp* instance) {
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewPopup);
     popup_free(instance->popup);
 
-    // Loading
+    // Chargement
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewLoading);
     loading_free(instance->loading);
 
@@ -175,11 +175,11 @@ void nfc_app_free(NfcApp* instance) {
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewWidget);
     widget_free(instance->widget);
 
-    // Dict attack
+    // Attaque dictionnaire
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewDictAttack);
     dict_attack_free(instance->dict_attack);
 
-    // Detect reader
+    // Détection lecteur
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewDetectReader);
     detect_reader_free(instance->detect_reader);
 
@@ -264,7 +264,7 @@ static bool nfc_set_shadow_file_path(FuriString* file_path, FuriString* shadow_f
         shadow_file_path_set = true;
     } else if(furi_string_end_with(file_path, NFC_APP_EXTENSION)) {
         size_t path_len = furi_string_size(file_path);
-        // Cut .nfc
+        // Coupe .nfc
         furi_string_set_n(shadow_file_path, file_path, 0, path_len - 4);
         furi_string_cat_printf(shadow_file_path, "%s", NFC_APP_SHADOW_EXTENSION);
         shadow_file_path_set = true;
@@ -423,7 +423,7 @@ void nfc_show_loading_popup(void* context, bool show) {
         furi_timer_set_thread_priority(FuriTimerThreadPriorityElevated);
         view_dispatcher_switch_to_view(nfc->view_dispatcher, NfcViewLoading);
     } else {
-        // Restore default timer priority
+        // Restaure priorité timer par défaut
         furi_timer_set_thread_priority(FuriTimerThreadPriorityNormal);
     }
 }
@@ -439,7 +439,7 @@ void nfc_append_filename_string_when_present(NfcApp* instance, FuriString* strin
 
 static bool nfc_is_hal_ready(void) {
     if(furi_hal_nfc_is_hal_ready() != FuriHalNfcErrorNone) {
-        /* Chip absent : afficher écran erreur */
+        /* Chip absent, affiche écran erreur */
         DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
         DialogMessage* message = dialog_message_alloc();
         dialog_message_set_header(message, "Error: NFC Chip Failed", 64, 0, AlignCenter, AlignTop);
@@ -461,7 +461,7 @@ static void nfc_show_initial_scene_for_device(NfcApp* nfc) {
                          prot, NfcProtocolFeatureEmulateFull | NfcProtocolFeatureEmulateUid) ?
                          NfcSceneEmulate :
                          NfcSceneSavedMenu;
-    /* Menu Saved : charger plugins parsers */
+    /* Menu Saved, charge plugins parsers */
     if(scene == NfcSceneSavedMenu) {
         nfc_show_loading_popup(nfc, true);
         nfc_supported_cards_load_cache(nfc->nfc_supported_cards);

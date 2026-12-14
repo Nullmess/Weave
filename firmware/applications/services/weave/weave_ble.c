@@ -27,8 +27,7 @@ static bool owns(void* owner) {
 static bool restore_locked(void) {
     if(!bt) return true;
     orphaned = true;
-    /* Stop serving the application before restoring RPC. On failure keep
-     * the lease quarantined; later attempts can retry restoration. */
+    /* Arrête service app avant restore RPC, en échec garde lease en quarantaine */
     bt_disconnect(bt);
     if(!bt_weave_profile_restore(bt)) { instance = NULL; return false; }
     furi_record_close(RECORD_BT);

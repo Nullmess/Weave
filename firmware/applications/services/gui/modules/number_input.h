@@ -1,7 +1,4 @@
-/**
- * @file number_input.h
- * GUI: Integer string keyboard view module API
- */
+/** API module NumberInput GUI */
 
 #pragma once
 

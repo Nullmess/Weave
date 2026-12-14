@@ -22,13 +22,13 @@ extern "C" {
 
 typedef void (*mjs_func_ptr_t)(void);
 
-/* Obsolète : utiliser MJS_NULL */
+/* Obsolète, utiliser MJS_NULL */
 
 mjs_val_t mjs_mk_null(void);
 
 int mjs_is_null(mjs_val_t v);
 
-/* Obsolète : utiliser MJS_UNDEFINED */
+/* Obsolète, utiliser MJS_UNDEFINED */
 
 mjs_val_t mjs_mk_undefined(void);
 
@@ -40,7 +40,7 @@ mjs_val_t mjs_mk_number(struct mjs* mjs, double num);
 
 double mjs_get_double(struct mjs* mjs, mjs_val_t v);
 
-/* Fraction tronquée ; résultat indéfini pour non-numérique/NaN */
+/* Fraction tronquée, résultat indéfini pour non-numérique/NaN */
 
 int mjs_get_int(struct mjs* mjs, mjs_val_t v);
 
@@ -50,9 +50,9 @@ int32_t mjs_get_int32(struct mjs* mjs, mjs_val_t v);
 
 int mjs_is_number(mjs_val_t v);
 
-/* Foreign opaque ; pointeurs valides architecture requis */
+/* Foreign opaque, pointeurs valides selon architecture */
 /* Pointeurs 64 bits sur 48 bits avec extension du signe */
-/* Données brutes >=8 octets : utiliser byte arrays */
+/* Données brutes >=8 octets, utiliser byte arrays */
 
 mjs_val_t mjs_mk_foreign(struct mjs* mjs, void* ptr);
 

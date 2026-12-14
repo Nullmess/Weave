@@ -42,7 +42,7 @@ struct MfClassicListener {
 
     uint8_t write_block;
 
-    // Value operation data
+    // Données opération value
     int32_t transfer_value;
     bool transfer_valid;
     MfClassicValueCommand value_cmd;

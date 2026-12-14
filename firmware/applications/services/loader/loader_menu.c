@@ -154,13 +154,13 @@ static LoaderMenuApp* loader_menu_app_alloc(LoaderMenu* loader_menu) {
     loader_menu_build_menu(app, loader_menu);
     loader_menu_build_submenu(app, loader_menu);
 
-    // Primary menu
+    // Menu principal
     View* primary_view = menu_get_view(app->primary_menu);
     view_set_context(primary_view, app->primary_menu);
     view_set_previous_callback(primary_view, loader_menu_exit);
     view_dispatcher_add_view(app->view_dispatcher, LoaderMenuViewPrimary, primary_view);
 
-    // Settings menu
+    // Menu settings
     View* settings_view = submenu_get_view(app->settings_menu);
     view_set_context(settings_view, app->settings_menu);
     view_set_previous_callback(settings_view, loader_menu_switch_to_primary);

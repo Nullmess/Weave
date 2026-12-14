@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-/* Contrôles thread SHCI/HCI event queues, usage interne */
+/* Contrôles threads SHCI/HCI event queues, usage interne */
 
 void ble_event_thread_start(void);
 

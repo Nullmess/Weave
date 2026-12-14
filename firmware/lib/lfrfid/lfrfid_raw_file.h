@@ -26,7 +26,7 @@ bool lfrfid_raw_file_write_buffer(LFRFIDRawFile* file, uint8_t* buffer_data, siz
 
 bool lfrfid_raw_file_read_header(LFRFIDRawFile* file, float* frequency, float* duty_cycle);
 
-/* pass_end indique wrap fichier ; NULL admis */
+/* pass_end indique wrap fichier, NULL admis */
 
 bool lfrfid_raw_file_read_pair(
     LFRFIDRawFile* file,

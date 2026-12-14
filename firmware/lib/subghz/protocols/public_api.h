@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-/* SecPlusV2 : serial32, bouton8, counter28 */
+/* SecPlusV2 = serial32, bouton8, counter28 */
 
 bool subghz_protocol_secplus_v2_create_data(
     void* context,
@@ -16,7 +16,7 @@ bool subghz_protocol_secplus_v2_create_data(
     uint32_t cnt,
     SubGhzRadioPreset* preset);
 
-/* Keeloq : serial28, bouton4, counter16 */
+/* Keeloq = serial28, bouton4, counter16 */
 
 bool subghz_protocol_keeloq_create_data(
     void* context,
@@ -33,7 +33,7 @@ void subghz_protocol_decoder_bin_raw_data_input_rssi(
     SubGhzProtocolDecoderBinRAW* instance,
     float rssi);
 
-/* Validation parties fixes SecPlus V1 ; true si réussi */
+/* Validation parties fixes SecPlus V1 ; vrai si réussi */
 
 bool subghz_protocol_secplus_v1_check_fixed(uint32_t fixed);
 

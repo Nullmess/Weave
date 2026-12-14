@@ -3,7 +3,7 @@
 
 #define TAG "StorageGlue"
 
-/****************** storage file ******************/
+/** Fichier storage */
 
 void storage_file_init(StorageFile* obj) {
     obj->file = NULL;
@@ -27,7 +27,7 @@ void storage_file_clear(StorageFile* obj) {
     furi_string_free(obj->path);
 }
 
-/****************** storage data ******************/
+/** Data storage */
 
 void storage_data_init(StorageData* storage) {
     storage->data = NULL;
@@ -73,7 +73,7 @@ uint32_t storage_data_get_timestamp(StorageData* storage) {
     return storage->timestamp;
 }
 
-/****************** storage glue ******************/
+/** Glue storage */
 
 static StorageFile* storage_get_file(const File* file, StorageData* storage) {
     StorageFile* storage_file_ref = NULL;

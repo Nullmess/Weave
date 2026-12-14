@@ -160,10 +160,10 @@ static BleEventAckStatus ble_svc_hid_event_handler(void* event, void* context) {
 
     if(event_pckt->evt == HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE) {
         if(blecore_evt->ecode == ACI_GATT_ATTRIBUTE_MODIFIED_VSEVT_CODE) {
-            // Process modification events
+            // Traite events de modification
             ret = BleEventAckFlowEnable;
         } else if(blecore_evt->ecode == ACI_GATT_SERVER_CONFIRMATION_VSEVT_CODE) {
-            // Process notification confirmation
+            // Traite confirmation de notification
             ret = BleEventAckFlowEnable;
         }
     }
@@ -173,17 +173,15 @@ static BleEventAckStatus ble_svc_hid_event_handler(void* event, void* context) {
 BleServiceHid* ble_svc_hid_start(void) {
     BleServiceHid* hid_svc = malloc(sizeof(BleServiceHid));
 
-    // Register event handler
+    // Enregistre event handler
     hid_svc->event_handler =
         ble_event_dispatcher_register_svc_handler(ble_svc_hid_event_handler, hid_svc);
-    /**
-     *  Add Human Interface Device Service
-     */
+    /** Ajoute service HID */
     if(!ble_gatt_service_add(
            UUID_TYPE_16,
            &ble_svc_hid_uuid,
            PRIMARY_SERVICE,
-           2 + /* protocol mode */
+           2 + /* Protocol mode */
                (4 * BLE_SVC_HID_INPUT_REPORT_COUNT) + (3 * BLE_SVC_HID_OUTPUT_REPORT_COUNT) +
                (3 * BLE_SVC_HID_FEATURE_REPORT_COUNT) + 1 + 2 + 2 +
                2, /* Service + Report Map + HID Information + HID Control Point */
@@ -192,7 +190,7 @@ BleServiceHid* ble_svc_hid_start(void) {
         return NULL;
     }
 
-    // Maintain previously defined characteristic order
+    // Garde l'ordre des characteristics définies avant
     ble_gatt_characteristic_init(
         hid_svc->svc_handle,
         &ble_svc_hid_chars[HidSvcGattCharacteristicProtocolMode],
@@ -204,7 +202,7 @@ BleServiceHid* ble_svc_hid_start(void) {
         &hid_svc->chars[HidSvcGattCharacteristicProtocolMode],
         &protocol_mode);
 
-    // reports
+    // Reports
     BleGattCharacteristicDescriptorParams ble_svc_hid_char_descr;
     BleGattCharacteristicParams report_char;
     HidSvcReportId report_id;
@@ -290,7 +288,7 @@ bool ble_svc_hid_update_info(BleServiceHid* hid_svc, uint8_t* data) {
 void ble_svc_hid_stop(BleServiceHid* hid_svc) {
     furi_assert(hid_svc);
     ble_event_dispatcher_unregister_svc_handler(hid_svc->event_handler);
-    // Delete characteristics
+    // Supprime characteristics
     for(size_t i = 0; i < HidSvcGattCharacteristicCount; i++) {
         ble_gatt_characteristic_delete(hid_svc->svc_handle, &hid_svc->chars[i]);
     }

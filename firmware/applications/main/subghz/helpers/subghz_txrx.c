@@ -60,7 +60,7 @@ SubGhzTxRx* subghz_txrx_alloc(void) {
         instance->worker, (SubGhzWorkerPairCallback)subghz_receiver_decode);
     subghz_worker_set_context(instance->worker, instance->receiver);
 
-    //set default device External
+    // Set device par défaut External
     subghz_devices_init();
     instance->radio_device_type = SubGhzRadioDeviceTypeInternal;
     instance->radio_device_type =
@@ -324,7 +324,7 @@ static void subghz_txrx_tx_stop(SubGhzTxRx* instance) {
     subghz_transmitter_stop(instance->transmitter);
     subghz_transmitter_free(instance->transmitter);
 
-    /* Protocole dynamique : sauver dernier upload */
+    /* Protocole dynamique, sauve dernier upload */
     if(instance->decoder_result->protocol->type == SubGhzProtocolTypeDynamic) {
         if(instance->need_save_callback) {
             instance->need_save_callback(instance->need_save_context);
@@ -380,7 +380,7 @@ void subghz_txrx_hopper_update(SubGhzTxRx* instance) {
     }
     float rssi = -127.0f;
     if(instance->hopper_state != SubGhzHopperStateRSSITimeOut) {
-        /* Timings RSSI : CC1101, section 17.3 */
+        /* Timings RSSI CC1101, section 17.3 */
         rssi = subghz_devices_get_rssi(instance->radio_device);
 
         /* Rester si RSSI suffisant */
@@ -392,7 +392,7 @@ void subghz_txrx_hopper_update(SubGhzTxRx* instance) {
     } else {
         instance->hopper_state = SubGhzHopperStateRunnig;
     }
-    // Select next frequency
+    // Sélectionne fréquence suivante
     if(instance->hopper_idx_frequency <
        subghz_setting_get_hopper_frequency_count(instance->setting) - 1) {
         instance->hopper_idx_frequency++;

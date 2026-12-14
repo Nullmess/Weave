@@ -8,7 +8,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 version = (root.parent / "VERSION").read_text().strip()
 assert re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid version"
-# Keep release bumps explicit; the 1.0.8 development line is authorized.
+# Bumps de release explicites, ligne 1.0.8 autorisée
 if version != "1.0.8":
     raise SystemExit("Unsupported Weave release line")
 checks = {

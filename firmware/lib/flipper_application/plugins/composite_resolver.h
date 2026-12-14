@@ -6,8 +6,8 @@
 extern "C" {
 #endif
 
-/* Resolvers dans ordre ; version du premier */
-/* Collisions inter-tables hash non détectées ; cast ElfApiInterface admis */
+/* Resolvers dans l'ordre, version du premier */
+/* Collisions inter-tables hash non détectées, cast ElfApiInterface admis */
 
 typedef struct CompositeApiResolver CompositeApiResolver;
 

@@ -104,7 +104,7 @@ FuriPubSub* dolphin_get_pubsub(Dolphin* dolphin) {
     return dolphin->pubsub;
 }
 
-// Private functions
+// Fonctions privées
 
 static void dolphin_butthurt_timer_callback(void* context) {
     Dolphin* dolphin = context;
@@ -292,7 +292,7 @@ static void dolphin_init_state(Dolphin* dolphin) {
     dolphin_state_load(dolphin->state);
 }
 
-// Application thread
+// Thread application
 
 int32_t dolphin_srv(void* p) {
     UNUSED(p);

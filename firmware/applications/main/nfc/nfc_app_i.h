@@ -112,7 +112,7 @@ typedef struct {
     bool enhanced_dict;
     uint16_t current_key_idx; /* Index clé courant du dictionnaire CUID */
     uint8_t*
-        cuid_key_indices_bitmap; /* Bitmap clés CUID : 256 bits, 32 octets */
+        cuid_key_indices_bitmap; /* Bitmap clés CUID, 256 bits, 32 octets */
 } NfcMfClassicDictAttackContext;
 
 typedef struct {

@@ -93,16 +93,12 @@ static ELFSection* elf_file_get_or_put_section(ELFFile* elf, const char* name) {
     return section_p;
 }
 
-/* All offsets must lie inside the opened file. The subtraction avoids wrap. */
+/* Offsets ds fichier, soustraction évite wrap */
 static bool elf_file_range(uint32_t file_size, uint32_t offset, uint32_t size) {
     return offset <= file_size && size <= file_size - offset;
 }
 
-/* Verified loads do not trust a second read from SD. First bind a compact table
- * of block digests to the caller's full-file digest. Later copy only from a
- * block whose exact bytes match that table. The one-block cache is a verified
- * snapshot, not a fresh unchecked read. This protects against file changes,
- * not a privileged FAP capable of modifying the loader's RAM. */
+/* Lectures vérifiées via hashes par bloc liés au digest */
 static uint32_t elf_verify_count(const ELFFile* elf) {
     return (elf->file_size + ELF_VERIFY_BLOCK - 1U) / ELF_VERIFY_BLOCK;
 }
@@ -177,7 +173,7 @@ static bool elf_read_string_from_offset(
     const uint64_t old = storage_file_tell(elf->fd);
     if(storage_file_seek(elf->fd, table + offset, true)) {
         char buffer[ELF_NAME_BUFFER_LEN + 1];
-        /* Limit pathological names before FuriString can exhaust the heap. */
+        /* Limite noms pathologiques avant FuriString (heap) */
         while(remaining && total < 1024U) {
             const size_t count = MIN(remaining, ELF_NAME_BUFFER_LEN);
             if(elf_read(elf, buffer, count) != count) break;
@@ -321,14 +317,14 @@ static void elf_relocate_jmp_call(ELFFile* elf, Elf32_Addr relAddr, int type, El
 
     int offset_copy = offset;
 
-    /* Compute final offset */
+    /* Calcul offset final */
     offset += symAddr - relAddr;
     if(!to_thumb && is_call) {
         blx_bit = 0; /* bl -> blx */
         offset = (offset + 3) & -4; /* Offset calculé depuis PC aligné */
     }
 
-    /* Relocation ARM : offset valide, bit1 nul, instruction BL ou saut PLT */
+    /* Reloc ARM, offset valide, bit1 nul, BL ou PLT */
 
     if(!to_thumb || offset >= 0x1000000 || offset < -0x1000000) {
         if(to_thumb || (symAddr & 2) || (!is_call)) {
@@ -369,19 +365,11 @@ static void elf_relocate_mov(Elf32_Addr relAddr, int type, Elf32_Addr symAddr) {
     uint16_t upper_insn = ((uint16_t*)relAddr)[0];
     uint16_t lower_insn = ((uint16_t*)relAddr)[1];
 
-    /* MOV*<C> <Rd>,#<imm16>
-     *
-     * i = upper[10]
-     * imm4 = upper[3:0]
-     * imm3 = lower[14:12]
-     * imm8 = lower[7:0]
-     *
-     * imm16 = imm4:i:imm3:imm8
-     */
+    /* MOV*<C> <Rd>,#imm16, imm16 = imm4 i imm3 imm8 */
     uint32_t i = (upper_insn >> 10) & 1; /* upper[10] */
-    uint32_t imm4 = upper_insn & 0x000F; /* upper[3:0] */
-    uint32_t imm3 = (lower_insn >> 12) & 0x7; /* lower[14:12] */
-    uint32_t imm8 = lower_insn & 0x00FF; /* lower[7:0] */
+    uint32_t imm4 = upper_insn & 0x000F; /* Champ upper bits 3 à 0 */
+    uint32_t imm3 = (lower_insn >> 12) & 0x7; /* Champ lower bits 14 à 12 */
+    uint32_t imm8 = lower_insn & 0x00FF; /* Champ lower bits 7 à 0 */
 
     int32_t addend = (imm4 << 12) | (i << 11) | (imm3 << 8) | imm8; /* imm16 */
 
@@ -512,7 +500,7 @@ static bool elf_relocate(ELFFile* elf, ELFSection* s) {
     return false;
 }
 
-/************************************ Internal FAP interfaces *************************************/
+/** Interfaces FAP internes */
 
 typedef enum {
     SectionTypeUnused = 1 << 0,
@@ -551,8 +539,7 @@ typedef struct {
     ELFLoadSectionResult result;
 } SectionTypeInfo;
 
-/* Internal non-fatal heap allocation, with a total-heap reserve rather than
- * demanding that every section have an extra contiguous KiB. */
+/* Alloc heap non fatale, réserve totale plutôt que KiB par section */
 static void* elf_try_section_alloc(size_t size, size_t alignment) {
     if(alignment && (alignment & (alignment - 1U))) return NULL;
     if(alignment < sizeof(void*)) alignment = sizeof(void*);
@@ -583,7 +570,7 @@ static ELFLoadSectionResult
     section->size = section_header->sh_size;
 
     if(section_header->sh_type == SHT_NOBITS) {
-        /* Section BSS : aucune donnée à charger */
+        /* Section BSS, rien à charger */
         return ELFLoadSectionResultSuccess;
     }
 
@@ -635,9 +622,8 @@ static SectionTypeInfo elf_preload_section(
 #endif
 
     /* Sections ARM/rel.ARM ignorées */
-    /* TODO FL-3525: identifier autrement que par nom */
-    // .ARM: type 0x70000001, flags SHF_ALLOC | SHF_LINK_ORDER
-    // .rel.ARM: type 0x9, flags SHT_REL
+    /* TODO FL-3525 identifier autrement que par nom */
+    // .ARM type 0x70000001 SHF_ALLOC|LINK_ORDER, .rel.ARM 0x9 SHT_REL
     if(str_prefix(name, ".ARM.") || str_prefix(name, ".rel.ARM.") ||
        str_prefix(name, ".fast.rel.ARM.")) {
         FURI_LOG_D(TAG, "Ignoring ARM section");
@@ -697,8 +683,7 @@ static SectionTypeInfo elf_preload_section(
     if(str_prefix(name, ".fast.rel")) {
         name = name + strlen(".fast.rel");
         ELFSection* section_p = elf_file_get_or_put_section(elf, name);
-        /* Fast relocation records are transient metadata, not executable RAM.
-         * Retain the SD location and stream it during relocation. */
+        /* Records reloc transitoires, pas RAM exec, stream depuis SD */
         info.type = SectionTypeFastRelData;
         info.result = ELFLoadSectionResultError;
         const uint64_t file_size = storage_file_size(elf->fd);
@@ -780,8 +765,7 @@ static bool elf_file_find_string_by_hash(ELFFile* elf, uint32_t hash, FuriString
     return result;
 }
 
-/* Bounded reader for the existing fastfap v1 wire format. Refill seeks
- * explicitly because symbol diagnostics may also read from the same ELF. */
+/* Reader borné format fastfap v1, seek explicite au refill */
 typedef struct {
     ELFFile* elf;
     uint32_t offset;
@@ -838,7 +822,7 @@ static bool elf_relocate_fast(ELFFile* elf, ELFSection* s) {
         }
         if(address == ELF_INVALID_ADDRESS && type != R_ARM_NONE) {
             FURI_LOG_E(TAG, "Unresolved fast relocation %lx", (unsigned long)hash_or_section_index);
-            /* Retain symbol diagnostics when enough heap remains. */
+            /* Garde diag symboles si heap suffisant */
             if(!is_section && memmgr_heap_get_max_free_block() > 1024U) {
                 FuriString* symbol_name = furi_string_alloc();
                 if(elf_file_find_string_by_hash(elf, hash_or_section_index, symbol_name))
@@ -914,7 +898,7 @@ void elf_file_free(ELFFile* elf) {
         elf_file_call_section_list(elf->fini_array, true);
     }
 
-    // free sections data
+    // Free data sections
     {
         ELFSectionDict_it_t it;
         for(ELFSectionDict_it(it, elf->sections); !ELFSectionDict_end_p(it);
@@ -927,7 +911,7 @@ void elf_file_free(ELFFile* elf) {
         ELFSectionDict_clear(elf->sections);
     }
 
-    // free trampoline data
+    // Free data trampoline
     {
         AddressCache_it_t it;
         for(AddressCache_it(it, elf->trampoline_cache); !AddressCache_end_p(it);
@@ -1039,8 +1023,7 @@ ElfLoadSectionTableResult elf_file_load_section_table(ELFFile* elf) {
     }
 }
 
-/* Scan the entire table before consuming the named section. A duplicate or
- * unreadable header is an error, not an absent section. */
+/* Scan table entière avant section, doublon ou illisible = erreur */
 static ElfProcessSectionResult elf_find_unique_section(
     ELFFile* elf, const char* name, Elf32_Shdr* found) {
     if(elf->verification_failed) return ElfProcessSectionResultCannotProcess;
@@ -1099,7 +1082,7 @@ ElfProcessSectionResult elf_process_section(
     Elf32_Shdr header;
     const ElfProcessSectionResult result = elf_find_unique_section(elf, name, &header);
     if(result != ElfProcessSectionResultSuccess) return result;
-    /* Raw callbacks are never permitted to bypass verified block reads. */
+    /* Callbacks raw ne contournent jamais les reads vérifiés */
     if(elf->verification || !process_section ||
        !process_section(elf->fd, header.sh_offset, header.sh_size, context))
         return ElfProcessSectionResultCannotProcess;
@@ -1123,7 +1106,7 @@ ELFFileLoadStatus elf_file_load_sections(ELFFile* elf) {
         }
     }
 
-    /* Fixing up entry point */
+    /* Fix entry point */
     if(status == ELFFileLoadStatusSuccess) {
         ELFSection* text_section = elf_file_get_section(elf, ".text");
 
@@ -1185,7 +1168,7 @@ void elf_file_init_debug_info(ELFFile* elf, ELFDebugInfo* debug_info) {
     // set entry
     debug_info->entry = elf->entry;
 
-    // copy debug info
+    // Copie debug info
     memcpy(&debug_info->debug_link_info, &elf->debug_link_info, sizeof(ELFDebugLinkInfo));
 
     // init mmap
@@ -1208,7 +1191,7 @@ void elf_file_init_debug_info(ELFFile* elf, ELFDebugInfo* debug_info) {
 }
 
 void elf_file_clear_debug_info(ELFDebugInfo* debug_info) {
-    // clear debug info
+    // Clear debug info
     memset(&debug_info->debug_link_info, 0, sizeof(ELFDebugLinkInfo));
 
     // clear mmap

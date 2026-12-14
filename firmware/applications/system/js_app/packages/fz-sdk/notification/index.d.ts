@@ -23,7 +23,7 @@ export declare function error(): void;
 
 export type Color = "red" | "green" | "blue" | "yellow" | "cyan" | "magenta";
 
-// Durée short 10 ms ; long 100 ms
+// Durée short 10 ms, long 100 ms
 
 
 

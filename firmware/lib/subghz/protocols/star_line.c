@@ -180,7 +180,7 @@ void subghz_protocol_decoder_star_line_feed(void* context, bool level, uint32_t 
     }
 }
 
-/* btn quatre bits ; end_serial décrémente dix derniers bits serial */
+/* btn 4 bits ; end_serial décrémente 10 derniers bits serial */
 
 static inline bool subghz_protocol_star_line_check_decrypt(
     SubGhzBlockGeneric* instance,
@@ -218,8 +218,7 @@ static uint8_t subghz_protocol_star_line_check_remote_controller_selector(
                 }
                 break;
             case KEELOQ_LEARNING_NORMAL:
-                // Normal_Learning
-                // https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
+                // Normal_Learning Réf https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
                 man_normal_learning =
                     subghz_protocol_keeloq_common_normal_learning(fix, manufacture_code->key);
                 decrypt = subghz_protocol_keeloq_common_decrypt(hop, man_normal_learning);
@@ -247,9 +246,7 @@ static uint8_t subghz_protocol_star_line_check_remote_controller_selector(
                     *manufacture_name = furi_string_get_cstr(manufacture_code->name);
                     return 1;
                 }
-                //###########################
-                // Normal_Learning
-                // https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
+                // Normal_Learning Réf https://phreakerclub.com/forum/showpost.php?p=43557&postcount=37
                 man_normal_learning =
                     subghz_protocol_keeloq_common_normal_learning(fix, manufacture_code->key);
                 decrypt = subghz_protocol_keeloq_common_decrypt(hop, man_normal_learning);

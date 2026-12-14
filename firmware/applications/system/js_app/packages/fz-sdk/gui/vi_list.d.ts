@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→vi_list ; SDK0.4
+// Ordre imports event_loop→gui→vi_list, SDK0.4
 
 
 

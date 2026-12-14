@@ -29,9 +29,7 @@ static FuriMessageQueue* ring_queue;
 static FuriMessageQueue* alert_requests;
 static FuriMessageQueue* call_stop_requests;
 static FuriMessageQueue* alert_audio_completed;
-/* Reap idle workers instead of retaining their stacks until reboot. All
- * producers and the idle transition share one mutex, so no command can be
- * queued between the final empty-queue check and worker exit. */
+/* Libère workers inactifs, pas de stack retenue jusqu'au reboot, mutex partagé */
 #define WEAVE_AUDIO_IDLE_MS 3000U
 static FuriMutex* weave_audio_start_mutex;
 static FuriThread* weave_audio_thread;
@@ -58,8 +56,7 @@ void weave_ringtone_reap_idle(void) {
     furi_mutex_release(weave_audio_start_mutex);
 }
 
-/* Called with the mutex held. Leave a margin for thread metadata and other
- * live services; the firmware allocator panics rather than returning NULL. */
+/* Appelé mutex tenu, marge pour métadonnées thread, l'allocator panique plutôt que NULL */
 static bool weave_audio_ensure_locked(
     FuriThread** thread, bool* running, const char* name,
     uint32_t stack, FuriThreadCallback callback) {
@@ -83,7 +80,7 @@ static bool weave_audio_next(FuriMessageQueue* queue, void* item, bool* running)
     return ready;
 }
 
-/* Optional buffers must fail gracefully, not trigger the global OOM panic. */
+/* Buffers optionnels échouent proprement, sans déclencher panic OOM global */
 static void* weave_audio_try_alloc(size_t size) {
     const int32_t lock = furi_kernel_lock();
     void* result = NULL;
@@ -170,8 +167,7 @@ bool weave_ringtone_has_selection(void) {
     return settings.ringtone[0] != '\0' && strcmp(settings.ringtone,"None") != 0;
 }
 
-/* The buzzer is monophonic. Frequencies use a fixed semitone table instead
- * of floating-point pow(), keeping the parser small on STM32WB. */
+/* Buzzer monophonique, table semitones fixe au lieu de pow() flottant, parser léger */
 static uint16_t weave_note_frequency(char pitch, bool sharp, int octave) {
     static const uint16_t base[] = {523, 554, 587, 622, 659, 698, 740, 784,
                                     831, 880, 932, 988};
@@ -194,7 +190,7 @@ static uint16_t weave_note_frequency(char pitch, bool sharp, int octave) {
     return value >= 160 && value <= 3500 ? (uint16_t)value : 0;
 }
 
-/* Parses the common note-token syntax of both RTTTL and FMF. */
+/* Parse la syntaxe note commune RTTTL et FMF */
 static bool weave_parse_note(const char* token, unsigned duration, unsigned octave,
                              unsigned bpm, WeaveTone* out) {
     while(*token == ' ' || *token == '\t') ++token;
@@ -208,7 +204,7 @@ static bool weave_parse_note(const char* token, unsigned duration, unsigned octa
     if(sharp) ++token;
     number = (unsigned)strtoul(token, &end, 10);
     if(end != token) {octave = number; token = end;}
-    /* FMF also uses dots before the octave in some community files. */
+    /* FMF utilise aussi des points avant l'octave dans certains fichiers */
     uint32_t milliseconds = (uint32_t)(240000UL / bpm) / duration;
     if(!milliseconds) milliseconds = 1;
     unsigned dots = 0;
@@ -284,8 +280,7 @@ static size_t weave_read_notes(const char* filename, WeaveTone* notes) {
     size_t count = 0;
     char* data = NULL;
     if(storage_file_open(file, furi_string_get_cstr(path), FSAM_READ, FSOM_OPEN_EXISTING)) {
-        /* Most melodies are small. Allocate the actual file length, capped
-         * at the existing format limit, instead of 16 KiB for every alert. */
+        /* Mélodies petites, alloue taille réelle du fichier, plafonnée au format, pas 16 KiB fixe */
         size_t capacity = MIN(storage_file_size(file), (uint64_t)RING_MAX_TEXT);
         data = weave_audio_try_alloc(capacity + 1U);
         size_t length = data ? storage_file_read(file, data, capacity) : 0;
@@ -319,7 +314,7 @@ static void weave_ringtone_send(const WeaveRingCommand* command) {
     if(!ring_queue || !weave_audio_start_mutex) return;
     furi_mutex_acquire(weave_audio_start_mutex, FuriWaitForever);
     bool ready = weave_audio_worker_running;
-    /* STOP never starts a fresh worker solely to consume a stop command. */
+    /* STOP ne démarre jamais un worker juste pour consommer un stop */
     if(!ready && !command->stop)
         ready = weave_audio_ensure_locked(&weave_audio_thread,
             &weave_audio_worker_running, "WeaveRingtone", 4096, weave_ringtone_worker);
@@ -331,8 +326,7 @@ static void weave_ringtone_send(const WeaveRingCommand* command) {
     if(!ready) weave_ringtone_complete(command->completion_id);
 }
 
-/* Send completion for one-shot phone alerts, not for persistent find/alarm alerts.
- * The ID prevents an old completion from dismissing a newer notification. */
+/* Completion pour alertes one-shot seulement, ID évite qu'une vieille ferme une nouvelle */
 static void weave_ringtone_complete(uint32_t id) {
     if(id && alert_audio_completed) furi_message_queue_put(alert_audio_completed, &id, 0);
 }
@@ -370,8 +364,7 @@ static int32_t weave_ringtone_worker(void* context) {
             if(!count) count = COUNT_OF(fallback);
             if(!furi_hal_speaker_acquire(100)) {
                 free(notes);
-                /* A busy speaker must not silently end a Find alert. Retry,
-                 * keep vibration alive and honour STOP while waiting. */
+                /* Speaker occupé ne doit pas finir silencieusement une alerte Find, retry, vibro et STOP */
                 if(command.vibro && (!last_vibration ||
                    (!command.vibro_once &&
                     (uint32_t)(furi_get_tick() - last_vibration) > furi_ms_to_ticks(1500)))) {
@@ -385,8 +378,7 @@ static int32_t weave_ringtone_worker(void* context) {
                     if(update.stop) playing = false;
                     else weave_ringtone_apply_update(&command, &update);
                 }
-                /* Give a one-shot alert time to acquire the speaker, but do not
-                 * leave its LED and overlay stuck if the speaker never frees. */
+                /* Laisse le temps d'acquérir le speaker pour alerte one-shot, sans bloquer LED ni overlay */
                 if(!command.repeat &&
                    (uint32_t)(furi_get_tick() - started_tick) > furi_ms_to_ticks(4000))
                     playing = false;
@@ -411,7 +403,7 @@ static int32_t weave_ringtone_worker(void* context) {
                 }
                 if(sequence[i].frequency && command.volume)
                     furi_hal_speaker_start(sequence[i].frequency, command.volume / 100.0f);
-                /* Short slices keep OK/BACK and STOP responsive during long notes. */
+                /* Tranches courtes, OK/BACK et STOP réactifs pendant notes longues */
                 uint32_t remaining = sequence[i].duration;
                 while(remaining && playing && !switched) {
                     uint32_t slice = remaining > 45 ? 45 : remaining;
@@ -448,24 +440,21 @@ static void weave_ringtone_start_profile_internal(WeaveAlertType type, uint32_t 
     WeaveAlertSettings settings;
     weave_alert_load(type, &settings);
     if(type != WeaveAlertFinder && !settings.enabled) return;
-    /* Calls/SMS/Alarm volumes and vibration control ONLY the Flipper and are
-     * fully independent. They never change the connected phone's settings. */
-    /* Only the alarm and Find my Flipper should keep repeating. A call or SMS
-     * plays exactly one ringtone, with a single vibration. */
+    /* Volumes Calls/SMS/Alarm et vibro ne contrôlent que le Flipper, indépendants du phone */
+    /* Seuls alarme et Find my Flipper répètent, appel ou SMS joue une seule fois, une vibration */
     bool one_shot = type == WeaveAlertCall || type == WeaveAlertSms;
     WeaveRingCommand command = {.repeat = !one_shot, .volume = settings.volume,
         .vibro = settings.vibro, .vibro_once = one_shot,
         .completion_id = one_shot ? completion_id : 0};
     strlcpy(command.filename, settings.ringtone, sizeof(command.filename));
     if(type == WeaveAlertFinder) {
-        /* A lost Flipper must always remain audible and vibrate until the
-         * physical OK/BACK key is pressed, regardless of General's setting. */
+        /* Flipper perdu reste audible et vibre jusqu'à OK/BACK, quel que soit réglage General */
         command.volume = settings.volume < 85 ? 85 : settings.volume;
         command.vibro = true;
         if(!strcmp(command.filename, "None")) command.filename[0] = '\0';
     } else if(!strcmp(settings.ringtone, "None")) {
         command.filename[0] = '\0';
-        command.volume = 0; /* Silence the buzzer; vibro remains independent. */
+        command.volume = 0; /* Coupe le buzzer, vibro reste indépendant */
     }
     weave_ringtone_send(&command);
 }
@@ -519,16 +508,14 @@ static int32_t weave_alert_worker(void* context) {
         view_port_input_callback_set(port, weave_alert_input, events);
         Gui* gui = furi_record_open(RECORD_GUI);
         gui_add_view_port(gui, port, GuiLayerFullscreen);
-        /* Keep the LED signalling for exactly as long as the local alert
-         * is sounding. The phone's LEDs and audio are never modified here. */
+        /* LED signalent pendant la durée de l'alerte locale, LED et audio du phone jamais modifiés */
         NotificationApp* notification = furi_record_open(RECORD_NOTIFICATION);
         if(type == WeaveAlertSms)
             notification_message(notification, &sequence_blink_start_blue);
         else if(type == WeaveAlertCall)
             notification_message(notification, &sequence_blink_start_green);
         furi_record_close(RECORD_NOTIFICATION);
-        /* The audio worker reports when a call/SMS melody finishes. The alert
-         * overlay and LED then close automatically, without needing OK/BACK. */
+        /* Worker audio signale la fin de la mélodie, overlay et LED se ferment seuls sans OK/BACK */
         static uint32_t next_completion_id = 0;
         uint32_t completion_id = 0;
         if((type == WeaveAlertCall || type == WeaveAlertSms) && alert_audio_completed) {
@@ -541,8 +528,7 @@ static int32_t weave_alert_worker(void* context) {
         uint8_t stop_signal;
         uint32_t completed_id;
         for(;;) {
-            /* Poll so an answer/hangup on Android closes the Flipper overlay
-             * without requiring an additional button press. */
+            /* Poll pour qu'une réponse ou raccroché Android ferme l'overlay sans bouton */
             if(furi_message_queue_get(events, &event, 100) == FuriStatusOk &&
                (event.type == InputTypeShort || event.type == InputTypeLong ||
                 event.type == InputTypePress)) break;
@@ -563,8 +549,7 @@ static int32_t weave_alert_worker(void* context) {
         view_port_free(port);
         furi_record_close(RECORD_GUI);
         furi_message_queue_free(events);
-        /* Discard call termination signals only after their associated alert
-         * has been dismissed, not before the phone can answer it. */
+        /* Ignore fin d'appel seulement après fermeture de son alerte, pas avant réponse phone */
         if(type == WeaveAlertCall && call_stop_requests)
             while(furi_message_queue_get(call_stop_requests, &stop_signal, 0) == FuriStatusOk) {}
         while(furi_message_queue_get(alert_requests, &type, 0) == FuriStatusOk) {}
@@ -601,5 +586,5 @@ void weave_ringtone_init(void) {
     alert_requests = furi_message_queue_alloc(3, sizeof(uint8_t));
     call_stop_requests = furi_message_queue_alloc(3, sizeof(uint8_t));
     alert_audio_completed = furi_message_queue_alloc(4, sizeof(uint32_t));
-    /* No ringtone or alert worker until the first actual request. */
+    /* Pas de worker ringtone/alerte avant la 1re requête réelle */
 }

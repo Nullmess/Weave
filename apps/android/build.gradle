@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' version '8.7.3' apply false }
 
-// Intermediate Android build files stay under repository build/.work/.
+// Fichiers de build Android intermédiaires restent sous build/.work/ du repo
 rootProject.buildDir = file('../../build/.work/android')
 subprojects { project -> project.buildDir = new File(rootProject.buildDir, project.name) }

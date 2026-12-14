@@ -98,7 +98,7 @@ static void furi_hal_serial_usart_irq_callback(void* context) {
     UNUSED(context);
 
     FuriHalSerialRxEvent event = 0;
-    // Notification flags
+    // Flags de notification
     if(USART1->ISR & USART_ISR_RXNE_RXFNE) {
         event |= FuriHalSerialRxEventData;
     }
@@ -299,7 +299,7 @@ static void furi_hal_serial_lpuart_irq_callback(void* context) {
     UNUSED(context);
 
     FuriHalSerialRxEvent event = 0;
-    // Notification flags
+    // Flags de notification
     if(LPUART1->ISR & USART_ISR_RXNE_RXFNE) {
         event |= FuriHalSerialRxEventData;
     }
@@ -650,7 +650,7 @@ static void furi_hal_serial_lpuart_configure_framing(
     FuriHalSerialStopBits stop_bits) {
     LL_LPUART_SetDataWidth(LPUART1, serial_data_bits_lut[data_bits]);
     LL_LPUART_SetParity(LPUART1, serial_parity_lut[parity]);
-    /* Stop bits fractionnels non supportés déjà rejetés via furi_check */
+    /* Stop bits fractionnels rejetés via furi_check */
     LL_LPUART_SetStopBitsLength(LPUART1, serial_stop_bits_lut[stop_bits]);
 }
 
@@ -661,7 +661,7 @@ void furi_hal_serial_configure_framing(
     FuriHalSerialStopBits stop_bits) {
     furi_check(handle);
 
-    // Unsupported combinations
+    // Combinaisons non supportées
     if(data_bits == FuriHalSerialDataBits9) furi_check(parity == FuriHalSerialParityNone);
     if(data_bits == FuriHalSerialDataBits6) furi_check(parity != FuriHalSerialParityNone);
 
@@ -678,7 +678,7 @@ void furi_hal_serial_configure_framing(
             LL_USART_Enable(USART1);
         }
     } else if(handle->id == FuriHalSerialIdLpuart) {
-        // Unsupported configurations
+        // Configurations non supportées
         furi_check(stop_bits == FuriHalSerialStopBits1 || stop_bits == FuriHalSerialStopBits2);
 
         if(LL_LPUART_IsEnabled(LPUART1)) {
@@ -820,7 +820,7 @@ static void furi_hal_serial_async_rx_configure(
     void* context) {
     /* Désactiver IRQ RXFNE avant retrait callback lecture */
     /* Sinon IRQ sans lecture ni effacement RXFNE */
-    /* Sinon IRQ répétée indéfiniment bloque système */
+    /* Sinon IRQ répétée à l'infini, bloque le système */
     if(!callback) {
         if(handle->id == FuriHalSerialIdUsart) {
             LL_USART_DisableIT_RXNE_RXFNE(USART1);
@@ -951,7 +951,7 @@ static void furi_hal_serial_dma_configure(
     void* context) {
     /* Désactiver IRQ RXFNE avant retrait callback lecture */
     /* Sinon IRQ sans lecture ni effacement RXFNE */
-    /* Sinon IRQ répétée indéfiniment bloque système */
+    /* Sinon IRQ répétée à l'infini, bloque le système */
     if(!callback) {
         if(handle->id == FuriHalSerialIdUsart) {
             LL_USART_DisableIT_RXNE_RXFNE(USART1);

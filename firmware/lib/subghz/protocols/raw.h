@@ -32,7 +32,7 @@ void subghz_protocol_decoder_raw_free(void* context);
 
 void subghz_protocol_decoder_raw_reset(void* context);
 
-/* Level true=haut ; durée en µs */
+/* Level true=haut ; durée µs */
 void subghz_protocol_decoder_raw_feed(void* context, bool level, uint32_t duration);
 
 SubGhzProtocolStatus

@@ -1,6 +1,4 @@
-// Importer event_loop avant gui et ses sous-modules
-// makeWith initialise properties ; set les modifie
-// ViewDispatcher disponible JS ; SceneManager/ViewPort non exposés
+// Importer event_loop avant gui, ViewDispatcher dispo, SceneManager non exposé
 
 
 
@@ -131,20 +129,20 @@ export declare class View<Props extends Properties, Child> {
 
 
     set<P extends keyof Props>(property: P, value: Props[P]): void;
-    // Child View ; SDK0.2 gui-widget, baseline1.0
+    // Child View, SDK0.2 gui-widget, baseline1.0
 
 
 
 
 
     addChild<C extends Child>(child: C): void;
-    // Retire children ; SDK0.2 gui-widget, baseline1.0
+    // Retire children, SDK0.2 gui-widget, baseline1.0
 
 
 
 
     resetChildren(): void;
-    // Remplace children ; SDK0.2 gui-widget, baseline1.0
+    // Remplace children, SDK0.2 gui-widget, baseline1.0
 
 
 
@@ -159,7 +157,7 @@ export declare class ViewFactory<Props extends Properties, Child, V extends View
 
 
     make(): V;
-    // Initial properties personnalisées, children optionnels ; set ensuite possible
+    // Properties initiales perso, children optionnels, set possible ensuite
 
 
 
@@ -201,7 +199,7 @@ declare class ViewDispatcher {
 
 
     switchTo(assoc: View<any, any>): void;
-    // front/back place ViewDispatcher devant/derrière tous viewports
+    // front/back, ViewDispatcher devant/derrière tous viewports
 
 
 

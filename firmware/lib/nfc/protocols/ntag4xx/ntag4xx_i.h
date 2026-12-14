@@ -6,13 +6,13 @@
 
 #define NTAG4XX_FFF_PICC_PREFIX "PICC"
 
-// Internal helpers
+// Helpers internes
 
 Ntag4xxError ntag4xx_process_error(Iso14443_4aError error);
 
 Ntag4xxError ntag4xx_process_status_code(uint8_t status_code);
 
-// Parse internal Ntag4xx structures
+// Parse structures internes Ntag4xx
 
 bool ntag4xx_version_parse(Ntag4xxVersion* data, const BitBuffer* buf);
 

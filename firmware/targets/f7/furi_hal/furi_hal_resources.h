@@ -8,10 +8,10 @@
 extern "C" {
 #endif
 
-/* Input Related Constants */
+/* Constantes d'entrée */
 #define INPUT_DEBOUNCE_TICKS 4
 
-/* Input Keys */
+/* Touches d'entrée */
 typedef enum {
     InputKeyUp,
     InputKeyDown,
@@ -19,10 +19,10 @@ typedef enum {
     InputKeyLeft,
     InputKeyOk,
     InputKeyBack,
-    InputKeyMAX, /**< Special value */
+    InputKeyMAX, /**< Valeur spéciale */
 } InputKey;
 
-/* Light */
+/* Éclairage */
 typedef enum {
     LightRed = (1 << 0),
     LightGreen = (1 << 1),

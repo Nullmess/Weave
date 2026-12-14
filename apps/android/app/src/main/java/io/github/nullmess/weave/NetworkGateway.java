@@ -24,9 +24,7 @@ import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
-/** Android network backend for WN2 (developer-selected endpoints).
- * Uses verified TLS, real PATCH and RFC6455 masked client frames without
- * adding non-platform dependencies. Runs off the Android main thread. */
+/** Backend réseau WN2 Android ; TLS vérifié, RFC6455 masqué, hors thread principal */
 final class NetworkGateway {
     static final class Result {
         final int status,code;
@@ -224,7 +222,7 @@ final class NetworkGateway {
         }
     }
     private static String[] endpoint(String target){
-        /* Keep the WN2 target compatible: host:port or [IPv6]:port. */
+        /* Cible WN2 compatible, formats host port ou [IPv6] port */
         String host,portText;
         if(target.startsWith("[")) {
             int end=target.indexOf(']');
@@ -348,7 +346,7 @@ final class NetworkGateway {
                 s.eventOffset+=n;
                 s.last=System.currentTimeMillis();
                 return new Event(s.kind,entry.getKey(),part);
-            }catch(SocketTimeoutException idle){/* No unsolicited data right now. */}
+            }catch(SocketTimeoutException idle){/* Pas de donnée non sollicitée pour l'instant */}
             catch(Exception error){s.watch=false;s.close();}
         }
         return null;
@@ -453,7 +451,7 @@ final class NetworkGateway {
         catch(IllegalStateException e){return result(4,0,new byte[0]);}
         catch(Exception e){return result(6,0,new byte[0]);}
     }
-    /* Legacy WV1 PING/deny behavior retained for older clients. */
+    /* Comportement WV1 PING/refus legacy gardé pour anciens clients */
     static byte[] handle(LinkProtocol.Message packet,boolean approved){
         if(packet.action.equals("PING")&&packet.fields.length==1)
             return LinkProtocol.frame("PONG",packet.fields[0]);

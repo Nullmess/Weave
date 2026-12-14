@@ -1,13 +1,8 @@
-/**
- * @file nfc_protocol_support_render_common.h
- * @brief Common formatting-related defines.
- */
+/** Defines communs de formatage */
 #pragma once
 
-/**
- * @brief Displayed information verbosity level.
- */
+/** Niveau de verbosité des infos affichées */
 typedef enum {
-    NfcProtocolFormatTypeShort, /**< Short format, terse info. */
-    NfcProtocolFormatTypeFull, /**< Full format, verbose info. */
+    NfcProtocolFormatTypeShort, /**< Format court, infos concises */
+    NfcProtocolFormatTypeFull, /**< Format complet, infos détaillées */
 } NfcProtocolFormatType;

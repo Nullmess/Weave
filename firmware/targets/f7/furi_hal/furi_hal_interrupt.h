@@ -58,38 +58,38 @@ typedef enum {
     //LPUARTx
     FuriHalInterruptIdLpUart1,
 
-    // Service value
+    // Valeur de service
     FuriHalInterruptIdMax,
 } FuriHalInterruptId;
 
 typedef enum {
     FuriHalInterruptPriorityLowest =
-        -3, /* Priorité minimale ; OS primitives ISR-safe admises */
+        -3, /* Priorité minimale, primitives OS ISR-safe admises */
     FuriHalInterruptPriorityLower =
-        -2, /* Priorité très basse ; OS primitives ISR-safe admises */
+        -2, /* Priorité très basse, primitives OS ISR-safe admises */
     FuriHalInterruptPriorityLow =
-        -1, /* Priorité basse ; OS primitives ISR-safe admises */
+        -1, /* Priorité basse, primitives OS ISR-safe admises */
     FuriHalInterruptPriorityNormal =
-        0, /* Priorité normale par défaut ; OS primitives ISR-safe admises */
+        0, /* Priorité normale par défaut, primitives OS ISR-safe admises */
     FuriHalInterruptPriorityHigh =
-        1, /* Priorité haute ; OS primitives ISR-safe admises */
+        1, /* Priorité haute, primitives OS ISR-safe admises */
     FuriHalInterruptPriorityHigher =
-        2, /* Priorité très haute ; OS primitives ISR-safe admises */
+        2, /* Priorité très haute, primitives OS ISR-safe admises */
     FuriHalInterruptPriorityHighest =
-        3, /* Priorité maximale ordinaire ; OS primitives ISR-safe admises */
+        3, /* Priorité max ordinaire, primitives OS ISR-safe admises */
 
-    /* Special group, read docs first(ALL OF THEM: especially FreeRTOS configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY) */
+    /* Groupe spécial, lire la doc (surtout configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY) */
     FuriHalInterruptPriorityKamiSama =
-        6, /* Priorité critique : aucune primitive OS ; interaction hardware LL uniquement */
+        6, /* Priorité critique, aucune primitive OS, LL hardware uniquement */
 } FuriHalInterruptPriority;
 
 void furi_hal_interrupt_init(void);
 
-/* Flags IRQ non effacés automatiquement ; ISR NULL désassigne */
+/* Flags IRQ non effacés auto, ISR NULL désassigne */
 
 void furi_hal_interrupt_set_isr(FuriHalInterruptId index, FuriHalInterruptISR isr, void* context);
 
-/* Flags IRQ non effacés automatiquement ; ISR NULL désassigne */
+/* Flags IRQ non effacés auto, ISR NULL désassigne */
 
 void furi_hal_interrupt_set_isr_ex(
     FuriHalInterruptId index,
@@ -97,7 +97,7 @@ void furi_hal_interrupt_set_isr_ex(
     FuriHalInterruptISR isr,
     void* context);
 
-/* Exception depuis IPSR ; NULL si nom IRQ absent */
+/* Exception depuis IPSR, NULL si nom IRQ absent */
 
 const char* furi_hal_interrupt_get_name(uint8_t exception_number);
 

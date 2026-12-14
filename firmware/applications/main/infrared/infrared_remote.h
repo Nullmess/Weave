@@ -1,4 +1,4 @@
-/* Noms en RAM, potentiellement identiques ; signaux chargés à la demande */
+/* Noms en RAM (peut-être identiques), signaux chargés à la demande */
 
 #pragma once
 
@@ -33,7 +33,7 @@ bool infrared_remote_get_signal_index(
     const char* name,
     size_t* index);
 
-/* Chargement à chaque signal ; destination allouée, index valide requis */
+/* Chargement à chaque signal, dest allouée, idx valide requis */
 
 InfraredErrorCode
     infrared_remote_load_signal(const InfraredRemote* remote, InfraredSignal* signal, size_t index);
@@ -45,7 +45,7 @@ InfraredErrorCode infrared_remote_append_signal(
     const InfraredSignal* signal,
     const char* name);
 
-/* Index >=nombre : append ; erreur OR index signal fautif */
+/* Idx >= nb, append, sinon erreur OR idx signal fautif */
 
 InfraredErrorCode infrared_remote_insert_signal(
     InfraredRemote* remote,
@@ -53,17 +53,17 @@ InfraredErrorCode infrared_remote_insert_signal(
     const char* name,
     size_t index);
 
-/* Index valide requis ; nom seul modifié */
+/* Idx valide requis, seul nom modifié */
 
 InfraredErrorCode
     infrared_remote_rename_signal(InfraredRemote* remote, size_t index, const char* new_name);
 
-/* Indexes source/destination valides ; erreur OR index signal fautif */
+/* Idx source/dest valides, sinon erreur OR idx signal fautif */
 
 InfraredErrorCode
     infrared_remote_move_signal(InfraredRemote* remote, size_t index, size_t new_index);
 
-/* Index valide requis ; erreur OR index signal fautif */
+/* Idx valide requis, sinon erreur OR idx signal fautif */
 
 InfraredErrorCode infrared_remote_delete_signal(InfraredRemote* remote, size_t index);
 
@@ -71,7 +71,7 @@ InfraredErrorCode infrared_remote_delete_signal(InfraredRemote* remote, size_t i
 
 InfraredErrorCode infrared_remote_create(InfraredRemote* remote, const char* path);
 
-/* Reset puis noms chargés ; fichier existant valide requis */
+/* Reset puis noms chargés, fichier existant valide requis */
 
 InfraredErrorCode infrared_remote_load(InfraredRemote* remote, const char* path);
 
@@ -79,6 +79,6 @@ InfraredErrorCode infrared_remote_load(InfraredRemote* remote, const char* path)
 
 InfraredErrorCode infrared_remote_rename(InfraredRemote* remote, const char* new_path);
 
-/* Suppression irréversible ; instance invalide jusqu’à create/load */
+/* Suppression irréversible, instance invalide jusqu’à create/load */
 
 InfraredErrorCode infrared_remote_remove(InfraredRemote* remote);

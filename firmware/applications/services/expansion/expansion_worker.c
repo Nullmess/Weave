@@ -170,7 +170,7 @@ static bool expansion_worker_send_data_response(
     return expansion_worker_send_frame(instance, &frame);
 }
 
-/* Callback dans thread de session RPC */
+/* Callback dans thread session RPC */
 static void expansion_worker_rpc_send_callback(void* context, uint8_t* data, size_t data_size) {
     ExpansionWorker* instance = context;
 
@@ -372,7 +372,7 @@ static int32_t expansion_worker(void* context) {
     furi_hal_serial_control_release(instance->serial_handle);
     furi_hal_power_insomnia_exit();
 
-    /* Sortie demandée utilisateur : aucun worker callback */
+    /* Sortie demandée user, aucun callback worker */
     if((instance->exit_reason != ExpansionWorkerExitReasonUser) && (instance->callback != NULL)) {
         instance->callback(instance->cb_context);
     }
@@ -388,7 +388,7 @@ ExpansionWorker* expansion_worker_alloc(FuriHalSerialId serial_id) {
     instance->rx_buf = furi_stream_buffer_alloc(EXPANSION_WORKER_BUFFER_SIZE, 1);
     instance->serial_id = serial_id;
 
-    /* Réactivité accrue contre perte de frames en jeux lourds */
+    /* Réactivité accrue, évite perte frames en jeux lourds */
     furi_thread_set_priority(instance->thread, FuriThreadPriorityLow);
 
     return instance;

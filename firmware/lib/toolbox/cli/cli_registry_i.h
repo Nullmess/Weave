@@ -32,7 +32,7 @@ void cli_registry_lock(CliRegistry* registry);
 
 void cli_registry_unlock(CliRegistry* registry);
 
-/* Entourer appel avec cli_registry_lock/unlock */
+/* Entourer appel par cli_registry_lock/unlock */
 
 CliCommandDict_t* cli_registry_get_commands(CliRegistry* registry);
 

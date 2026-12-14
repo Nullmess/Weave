@@ -3,21 +3,21 @@
 #include "notification_messages_notes.h"
 #include <stddef.h>
 
-/*********************************** Messages **********************************/
+/** Messages */
 
-/** Display: backlight wakeup */
+/** Display, backlight wakeup */
 const NotificationMessage message_display_backlight_on = {
     .type = NotificationMessageTypeLedDisplayBacklight,
     .data.led.value = 0xFF,
 };
 
-/** Display: backlight force off */
+/** Display, backlight force off */
 const NotificationMessage message_display_backlight_off = {
     .type = NotificationMessageTypeLedDisplayBacklight,
     .data.led.value = 0x00,
 };
 
-/* Écran : backlight toujours actif */
+/* Écran, backlight toujours actif */
 const NotificationMessage message_display_backlight_enforce_on = {
     .type = NotificationMessageTypeLedDisplayBacklightEnforceOn,
     .data.led.value = 0xFF,
@@ -29,7 +29,7 @@ const NotificationMessage message_display_backlight_enforce_auto = {
     .data.led.value = 0x00,
 };
 
-// Led ON
+// LED ON
 const NotificationMessage message_red_255 = {
     .type = NotificationMessageTypeLedRed,
     .data.led.value = 0xFF,
@@ -45,7 +45,7 @@ const NotificationMessage message_blue_255 = {
     .data.led.value = 0xFF,
 };
 
-// Led OFF
+// LED OFF
 const NotificationMessage message_red_0 = {
     .type = NotificationMessageTypeLedRed,
     .data.led.value = 0x00,
@@ -114,7 +114,7 @@ const NotificationMessage message_blink_set_color_white = {
     .data.led_blink.color = LightRed | LightGreen | LightBlue,
 };
 
-// Delay
+// Délai
 const NotificationMessage message_delay_1 = {
     .type = NotificationMessageTypeDelay,
     .data.delay.length = 1,
@@ -155,7 +155,7 @@ const NotificationMessage message_delay_1000 = {
     .data.delay.length = 1000,
 };
 
-// Sound
+// Son
 const NotificationMessage message_sound_off = {
     .type = NotificationMessageTypeSoundOff,
 };
@@ -175,7 +175,7 @@ const NotificationMessage message_do_not_reset = {
     .type = NotificationMessageTypeDoNotReset,
 };
 
-// Override user settings
+// Override settings user
 const NotificationMessage message_force_speaker_volume_setting_1f = {
     .type = NotificationMessageTypeForceSpeakerVolumeSetting,
     .data.forced_settings.speaker_volume = 1.0f,
@@ -200,7 +200,7 @@ const NotificationMessage message_lcd_contrast_update = {
     .type = NotificationMessageTypeLcdContrastUpdate,
 };
 
-/****************************** Message sequences ******************************/
+/** Séquences de messages */
 
 const NotificationSequence sequence_reset_red = {
     &message_red_0,
@@ -246,7 +246,7 @@ const NotificationSequence sequence_set_vibro_on = {
     NULL,
 };
 
-// Display
+// Affichage
 const NotificationSequence sequence_display_backlight_on = {
     &message_display_backlight_on,
     NULL,
@@ -257,13 +257,13 @@ const NotificationSequence sequence_display_backlight_off = {
     NULL,
 };
 
-/* Écran verrouillé : backlight toujours actif */
+/* Écran verrouillé, backlight toujours actif */
 const NotificationSequence sequence_display_backlight_enforce_on = {
     &message_display_backlight_enforce_on,
     NULL,
 };
 
-/* Écran déverrouillé : backlight toujours actif */
+/* Écran déverrouillé, backlight toujours actif */
 const NotificationSequence sequence_display_backlight_enforce_auto = {
     &message_display_backlight_enforce_auto,
     NULL,
@@ -275,7 +275,7 @@ const NotificationSequence sequence_display_backlight_off_delay_1000 = {
     NULL,
 };
 
-// Charging
+// Charge
 const NotificationSequence sequence_charging = {
     &message_red_255,
     &message_green_0,
@@ -294,7 +294,7 @@ const NotificationSequence sequence_not_charging = {
     NULL,
 };
 
-// Light up
+// Allume
 const NotificationSequence sequence_set_only_red_255 = {
     &message_red_255,
     &message_green_0,
@@ -337,7 +337,7 @@ const NotificationSequence sequence_set_blue_255 = {
     NULL,
 };
 
-// Solid colors
+// Couleurs fixes
 const NotificationSequence sequence_solid_yellow = {
     &message_red_255,
     &message_green_255,
@@ -346,7 +346,7 @@ const NotificationSequence sequence_solid_yellow = {
     NULL,
 };
 
-// Blink
+// Clignote
 const NotificationSequence sequence_blink_blue_10 = {
     &message_blue_255,
     &message_delay_10,
@@ -433,7 +433,7 @@ const NotificationSequence sequence_blink_white_100 = {
     NULL,
 };
 
-// Hardware blink
+// Blink hardware
 const NotificationSequence sequence_blink_start_blue = {
     &message_blink_start_10,
     &message_blink_set_color_blue,
@@ -481,7 +481,7 @@ const NotificationSequence sequence_blink_stop = {
     NULL,
 };
 
-//General
+// Général
 const NotificationSequence sequence_single_vibro = {
     &message_vibro_on,
     &message_delay_100,

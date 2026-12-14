@@ -35,7 +35,7 @@ def main():
     success = True
     while bytes_to_send:
         actual_size = min(block_size, bytes_to_send)
-        # 0x03 interdit : ASCII ETX, Ctrl+C
+        # 0x03 interdit, ASCII ETX (Ctrl+C)
 
         block = bytes([4 + (i // 64) for i in range(actual_size)])
 

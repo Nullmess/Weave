@@ -34,7 +34,7 @@ SubGhzProtocolStatus subghz_block_generic_serialize(
 SubGhzProtocolStatus
     subghz_block_generic_deserialize(SubGhzBlockGeneric* instance, FlipperFormat* flipper_format);
 
-/* Vérification du nombre de bits du protocole */
+/* Vérif nb bits du protocole */
 SubGhzProtocolStatus subghz_block_generic_deserialize_check_count_bit(
     SubGhzBlockGeneric* instance,
     FlipperFormat* flipper_format,

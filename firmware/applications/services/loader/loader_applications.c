@@ -87,7 +87,7 @@ static bool loader_applications_item_callback(
     furi_assert(app);
     if(flipper_application_load_name_and_icon(
         path, app->storage, icon_ptr, item_name)) return true;
-    /* Un manifeste illisible ne doit pas masquer le .fap. */
+    /* Manifeste illisible ne doit pas masquer le .fap */
     path_extract_filename(path, item_name, true);
     return true;
 }
@@ -122,7 +122,7 @@ static void loader_pubsub_callback(const void* message, void* context) {
 }
 
 static void loader_applications_start_app(LoaderApplicationsApp* app, const char* name) {
-    /* Le chargement de FAP ne dépend pas de Dolphin. */
+    /* Chargement FAP indép de Dolphin */
     FuriThreadId thread_id = furi_thread_get_current_id();
     FuriPubSubSubscription* subscription =
         furi_pubsub_subscribe(loader_get_pubsub(app->loader), loader_pubsub_callback, thread_id);
@@ -143,7 +143,7 @@ static int32_t loader_applications_thread(void* p) {
     LoaderApplications* loader_applications = p;
     LoaderApplicationsApp* app = loader_applications_app_alloc();
 
-    // start loading animation
+    // Démarre animation chargement
     view_holder_set_view(app->view_holder, loading_get_view(app->loading));
 
     if(storage_sd_status(app->storage) != FSE_OK) {
@@ -161,7 +161,7 @@ static int32_t loader_applications_thread(void* p) {
         }
     }
 
-    // stop loading animation
+    // Arrête animation chargement
     view_holder_set_view(app->view_holder, NULL);
 
     loader_applications_app_free(app);

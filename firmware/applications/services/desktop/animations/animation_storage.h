@@ -17,7 +17,7 @@ typedef struct {
 LIST_DEF(StorageAnimationList, StorageAnimation*, M_PTR_OPLIST)
 #define M_OPL_StorageAnimationList_t() LIST_OPLIST(StorageAnimationList)
 
-/* Liste initialisée requise ; cache puis fallback animation interne si erreur */
+/* Liste initialisée requise, cache puis fallback si erreur */
 
 void animation_storage_fill_animation_list(StorageAnimationList_t* list);
 

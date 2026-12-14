@@ -174,7 +174,7 @@ void subghz_cli_command_tx(PipeSide* pipe, FuriString* args, void* context) {
     uint32_t key = 0x0074BADE;
     uint32_t repeat = 10;
     uint32_t te = 403;
-    uint32_t device_ind = 0; // 0 - CC1101_INT, 1 - CC1101_EXT
+    uint32_t device_ind = 0; // 0 CC1101_INT, 1 CC1101_EXT
 
     if(furi_string_size(args)) {
         char* args_cstr = (char*)furi_string_get_cstr(args);
@@ -300,7 +300,7 @@ static void subghz_cli_command_rx_callback(
 void subghz_cli_command_rx(PipeSide* pipe, FuriString* args, void* context) {
     UNUSED(context);
     uint32_t frequency = 433920000;
-    uint32_t device_ind = 0; // 0 - CC1101_INT, 1 - CC1101_EXT
+    uint32_t device_ind = 0; // 0 CC1101_INT, 1 CC1101_EXT
 
     if(furi_string_size(args)) {
         char* args_cstr = (char*)furi_string_get_cstr(args);
@@ -377,7 +377,7 @@ void subghz_cli_command_rx(PipeSide* pipe, FuriString* args, void* context) {
 
     printf("\r\nPackets received %zu\r\n", instance->packet_count);
 
-    // Cleanup
+    // Nettoyage
     subghz_receiver_free(receiver);
     subghz_environment_free(environment);
     furi_stream_buffer_free(instance->stream);
@@ -451,7 +451,7 @@ void subghz_cli_command_rx_raw(PipeSide* pipe, FuriString* args, void* context) 
 
     furi_hal_power_suppress_charge_exit();
 
-    // Cleanup
+    // Nettoyage
     furi_stream_buffer_free(instance->stream);
     free(instance);
 }
@@ -540,7 +540,7 @@ void subghz_cli_command_decode_raw(PipeSide* pipe, FuriString* args, void* conte
 
         printf("\r\nPackets received \033[0;32m%zu\033[0m\r\n", instance->packet_count);
 
-        // Cleanup
+        // Nettoyage
         subghz_receiver_free(receiver);
         subghz_environment_free(environment);
 
@@ -579,7 +579,7 @@ void subghz_cli_command_tx_from_file(PipeSide* pipe, FuriString* args, void* con
     file_name = furi_string_alloc();
     furi_string_set(file_name, EXT_PATH("subghz/test.sub"));
     uint32_t repeat = 10;
-    uint32_t device_ind = 0; // 0 - CC1101_INT, 1 - CC1101_EXT
+    uint32_t device_ind = 0; // 0 CC1101_INT, 1 CC1101_EXT
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* fff_data_file = flipper_format_file_alloc(storage);
@@ -704,7 +704,7 @@ void subghz_cli_command_tx_from_file(PipeSide* pipe, FuriString* args, void* con
 
         SubGhzProtocolStatus status;
         bool is_init_protocol = true;
-        if(!strcmp(furi_string_get_cstr(temp_str), "RAW")) { // if RAW protocol
+        if(!strcmp(furi_string_get_cstr(temp_str), "RAW")) { // Si protocole RAW
             subghz_protocol_raw_gen_fff_data(
                 fff_data_raw, furi_string_get_cstr(file_name), subghz_devices_get_name(device));
 
@@ -919,7 +919,7 @@ static void subghz_cli_command_encrypt_raw(PipeSide* pipe, FuriString* args) {
 
 static void subghz_cli_command_chat(PipeSide* pipe, FuriString* args) {
     uint32_t frequency = 433920000;
-    uint32_t device_ind = 0; // 0 - CC1101_INT, 1 - CC1101_EXT
+    uint32_t device_ind = 0; // 0 CC1101_INT, 1 CC1101_EXT
 
     if(furi_string_size(args)) {
         char* args_cstr = (char*)furi_string_get_cstr(args);
@@ -1002,7 +1002,7 @@ static void subghz_cli_command_chat(PipeSide* pipe, FuriString* args) {
                 if(len > furi_string_utf8_length(name)) {
                     printf("%s", "\e[D\e[1P");
                     fflush(stdout);
-                    //delete 1 char UTF
+                    // Supprime 1 char UTF
                     const char* str = furi_string_get_cstr(input);
                     size_t size = 0;
                     FuriStringUTF8State s = FuriStringUTF8StateStarting;

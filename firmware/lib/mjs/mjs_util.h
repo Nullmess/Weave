@@ -23,9 +23,9 @@ MJS_PRIVATE size_t mjs_disasm_single(const uint8_t* code, size_t i);
 
 MJS_PRIVATE const char* mjs_stringify_type(enum mjs_type t);
 
-/* arg_num négatif : vérifier this ; sinon argument */
-/* Échec : erreur et retour 0 ; succès : 1 */
-/* arg_name pour message ; parg non NULL reçoit valeur */
+/* arg_num négatif, vérifier this, sinon argument */
+/* Échec, erreur et retour 0, succès 1 */
+/* arg_name pour message, parg non NULL reçoit valeur */
 
 MJS_PRIVATE int mjs_check_arg(
     struct mjs* mjs,
@@ -34,7 +34,7 @@ MJS_PRIVATE int mjs_check_arg(
     enum mjs_type expected_type,
     mjs_val_t* parg);
 
-/* Index borné à [0,size] ; négatif devient size+index */
+/* Index borné à [0,size], négatif devient size+index */
 
 MJS_PRIVATE int mjs_normalize_idx(int idx, int size);
 

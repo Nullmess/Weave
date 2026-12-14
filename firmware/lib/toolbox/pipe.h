@@ -1,4 +1,4 @@
-/* Pipe bidirectionnel entre deux threads ; utilisable dans un seul */
+/* Pipe bidirectionnel entre 2 threads */
 
 #pragma once
 
@@ -9,14 +9,14 @@ extern "C" {
 #include <furi.h>
 #include <stddef.h>
 
-/* Alice/Bob : rôles égaux, chacun lit et écrit */
+/* Alice/Bob = rôles égaux, lecture et écriture */
 
 typedef enum {
     PipeRoleAlice,
     PipeRoleBob,
 } PipeRole;
 
-/* Peer libéré : pipe Broken irréversible, aucune reconnexion */
+/* Peer libéré = pipe Broken irréversible, pas de reconnexion */
 
 typedef enum {
     PipeStateOpen,
@@ -35,41 +35,41 @@ typedef struct {
     size_t trigger_level;
 } PipeSideReceiveSettings;
 
-/* Seule allocation paire connecte deux sides, sans reconnexion */
+/* Alloc paire connecte 2 sides, ss reconnexion */
 /* Capacity/trigger_level identiques pour les deux directions */
-/* Trigger level : octets nécessaires pour débloquer réception */
+/* Trigger level = octets pour débloquer réception */
 
 PipeSideBundle pipe_alloc(size_t capacity, size_t trigger_level);
 
-/* Capacity/trigger_level distincts possibles, par buffer réception Alice/Bob */
+/* Capacity/trigger_level distincts possibles, par buffer Alice/Bob */
 
 PipeSideBundle pipe_alloc_ex(PipeSideReceiveSettings alice, PipeSideReceiveSettings bob);
 
 PipeRole pipe_role(PipeSide* pipe);
 
-/* Broken : données reçues résiduelles ; données envoyées perdues */
+/* Broken = données reçues résiduelles ; envoyées perdues */
 
 PipeState pipe_state(PipeSide* pipe);
 
-/* Un side libéré : Broken ; deux libérés : structures détruites */
+/* Un side libéré = Broken ; deux libérés = structures détruites */
 
 void pipe_free(PipeSide* pipe);
 
-/* Pipe Broken : stdio renvoie EOF si possible */
-/* Déconnexion : callbacks stdin/stdout du thread remis à NULL */
+/* Pipe Broken = stdio renvoie EOF si possible */
+/* Déconnexion = callbacks stdin/stdout remis à NULL */
 
 void pipe_install_as_stdio(PipeSide* pipe);
 
-/* Période état : ticks, 100 ms par défaut */
+/* Période état en ticks, 100 ms par défaut */
 /* Vérifier Broken si zéro octet transféré pendant période */
 
 void pipe_set_state_check_period(PipeSide* pipe, FuriWait check_period);
 
-/* Réception complète tentée ; Broken : retour partiel possible */
+/* Réception complète tentée ; Broken = retour partiel possible */
 
 size_t pipe_receive(PipeSide* pipe, void* data, size_t length);
 
-/* Envoi complet tenté ; Broken : retour partiel possible */
+/* Envoi complet tenté ; Broken = retour partiel possible */
 
 size_t pipe_send(PipeSide* pipe, const void* data, size_t length);
 
@@ -94,7 +94,7 @@ typedef void (*PipeSideBrokenCallback)(PipeSide* pipe, void* context);
 void pipe_set_callback_context(PipeSide* pipe, void* context);
 
 /* Attacher event loop avant abonnement ; NULL désabonne */
-/* event : flags uniquement, Edge/Once admis */
+/* event = flags uniquement, Edge/Once admis */
 
 void pipe_set_data_arrived_callback(
     PipeSide* pipe,
@@ -102,7 +102,7 @@ void pipe_set_data_arrived_callback(
     FuriEventLoopEvent event);
 
 /* Attacher event loop avant abonnement ; NULL désabonne */
-/* event : flags uniquement, Edge/Once admis */
+/* event = flags uniquement, Edge/Once admis */
 
 void pipe_set_space_freed_callback(
     PipeSide* pipe,
@@ -110,7 +110,7 @@ void pipe_set_space_freed_callback(
     FuriEventLoopEvent event);
 
 /* Attacher event loop avant abonnement ; NULL désabonne */
-/* event : flags uniquement, Edge/Once admis */
+/* event = flags uniquement, Edge/Once admis */
 
 void pipe_set_broken_callback(
     PipeSide* pipe,

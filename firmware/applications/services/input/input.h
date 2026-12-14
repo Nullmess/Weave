@@ -1,7 +1,4 @@
-/**
- * @file input.h
- * Input: main API
- */
+/** API input principale */
 
 #pragma once
 
@@ -18,13 +15,13 @@ extern "C" {
 typedef enum {
     InputTypePress, /* Press après debounce */
     InputTypeRelease, /* Release après debounce */
-    InputTypeShort, /* Short : release dans intervalle INPUT_LONG_PRESS */
-    InputTypeLong, /* Long après INPUT_LONG_PRESS_COUNTS, asynchrone à Release */
-    InputTypeRepeat, /* Repeat : période INPUT_LONG_PRESS_COUNTS après Long */
+    InputTypeShort, /* Short, release dans intervalle INPUT_LONG_PRESS */
+    InputTypeLong, /* Long après INPUT_LONG_PRESS_COUNTS, async à Release */
+    InputTypeRepeat, /* Repeat, période INPUT_LONG_PRESS_COUNTS après Long */
     InputTypeMAX,
 } InputType;
 
-/* Input events via FuriPubSub */
+/* Events input via FuriPubSub */
 typedef struct {
     union {
         uint32_t sequence;

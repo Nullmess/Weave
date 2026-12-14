@@ -69,7 +69,7 @@ size_t mbedtls_mpi_core_bitlen(const mbedtls_mpi_uint *A, size_t A_limbs)
 static mbedtls_mpi_uint mpi_bigendian_to_host(mbedtls_mpi_uint a)
 {
     if (MBEDTLS_IS_BIG_ENDIAN) {
-        /* Nothing to do on bigendian systems. */
+        /* Rien à faire sur big endian */
         return a;
     } else {
 #if defined(MBEDTLS_HAVE_INT32)
@@ -89,44 +89,33 @@ void mbedtls_mpi_core_bigendian_to_host(mbedtls_mpi_uint *A,
         return;
     }
 
-    /*
-     * Traverse limbs and
-     * - adapt byte-order in each limb
-     * - swap the limbs themselves.
-     * For that, simultaneously traverse the limbs from left to right
-     * and from right to left, as long as the left index is not bigger
-     * than the right index (it's not a problem if limbs is odd and the
-     * indices coincide in the last iteration).
-     */
+    /* Parcourt les limbs = adapte l'ordre des octets et échange les limbs */
     for (cur_limb_left = A, cur_limb_right = A + (A_limbs - 1);
          cur_limb_left <= cur_limb_right;
          cur_limb_left++, cur_limb_right--) {
         mbedtls_mpi_uint tmp;
-        /* Note that if cur_limb_left == cur_limb_right,
-         * this code effectively swaps the bytes only once. */
+        /* Si gauche == droite, octets échangés une seule fois */
         tmp             = mpi_bigendian_to_host(*cur_limb_left);
         *cur_limb_left  = mpi_bigendian_to_host(*cur_limb_right);
         *cur_limb_right = tmp;
     }
 }
 
-/* Whether min <= A, in constant time.
- * A_limbs must be at least 1. */
+/* min <= A en temps constant ; A_limbs >= 1 */
 mbedtls_ct_condition_t mbedtls_mpi_core_uint_le_mpi(mbedtls_mpi_uint min,
                                                     const mbedtls_mpi_uint *A,
                                                     size_t A_limbs)
 {
-    /* min <= least significant limb? */
+    /* min <= limb de poids faible ? */
     mbedtls_ct_condition_t min_le_lsl = mbedtls_ct_uint_ge(A[0], min);
 
-    /* limbs other than the least significant one are all zero? */
+    /* Autres limbs tous nuls ? */
     mbedtls_ct_condition_t msll_mask = MBEDTLS_CT_FALSE;
     for (size_t i = 1; i < A_limbs; i++) {
         msll_mask = mbedtls_ct_bool_or(msll_mask, mbedtls_ct_bool(A[i]));
     }
 
-    /* min <= A iff the lowest limb of A is >= min or the other limbs
-     * are not all zero. */
+    /* min <= A ssi limb bas >= min ou autres limbs non nuls */
     return mbedtls_ct_bool_or(msll_mask, min_le_lsl);
 }
 
@@ -137,31 +126,17 @@ mbedtls_ct_condition_t mbedtls_mpi_core_lt_ct(const mbedtls_mpi_uint *A,
     mbedtls_ct_condition_t ret = MBEDTLS_CT_FALSE, cond = MBEDTLS_CT_FALSE, done = MBEDTLS_CT_FALSE;
 
     for (size_t i = limbs; i > 0; i--) {
-        /*
-         * If B[i - 1] < A[i - 1] then A < B is false and the result must
-         * remain 0.
-         *
-         * Again even if we can make a decision, we just mark the result and
-         * the fact that we are done and continue looping.
-         */
+        /* Si B[i-1] < A[i-1], A < B faux ; résultat reste 0 */
         cond = mbedtls_ct_uint_lt(B[i - 1], A[i - 1]);
         done = mbedtls_ct_bool_or(done, cond);
 
-        /*
-         * If A[i - 1] < B[i - 1] then A < B is true.
-         *
-         * Again even if we can make a decision, we just mark the result and
-         * the fact that we are done and continue looping.
-         */
+        /* Si A[i-1] < B[i-1], A < B vrai */
         cond = mbedtls_ct_uint_lt(A[i - 1], B[i - 1]);
         ret  = mbedtls_ct_bool_or(ret, mbedtls_ct_bool_and(cond, mbedtls_ct_bool_not(done)));
         done = mbedtls_ct_bool_or(done, cond);
     }
 
-    /*
-     * If all the limbs were equal, then the numbers are equal, A < B is false
-     * and leaving the result 0 is correct.
-     */
+    /* Limbs égaux = A < B faux, résultat 0 correct */
 
     return ret;
 }
@@ -175,11 +150,7 @@ void mbedtls_mpi_core_cond_assign(mbedtls_mpi_uint *X,
         return;
     }
 
-    /* This function is very performance-sensitive for RSA. For this reason
-     * we have the loop below, instead of calling mbedtls_ct_memcpy_if
-     * (this is more optimal since here we don't have to handle the case where
-     * we copy awkwardly sized data).
-     */
+    /* Fct sensible en perf (RSA) ; boucle plutôt que mbedtls_ct_memcpy_if */
     for (size_t i = 0; i < limbs; i++) {
         X[i] = mbedtls_ct_mpi_uint_if(assign, A[i], X[i]);
     }
@@ -235,15 +206,14 @@ int mbedtls_mpi_core_read_be(mbedtls_mpi_uint *X,
         return MBEDTLS_ERR_MPI_BUFFER_TOO_SMALL;
     }
 
-    /* If X_limbs is 0, input_length must also be 0 (from previous test).
-     * Nothing to do. */
+    /* X_limbs 0 => input_length 0 ; rien à faire */
     if (X_limbs == 0) {
         return 0;
     }
 
     memset(X, 0, X_limbs * ciL);
 
-    /* memcpy() with (NULL, 0) is undefined behaviour */
+    /* memcpy(NULL, 0) = UB */
     if (input_length != 0) {
         size_t overhead = (X_limbs * ciL) - input_length;
         unsigned char *Xp = (unsigned char *) X;
@@ -268,8 +238,7 @@ int mbedtls_mpi_core_write_le(const mbedtls_mpi_uint *A,
     } else {
         bytes_to_copy = output_length;
 
-        /* The output buffer is smaller than the allocated size of A.
-         * However A may fit if its leading bytes are zero. */
+        /* Buffer sortie < taille de A ; OK si octets de tête nuls */
         for (size_t i = bytes_to_copy; i < stored_bytes; i++) {
             if (GET_BYTE(A, i) != 0) {
                 return MBEDTLS_ERR_MPI_BUFFER_TOO_SMALL;
@@ -282,7 +251,7 @@ int mbedtls_mpi_core_write_le(const mbedtls_mpi_uint *A,
     }
 
     if (stored_bytes < output_length) {
-        /* Write trailing 0 bytes */
+        /* Écrit les octets 0 finaux */
         memset(output + stored_bytes, 0, output_length - stored_bytes);
     }
 
@@ -301,17 +270,12 @@ int mbedtls_mpi_core_write_be(const mbedtls_mpi_uint *X,
     stored_bytes = X_limbs * ciL;
 
     if (stored_bytes < output_length) {
-        /* There is enough space in the output buffer. Write initial
-         * null bytes and record the position at which to start
-         * writing the significant bytes. In this case, the execution
-         * trace of this function does not depend on the value of the
-         * number. */
+        /* Place suffisante = écrit les 0 initiaux, temps indépendant de la valeur */
         bytes_to_copy = stored_bytes;
         p = output + output_length - stored_bytes;
         memset(output, 0, output_length - stored_bytes);
     } else {
-        /* The output buffer is smaller than the allocated size of X.
-         * However X may fit if its leading bytes are zero. */
+        /* Buffer < taille de X ; OK si octets de tête nuls */
         bytes_to_copy = output_length;
         p = output;
         for (size_t i = bytes_to_copy; i < stored_bytes; i++) {
@@ -342,9 +306,7 @@ void mbedtls_mpi_core_shift_r(mbedtls_mpi_uint *X, size_t limbs,
         return;
     }
 
-    /*
-     * shift by count / limb_size
-     */
+    /* Décalage count / limb_size */
     if (v0 > 0) {
         for (i = 0; i < limbs - v0; i++) {
             X[i] = X[i + v0];
@@ -355,9 +317,7 @@ void mbedtls_mpi_core_shift_r(mbedtls_mpi_uint *X, size_t limbs,
         }
     }
 
-    /*
-     * shift by count % limb_size
-     */
+    /* Décalage count % limb_size */
     if (v1 > 0) {
         for (i = limbs; i > 0; i--) {
             r1 = X[i - 1] << (biL - v1);
@@ -377,9 +337,7 @@ void mbedtls_mpi_core_shift_l(mbedtls_mpi_uint *X, size_t limbs,
     v0 = count / (biL);
     v1 = count & (biL - 1);
 
-    /*
-     * shift by count / limb_size
-     */
+    /* Décalage count / limb_size */
     if (v0 > 0) {
         for (i = limbs; i > v0; i--) {
             X[i - 1] = X[i - v0 - 1];
@@ -390,9 +348,7 @@ void mbedtls_mpi_core_shift_l(mbedtls_mpi_uint *X, size_t limbs,
         }
     }
 
-    /*
-     * shift by count % limb_size
-     */
+    /* Décalage count % limb_size */
     if (v1 > 0) {
         for (i = v0; i < limbs; i++) {
             r1 = X[i] >> (biL - v1);
@@ -463,12 +419,8 @@ mbedtls_mpi_uint mbedtls_mpi_core_mla(mbedtls_mpi_uint *d, size_t d_len,
                                       const mbedtls_mpi_uint *s, size_t s_len,
                                       mbedtls_mpi_uint b)
 {
-    mbedtls_mpi_uint c = 0; /* carry */
-    /*
-     * It is a documented precondition of this function that d_len >= s_len.
-     * If that's not the case, we swap these round: this turns what would be
-     * a buffer overflow into an incorrect result.
-     */
+    mbedtls_mpi_uint c = 0; /* Retenue */
+    /* Précondition d_len >= s_len ; sinon swap (évite overflow) */
     if (d_len < s_len) {
         s_len = d_len;
     }
@@ -508,9 +460,7 @@ void mbedtls_mpi_core_mul(mbedtls_mpi_uint *X,
     }
 }
 
-/*
- * Fast Montgomery initialization (thanks to Tom St Denis).
- */
+/* Init Montgomery rapide (Tom St Denis) */
 mbedtls_mpi_uint mbedtls_mpi_core_montmul_init(const mbedtls_mpi_uint *N)
 {
     mbedtls_mpi_uint x = N[0];
@@ -546,33 +496,12 @@ void mbedtls_mpi_core_montmul(mbedtls_mpi_uint *X,
         T++;
     }
 
-    /*
-     * The result we want is (T >= N) ? T - N : T.
-     *
-     * For better constant-time properties in this function, we always do the
-     * subtraction, with the result in X.
-     *
-     * We also look to see if there was any carry in the final additions in the
-     * loop above.
-     */
+    /* Résultat = (T >= N) ? T - N = T ; soustraction toujours faite (constant-time) */
 
     mbedtls_mpi_uint carry  = T[AN_limbs];
     mbedtls_mpi_uint borrow = mbedtls_mpi_core_sub(X, T, N, AN_limbs);
 
-    /*
-     * Using R as the Montgomery radix (auxiliary modulus) i.e. 2^(biL*AN_limbs):
-     *
-     * T can be in one of 3 ranges:
-     *
-     * 1) T < N      : (carry, borrow) = (0, 1): we want T
-     * 2) N <= T < R : (carry, borrow) = (0, 0): we want X
-     * 3) T >= R     : (carry, borrow) = (1, 1): we want X
-     *
-     * and (carry, borrow) = (1, 0) can't happen.
-     *
-     * So the correct return value is already in X if (carry ^ borrow) = 0,
-     * but is in (the lower AN_limbs limbs of) T if (carry ^ borrow) = 1.
-     */
+    /* Carry/borrow = si (carry ^ borrow)=1, résultat dans T, sinon dans X */
     mbedtls_ct_memcpy_if(mbedtls_ct_bool(carry ^ borrow),
                          (unsigned char *) X,
                          (unsigned char *) T,
@@ -607,12 +536,7 @@ void mbedtls_mpi_core_ct_uint_table_lookup(mbedtls_mpi_uint *dest,
     }
 }
 
-/* Fill X with n_bytes random bytes.
- * X must already have room for those bytes.
- * The ordering of the bytes returned from the RNG is suitable for
- * deterministic ECDSA (see RFC 6979 §3.3 and the specification of
- * mbedtls_mpi_core_random()).
- */
+/* Remplit X de n_bytes aléatoires (ordre ECDSA déterministe) */
 int mbedtls_mpi_core_fill_random(
     mbedtls_mpi_uint *X, size_t X_limbs,
     size_t n_bytes,
@@ -647,33 +571,10 @@ int mbedtls_mpi_core_random(mbedtls_mpi_uint *X,
     size_t n_bytes = (n_bits + 7) / 8;
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
 
-    /*
-     * When min == 0, each try has at worst a probability 1/2 of failing
-     * (the msb has a probability 1/2 of being 0, and then the result will
-     * be < N), so after 30 tries failure probability is a most 2**(-30).
-     *
-     * When N is just below a power of 2, as is the case when generating
-     * a random scalar on most elliptic curves, 1 try is enough with
-     * overwhelming probability. When N is just above a power of 2,
-     * as when generating a random scalar on secp224k1, each try has
-     * a probability of failing that is almost 1/2.
-     *
-     * The probabilities are almost the same if min is nonzero but negligible
-     * compared to N. This is always the case when N is crypto-sized, but
-     * it's convenient to support small N for testing purposes. When N
-     * is small, use a higher repeat count, otherwise the probability of
-     * failure is macroscopic.
-     */
+    /* min == 0 = échec <= 2^-30 après 30 essais ; N petit = plus de tentatives */
     int count = (n_bytes > 4 ? 30 : 250);
 
-    /*
-     * Match the procedure given in RFC 6979 §3.3 (deterministic ECDSA)
-     * when f_rng is a suitably parametrized instance of HMAC_DRBG:
-     * - use the same byte ordering;
-     * - keep the leftmost n_bits bits of the generated octet string;
-     * - try until result is in the desired range.
-     * This also avoids any bias, which is especially important for ECDSA.
-     */
+    /* Ordre RFC 6979 §3.3 (HMAC_DRBG) ; garde n_bits ; réessaye hors plage */
     do {
         MBEDTLS_MPI_CHK(mbedtls_mpi_core_fill_random(X, limbs,
                                                      n_bytes,
@@ -712,7 +613,7 @@ size_t mbedtls_mpi_core_exp_mod_working_limbs(size_t AN_limbs, size_t E_limbs)
     const size_t wsize = exp_mod_get_window_size(E_limbs * biL);
     const size_t welem = ((size_t) 1) << wsize;
 
-    /* How big does each part of the working memory pool need to be? */
+    /* Taille de chaque partie de la mémoire de travail ? */
     const size_t table_limbs   = welem * AN_limbs;
     const size_t select_limbs  = AN_limbs;
     const size_t temp_limbs    = 2 * AN_limbs + 1;
@@ -729,12 +630,12 @@ static void exp_mod_precompute_window(const mbedtls_mpi_uint *A,
                                       mbedtls_mpi_uint *Wtable,
                                       mbedtls_mpi_uint *temp)
 {
-    /* W[0] = 1 (in Montgomery presentation) */
+    /* W[0] = 1 (forme Montgomery) */
     memset(Wtable, 0, AN_limbs * ciL);
     Wtable[0] = 1;
     mbedtls_mpi_core_montmul(Wtable, Wtable, RR, AN_limbs, N, AN_limbs, mm, temp);
 
-    /* W[1] = A (already in Montgomery presentation) */
+    /* W[1] = A (déjà en Montgomery) */
     mbedtls_mpi_uint *W1 = Wtable + AN_limbs;
     memcpy(W1, A, AN_limbs * ciL);
 
@@ -748,17 +649,11 @@ static void exp_mod_precompute_window(const mbedtls_mpi_uint *A,
 }
 
 #if defined(MBEDTLS_TEST_HOOKS) && !defined(MBEDTLS_THREADING_C)
-// Set to a default that is neither MBEDTLS_MPI_IS_PUBLIC nor MBEDTLS_MPI_IS_SECRET
+// Défaut ni PUBLIC ni SECRET
 int mbedtls_mpi_optionally_safe_codepath = MBEDTLS_MPI_IS_PUBLIC + MBEDTLS_MPI_IS_SECRET + 1;
 #endif
 
-/*
- * This function calculates the indices of the exponent where the exponentiation algorithm should
- * start processing.
- *
- * Warning! If the parameter E_public has MBEDTLS_MPI_IS_PUBLIC as its value,
- * this function is not constant time with respect to the exponent (parameter E).
- */
+/* Calcule les indices de départ de l'exposant ; pas constant-time si E_public = PUBLIC */
 static inline void exp_mod_calc_first_bit_optionally_safe(const mbedtls_mpi_uint *E,
                                                           size_t E_limbs,
                                                           int E_public,
@@ -766,15 +661,10 @@ static inline void exp_mod_calc_first_bit_optionally_safe(const mbedtls_mpi_uint
                                                           size_t *E_bit_index)
 {
     if (E_public == MBEDTLS_MPI_IS_PUBLIC) {
-        /*
-         * Skip leading zero bits.
-         */
+        /* Saute les bits zéro de tête */
         size_t E_bits = mbedtls_mpi_core_bitlen(E, E_limbs);
         if (E_bits == 0) {
-            /*
-             * If E is 0 mbedtls_mpi_core_bitlen() returns 0. Even if that is the case, we will want
-             * to represent it as a single 0 bit and as such the bitlength will be 1.
-             */
+            /* E = 0 = traité comme un bit 0 (bitlength 1) */
             E_bits = 1;
         }
 
@@ -785,14 +675,11 @@ static inline void exp_mod_calc_first_bit_optionally_safe(const mbedtls_mpi_uint
         mbedtls_mpi_optionally_safe_codepath = MBEDTLS_MPI_IS_PUBLIC;
 #endif
     } else {
-        /*
-         * Here we need to be constant time with respect to E and can't do anything better than
-         * start at the first allocated bit.
-         */
+        /* Temps constant sur E = commence au 1er bit alloué */
         *E_limb_index = E_limbs;
         *E_bit_index = 0;
 #if defined(MBEDTLS_TEST_HOOKS) && !defined(MBEDTLS_THREADING_C)
-        // Only mark the codepath safe if there wasn't an unsafe codepath before
+        // Marque safe seulement si pas de chemin unsafe avant
         if (mbedtls_mpi_optionally_safe_codepath != MBEDTLS_MPI_IS_PUBLIC) {
             mbedtls_mpi_optionally_safe_codepath = MBEDTLS_MPI_IS_SECRET;
         }
@@ -800,11 +687,7 @@ static inline void exp_mod_calc_first_bit_optionally_safe(const mbedtls_mpi_uint
     }
 }
 
-/*
- * Warning! If the parameter window_public has MBEDTLS_MPI_IS_PUBLIC as its value, this function is
- * not constant time with respect to the window parameter and consequently the exponent of the
- * exponentiation (parameter E of mbedtls_mpi_core_exp_mod_optionally_safe).
- */
+/* Attention = pas constant-time sur window si window_public = PUBLIC */
 static inline void exp_mod_table_lookup_optionally_safe(mbedtls_mpi_uint *Wselect,
                                                         mbedtls_mpi_uint *Wtable,
                                                         size_t AN_limbs, size_t welem,
@@ -817,12 +700,11 @@ static inline void exp_mod_table_lookup_optionally_safe(mbedtls_mpi_uint *Wselec
         mbedtls_mpi_optionally_safe_codepath = MBEDTLS_MPI_IS_PUBLIC;
 #endif
     } else {
-        /* Select Wtable[window] without leaking window through
-         * memory access patterns. */
+        /* Sélection Wtable[window] sans fuite par accès mémoire */
         mbedtls_mpi_core_ct_uint_table_lookup(Wselect, Wtable,
                                               AN_limbs, welem, window);
 #if defined(MBEDTLS_TEST_HOOKS) && !defined(MBEDTLS_THREADING_C)
-        // Only mark the codepath safe if there wasn't an unsafe codepath before
+        // Marque safe seulement si pas de chemin unsafe avant
         if (mbedtls_mpi_optionally_safe_codepath != MBEDTLS_MPI_IS_PUBLIC) {
             mbedtls_mpi_optionally_safe_codepath = MBEDTLS_MPI_IS_SECRET;
         }
@@ -830,21 +712,7 @@ static inline void exp_mod_table_lookup_optionally_safe(mbedtls_mpi_uint *Wselec
     }
 }
 
-/* Exponentiation: X := A^E mod N.
- *
- * Warning! If the parameter E_public has MBEDTLS_MPI_IS_PUBLIC as its value,
- * this function is not constant time with respect to the exponent (parameter E).
- *
- * A must already be in Montgomery form.
- *
- * As in other bignum functions, assume that AN_limbs and E_limbs are nonzero.
- *
- * RR must contain 2^{2*biL} mod N.
- *
- * The algorithm is a variant of Left-to-right k-ary exponentiation: HAC 14.82
- * (The difference is that the body in our loop processes a single bit instead
- * of a full window.)
- */
+/* X = A^E mod N ; A en Montgomery ; pas constant-time si E_public = PUBLIC ; fenêtre fixe */
 static int mbedtls_mpi_core_exp_mod_optionally_safe(mbedtls_mpi_uint *X,
                                                      const mbedtls_mpi_uint *A,
                                                      const mbedtls_mpi_uint *N,
@@ -855,9 +723,7 @@ static int mbedtls_mpi_core_exp_mod_optionally_safe(mbedtls_mpi_uint *X,
                                                      const mbedtls_mpi_uint *RR,
                                                      mbedtls_mpi_uint *T, bool cancellable)
 {
-    /* We'll process the bits of E from most significant
-     * (limb_index=E_limbs-1, E_bit_index=biL-1) to least significant
-     * (limb_index=0, E_bit_index=0). */
+    /* Bits de E traités du MSB au LSB */
     size_t E_limb_index;
     size_t E_bit_index;
     exp_mod_calc_first_bit_optionally_safe(E, E_limbs, E_public,
@@ -866,67 +732,60 @@ static int mbedtls_mpi_core_exp_mod_optionally_safe(mbedtls_mpi_uint *X,
     const size_t wsize = exp_mod_get_window_size(E_limb_index * biL);
     const size_t welem = ((size_t) 1) << wsize;
 
-    /* This is how we will use the temporary storage T, which must have space
-     * for table_limbs, select_limbs and (2 * AN_limbs + 1) for montmul. */
+    /* Usage de T = table, select et (2*AN_limbs+1) pour montmul */
     const size_t table_limbs  = welem * AN_limbs;
     const size_t select_limbs = AN_limbs;
 
-    /* Pointers to specific parts of the temporary working memory pool */
+    /* Pointeurs vers parties de la mémoire de travail */
     mbedtls_mpi_uint *const Wtable  = T;
     mbedtls_mpi_uint *const Wselect = Wtable  +  table_limbs;
     mbedtls_mpi_uint *const temp    = Wselect + select_limbs;
 
-    /*
-     * Window precomputation
-     */
+    /* Pré-calcul de la fenêtre */
 
     const mbedtls_mpi_uint mm = mbedtls_mpi_core_montmul_init(N);
 
-    /* Set Wtable[i] = A^i (in Montgomery representation) */
+    /* Wtable[i] = A^i (forme Montgomery) */
     exp_mod_precompute_window(A, N, AN_limbs,
                               mm, RR,
                               welem, Wtable, temp);
 
-    /*
-     * Fixed window exponentiation
-     */
+    /* Exponentiation à fenêtre fixe */
 
-    /* X = 1 (in Montgomery presentation) initially */
+    /* X = 1 (forme Montgomery) au départ */
     memcpy(X, Wtable, AN_limbs * ciL);
 
-    /* At any given time, window contains window_bits bits from E.
-     * window_bits can go up to wsize. */
+    /* La fenêtre contient window_bits bits de E (max wsize) */
     size_t window_bits = 0;
     mbedtls_mpi_uint window = 0;
 
     unsigned checkpoint_steps=0;
     do {
-        /* Fixed iteration cadence; no exponent bits are passed to the hook. */
+        /* Cadence fixe ; aucun bit d'exposant passé au hook */
         if(cancellable && (checkpoint_steps++ % 32U)==0U && !weave_deferred_crypto_checkpoint())
             return MBEDTLS_ERR_ERROR_GENERIC_ERROR;
-        /* Square */
+        /* Carré */
         mbedtls_mpi_core_montmul(X, X, X, AN_limbs, N, AN_limbs, mm, temp);
 
-        /* Move to the next bit of the exponent */
+        /* Passe au bit suivant de l'exposant */
         if (E_bit_index == 0) {
             --E_limb_index;
             E_bit_index = biL - 1;
         } else {
             --E_bit_index;
         }
-        /* Insert next exponent bit into window */
+        /* Insère le bit suivant dans la fenêtre */
         ++window_bits;
         window <<= 1;
         window |= (E[E_limb_index] >> E_bit_index) & 1;
 
-        /* Clear window if it's full. Also clear the window at the end,
-         * when we've finished processing the exponent. */
+        /* Vide la fenêtre si pleine et à la fin */
         if (window_bits == wsize ||
             (E_bit_index == 0 && E_limb_index == 0)) {
 
             exp_mod_table_lookup_optionally_safe(Wselect, Wtable, AN_limbs, welem,
                                                  window, E_public);
-            /* Multiply X by the selected element. */
+            /* Multiplie X par l'élément sélectionné */
             mbedtls_mpi_core_montmul(X, X, Wselect, AN_limbs, N, AN_limbs, mm,
                                      temp);
             window = 0;
@@ -973,7 +832,7 @@ void mbedtls_mpi_core_exp_mod_unsafe(mbedtls_mpi_uint *X,
 }
 
 #ifdef WEAVE_RESTRICTED_FAP
-/* Checked entry: caller owns and zeroizes X and T on failure. */
+/* Entrée checked = l'appelant zeroize X et T en cas d'échec */
 int mbedtls_mpi_core_exp_mod_weave(mbedtls_mpi_uint *X,const mbedtls_mpi_uint *A,
     const mbedtls_mpi_uint *N,size_t AN_limbs,const mbedtls_mpi_uint *E,size_t E_limbs,
     int E_public,const mbedtls_mpi_uint *RR,mbedtls_mpi_uint *T)
@@ -984,7 +843,7 @@ int mbedtls_mpi_core_exp_mod_weave(mbedtls_mpi_uint *X,const mbedtls_mpi_uint *A
 
 mbedtls_mpi_uint mbedtls_mpi_core_sub_int(mbedtls_mpi_uint *X,
                                           const mbedtls_mpi_uint *A,
-                                          mbedtls_mpi_uint c,  /* doubles as carry */
+                                          mbedtls_mpi_uint c,  /* Sert aussi de retenue */
                                           size_t limbs)
 {
     for (size_t i = 0; i < limbs; i++) {
@@ -1028,7 +887,7 @@ void mbedtls_mpi_core_from_mont_rep(mbedtls_mpi_uint *X,
                                     mbedtls_mpi_uint mm,
                                     mbedtls_mpi_uint *T)
 {
-    const mbedtls_mpi_uint Rinv = 1;    /* 1/R in Mont. rep => 1 */
+    const mbedtls_mpi_uint Rinv = 1;    /* 1/R en Montgomery => 1 */
 
     mbedtls_mpi_core_montmul(X, A, &Rinv, 1, N, AN_limbs, mm, T);
 }

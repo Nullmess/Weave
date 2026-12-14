@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Protocol implementation for Flipper's official length-delimited PB.Main RPC. */
+/** Implémentation du protocole PB.Main RPC officiel (longueur préfixée) */
 final class FlipperRpc {
     static final int STORAGE_INFO_REQUEST = 28, STORAGE_INFO_RESPONSE = 29;
     static final int STORAGE_LIST_REQUEST = 7, STORAGE_LIST_RESPONSE = 8;
@@ -90,14 +90,14 @@ final class FlipperRpc {
         writeTextField(body, 1, path);
         return message(commandId, STORAGE_LIST_REQUEST, body.toByteArray());
     }
-    // RPC officiel : PB_System.RebootRequest(mode=DFU=1).
+    // RPC officiel, PB_System.RebootRequest(mode=DFU=1)
     static byte[] rebootDfuRequest(int id) {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         writeVarField(body, 1, 1);
         return message(id, 31, body.toByteArray());
     }
 
-    /** Official PB_System.UpdateRequest, after every archive member is on /ext/update. */
+    /** PB_System.UpdateRequest officiel, une fois tous les membres d'archive dans /ext/update */
     static byte[] systemUpdateRequest(int id, String manifest) {
         if (manifest == null || !manifest.matches("/ext/update/f7-update-\\d+\\.\\d+\\.\\d+/update\\.fuf"))
             throw new IllegalArgumentException("Untrusted firmware manifest path");
@@ -115,7 +115,7 @@ final class FlipperRpc {
         }
         return result;
     }
-    /** PB_System.RebootRequest(mode=UPDATE=2). Used ONLY after successful prepare. */
+    /** PB_System.RebootRequest(mode=UPDATE=2), seulement après prepare réussi */
     static byte[] rebootUpdateRequest(int id) {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         writeVarField(body, 1, 2);
@@ -125,7 +125,7 @@ final class FlipperRpc {
     static byte[] streamRequest(int id, boolean start) {
         return message(id, start ? GUI_START_STREAM_REQUEST : GUI_STOP_STREAM_REQUEST, new byte[0]);
     }
-    /** Send PRESS, SHORT, RELEASE to replicate the Flipper's physical short button sequence. */
+    /** Envoyer PRESS, SHORT, RELEASE pour reproduire un appui court physique */
     static byte[] inputRequest(int id, int key, int inputType) {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         writeVarField(body, 1, key);
@@ -139,7 +139,7 @@ final class FlipperRpc {
         writeTextField(body, 1, verifiedPath); // PB_App.StartRequest.name
         return message(id, APP_START_REQUEST, body.toByteArray());
     }
-    /** Explicitly start the BUILT-IN Weave Apps progress view, not an untrusted FAP. */
+    /** Lance explicitement la vue progress intégrée Weave Apps, pas un FAP non fiable */
     static byte[] weaveInstallScreenRequest(int id) {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         writeTextField(body, 1, "Weave Apps");

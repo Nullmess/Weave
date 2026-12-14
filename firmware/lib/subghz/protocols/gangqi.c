@@ -90,7 +90,7 @@ void subghz_protocol_encoder_gangqi_free(void* context) {
 static void subghz_protocol_encoder_gangqi_get_upload(SubGhzProtocolEncoderGangQi* instance) {
     furi_assert(instance);
 
-    // Generate new key
+    // Génère new key
     uint16_t serial = (uint16_t)((instance->generic.data >> 18) & 0xFFFF);
     uint8_t const_and_button = (uint8_t)(0xD0 | instance->generic.btn);
     uint8_t serial_high = (uint8_t)(serial >> 8);
@@ -149,12 +149,9 @@ static void subghz_protocol_gangqi_remote_controller(SubGhzBlockGeneric* instanc
     instance->btn = (instance->data >> 10) & 0xF;
     instance->serial = (instance->data & 0xFFFFF0000) >> 16;
 
-    // GangQi Decoder
-    // 09.2024 - @xMasterX (MMX) (last update - bytesum calculation at 02.2025)
-    // Thanks @Skorpionm for support!
-    // Thanks @Drone1950 and @mishamyte (who spent 2 weeks on this) for making this work properly
+    // GangQi Decoder 09.2024 - @xMasterX (MMX) - bytesum 02.2025 - @Skorpionm @Drone1950 @mishamyte
 
-    /* Exemple correct de calcul bytesum */
+    /* Exemple correct calcul bytesum */
     // 0xC8 - serial_high - serial_low - constant_and_button
 }
 
@@ -266,14 +263,14 @@ void subghz_protocol_decoder_gangqi_feed(void* context, bool level, volatile uin
         break;
     case GangQiDecoderStepCheckDuration:
         if(!level) {
-            /* Bit0 : timing court puis long */
+            /* Bit0 = timing court puis long */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_gangqi_const.te_short) <
                 subghz_protocol_gangqi_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_gangqi_const.te_long) <
                 subghz_protocol_gangqi_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = GangQiDecoderStepSaveDuration;
-                /* Bit1 : timing long puis court */
+                /* Bit1 = timing long puis court */
             } else if(
                 (DURATION_DIFF(instance->decoder.te_last, subghz_protocol_gangqi_const.te_long) <
                  subghz_protocol_gangqi_const.te_delta) &&
@@ -285,7 +282,7 @@ void subghz_protocol_decoder_gangqi_feed(void* context, bool level, volatile uin
                 /* Fin de clé */
                 DURATION_DIFF(duration, subghz_protocol_gangqi_const.te_long * 2) <
                 subghz_protocol_gangqi_const.te_delta * 5) {
-                /* GAP suivant : bit 0/1, seul 0 observé sur remotes */
+                /* GAP suivant = bit 0/1, seul 0 observé sur remotes */
                 if((DURATION_DIFF(
                         instance->decoder.te_last, subghz_protocol_gangqi_const.te_short) <
                     subghz_protocol_gangqi_const.te_delta)) {
@@ -373,7 +370,7 @@ void subghz_protocol_decoder_gangqi_get_string(void* context, FuriString* output
     uint8_t const_and_button = (uint8_t)(0xD0 | instance->generic.btn);
     uint8_t serial_high = (uint8_t)(serial >> 8);
     uint8_t serial_low = (uint8_t)(serial & 0xFF);
-    /* Type1 remote original ; type2 somme backdoor aussi acceptée */
+    /* Type1 remote original ; type2 somme backdoor aussi OK */
     uint8_t sum_type1 = (uint8_t)(0xC8 - serial_high - serial_low - const_and_button);
     uint8_t sum_type2 = (uint8_t)(0x02 + serial_high + serial_low + const_and_button);
 

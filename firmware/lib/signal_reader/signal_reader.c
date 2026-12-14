@@ -192,14 +192,14 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
     instance->callback = callback;
     instance->context = context;
 
-    // EXTI delay compensation
+    // Compensation délai EXTI
     instance->tim_cnt_compensation = 9;
     instance->cnt_en = SIGNAL_READER_CAPTURE_TIM->CR1;
     instance->cnt_en |= TIM_CR1_CEN;
 
     furi_hal_bus_enable(FuriHalBusTIM16);
 
-    // Capture timer config
+    // Capture timer cfg
     LL_TIM_SetPrescaler(SIGNAL_READER_CAPTURE_TIM, 0);
     LL_TIM_SetCounterMode(SIGNAL_READER_CAPTURE_TIM, LL_TIM_COUNTERMODE_UP);
     LL_TIM_SetAutoReload(SIGNAL_READER_CAPTURE_TIM, instance->tim_arr);
@@ -208,7 +208,7 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
     LL_TIM_DisableARRPreload(SIGNAL_READER_CAPTURE_TIM);
     LL_TIM_SetClockSource(SIGNAL_READER_CAPTURE_TIM, LL_TIM_CLOCKSOURCE_INTERNAL);
 
-    // Configure TIM channel CC1
+    // Cfg canal TIM CC1
     LL_TIM_OC_InitTypeDef TIM_OC_InitStruct = {};
     TIM_OC_InitStruct.OCMode = LL_TIM_OCMODE_FROZEN;
     TIM_OC_InitStruct.OCState = LL_TIM_OCSTATE_DISABLE;
@@ -229,15 +229,15 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
         instance->pin, GpioModeInterruptRiseFall, instance->pull, GpioSpeedVeryHigh);
     furi_hal_gpio_enable_int_callback(instance->pin);
 
-    /* Signal ID request generation sur canal DMAMUX */
+    /* ID signal request generation, canal DMAMUX */
     LL_DMAMUX_SetRequestSignalID(
         DMAMUX1, LL_DMAMUX_REQ_GEN_0, GET_DMAMUX_EXTI_LINE(instance->pin->pin));
-    /* Polarité signal request generation DMA */
+    /* Polarité request generation DMA */
     LL_DMAMUX_SetRequestGenPolarity(DMAMUX1, LL_DMAMUX_REQ_GEN_0, LL_DMAMUX_REQ_GEN_POL_RISING);
-    /* Nombre requests DMA autorisées par event génération */
+    /* Nb requests DMA autorisées par event génération */
     LL_DMAMUX_SetGenRequestNb(DMAMUX1, LL_DMAMUX_REQ_GEN_0, 1);
 
-    // Configure DMA Sync
+    // Cfg DMA Sync
     LL_DMA_SetMemoryAddress(
         SIGNAL_READER_DMA_CNT_SYNC_DEF, (uint32_t)&instance->tim_cnt_compensation);
     LL_DMA_SetPeriphAddress(
@@ -250,7 +250,7 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
     LL_DMA_SetDataLength(SIGNAL_READER_DMA_CNT_SYNC_DEF, 1);
     LL_DMA_SetPeriphRequest(SIGNAL_READER_DMA_CNT_SYNC_DEF, LL_DMAMUX_REQ_GENERATOR0);
 
-    // Configure DMA Sync
+    // Cfg DMA Sync
     LL_DMA_SetMemoryAddress(SIGNAL_READER_DMA_TRIGGER_DEF, (uint32_t)&instance->cnt_en);
     LL_DMA_SetPeriphAddress(
         SIGNAL_READER_DMA_TRIGGER_DEF, (uint32_t) & (SIGNAL_READER_CAPTURE_TIM->CR1));
@@ -261,7 +261,7 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
     LL_DMA_SetDataLength(SIGNAL_READER_DMA_TRIGGER_DEF, 1);
     LL_DMA_SetPeriphRequest(SIGNAL_READER_DMA_TRIGGER_DEF, LL_DMAMUX_REQ_GENERATOR0);
 
-    // Configure DMA Rx pin
+    // Cfg pin DMA RX
     LL_DMA_SetMemoryAddress(SIGNAL_READER_DMA_GPIO_DEF, (uint32_t)instance->gpio_buffer);
     LL_DMA_SetPeriphAddress(SIGNAL_READER_DMA_GPIO_DEF, (uint32_t) & (instance->pin->port->IDR));
     LL_DMA_ConfigTransfer(
@@ -272,7 +272,7 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
     LL_DMA_SetDataLength(SIGNAL_READER_DMA_GPIO_DEF, instance->buffer_size * 8);
     LL_DMA_SetPeriphRequest(SIGNAL_READER_DMA_GPIO_DEF, LL_DMAMUX_REQ_TIM16_CH1);
 
-    // Configure DMA Channel CC1
+    // Cfg canal DMA CC1
     LL_TIM_EnableDMAReq_CC1(SIGNAL_READER_CAPTURE_TIM);
     LL_TIM_CC_EnableChannel(SIGNAL_READER_CAPTURE_TIM, SIGNAL_READER_CAPTURE_TIM_CHANNEL);
 
@@ -286,7 +286,7 @@ void signal_reader_start(SignalReader* instance, SignalReaderCallback callback, 
     weave_dma_enable_checked(SIGNAL_READER_DMA_CNT_SYNC_DEF);
 
     weave_dma_enable_checked(SIGNAL_READER_DMA_GPIO_DEF);
-    // Strat timer
+    // Start timer
     LL_TIM_SetCounter(SIGNAL_READER_CAPTURE_TIM, 0);
     if(instance->trigger == SignalReaderTriggerNone) {
         LL_TIM_EnableCounter(SIGNAL_READER_CAPTURE_TIM);
@@ -309,11 +309,11 @@ void signal_reader_stop(SignalReader* instance) {
 
     furi_hal_gpio_disable_int_callback(instance->pin);
 
-    /* Désinitialisation pin DMA RX */
+    /* Deinit pin DMA RX */
     LL_DMA_DeInit(SIGNAL_READER_DMA_GPIO_DEF);
-    /* Désinitialisation timer synchronisation DMA */
+    /* Deinit timer sync DMA */
     LL_DMA_DeInit(SIGNAL_READER_DMA_CNT_SYNC_DEF);
-    /* Désinitialisation timer déclenchement DMA */
+    /* Deinit timer trigger DMA */
     LL_DMA_DeInit(SIGNAL_READER_DMA_TRIGGER_DEF);
 
     furi_hal_bus_disable(FuriHalBusTIM16);

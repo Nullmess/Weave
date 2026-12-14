@@ -155,7 +155,7 @@ void rpc_session_set_terminated_callback(
     furi_mutex_release(session->callbacks_mutex);
 }
 
-/* Feed après close toléré : buffer purgé avant session suivante */
+/* Feed après close toléré, buffer purgé avant session suivante */
 
 size_t rpc_session_feed(
     RpcSession* session,
@@ -202,7 +202,7 @@ bool rpc_pb_stream_read(pb_istream_t* istream, pb_byte_t* buf, size_t count) {
             }
         }
         if(session->decode_error) {
-            /* Attendre RPC_EVENT_DISCONNECT avant sortie */
+            /* Attend RPC_EVENT_DISCONNECT avant sortie */
             bytes_received = 0;
         }
         if(count == bytes_received) {
@@ -220,7 +220,7 @@ bool rpc_pb_stream_read(pb_istream_t* istream, pb_byte_t* buf, size_t count) {
                     furi_thread_flags_set(furi_thread_get_id(session->thread), RpcEvtDisconnect);
                 }
             } else if(flags & RpcEvtNewData) {
-                // Just wake thread up
+                // Réveille juste le thread
             }
         }
     }
@@ -277,7 +277,7 @@ static int32_t rpc_session_worker(void* context) {
                 handler->message_handler(session->decoded_message, handler->context);
                 furi_check(furi_mutex_release(rpc->busy_mutex) == FuriStatusOk);
             } else if(session->decoded_message->which_content == 0) {
-                /* Proto3 message vide valide, mais tag which_content=0 rejeté ici */
+                /* Proto3 message vide valide, mais which_content=0 rejeté ici */
 
                 message_decode_failed = true;
             } else if(!handler && !session->terminate) {
@@ -297,9 +297,9 @@ static int32_t rpc_session_worker(void* context) {
         if(message_decode_failed) {
             furi_stream_buffer_reset(session->stream);
             if(!session->terminate) {
-                /* Protobuf délimité via varint initial PB_ENCODE_DELIMITED */
-                /* Erreur decode : frontière message suivante indéterminable */
-                /* Transport et companion gèrent fermeture session après notification */
+                /* Protobuf délimité par varint initial, PB_ENCODE_DELIMITED */
+                /* Erreur decode, frontière message suivant indéterminable */
+                /* Transport et companion gèrent fermeture session après notif */
                 /* Companion reçoit ERROR_DECODE puis session_closed */
 
                 FURI_LOG_E(TAG, "Decode failed, error: \'%.128s\'", PB_GET_ERROR(&istream));
@@ -312,7 +312,7 @@ static int32_t rpc_session_worker(void* context) {
                 furi_mutex_release(session->callbacks_mutex);
 
                 if(session->owner == RpcOwnerBle) {
-                    // Disconnect BLE session
+                    // Déconnecte session BLE
                     FURI_LOG_E("RPC", "BLE session closed due to a decode error");
                     Bt* bt = furi_record_open(RECORD_BT);
                     bt_profile_restore_default(bt);

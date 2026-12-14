@@ -137,7 +137,7 @@ bool mf_desfire_load(MfDesfireData* data, FlipperFormat* ff, uint32_t version) {
             break;
 
         const uint32_t master_key_version_count = data->master_key_settings.max_keys;
-        /* Carte avec zéro clé : rien sauvegardé, array vide */
+        /* Carte avec zéro clé, rien sauvegardé, array vide */
 
         if(master_key_version_count) {
             simple_array_init(data->master_key_versions, master_key_version_count);

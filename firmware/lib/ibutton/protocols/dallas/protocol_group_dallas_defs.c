@@ -11,7 +11,7 @@ const iButtonProtocolDallasBase* const ibutton_protocols_dallas[] = {
     [iButtonProtocolDS1992] = &ibutton_protocol_ds1992,
     [iButtonProtocolDS1996] = &ibutton_protocol_ds1996,
     [iButtonProtocolDS1971] = &ibutton_protocol_ds1971,
-    /* Add new 1-Wire protocols here */
+    /* Ajouter nouveaux protocoles 1-Wire ici */
 
     /* Protocole 1-Wire générique par défaut */
     [iButtonProtocolDSGeneric] = &ibutton_protocol_ds_generic,

@@ -118,13 +118,13 @@ static bool two_cities_parse(const NfcDevice* device, FuriString* parsed_data) {
         // PLANTAIN
 
         const uint8_t* temp_ptr = data->block[16].data;
-        /* Secteur 4/bloc 0 : quatre octets inversés vers uint32 */
+        /* Secteur 4/bloc 0, 4 octets inversés vers uint32 */
         /* 38 18 00 00 → 00 00 18 38 = 6200 */
         uint32_t balance =
             ((temp_ptr[3] << 24) | (temp_ptr[2] << 16) | (temp_ptr[1] << 8) | temp_ptr[0]) / 100;
 
         temp_ptr = data->block[0].data;
-        /* Secteur 0/bloc 0 : sept octets inversés vers uint64 */
+        /* Secteur 0/bloc 0, 7 octets inversés vers uint64 */
         /* 04 31 16 8A 23 5C 80 inversé = 36130104729284868 */
         uint8_t card_number_arr[7];
         for(size_t i = 0; i < 7; i++) {
@@ -179,7 +179,7 @@ static const FlipperAppPluginDescriptor two_cities_plugin_descriptor = {
     .entry_point = &two_cities_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* two_cities_plugin_ep(void) {
     return &two_cities_plugin_descriptor;
 }

@@ -4,10 +4,10 @@
 extern "C" {
 #endif
 
-/** Early initialization */
+/** Init early */
 void furi_hal_dma_init_early(void);
 
-/** Early de-initialization */
+/** Deinit early */
 void furi_hal_dma_deinit_early(void);
 
 #ifdef __cplusplus

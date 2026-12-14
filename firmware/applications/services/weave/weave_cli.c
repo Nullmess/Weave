@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   weave_cli.c                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: Nullmess <noreply@github.com>              +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/13 16:06:00 by Nullmess          #+#    #+#             */
-/*   Updated: 2026/10/13 16:06:00 by Nullmess         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "weave_i.h"
 #include "weave_ringtone.h"
 #include "weave_factory_defaults.h"
@@ -84,8 +72,7 @@ static void	weave_cli(PipeSide *pipe, FuriString *args, void *context)
 }
 
 static void weave_hostname_restore(void) {
-    /* Custom names reside on SD and survive normal firmware flashing.
-     * Without a saved name, the hardware OTP name (or FZ) remains active. */
+    /* Noms perso sur SD, survivent au flash firmware, sinon nom OTP/FZ */
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
     if(storage_file_open(file, EXT_PATH(".weave/name"), FSAM_READ, FSOM_OPEN_EXISTING)) {
@@ -93,7 +80,7 @@ static void weave_hostname_restore(void) {
         const uint16_t size = storage_file_read(file, hostname, sizeof(hostname));
         bool valid = size > 0 && size <= 8;
         for(uint16_t i = 0; valid && i < size; i++) {
-            /* Reject corrupt binary names without replacing the factory name. */
+            /* Rejette noms binaires corrompus sans remplacer nom usine */
             if((uint8_t)hostname[i] < 0x20 || (uint8_t)hostname[i] > 0x7E)
                 valid = false;
         }
@@ -107,8 +94,7 @@ static void weave_hostname_restore(void) {
     furi_record_close(RECORD_STORAGE);
 }
 
-/* Folders are recreated after an SD format / factory reset. The category
-   icons are provided by the Apps UI, not stored as icon files on SD. */
+/* Dossiers recréés après format SD/reset, icônes fournies par l'UI Apps */
 static void weave_categories_ensure(void) {
     static const char* const names[] = {
         "USB", "GPIO", "Tools", "Bluetooth", "NFC", "RFID",
@@ -206,7 +192,7 @@ void	weave_on_system_start(void)
 	cli_registry_add_command(cli, "weave", CliCommandFlagParallelSafe,
 		weave_cli, weave);
 	furi_record_close(RECORD_CLI);
-	/* The ringtone worker also serves the alarm and Find my Flipper RPC. */
+	/* Worker ringtone sert aussi alarme et RPC Find my Flipper */
 	weave_ringtone_init();
 	weave_network_mailbox_init(weave);
 	FURI_LOG_I(TAG, "Service ready");

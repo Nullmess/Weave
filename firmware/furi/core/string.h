@@ -26,7 +26,7 @@ FuriString* furi_string_alloc_printf(const char format[], ...)
 
 FuriString* furi_string_alloc_vprintf(const char format[], va_list args);
 
-/* Déplacement du contenu ; destruction de la source */
+/* Déplace contenu, détruit la source */
 FuriString* furi_string_alloc_move(FuriString* source);
 
 void furi_string_free(FuriString* string);
@@ -38,7 +38,7 @@ void furi_string_reset(FuriString* string);
 
 void furi_string_swap(FuriString* string_1, FuriString* string_2);
 
-/* Déplacement du contenu ; destruction de la source */
+/* Déplace contenu, détruit la source */
 void furi_string_move(FuriString* destination, FuriString* source);
 
 size_t furi_string_hash(const FuriString* string);
@@ -63,11 +63,11 @@ void furi_string_set_char(FuriString* string, size_t index, const char c);
 
 void furi_string_set_n(FuriString* string, const FuriString* source, size_t offset, size_t length);
 
-/* Retour caractères écrits ; valeur négative si erreur */
+/* Renvoie nb de caractères écrits, négatif si err */
 int furi_string_printf(FuriString* string, const char format[], ...)
     _ATTRIBUTE((__format__(__printf__, 2, 3)));
 
-/* Retour caractères écrits ; valeur négative si erreur */
+/* Renvoie nb de caractères écrits, négatif si err */
 int furi_string_vprintf(FuriString* string, const char format[], va_list args);
 
 void furi_string_push_back(FuriString* string, char c);
@@ -76,11 +76,11 @@ void furi_string_cat(FuriString* string_1, const FuriString* string_2);
 
 void furi_string_cat_str(FuriString* string_1, const char cstring_2[]);
 
-/* Retour caractères écrits ; valeur négative si erreur */
+/* Renvoie nb de caractères écrits, négatif si err */
 int furi_string_cat_printf(FuriString* string, const char format[], ...)
     _ATTRIBUTE((__format__(__printf__, 2, 3)));
 
-/* Retour caractères écrits ; valeur négative si erreur */
+/* Renvoie nb de caractères écrits, négatif si err */
 int furi_string_cat_vprintf(FuriString* string, const char format[], va_list args);
 
 /* Ordre de tri ; 0 si égalité */
@@ -89,22 +89,22 @@ int furi_string_cmp(const FuriString* string_1, const FuriString* string_2);
 /* Ordre de tri ; 0 si égalité */
 int furi_string_cmp_str(const FuriString* string_1, const char cstring_2[]);
 
-/* Locale courante, sans casse ; incompatible UTF-8 */
+/* Locale courante, sans casse, incompatible UTF-8 */
 int furi_string_cmpi(const FuriString* string_1, const FuriString* string_2);
 
-/* Locale courante, sans casse ; incompatible UTF-8 */
+/* Locale courante, sans casse, incompatible UTF-8 */
 int furi_string_cmpi_str(const FuriString* string_1, const char cstring_2[]);
 
-/* Position depuis start=0 ; FURI_STRING_FAILURE si absent */
+/* Position depuis start=0, FURI_STRING_FAILURE si absent */
 size_t furi_string_search(const FuriString* string, const FuriString* needle, size_t start);
 
-/* Position depuis start=0 ; FURI_STRING_FAILURE si absent */
+/* Position depuis start=0, FURI_STRING_FAILURE si absent */
 size_t furi_string_search_str(const FuriString* string, const char needle[], size_t start);
 
-/* Start inclus, défaut 0 ; FURI_STRING_FAILURE si absent */
+/* Start inclus, défaut 0, FURI_STRING_FAILURE si absent */
 size_t furi_string_search_char(const FuriString* string, char c, size_t start);
 
-/* Start inclus, défaut 0 ; FURI_STRING_FAILURE si absent */
+/* Start inclus, défaut 0, FURI_STRING_FAILURE si absent */
 size_t furi_string_search_rchar(const FuriString* string, char c, size_t start);
 
 bool furi_string_equal(const FuriString* string_1, const FuriString* string_2);
@@ -114,11 +114,11 @@ bool furi_string_equal_str(const FuriString* string_1, const char cstring_2[]);
 /* Remplacement de len bytes depuis pos */
 void furi_string_replace_at(FuriString* string, size_t pos, size_t len, const char replace[]);
 
-/* Position remplacée ; FURI_STRING_FAILURE si absent ; start=0 */
+/* Position remplacée, FURI_STRING_FAILURE si absent, start=0 */
 size_t
     furi_string_replace(FuriString* string, FuriString* needle, FuriString* replace, size_t start);
 
-/* Position remplacée ; FURI_STRING_FAILURE si absent ; start=0 */
+/* Position remplacée, FURI_STRING_FAILURE si absent, start=0 */
 size_t furi_string_replace_str(
     FuriString* string,
     const char needle[],
@@ -155,7 +155,7 @@ void furi_string_right(FuriString* string, size_t index);
 /* Sous-chaîne depuis index, limitée à size bytes */
 void furi_string_mid(FuriString* string, size_t index, size_t size);
 
-/* Trim par défaut : espace, LF, CR et tab */
+/* Trim par défaut espace LF CR et tab */
 void furi_string_trim(FuriString* string, const char chars[]);
 
 typedef unsigned int FuriStringUnicodeValue;
@@ -173,10 +173,10 @@ typedef enum {
     FuriStringUTF8StateError
 } FuriStringUTF8State;
 
-/* Unicode décodé valide uniquement à l’état Starting */
+/* Unicode décodé valide seulement à l'état Starting */
 void furi_string_utf8_decode(char c, FuriStringUTF8State* state, FuriStringUnicodeValue* unicode);
 
-/* Dispatch FuriString/C-string selon le type de b */
+/* Dispatch FuriString/C-string selon type de b */
 
 #define FURI_STRING_SELECT1(func1, func2, a)                                                       \
     _Generic((a), char*: func2, const char*: func2, FuriString*: func1, const FuriString*: func1)( \
@@ -202,7 +202,7 @@ void furi_string_utf8_decode(char c, FuriStringUTF8State* state, FuriStringUnico
 /* Tri incompatible UTF-8 */
 #define furi_string_cmp(a, b) FURI_STRING_SELECT2(furi_string_cmp, furi_string_cmp_str, a, b)
 
-/* Sans casse selon locale ; incompatible UTF-8 */
+/* Sans casse selon locale, incompatible UTF-8 */
 #define furi_string_cmpi(a, b) FURI_STRING_SELECT2(furi_string_cmpi, furi_string_cmpi_str, a, b)
 
 #define furi_string_equal(a, b) FURI_STRING_SELECT2(furi_string_equal, furi_string_equal_str, a, b)
@@ -210,14 +210,14 @@ void furi_string_utf8_decode(char c, FuriStringUTF8State* state, FuriStringUnico
 #define furi_string_replace_all(a, b, c) \
     FURI_STRING_SELECT3(furi_string_replace_all, furi_string_replace_all_str, a, b, c)
 
-/* Start par défaut : 0 */
+/* Start par défaut 0 */
 #define furi_string_search(...) \
     M_APPLY(                    \
         FURI_STRING_SELECT3,    \
         furi_string_search,     \
         furi_string_search_str, \
         M_DEFAULT_ARGS(3, (0), __VA_ARGS__))
-/* Start par défaut : 0 */
+/* Start par défaut 0 */
 #define furi_string_search_str(...) furi_string_search_str(M_DEFAULT_ARGS(3, (0), __VA_ARGS__))
 
 #define furi_string_start_with(a, b) \
@@ -232,16 +232,16 @@ void furi_string_utf8_decode(char c, FuriStringUTF8State* state, FuriStringUnico
 
 #define furi_string_cat(a, b) FURI_STRING_SELECT2(furi_string_cat, furi_string_cat_str, a, b)
 
-/* Trim par défaut : espace, LF, CR et tab */
+/* Trim par défaut espace LF CR et tab */
 #define furi_string_trim(...) furi_string_trim(M_DEFAULT_ARGS(2, ("  \n\r\t"), __VA_ARGS__))
 
-/* Start par défaut : 0 */
+/* Start par défaut 0 */
 #define furi_string_search_char(...) furi_string_search_char(M_DEFAULT_ARGS(3, (0), __VA_ARGS__))
 
-/* Start par défaut : 0 */
+/* Start par défaut 0 */
 #define furi_string_search_rchar(...) furi_string_search_rchar(M_DEFAULT_ARGS(3, (0), __VA_ARGS__))
 
-/* Start par défaut : 0 */
+/* Start par défaut 0 */
 #define furi_string_replace(...) \
     M_APPLY(                     \
         FURI_STRING_SELECT4,     \
@@ -249,7 +249,7 @@ void furi_string_utf8_decode(char c, FuriStringUTF8State* state, FuriStringUnico
         furi_string_replace_str, \
         M_DEFAULT_ARGS(4, (0), __VA_ARGS__))
 
-/* Start par défaut : 0 */
+/* Start par défaut 0 */
 #define furi_string_replace_str(...) furi_string_replace_str(M_DEFAULT_ARGS(4, (0), __VA_ARGS__))
 
 #define F_STR_INIT(a) ((a) = furi_string_alloc())

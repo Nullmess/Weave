@@ -20,7 +20,7 @@
 #define SPI_DMA_RX_DEF     SPI_DMA, SPI_DMA_RX_CHANNEL
 #define SPI_DMA_TX_DEF     SPI_DMA, SPI_DMA_TX_CHANNEL
 
-/* Une seule transaction DMA SPI simultanée supposée */
+/* Une seule transaction DMA SPI à la fois supposée */
 static FuriSemaphore* spi_dma_lock = NULL;
 static FuriSemaphore* spi_dma_completed = NULL;
 
@@ -63,8 +63,7 @@ void furi_hal_spi_acquire(const FuriHalSpiBusHandle* handle) {
     handle->callback(handle, FuriHalSpiBusHandleEventActivate);
 }
 
-/* Internal f7 radio lease for asynchronous brokers. Same mutex as the
- * blocking SPI path; no change to public ABI or lock order. */
+/* Lease radio f7 interne pour brokers async, même mutex que le SPI bloquant */
 extern FuriMutex* furi_hal_spi_bus_r_mutex;
 bool furi_hal_spi_try_acquire_radio(const FuriHalSpiBusHandle* handle, uint32_t timeout) {
     if(!handle || handle->bus != &furi_hal_spi_bus_r || !furi_hal_spi_bus_r_mutex) return false;
@@ -84,7 +83,7 @@ void furi_hal_spi_release(const FuriHalSpiBusHandle* handle) {
     handle->callback(handle, FuriHalSpiBusHandleEventDeactivate);
     handle->bus->current_handle = NULL;
 
-    // Bus events
+    // Events du bus
     handle->bus->callback(handle->bus, FuriHalSpiBusEventDeactivate);
     handle->bus->callback(handle->bus, FuriHalSpiBusEventUnlock);
 
@@ -215,7 +214,7 @@ bool furi_hal_spi_bus_trx_dma(
     furi_check(handle->bus->current_handle == handle);
     furi_check(size > 0);
 
-    /* Scheduler absent : mode bloquant */
+    /* Scheduler absent, mode bloquant */
     if(!furi_kernel_is_running()) {
         return furi_hal_spi_bus_trx(handle, tx_buffer, rx_buffer, size, timeout_ms);
     }
@@ -241,7 +240,7 @@ bool furi_hal_spi_bus_trx_dma(
     }
 
     if(rx_buffer == NULL) {
-        /* TX uniquement ; canal RX interdit */
+        /* TX seulement, canal RX interdit */
 
         LL_DMA_InitTypeDef dma_config = {0};
         dma_config.PeriphOrM2MSrcAddress = (uint32_t) & (spi->DR);
@@ -292,11 +291,11 @@ bool furi_hal_spi_bus_trx_dma(
 
         LL_DMA_DeInit(SPI_DMA_TX_DEF);
     } else {
-        /* TRX/RX : utiliser deux canaux */
+        /* TRX/RX, utiliser deux canaux */
         uint32_t tx_mem_increase_mode;
 
         if(tx_buffer == NULL) {
-            /* RX : données factices plutôt que buffer TX */
+            /* RX, données factices plutôt que buffer TX */
             tx_buffer = (uint8_t*)&dma_dummy_u32;
             tx_mem_increase_mode = LL_DMA_MEMORY_NOINCREMENT;
         } else {

@@ -14,7 +14,7 @@
 #define WEAVE_FAP_ENTRY_LIMIT 48
 #define WEAVE_FAP_CATEGORY_COUNT 11
 
-/* The flash-backed /int filesystem is not implemented in this upstream tree. */
+/* FS /int flash non implémenté dans cet upstream */
 #define WEAVE_FAP_INTERNAL_AVAILABLE 0
 
 typedef enum {
@@ -85,8 +85,8 @@ typedef struct {
     uint8_t catalog_install_visual_percent;
     uint8_t catalog_install_done_ticks;
     View* catalog_view;
-    uint8_t catalog_selected;  /* 0 = search; 1..N = selected app in cache */
-    uint8_t catalog_scroll;    /* first visible app in current cache window */
+    uint8_t catalog_selected;  /* 0 search, 1..N app sélectionnée en cache */
+    uint8_t catalog_scroll;    /* Première app visible dans fenêtre cache */
     bool catalog_has_more;
     TextInput* catalog_search_input;
     char catalog_query[65];
@@ -98,7 +98,7 @@ typedef struct {
     uint8_t catalog_detail_offset;
     DialogsApp* dialogs;
     Storage* storage;
-    /* Protect entries shared between the GUI renderer and dispatcher worker. */
+    /* Protège entrées partagées renderer GUI / worker dispatcher */
     FuriMutex* entries_mutex;
     FuriString* path;
     FuriString* entries[WEAVE_FAP_ENTRY_LIMIT];
@@ -111,7 +111,7 @@ typedef struct {
     uint32_t entry_count;
     uint32_t category;
     uint32_t list_selected;
-    uint32_t category_selected; /* installed-FAP categories, independent of FAP selection */
+    uint32_t category_selected; /* Catégories FAP installées, indép de la sélection */
     uint32_t destination_category;
     uint32_t destination_storage;
     char catalog_remote_last_seen[112];
@@ -158,10 +158,10 @@ void weave_packages_catalog_install_draw(Canvas* canvas, void* model);
 bool weave_packages_catalog_install_input(InputEvent* event, void* context);
 void weave_packages_catalog_install_tick(WeavePackageApp* app);
 
-/* Open the shared native install screen for an Android-initiated transfer. */
+/* Ouvre écran install natif pour transfert Android */
 bool weave_packages_catalog_remote_install_init(WeavePackageApp* app);
 void weave_packages_catalog_remote_install_watch(WeavePackageApp* app, bool accept_new);
 void weave_packages_catalog_remote_ready(WeavePackageApp* app);
-/* Emitted after the native progress GUI has closed and reached app teardown. */
+/* Émis après fermeture GUI progression, lors du teardown app */
 void weave_packages_catalog_remote_complete(WeavePackageApp* app);
 void weave_packages_catalog_migrate_storage(WeavePackageApp* app);

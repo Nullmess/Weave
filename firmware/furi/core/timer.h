@@ -22,13 +22,13 @@ void furi_timer_free(FuriTimer* instance);
 /* Attend le traitement de toutes les commandes timer précédentes */
 void furi_timer_flush(void);
 
-/* Asynchrone via service timer ; intervalle en ticks */
+/* Asynchrone via service timer, intervalle en ticks */
 FuriStatus furi_timer_start(FuriTimer* instance, uint32_t ticks);
 
-/* Asynchrone via service timer ; intervalle précédent */
+/* Asynchrone via service timer, intervalle précédent */
 FuriStatus furi_timer_restart(FuriTimer* instance, uint32_t ticks);
 
-/* Synchrone : attend le traitement de la queue timer */
+/* Synchrone, attend le traitement de la queue timer */
 FuriStatus furi_timer_stop(FuriTimer* instance);
 
 /* État potentiellement périmé si commandes timer en attente */

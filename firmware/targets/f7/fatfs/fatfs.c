@@ -1,9 +1,9 @@
 #include "fatfs.h"
 #include "furi_hal_rtc.h"
 
-/** logical drive path */
+/** Chemin du drive logique */
 char fatfs_path[4];
-/** File system object */
+/** Objet système de fichiers */
 FATFS fatfs_object;
 
 void fatfs_init(void) {

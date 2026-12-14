@@ -114,7 +114,7 @@ static void nfc_scene_read_menu_on_enter_mf_classic(NfcApp* instance) {
     Submenu* submenu = instance->submenu;
     const MfClassicData* data = nfc_device_get_data(instance->nfc_device, NfcProtocolMfClassic);
 
-    /* Write to Initial Card masqué après lecture */
+    /* Masque Write to Initial Card après lecture */
     submenu_remove_item(submenu, SubmenuIndexCommonWrite);
 
     if(!mf_classic_is_card_read(data)) {

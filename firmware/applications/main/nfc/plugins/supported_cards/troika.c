@@ -89,7 +89,7 @@ static bool troika_get_card_config(TroikaCardConfig* config, MfClassicType type)
         config->data_sector = 11;
         config->keys = troika_1k_keys;
     } else if(type == MfClassicType4k) {
-        config->data_sector = 8; // Further testing needed
+        config->data_sector = 8; // Tests supplémentaires requis
         config->keys = troika_4k_keys;
     } else {
         success = false;
@@ -245,7 +245,7 @@ static const FlipperAppPluginDescriptor troika_plugin_descriptor = {
     .entry_point = &troika_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* troika_plugin_ep(void) {
     return &troika_plugin_descriptor;
 }

@@ -47,7 +47,7 @@ MfPlusError mf_plus_get_type_from_version(
             break;
         }
 
-        // Storage size
+        // Taille mémoire
         switch(mf_plus_data->version.hw_storage) {
         case 0x16:
             mf_plus_data->size = MfPlusSize2K;
@@ -63,7 +63,7 @@ MfPlusError mf_plus_get_type_from_version(
             break;
         }
 
-        // Security level
+        // Niveau sécurité
         if(iso14443_4a_data->iso14443_3a_data->sak == 0x20) {
             // Mifare Plus EV1/2 SL3
             mf_plus_data->security_level = MfPlusSecurityLevel3;

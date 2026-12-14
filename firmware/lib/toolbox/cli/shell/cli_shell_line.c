@@ -126,12 +126,12 @@ size_t
     return MAX(0, position);
 }
 
-// Input handlers
+// Handlers d'entrée
 
 static bool cli_shell_line_input_ctrl_c(CliKeyCombo combo, void* context) {
     UNUSED(combo);
     CliShellLine* line = context;
-    // reset input
+    // Reset input
     furi_string_reset(cli_shell_line_get_editing(line));
     line->line_position = 0;
     line->history_position = 0;
@@ -173,7 +173,7 @@ static bool cli_shell_line_input_cr(CliKeyCombo combo, void* context) {
         line->history_entries--;
     }
 
-    // insert empty command
+    // Insère commande vide
     if(line->history_entries == HISTORY_DEPTH) {
         furi_string_free(line->history[HISTORY_DEPTH - 1]);
         line->history_entries--;
@@ -184,7 +184,7 @@ static bool cli_shell_line_input_cr(CliKeyCombo combo, void* context) {
     line->line_position = 0;
     line->history_position = 0;
 
-    // execute command
+    // Exécute commande
     printf("\r\n");
     cli_shell_execute_command(line->shell, command_copy);
     furi_string_free(command_copy);
@@ -222,7 +222,7 @@ static bool cli_shell_line_input_left_right(CliKeyCombo combo, void* context) {
     size_t new_pos =
         CLAMP((int)line->line_position + increment, (int)furi_string_size(command), 0);
 
-    // move cursor
+    // Déplace curseur
     if(new_pos != line->line_position) {
         line->line_position = new_pos;
         printf("%s", (increment == 1) ? ANSI_CURSOR_RIGHT_BY("1") : ANSI_CURSOR_LEFT_BY("1"));
@@ -255,7 +255,7 @@ static bool cli_shell_line_input_end(CliKeyCombo combo, void* context) {
 static bool cli_shell_line_input_bksp(CliKeyCombo combo, void* context) {
     UNUSED(combo);
     CliShellLine* line = context;
-    // erase one character
+    // Efface un caractère
     cli_shell_line_ensure_not_overwriting_history(line);
     FuriString* editing_line = cli_shell_line_get_editing(line);
     if(line->line_position == 0) {
@@ -279,7 +279,7 @@ static bool cli_shell_line_input_bksp(CliKeyCombo combo, void* context) {
 static bool cli_shell_line_input_ctrl_l(CliKeyCombo combo, void* context) {
     UNUSED(combo);
     CliShellLine* line = context;
-    // clear screen
+    // Efface écran
     FuriString* command = cli_shell_line_get_selected(line);
     char prompt[64];
     cli_shell_line_format_prompt(line, prompt, sizeof(prompt));
@@ -288,7 +288,7 @@ static bool cli_shell_line_input_ctrl_l(CliKeyCombo combo, void* context) {
             "1", "1") "%s%s" ANSI_CURSOR_HOR_POS("%zu"),
         prompt,
         furi_string_get_cstr(command),
-        strlen(prompt) + line->line_position + 1 /* 1-based column indexing */);
+        strlen(prompt) + line->line_position + 1 /* Index colonne base 1 */);
     fflush(stdout);
     return true;
 }
@@ -330,7 +330,7 @@ static bool cli_shell_line_input_normal(CliKeyCombo combo, void* context) {
     CliShellLine* line = context;
     if(combo.modifiers != CliModKeyNo) return false;
     if(combo.key < CliKeySpace || combo.key >= CliKeyDEL) return false;
-    // insert character
+    // Insère caractère
     cli_shell_line_ensure_not_overwriting_history(line);
     FuriString* editing_line = cli_shell_line_get_editing(line);
     if(line->line_position == furi_string_size(editing_line)) {

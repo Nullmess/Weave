@@ -14,7 +14,7 @@ void bq25896_poweroff(const FuriHalI2cBusHandle* handle);
 
 ChrgStat bq25896_get_charge_status(const FuriHalI2cBusHandle* handle);
 
-/** Is currently charging */
+/** En cours de charge */
 bool bq25896_is_charging(const FuriHalI2cBusHandle* handle);
 
 /* Charge terminée avec chargeur connecté */
@@ -28,7 +28,7 @@ void bq25896_enable_otg(const FuriHalI2cBusHandle* handle);
 
 void bq25896_disable_otg(const FuriHalI2cBusHandle* handle);
 
-/** Is otg enabled */
+/** OTG activé */
 bool bq25896_is_otg_enabled(const FuriHalI2cBusHandle* handle);
 
 /* VREG en mV */

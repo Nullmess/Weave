@@ -17,7 +17,7 @@ extern "C" {
 /* Masque le view_port */
 #define VIEW_NONE 0xFFFFFFFF
 
-/* Ignore event navigation */
+/* Ignore event de navigation */
 #define VIEW_IGNORE 0xFFFFFFFE
 
 typedef enum {
@@ -33,7 +33,7 @@ typedef struct View View;
 
 typedef void (*ViewDrawCallback)(Canvas* canvas, void* model);
 
-/* Thread GUI ; true si event traité */
+/* Thread GUI, true si event traité */
 
 typedef bool (*ViewInputCallback)(InputEvent* event, void* context);
 
@@ -41,7 +41,7 @@ typedef bool (*ViewInputCallback)(InputEvent* event, void* context);
 
 typedef bool (*ViewCustomCallback)(uint32_t event, void* context);
 
-/* Thread GUI ; renvoie ID vue suivante */
+/* Thread GUI, renvoie ID vue suivante */
 
 typedef uint32_t (*ViewNavigationCallback)(void* context);
 
@@ -49,14 +49,14 @@ typedef uint32_t (*ViewNavigationCallback)(void* context);
 
 typedef void (*ViewCallback)(void* context);
 
-/* Changement modèle à propager via ViewPort update ; thread GUI */
+/* Changement modèle propagé via ViewPort update, thread GUI */
 
 typedef void (*ViewUpdateCallback)(View* view, void* context);
 
 typedef enum {
 
     ViewModelTypeNone,
-    /* Lock-free : types atomiques ou rendu partiel acceptable */
+    /* Lock-free, types atomiques ou rendu partiel acceptable */
 
     ViewModelTypeLockFree,
     /* Mutex modèle bloque thread GUI */
@@ -100,7 +100,7 @@ void view_free_model(View* view);
 
 void* view_get_model(View* view);
 
-/* update=true déclenche mise à jour vue */
+/* update=true déclenche update vue */
 
 void view_commit_model(View* view, bool update);
 
@@ -116,7 +116,7 @@ void view_commit_model(View* view, bool update);
         view_commit_model(view, update);                    \
     }
 #else
-/* Code entre lock/unlock ; update décide redraw après exécution */
+/* Code entre lock/unlock, update décide redraw */
 
 #define with_view_model(view, type, code, update) \
     {                                             \

@@ -17,7 +17,7 @@ bool iso15693_3_error_response_parse(Iso15693_3Error* error, const BitBuffer* bu
     const ErrorResponseLayout* resp = (const ErrorResponseLayout*)bit_buffer_get_data(buf);
 
     if((resp->flags & ISO15693_3_RESP_FLAG_ERROR) == 0) {
-        /* Sans flag erreur : aucune error frame */
+        /* Sans flag erreur, aucune error frame */
         return false;
     } else if(bit_buffer_get_size_bytes(buf) < sizeof(ErrorResponseLayout)) {
         /* Flag erreur actif, données insuffisantes pour code */

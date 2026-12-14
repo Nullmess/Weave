@@ -1,7 +1,6 @@
 #pragma once
 
-/* The relocated profile reserves the reset verifier and an authenticated
- * update-table slot. All addresses are CPU1 Flash, not CPU2 radio storage. */
+/* Profil relocalisé réserve verifier reset et slot table ; adresses CPU1 Flash */
 #define WEAVE_BOOT_FLASH_BASE       0x08000000U
 #define WEAVE_BOOT_FIRST_STAGE_SIZE 0x8000U
 #define WEAVE_BOOT_TABLE_BASE       0x08008000U

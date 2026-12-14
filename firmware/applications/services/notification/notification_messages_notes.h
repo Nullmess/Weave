@@ -115,7 +115,7 @@ extern const NotificationMessage message_note_a8;
 extern const NotificationMessage message_note_as8;
 extern const NotificationMessage message_note_b8;
 
-/* Fréquence note en Hz ; 0 si nom invalide */
+/* Fréquence note en Hz, 0 si nom invalide */
 
 extern float notification_messages_notes_frequency_from_name(const char* note_name);
 

@@ -14,7 +14,7 @@ extern "C" {
 typedef struct FuriHalSpiBus FuriHalSpiBus;
 typedef struct FuriHalSpiBusHandle FuriHalSpiBusHandle;
 
-/** FuriHal spi bus states */
+/** États du bus SPI FuriHal */
 typedef enum {
     FuriHalSpiBusEventInit, /* Init bus au démarrage système */
     FuriHalSpiBusEventDeinit, /* Deinit bus à arrêt système */
@@ -24,30 +24,30 @@ typedef enum {
     FuriHalSpiBusEventDeactivate, /* Désactivation bus après désactivation handle */
 } FuriHalSpiBusEvent;
 
-/** FuriHal spi bus event callback */
+/** Callback d'events du bus SPI */
 typedef void (*FuriHalSpiBusEventCallback)(FuriHalSpiBus* bus, FuriHalSpiBusEvent event);
 
-/** FuriHal spi bus */
+/** Bus SPI FuriHal */
 struct FuriHalSpiBus {
     SPI_TypeDef* spi;
     FuriHalSpiBusEventCallback callback;
     const FuriHalSpiBusHandle* current_handle;
 };
 
-/** FuriHal spi handle states */
+/** États du handle SPI */
 typedef enum {
-    FuriHalSpiBusHandleEventInit, /* Init au démarrage : GPIO en idle */
-    FuriHalSpiBusHandleEventDeinit, /* Deinit à arrêt : GPIO état par défaut */
-    FuriHalSpiBusHandleEventActivate, /* Activation handle : GPIO connectées, config bus appliquée */
-    FuriHalSpiBusHandleEventDeactivate, /* Désactivation handle : GPIO déconnectées, config bus reset */
+    FuriHalSpiBusHandleEventInit, /* Init au démarrage, GPIO en idle */
+    FuriHalSpiBusHandleEventDeinit, /* Deinit à l'arrêt, GPIO état par défaut */
+    FuriHalSpiBusHandleEventActivate, /* Activation handle, GPIO connectées, config bus appliquée */
+    FuriHalSpiBusHandleEventDeactivate, /* Désactivation handle, GPIO déconnectées, config bus reset */
 } FuriHalSpiBusHandleEvent;
 
-/** FuriHal spi handle event callback */
+/** Callback d'events du handle SPI */
 typedef void (*FuriHalSpiBusHandleEventCallback)(
     const FuriHalSpiBusHandle* handle,
     FuriHalSpiBusHandleEvent event);
 
-/** FuriHal spi handle */
+/** Handle SPI FuriHal */
 struct FuriHalSpiBusHandle {
     FuriHalSpiBus* bus;
     FuriHalSpiBusHandleEventCallback callback;

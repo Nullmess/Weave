@@ -7,11 +7,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
-* Help
-* https://github.com/argilo/secplus
-* https://github.com/merbanan/rtl_433/blob/master/src/devices/secplus_v2.c
-*/
+/* Réf https://github.com/argilo/secplus https://github.com/merbanan/rtl_433/blob/master/src/devices/secplus_v2.c */
 
 #define TAG "SubGhzProtocoSecPlusV2"
 
@@ -105,7 +101,7 @@ void subghz_protocol_encoder_secplus_v2_free(void* context) {
 }
 
 static bool subghz_protocol_secplus_v2_mix_invet(uint8_t invert, uint16_t p[]) {
-    // selectively invert buffers
+    // Inverse sélectivement les buffers
     switch(invert) {
     case 0x00: // 0b0000 (True, True, False),
         p[0] = ~p[0] & 0x03FF;
@@ -146,12 +142,12 @@ static bool subghz_protocol_secplus_v2_mix_invet(uint8_t invert, uint16_t p[]) {
 static bool subghz_protocol_secplus_v2_mix_order_decode(uint8_t order, uint16_t p[]) {
     uint16_t a = p[0], b = p[1], c = p[2];
 
-    // selectively reorder buffers
+    // Réordonne sélectivement les buffers
     switch(order) {
     case 0x06: // 0b0110  2, 1, 0],
     case 0x09: // 0b1001  2, 1, 0],
         p[2] = a;
-        // p[1]: no change
+        // p[1] inchangé
         p[0] = c;
         break;
     case 0x08: // 0b1000  1, 2, 0],
@@ -166,18 +162,18 @@ static bool subghz_protocol_secplus_v2_mix_order_decode(uint8_t order, uint16_t 
         p[1] = c;
         break;
     case 0x00: // 0b0000  0, 2, 1],
-        // p[0]: no change
+        // p[0] inchangé
         p[2] = b;
         p[1] = c;
         break;
     case 0x05: // 0b0101 1, 0, 2],
         p[1] = a;
         p[0] = b;
-        // p[2]: no change
+        // p[2] inchangé
         break;
     case 0x02: // 0b0010 0, 1, 2],
     case 0x0A: // 0b1010 0, 1, 2],
-        // no reordering
+        // Pas de réordonnancement
         break;
     default:
         FURI_LOG_E(TAG, "Order FAIL");
@@ -189,7 +185,7 @@ static bool subghz_protocol_secplus_v2_mix_order_decode(uint8_t order, uint16_t 
 static bool subghz_protocol_secplus_v2_mix_order_encode(uint8_t order, uint16_t p[]) {
     uint16_t a, b, c;
 
-    // selectively reorder buffers
+    // Réordonne sélectivement les buffers
     switch(order) {
     case 0x06: // 0b0110  2, 1, 0],
     case 0x09: // 0b1001  2, 1, 0],
@@ -312,7 +308,7 @@ static void
         for(int i = 0; i < 18; i++) {
             rolling = (rolling * 3) + rolling_digits[i];
         }
-        // Max value = 2^28 (268435456)
+        // Max = 2^28 (268435456)
         if(rolling >= 0x10000000) {
             FURI_LOG_E(TAG, "Rolling FAIL");
             instance->cnt = 0;
@@ -510,7 +506,7 @@ SubGhzProtocolStatus
             flipper_format, "Repeat", (uint32_t*)&instance->encoder.repeat, 1);
         subghz_protocol_encoder_secplus_v2_get_upload(instance);
 
-        //update data
+        // Update data
         for(size_t i = 0; i < sizeof(uint64_t); i++) {
             key_data[sizeof(uint64_t) - i - 1] = (instance->generic.data >> (i * 8)) & 0xFF;
         }
@@ -611,7 +607,7 @@ void subghz_protocol_decoder_secplus_v2_free(void* context) {
 void subghz_protocol_decoder_secplus_v2_reset(void* context) {
     furi_assert(context);
     // SubGhzProtocolDecoderSecPlus_v2* instance = context;
-    /* Decoder conservé pour assembler les deux parties du paquet */
+    /* Decoder conservé pour assembler les 2 parties */
 }
 
 static bool subghz_protocol_secplus_v2_check_packet(SubGhzProtocolDecoderSecPlus_v2* instance) {
@@ -636,7 +632,7 @@ void subghz_protocol_decoder_secplus_v2_feed(void* context, bool level, uint32_t
     case SecPlus_v2DecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_secplus_v2_const.te_long * 130) <
                         subghz_protocol_secplus_v2_const.te_delta * 100)) {
-            //Found header Security+ 2.0
+            // Header Security+ 2.0 trouvé
             instance->decoder.parser_step = SecPlus_v2DecoderStepDecoderData;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

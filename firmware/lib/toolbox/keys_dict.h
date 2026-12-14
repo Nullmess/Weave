@@ -21,10 +21,7 @@ bool keys_dict_check_presence(const char* path);
 
 KeysDict* keys_dict_alloc(const char* path, KeysDictMode mode, size_t key_size);
 
-/** Close list
- *
- * @param instance  - KeysDict list instance
-*/
+/** Ferme la liste */
 void keys_dict_free(KeysDict* instance);
 
 size_t keys_dict_get_total_keys(KeysDict* instance);
@@ -35,7 +32,7 @@ bool keys_dict_rewind(KeysDict* instance);
 
 bool keys_dict_is_key_present(KeysDict* instance, const uint8_t* key, size_t key_size);
 
-/* Fin liste : false ; appeler rewind */
+/* Fin liste = false ; appeler rewind */
 
 bool keys_dict_get_next_key(KeysDict* instance, uint8_t* key, size_t key_size);
 

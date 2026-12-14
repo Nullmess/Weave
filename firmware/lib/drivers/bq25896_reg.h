@@ -18,7 +18,7 @@
 #define IILIM_50   (1 << 0)
 
 typedef struct {
-    uint8_t IINLIM : 6; // Input Current Limit, mA, offset: +100mA
+    uint8_t IINLIM : 6; // Input Current Limit, mA, offset +100mA
     bool EN_ILIM   : 1; /* Activation pin ILIM */
     bool EN_HIZ    : 1; /* Activation mode HIZ */
 } REG00;
@@ -30,25 +30,25 @@ typedef struct {
 #define VINDPM_OS_100  (1 << 0)
 
 typedef enum {
-    Bhot34 = 0b00, // – VBHOT1 Threshold (34.75%) (default)
-    Bhot37 = 0b01, // – VBHOT0 Threshold (Typ. 37.75%)
-    Bhot31 = 0b10, // – VBHOT2 Threshold (Typ. 31.25%)
+    Bhot34 = 0b00, // VBHOT1 Threshold 34.75%, défaut
+    Bhot37 = 0b01, // VBHOT0 Threshold typ 37.75%
+    Bhot31 = 0b10, // VBHOT2 Threshold typ 31.25%
     BhotDisable = 0b11, /* Désactivation protection thermique boost */
 } Bhot;
 
 typedef struct {
-    uint8_t VINDPM_OS : 5; // Input Voltage Limit Offset, mV
-    bool BCOLD        : 1; // Boost Mode Cold Temperature Monitor Threshold
-    Bhot BHOT         : 2; // Boost Mode Hot Temperature Monitor Threshold
+    uint8_t VINDPM_OS : 5; // Offset Input Voltage Limit, mV
+    bool BCOLD        : 1; // Seuil froid monitor temp mode boost
+    Bhot BHOT         : 2; // Seuil chaud monitor temp mode boost
 } REG01;
 
 typedef struct {
     bool AUTO_DPDM_EN : 1; /* Activation détection automatique entrée */
-    bool FORCE_DPDM   : 1; // Force Input Detection
+    bool FORCE_DPDM   : 1; // Force détection entrée
     uint8_t RES       : 2; /* Réservé */
-    bool ICO_EN       : 1; /* Activation Input Current Optimizer (ICO) */
-    bool BOOST_FREQ   : 1; // Boost Mode Frequency Selection
-    bool CONV_RATE    : 1; // ADC Conversion Rate Selection
+    bool ICO_EN       : 1; /* Active Input Current Optimizer (ICO) */
+    bool BOOST_FREQ   : 1; // Sélection fréquence mode boost
+    bool CONV_RATE    : 1; // Sélection rate conversion ADC
     bool CONV_START   : 1;
 } REG02;
 
@@ -57,10 +57,10 @@ typedef struct {
 #define SYS_MIN_100 (1 << 0)
 
 typedef struct {
-    bool MIN_VBAT_SEL : 1; /* Tension batterie minimale descendante pour sortie boost */
-    uint8_t SYS_MIN   : 3; // Minimum System Voltage Limit, mV, offset: +3000mV
+    bool MIN_VBAT_SEL : 1; /* Tension batterie min descendante pour sortie boost */
+    uint8_t SYS_MIN   : 3; // Min System Voltage Limit, mV, offset +3000mV
     bool CHG_CONFIG   : 1; /* Configuration activation charge */
-    bool OTG_CONFIG   : 1; // Boost (OTG) Mode Configuration
+    bool OTG_CONFIG   : 1; // Config mode Boost (OTG)
     bool WD_RST       : 1;
     bool BAT_LOADEN   : 1;
 } REG03;
@@ -84,8 +84,8 @@ typedef struct {
 #define IPRETERM_64  (1 << 0)
 
 typedef struct {
-    uint8_t ITERM   : 4; // Termination Current Limit, offset: +64mA
-    uint8_t IPRECHG : 4; // Precharge Current Limit, offset: +64mA
+    uint8_t ITERM   : 4; // Termination Current Limit, offset +64mA
+    uint8_t IPRECHG : 4; // Precharge Current Limit, offset +64mA
 } REG05;
 
 #define VREG_512 (1 << 5)
@@ -96,9 +96,9 @@ typedef struct {
 #define VREG_16  (1 << 0)
 
 typedef struct {
-    bool VRECHG  : 1; // Battery Recharge Threshold Offset
-    bool BATLOWV : 1; /* Seuil batterie : précharge vers charge rapide */
-    uint8_t VREG : 6; // Charge Voltage Limit, offset: +3840mV
+    bool VRECHG  : 1; // Offset seuil recharge batterie
+    bool BATLOWV : 1; /* Seuil batterie, précharge vers charge rapide */
+    uint8_t VREG : 6; // Charge Voltage Limit, offset +3840mV
 } REG06;
 
 typedef enum {
@@ -116,10 +116,10 @@ typedef enum {
 } ChgTimer;
 
 typedef struct {
-    bool JEITA_ISET    : 1; // JEITA Low Temperature Current Setting
-    ChgTimer CHG_TIMER : 2; // Fast Charge Timer Setting
+    bool JEITA_ISET    : 1; // Réglage courant JEITA basse temp
+    ChgTimer CHG_TIMER : 2; // Réglage timer Fast Charge
     bool EN_TIMER      : 1; /* Activation timer sécurité charge */
-    Watchdog WATCHDOG  : 2; // I2C Watchdog Timer Setting
+    Watchdog WATCHDOG  : 2; // Réglage timer watchdog I2C
     bool STAT_DIS      : 1; /* Désactivation pin STAT */
     bool EN_TERM       : 1; /* Activation terminaison charge */
 } REG07;
@@ -138,17 +138,17 @@ typedef struct {
 #define TREG_120 (0b11)
 
 typedef struct {
-    uint8_t TREG     : 2; // Thermal Regulation Threshold
-    uint8_t VCLAMP   : 3; // IR Compensation Voltage Clamp
-    uint8_t BAT_COMP : 3; // IR Compensation Resistor Setting
+    uint8_t TREG     : 2; // Seuil régulation thermique
+    uint8_t VCLAMP   : 3; // Clamp tension compensation IR
+    uint8_t BAT_COMP : 3; // Réglage résistance compensation IR
 } REG08;
 
 typedef struct {
-    bool PUMPX_DN      : 1; // Current pulse control voltage down enable
-    bool PUMPX_UP      : 1; // Current pulse control voltage up enable
-    bool BATFET_RST_EN : 1; // BATFET full system reset enable
-    bool BATFET_DLY    : 1; // BATFET turn off delay control
-    bool JEITA_VSET    : 1; // JEITA High Temperature Voltage Setting
+    bool PUMPX_DN      : 1; // Enable pulse control tension down
+    bool PUMPX_UP      : 1; // Enable pulse control tension up
+    bool BATFET_RST_EN : 1; // Enable reset système complet BATFET
+    bool BATFET_DLY    : 1; // Contrôle délai extinction BATFET
+    bool JEITA_VSET    : 1; // Réglage tension JEITA haute temp
     bool BATFET_DIS    : 1; /* Désactiver BATFET pour mode ship */
     bool TMR2X_EN      : 1; /* Timer sécurité pendant DPM ou régulation thermique */
     bool FORCE_ICO     : 1;
@@ -171,9 +171,9 @@ typedef enum {
 } BoostLim;
 
 typedef struct {
-    uint8_t BOOST_LIM : 3; // Boost Mode Current Limit
+    uint8_t BOOST_LIM : 3; // Limite courant mode boost
     bool PFM_OTG_DIS  : 1; /* Mode PFM autorisé en boost */
-    uint8_t BOOSTV    : 4; // Boost Mode Voltage Regulation, offset: +4550mV
+    uint8_t BOOSTV    : 4; // Régulation tension boost, offset +4550mV
 } REG0A;
 
 typedef enum {
@@ -191,11 +191,11 @@ typedef enum {
 } ChrgStat;
 
 typedef struct {
-    bool VSYS_STAT     : 1; // VSYS Regulation Status
-    bool RES           : 1; /* Réservé : lecture toujours 1 */
-    bool PG_STAT       : 1; // Power Good Status
-    ChrgStat CHRG_STAT : 2; // Charging Status
-    VBusStat VBUS_STAT : 3; // VBUS Status register
+    bool VSYS_STAT     : 1; // Statut régulation VSYS
+    bool RES           : 1; /* Réservé, lecture toujours 1 */
+    bool PG_STAT       : 1; // Statut Power Good
+    ChrgStat CHRG_STAT : 2; // Statut charge
+    VBusStat VBUS_STAT : 3; // Registre statut VBUS
 } REG0B;
 
 typedef enum {
@@ -214,11 +214,11 @@ typedef enum {
 } NtcFault;
 
 typedef struct {
-    NtcFault NTC_FAULT   : 3; // NTC Fault Status
-    bool BAT_FAULT       : 1; // Battery Fault Status
-    ChrgFault CHRG_FAULT : 2; // Charge Fault Status
-    bool BOOST_FAULT     : 1; // Boost Mode Fault Status
-    bool WATCHDOG_FAULT  : 1; // Watchdog Fault Status
+    NtcFault NTC_FAULT   : 3; // Statut fault NTC
+    bool BAT_FAULT       : 1; // Statut fault batterie
+    ChrgFault CHRG_FAULT : 2; // Statut fault charge
+    bool BOOST_FAULT     : 1; // Statut fault mode boost
+    bool WATCHDOG_FAULT  : 1; // Statut fault watchdog
 } REG0C;
 
 #define VINDPM_6400 (1 << 6)
@@ -230,46 +230,46 @@ typedef struct {
 #define VINDPM_100  (1 << 0)
 
 typedef struct {
-    uint8_t VINDPM    : 7; // Absolute VINDPM Threshold, offset: +2600mV
-    bool FORCE_VINDPM : 1; // VINDPM Threshold Setting Method
+    uint8_t VINDPM    : 7; // Absolute VINDPM Threshold, offset +2600mV
+    bool FORCE_VINDPM : 1; // Méthode réglage seuil VINDPM
 } REG0D;
 
 typedef struct {
-    uint8_t BATV    : 7; /* ADC VBAT : offset +2304 mV */
-    bool THERM_STAT : 1; // Thermal Regulation Status
+    uint8_t BATV    : 7; /* ADC VBAT, offset +2304 mV */
+    bool THERM_STAT : 1; // Statut régulation thermique
 } REG0E;
 
 typedef struct {
-    uint8_t SYSV : 7; /* ADC VSYS : offset +2304 mV */
-    uint8_t RES  : 1; /* Réservé : lecture toujours 0 */
+    uint8_t SYSV : 7; /* ADC VSYS, offset +2304 mV */
+    uint8_t RES  : 1; /* Réservé, lecture toujours 0 */
 } REG0F;
 
 typedef struct {
-    uint8_t TSPCT : 7; /* ADC TS en pourcentage REGN : offset +21 % */
-    uint8_t RES   : 1; /* Réservé : lecture toujours 0 */
+    uint8_t TSPCT : 7; /* ADC TS en % REGN, offset +21 % */
+    uint8_t RES   : 1; /* Réservé, lecture toujours 0 */
 } REG10;
 
 typedef struct {
-    uint8_t VBUSV : 7; /* ADC VBUS : offset +2600 mV */
-    bool VBUS_GD  : 1; // VBUS Good Status
+    uint8_t VBUSV : 7; /* ADC VBUS, offset +2600 mV */
+    bool VBUS_GD  : 1; // Statut VBUS Good
 } REG11;
 
 typedef struct {
-    uint8_t ICHGR : 7; /* ADC IBAT quand VBAT>VBATSHORT */
-    uint8_t RES   : 1; /* Réservé : lecture toujours 0 */
+    uint8_t ICHGR : 7; /* ADC IBAT si VBAT>VBATSHORT */
+    uint8_t RES   : 1; /* Réservé, lecture toujours 0 */
 } REG12;
 
 typedef struct {
     uint8_t
-        IDPM_LIM : 6; /* Input current limit pendant ICO ; offset défaut 100 mA */
-    bool IDPM_STAT : 1; // IINDPM Status
-    bool VDPM_STAT : 1; // VINDPM Status
+        IDPM_LIM : 6; /* Input current limit pendant ICO, offset défaut 100 mA */
+    bool IDPM_STAT : 1; // Statut IINDPM
+    bool VDPM_STAT : 1; // Statut VINDPM
 } REG13;
 
 typedef struct {
-    uint8_t DEV_REV    : 2; // Device Revision
-    bool TS_PROFILE    : 1; // Temperature Profile
-    uint8_t PN         : 3; // Device Configuration
-    bool ICO_OPTIMIZED : 1; // Input Current Optimizer (ICO) Status
+    uint8_t DEV_REV    : 2; // Révision device
+    bool TS_PROFILE    : 1; // Profil température
+    uint8_t PN         : 3; // Config device
+    bool ICO_OPTIMIZED : 1; // Statut Input Current Optimizer (ICO)
     bool REG_RST       : 1;
 } REG14;

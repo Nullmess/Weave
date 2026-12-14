@@ -130,8 +130,8 @@ bool subghz_key_load(SubGhz* subghz, const char* file_path, bool show_dialog) {
         SubGhzSetting* setting = subghz_txrx_get_setting(subghz->txrx);
 
         if(!strcmp(furi_string_get_cstr(temp_str), "CUSTOM")) {
-            /* TODO FL-3551: ajouter Custom_preset_module */
-            //delete preset if it already exists
+            /* TODO FL-3551 ajouter Custom_preset_module */
+            // Supprime preset s'il existe déjà
             subghz_setting_delete_custom_preset(setting, furi_string_get_cstr(temp_str));
 
             if(!subghz_setting_load_custom_preset(
@@ -156,7 +156,7 @@ bool subghz_key_load(SubGhz* subghz, const char* file_path, bool show_dialog) {
 
         FlipperFormat* fff_data = subghz_txrx_get_fff_data(subghz->txrx);
         if(!strcmp(furi_string_get_cstr(temp_str), "RAW")) {
-            //if RAW
+            // Si RAW
             subghz->load_type_file = SubGhzLoadTypeFileRaw;
             subghz_protocol_raw_gen_fff_data(
                 fff_data, file_path, subghz_txrx_radio_device_get_name(subghz->txrx));
@@ -271,7 +271,7 @@ bool subghz_save_protocol_to_file(
 
     path_extract_dirname(dev_file_name, file_dir);
     do {
-        //removing additional fields
+        // Suppression champs supplémentaires
         flipper_format_delete_key(flipper_format, "Repeat");
         flipper_format_delete_key(flipper_format, "Manufacture");
 

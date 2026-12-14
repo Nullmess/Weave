@@ -1,7 +1,7 @@
 #pragma once
 
 typedef enum {
-    /* Events 0..99 réservés aux boutons et index */
+    /* Events 0..99 réservés boutons et idx */
     iButtonCustomEventReserved = 100,
 
     iButtonCustomEventBack,

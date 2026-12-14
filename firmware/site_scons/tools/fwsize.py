@@ -52,7 +52,7 @@ class Main(App):
             try:
                 sections[section] = (int(size), int(addr))
             except ValueError:
-                continue  # Header : section size addr
+                continue  # Header section size addr
         return sections
 
     def process_elf(self):
@@ -87,14 +87,12 @@ class Main(App):
 
         sections = self._get_elf_sections(self.args.elfname)
         free_flash, free_flash_start = sections[".free_flash"]
-        # free_flash DSECT couvre fin firmware jusqu’à fin FLASH
-        # Voir targets/f7/stm32wb55xx_flash.ld
+        # free_flash DSECT couvre fin firmware à fin FLASH, voir targets/f7/stm32wb55xx_flash.ld
         flash_base = sections[".isr_vector"][1]
         flash_top = 0x08100000
         linked_end = free_flash_start + free_flash
 
-        # Core2 radio/FUS en haut flash : comptés libres par linker
-        # Région inutilisable par processeur application
+        # Core2 radio/FUS en haut flash, comptés libres, inutilisables par l'app
         copro_bin = self.args.copro_bin or self._get_default_copro_bin()
         radio_addr = min(linked_end, cpu1_flash_end(str(copro_bin)))
         reserved = flash_top - radio_addr
@@ -121,8 +119,7 @@ class Main(App):
             with open(github_output, "a") as file:
                 file.write(f"free_flash={free}\n")
                 file.write(f"size_report={report}\n")
-        # PR forks : token lecture seule, étape commentaire ignorée
-        # Contributeurs voient uniquement le run summary
+        # PR forks, token lecture seule, commentaire ignoré, run summary seul
         if step_summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(step_summary, "a") as file:
                 file.write(f"- {report}\n")

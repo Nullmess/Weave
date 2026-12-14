@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-/* Runtime depuis démarrage ; tick de traitement courant */
+/* Runtime depuis démarrage, tick de traitement courant */
 void furi_thread_list_process(FuriThreadList* instance, uint32_t runtime, uint32_t tick);
 
 #ifdef __cplusplus

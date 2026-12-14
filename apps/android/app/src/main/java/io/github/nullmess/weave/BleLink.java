@@ -30,12 +30,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Connects to Flipper Zero's actual, firmware-provided BLE Serial GATT service.
- * The official serial channel speaks protobuf RPC, NOT WV1 text frames. We only
- * read standard GATT Device Information / Battery characteristics until an RPC
- * client is implemented; there is no fake WV1 handshake or simulated data.
- */
+/** Connexion au service GATT Serial BLE réel ; RPC protobuf, pas de WV1 simulé */
 final class BleLink implements AutoCloseable {
     interface Callbacks {
         void status(String message);
@@ -51,9 +46,9 @@ final class BleLink implements AutoCloseable {
         void progress(String operation, int percent);
     }
 
-    // targets/f7/ble_glue/services/serial_service_uuid.inc in the bundled firmware.
+    // Source ; targets/f7/ble_glue/services/serial_service_uuid.inc (firmware embarqué)
     static final UUID FLIPPER_SERIAL = UUID.fromString("8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000");
-    // Official BLE serial RPC: host writes to Flipper's RX, and subscribes to its TX indications.
+    // RPC serial BLE officiel ; écriture sur RX du Flipper, abonnement aux indications TX
     private static final UUID RPC_WRITE = UUID.fromString("19ed82ae-ed21-4c9d-4145-228e62fe0000");
     private static final UUID RPC_INDICATE = UUID.fromString("19ed82ae-ed21-4c9d-4145-228e61fe0000");
     private static final UUID RPC_FLOW = UUID.fromString("19ed82ae-ed21-4c9d-4145-228e63fe0000");
@@ -99,7 +94,7 @@ final class BleLink implements AutoCloseable {
         if (!writeBusy || gatt == null || !connected || isUsbActive()) return;
         rpcHealth.failedWrite();
         callbacks.status("Flipper BLE write ACK timed out; resetting GATT");
-        // La reconnexion reprend les jobs via WeaveService, jamais une demi-trame.
+        // Reconnexion reprend les jobs via WeaveService, jamais une demi-trame
         disconnectGatt();
     }
 
@@ -122,7 +117,7 @@ final class BleLink implements AutoCloseable {
     private String storageInfoPath;
     private final Runnable storageInfoTimeout = () -> finishStorageInfo(null, "Storage RPC timed out");
     private final Runnable storageInfoNext = this::startNextStorageInfo;
-    // A service-discovered link is not usable until the protobuf channel subscribes.
+    // Lien découvert ≠ utilisable tant que le canal protobuf n'est pas abonné
     private final Runnable rpcHandshakeTimeout = this::onRpcHandshakeTimeout;
 
     private void onRpcHandshakeTimeout() {
@@ -160,8 +155,7 @@ final class BleLink implements AutoCloseable {
 
     private void onDeviceInfoTimeout() {
         if (!rpcReady) return;
-        // The API version can arrive without firmware_version. Retry specifically
-        // for the installed version; do not leave Settings in "Reading" forever.
+        // Retenter firmware_version précisément ; Réglages ne doit pas rester bloqué
         deviceInfoId = 0;
         finishDeviceInfoRequest();
     }
@@ -184,8 +178,7 @@ final class BleLink implements AutoCloseable {
     private byte[] uploading;
     private String uploadTarget;
     private int uploadTotalFrames, uploadSentFrames, lastProgressSent = -1;
-    // BLE can stall with Android GATT 133 when thousands of writes are queued at once.
-    // Keep at most one protobuf write frame in flight, with a short radio pacing gap.
+    // GATT 133 si trop d'écritures en file ; 1 trame protobuf en vol max + gap radio
     private int uploadNextOffset;
     private boolean uploadServerAcked;
     private boolean uploadCancelRequested, uploadCancelFrameQueued;
@@ -198,7 +191,7 @@ final class BleLink implements AutoCloseable {
     private void onCancelUploadDeadline() {
         if (!uploadCancelRequested || uploading == null) return;
         callbacks.status("Transfer cancel timed out; resetting RPC link");
-        // Le fichier staging protege l'ancienne FAP apres la coupure.
+        // Le staging protège l'ancienne FAP après coupure
         if (isUsbActive() && usbTransport != null) {
             usbTransport.close();
             onUsbDisconnected();
@@ -247,9 +240,7 @@ final class BleLink implements AutoCloseable {
     private int commandId, pendingId;
     private String pendingPath;
     private final Runnable inventoryTimeout = () -> finishInventory(false, "Flipper RPC inventory timed out");
-    // Display streaming is a session-wide GUI service, including while a .fap runs.
-    // Recover a stream whose first frame never arrived, without continuously restarting
-    // a healthy but static display (which may legitimately produce no new frames).
+    // Streaming écran = service de session ; relancer si 1re trame jamais reçue seulement
     private boolean screenFrameSeen;
     private boolean screenRecoveryAttempted;
     private boolean screenStreamEnabled;
@@ -264,7 +255,7 @@ final class BleLink implements AutoCloseable {
     private void onScreenInputWatchdog() {
         if (!connected || !rpcReady || !screenStreamEnabled || uploading != null) return;
         long now = android.os.SystemClock.uptimeMillis();
-        // Une touche sur un ecran statique ne prouve pas une panne du Display.
+        // Une touche sur écran statique ne prouve pas une panne d'affichage
         if (screenInputsAwaitingFrame < 4 || now - lastScreenFrameAt < 6500 ||
                 now - lastScreenRepairAt < 30000) return;
         lastScreenRepairAt = now;
@@ -285,10 +276,7 @@ final class BleLink implements AutoCloseable {
         }
     }
 
-    // The normal startScreen() intentionally does nothing when already active.
-    // A manual Home refresh must instead close and reopen the GUI RPC stream.
-    // Interactive queue priority prevents background inventory RPC from leaving
-    // the restart stuck behind a large list of low-priority requests.
+    // startScreen inerte si actif ; refresh Home = fermer/rouvrir flux GUI, file prioritaire
     void recoverScreen() {
         handler.post(() -> {
             if (firmwarePriority || !connected || !rpcReady || uploading != null || operationId != 0 ||
@@ -354,9 +342,7 @@ final class BleLink implements AutoCloseable {
         return null;
     }
 
-    // Flipper advertises the 16-bit service 0x3080 OR'ed with its hardware
-    // color (0x3080..0x3083). The actual RPC GATT service has a 128-bit UUID.
-    // A renamed Flipper must remain discoverable without a name prefix.
+    // Annonce 0x3080..0x3083 (OR couleur) ; RPC réel = UUID 128 bits, pas de préfixe nom
     private static boolean advertisesFlipperService(List<ParcelUuid> advertised) {
         if (advertised == null) return false;
         for (ParcelUuid parcel : advertised) {
@@ -394,8 +380,7 @@ final class BleLink implements AutoCloseable {
         }
     };
     private final Runnable scanTimeout = this::stopScan;
-    // Method reference defers accessing constructor-initialized `callbacks`.
-    // A lambda body in the field initializer triggered javac's definite-assignment error.
+    // Référence de méthode pour éviter erreur javac definite-assignment sur callbacks
     private final Runnable connectTimeout = this::onConnectTimeout;
 
     private void onConnectTimeout() {
@@ -412,8 +397,7 @@ final class BleLink implements AutoCloseable {
         try {
             scanner = adapter.getBluetoothLeScanner();
             if (scanner == null) { callbacks.status("BLE scanner unavailable"); return; }
-            // Scan by identity then verify the actual Serial service on discovery.
-            // Some firmware advertisements omit the complete 128-bit UUID.
+            // Scan par identité, vérif service Serial ; pubs firmware sans UUID 128 bits complet
             scanner.startScan(null, new ScanSettings.Builder()
                     .setScanMode(ScanSettings.SCAN_MODE_LOW_POWER).build(), scanCallbacks);
             scanning = true;
@@ -462,7 +446,7 @@ final class BleLink implements AutoCloseable {
     private boolean prepareUploadRetry(BluetoothGatt source) {
         if (uploading == null || transferRetried || uploadCancelRequested ||
                 (operationName != null && operationName.startsWith("Firmware "))) return false;
-        // Restart from byte 0 after reconnect; partial .fap writes must never be resumed.
+        // Repartir de l'octet 0 après reconnexion ; écritures .fap partielles jamais reprises
         retryTransferBytes = uploading;
         retryTransferPath = uploadTarget;
         retryTransferLabel = operationName;
@@ -509,7 +493,7 @@ final class BleLink implements AutoCloseable {
             handler.removeCallbacks(connectTimeout);
             connecting = false;
             connected = true;
-            // Wait until notifications and flow control are established before reporting ready.
+            // Attendre notifs + contrôle de flux établis avant de signaler prêt
             handler.removeCallbacks(rpcHandshakeTimeout);
             handler.postDelayed(rpcHandshakeTimeout, 18000);
             callbacks.status("Flipper BLE connected — official GATT (WV1 gateway not active)");
@@ -518,7 +502,7 @@ final class BleLink implements AutoCloseable {
                 if (name != null) callbacks.information("name", name);
             } catch (SecurityException ignored) { }
             if (!source.requestMtu(247)) refreshInformation();
-            // Some Android BLE stacks omit onMtuChanged; continue discovery regardless.
+            // Certaines stacks BLE Android omettent onMtuChanged ; continuer la découverte quand même
             handler.postDelayed(() -> {
                 if (source == gatt && connected && !rpcReady && !rpcSubscribing)
                     refreshInformation();
@@ -579,7 +563,7 @@ final class BleLink implements AutoCloseable {
                 return;
             }
             if (uploading != null && uploadTotalFrames > 0) {
-                // This is radio transfer progress, NOT a successful installation.
+                // Progression du transfert radio, PAS une install réussie
                 int percent = Math.min(99, (uploadSentFrames * 100) / uploadTotalFrames);
                 if (percent >= lastProgressSent + 2) {
                     lastProgressSent = percent;
@@ -592,7 +576,7 @@ final class BleLink implements AutoCloseable {
                     return;
                 }
             }
-            // Pacing prevents flooding Android's controller even with large MTUs.
+            // Pacing évite de saturer le contrôleur Android, même avec gros MTU
             if (uploading != null) handler.postDelayed(BleLink.this::sendNextChunk, UPLOAD_WRITE_PAUSE_MS);
             else sendNextChunk();
         }
@@ -624,7 +608,7 @@ final class BleLink implements AutoCloseable {
                             .edit().putString("preferred_flipper_ble", verifiedAddress).apply();
                 callbacks.connected(true);
                 callbacks.status("Flipper protobuf RPC ready");
-                // Re-read battery/name now that WeaveService accepts verified GATT values.
+                // Relire batterie/nom maintenant que WeaveService accepte les valeurs GATT vérifiées
                 handler.postDelayed(this::refreshInformation, 700);
                 if (context.getSharedPreferences(WeaveService.PREFS, Context.MODE_PRIVATE)
                         .getBoolean("screen_requested", false)) startScreen();
@@ -640,9 +624,7 @@ final class BleLink implements AutoCloseable {
                 reading = false;
                 return;
             }
-            // GATT Firmware Revision describes the hardware target and GATT
-            // Software Revision describes the git build. Neither is the
-            // installed Weave release: use RPC firmware_version exclusively.
+            // Révisions GATT ≠ release Weave installée ; firmware_version RPC seul
             if (BATTERY_LEVEL.equals(characteristic.getUuid()) && value.length > 0) {
                 int percent = value[0] & 0xff;
                 if (percent <= 100) callbacks.information("battery", String.valueOf(percent));
@@ -753,12 +735,11 @@ final class BleLink implements AutoCloseable {
         else onRpcBytes(source, characteristic, bytes);
     }
 
-    /** Activate USB only after its real protobuf handshake succeeds. Until then
-     *  the existing Bluetooth connection remains usable. */
+    /** Activer USB seulement après handshake protobuf réussi ; BT existant reste utilisable avant */
     void activateUsb(UsbLink link) {
         if (link == null || !link.isReady()) return;
         if (connected && usbTransport == link) return;
-        // Do not report a false offline transition while handing over BLE to USB.
+        // Ne pas signaler un faux passage hors ligne pendant le handover BLE vers USB
         connected = false;
         disconnectGatt();
         usbTransport = link;
@@ -845,7 +826,7 @@ final class BleLink implements AutoCloseable {
         if (firmwarePriority) return;
         screenStreamEnabled = true;
         if (!connected || !rpcReady || uploading != null || screenSessionActive) return;
-        ++screenRestartGeneration; // Cancel a delayed start from an older restart.
+        ++screenRestartGeneration; // Annuler un démarrage retardé venant d'un ancien restart
         screenRestartPending = false;
         setDisplayConnectionPriority(true);
         screenSessionActive = true;
@@ -867,8 +848,7 @@ final class BleLink implements AutoCloseable {
         queueInteractivePacket(FlipperRpc.streamRequest(++commandId, false));
     }
 
-    // Les inputs prioritaires passent avant les futures lectures RPC, sans couper une trame.
-    // Le firmware accepte RebootRequest.DFU via PB.Main RPC natif.
+    // Inputs prioritaires avant lectures RPC, sans couper une trame
     boolean enterFirmwareRecovery() {
         if (!connected || !rpcReady || operationId != 0 || uploading != null) return false;
         queueInteractivePacket(FlipperRpc.rebootDfuRequest(++commandId));
@@ -882,7 +862,7 @@ final class BleLink implements AutoCloseable {
             if (firmwarePriority && (heldInputMask & (1 << key)) == 0) return;
             if (type == 0) heldInputMask |= (1 << key);
             else if (type == 1) heldInputMask &= ~(1 << key);
-            // REPEAT est facultatif : ne jamais retarder LONG/RELEASE pour lui.
+            // REPEAT facultatif ; ne jamais retarder LONG/RELEASE pour lui
             if (type == 4 && interactiveOutgoing.size() >= 2) return;
             if (type == 2 || type == 3) {
                 lastInteractiveInputAt = android.os.SystemClock.uptimeMillis();
@@ -896,14 +876,11 @@ final class BleLink implements AutoCloseable {
         });
     }
 
-    // One complete input sequence at a time.  The Flipper associates SHORT and RELEASE
-    // with the preceding PRESS; back-to-back BLE writes previously overlapped rapidly
-    // repeated taps and made some button events disappear.
+    // 1 séquence d'input à la fois ; SHORT et RELEASE liés au PRESS précédent
     private final ArrayDeque<Integer> keyQueue = new ArrayDeque<>();
     private boolean keySequenceRunning;
 
-    // Synthetic long-Back reaches the existing desktop global power menu.
-    // Key 6 is an internal queue sentinel and is transmitted as Back (5).
+    // Long-Back synthétique = menu power ; touche 6 sentinelle interne envoyée comme Back 5
     void longBack() {
         if (!rpcReady) return;
         handler.post(() -> {
@@ -963,7 +940,7 @@ final class BleLink implements AutoCloseable {
     private void startNextStorageInfo() {
         handler.removeCallbacks(storageInfoNext);
         if (!rpcReady || storageInfoQueue.isEmpty() || storageInfoId != 0) return;
-        // Background capacity queries never interrupt a file upload, CLI or inventory.
+        // Requêtes capacité de fond n'interrompent jamais upload, CLI ou inventaire
         if (!isIdleForShop()) {
             handler.postDelayed(storageInfoNext, 650);
             return;
@@ -1019,7 +996,7 @@ final class BleLink implements AutoCloseable {
         readPath = path;
         readId = ++commandId;
         readContents.reset();
-        // Un fichier mailbox n'est pas un long-poll : eviter 30 min de RPC bloque.
+        // Un fichier mailbox n'est pas un long-poll ; éviter 30 min de RPC bloqué
         handler.postDelayed(readTimeout, path.equals(NetworkMailbox.REQUEST) ? 20000 : 30000);
         queuePacket(FlipperRpc.readRequest(readId, path));
     }
@@ -1032,14 +1009,12 @@ final class BleLink implements AutoCloseable {
         readContents.reset();
     }
 
-    /** Explicit Settings refresh retries RPC firmware-version discovery even
-     *  if the initial connection's device-info retries were exhausted. */
+    /** Refresh Réglages retente discovery firmware RPC même si retries épuisés */
     void refreshDeviceInfo() {
         if (!rpcReady) return;
         handler.removeCallbacks(deviceInfoRetry);
         if (deviceInfoId != 0) {
-            // Do not drop a user-requested refresh because another device-info
-            // request was already active during the swipe.
+            // Ne pas jeter un refresh demandé par l'user si une autre requête device-info est active
             deviceInfoRefreshQueued = true;
             return;
         }
@@ -1090,7 +1065,7 @@ final class BleLink implements AutoCloseable {
             callbacks.operation("Firmware Reboot", false, "Flipper RPC is busy");
             return;
         }
-        // The Flipper normally disconnects before it can acknowledge a reboot.
+        // Le Flipper se déconnecte en général avant d'acquitter un reboot
         queuePacket(FlipperRpc.rebootUpdateRequest(++commandId));
         callbacks.operation("Firmware Reboot", true, "Reboot sent; waiting for new firmware");
     }
@@ -1160,7 +1135,7 @@ final class BleLink implements AutoCloseable {
         uploadCancelFrameQueued = false;
         lastProgressSent = -1;
         if (inventoryRunning) finishInventory(false, "Inventory paused during file upload");
-        // The stream is restored after the final RPC acknowledgment, not while streaming data.
+        // Flux restauré après l'ACK RPC final, pas pendant l'envoi de données
         ++screenRestartGeneration;
         screenRestartPending = false;
         handler.removeCallbacks(screenInitialTimeout);
@@ -1168,11 +1143,11 @@ final class BleLink implements AutoCloseable {
         if (!firmwarePriority) queuePacket(FlipperRpc.streamRequest(++commandId, false));
         handler.postDelayed(operationTimeout, ("Firmware Upload".equals(label) ||
                 NetworkMailbox.RESPONSE.equals(path)) ? 1800000 : 300000);
-        // Never enqueue the whole file: generate each frame when the previous one left GATT.
+        // Jamais mettre tout le fichier en file ; trame suivante générée après sortie GATT
         handler.postDelayed(uploadNextFrame, 75);
     }
 
-    // Terminer le RPC sur la SD avant de nettoyer le fichier temporaire.
+    // Terminer le RPC SD avant de nettoyer le fichier tmp
     boolean cancelCatalogUpload() {
         if (uploading == null || operationId == 0 || !"Install".equals(operationName)) return false;
         uploadCancelRequested = true;
@@ -1206,8 +1181,8 @@ final class BleLink implements AutoCloseable {
                 offset, length, uploadNextOffset < uploading.length));
     }
 
-    /** Ask the connected Flipper for the REAL contents of /ext/apps via protobuf RPC. */
-    /** Background RPC must never enter a PRESS/SHORT/RELEASE sequence. */
+    /** Demander au Flipper connecté le contenu RÉEL de /ext/apps via RPC protobuf */
+    /** RPC de fond ne doit jamais entrer dans une séquence PRESS/SHORT/RELEASE */
     boolean isIdleForShop() { return !firmwarePriority && isIdleForFirmware(); }
     boolean isIdleForFirmware() {
         return connected && rpcReady && operationId == 0 && readId == 0 && fileId == 0
@@ -1348,8 +1323,7 @@ final class BleLink implements AutoCloseable {
     private void processRpcReply(byte[] frame) throws IOException {
         FlipperRpc.Reply raw = FlipperRpc.parseReply(frame);
         if (raw.type == FlipperRpc.GUI_FRAME) {
-            // Frames from the old GUI session can arrive after STOP was queued.
-            // Do not accept them as proof that a forced refresh succeeded.
+            // Trames de l'ancienne session GUI après STOP ≠ preuve de refresh forcé
             if (screenRestartPending || !screenStreamEnabled || !screenSessionActive) return;
             byte[] bitmap = FlipperRpc.parseScreen(raw.content);
             if (bitmap.length == 1024) {
@@ -1426,8 +1400,7 @@ final class BleLink implements AutoCloseable {
             return;
         }
         if (raw.commandId == operationId && operationId != 0) {
-            // The firmware normally replies only after the last write request. An early
-            // storage error must still stop the transfer immediately.
+            // Réponse firmware après la dernière écriture ; erreur précoce = arrêt immédiat
             if (uploading != null && raw.status == 0 &&
                     ((uploadCancelRequested && !uploadCancelFrameQueued) ||
                      (!uploadCancelRequested && uploadNextOffset < uploading.length) ||
@@ -1456,8 +1429,7 @@ final class BleLink implements AutoCloseable {
                     "Flipper RPC error " + raw.status));
             if (wasUpload && connected && rpcReady && screenStreamEnabled)
                 handler.postDelayed(this::startScreen, 500);
-            // Starting a .fap changes the foreground view. Re-register the global
-            // GUI framebuffer stream after its loader has returned; never disconnect BLE.
+            // Lancer un .fap change la vue ; réenregistrer flux GUI après retour loader, BLE intact
             if (launched && screenStreamEnabled) handler.postDelayed(this::restartScreenStream, 900);
             return;
         }

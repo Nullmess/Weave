@@ -5,11 +5,11 @@
 
 #include <stm32wbxx_ll_rcc.h>
 
-/* CubeMX Standard100 kHz, I2CCLK64 MHz, rise/fall0 ns */
+/* CubeMX Standard 100 kHz, I2CCLK 64 MHz, rise/fall 0 ns */
 
 #define FURI_HAL_I2C_CONFIG_POWER_I2C_TIMINGS_100 0x10707DBC
 
-/* CubeMX Fast400 kHz, I2CCLK64 MHz, rise/fall0 ns */
+/* CubeMX Fast 400 kHz, I2CCLK 64 MHz, rise/fall 0 ns */
 
 #define FURI_HAL_I2C_CONFIG_POWER_I2C_TIMINGS_400 0x00602173
 

@@ -92,8 +92,7 @@ async function upload(config) {
         .map(x => ({ path: x.path, name: x.serialNumber.replace("flip_", "") }));
 
     if (!flippers.length) {
-        // Certains Windows rapportent mal le numéro série
-        // Filtrer plutôt sur VID:PID STM VCP
+        // Certains Windows rapportent mal le numéro série, filtrer plutôt sur VID/PID STM VCP
         flippers = serialPorts
             .filter(x => x?.vendorId === "0483" && x?.productId === "5740")
             .map(x => ({ path: x.path, name: x.path }));

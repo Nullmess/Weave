@@ -3,7 +3,7 @@
 #include <flipper_application/api_hashtable/api_hashtable.h>
 #include <flipper_application/api_hashtable/compilesort.hpp>
 
-/* Generated table */
+/* Table générée */
 #include <firmware_api_table.h>
 
 #include <furi_hal_info.h>

@@ -1,7 +1,4 @@
-/**
- * @file elf_file.h
- * ELF file loader
- */
+/** Loader fichier ELF */
 #pragma once
 #include <storage/storage.h>
 #include "../application_manifest.h"
@@ -56,21 +53,21 @@ void elf_file_free(ELFFile* elf_file);
 
 bool elf_file_open(ELFFile* elf_file, const char* path);
 bool elf_file_open_verified(ELFFile* elf_file, const char* path, const uint8_t* expected);
-/* Return true only for a well-formed table with no section of this name. */
+/* True si table valide sans section de ce nom */
 bool elf_file_section_absent(ELFFile*, const char*);
-/* Read a bounded slice of a uniquely named section using authenticated block reads. */
+/* Lit une tranche bornée d'une section unique via reads authentifiés */
 bool elf_file_read_verified_slice(ELFFile*, const char*, size_t offset, void*, size_t size, size_t* total);
 bool elf_file_read_section(ELFFile* elf_file, const char* name, void* output, size_t size);
 
-/* Chargement table sections ELF : étape 1 */
+/* Chargement table sections ELF, étape 1 */
 
 ElfLoadSectionTableResult elf_file_load_section_table(ELFFile* elf_file);
 
-/* Load stage 2 : charger sections et relocations */
+/* Load stage 2, charger sections et relocs */
 
 ELFFileLoadStatus elf_file_load_sections(ELFFile* elf_file);
 
-/* Stage 3 pre-run obligatoire avant tout code ELF, dont constructeurs statiques */
+/* Stage 3 pre-run obligatoire avant code ELF, dont constructeurs statiques */
 
 void elf_file_call_init(ELFFile* elf);
 
@@ -78,7 +75,7 @@ bool elf_file_is_init_complete(ELFFile* elf);
 
 void* elf_file_get_entry_point(ELFFile* elf_file);
 
-/* Stage 5 post-run obligatoire si code ELF exécuté, dont destructeurs statiques */
+/* Stage 5 post-run si code ELF exécuté, dont destructeurs statiques */
 
 void elf_file_call_fini(ELFFile* elf);
 

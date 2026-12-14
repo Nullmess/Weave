@@ -21,11 +21,11 @@ void nfc_supported_cards_free(NfcSupportedCards* instance);
 
 void nfc_supported_cards_load_cache(NfcSupportedCards* instance);
 
-/* Plugins compatibles essayés successivement ; arrêt au premier succès lecture */
+/* Plugins essayés un par un, arrêt au 1er succès lecture */
 
 bool nfc_supported_cards_read(NfcSupportedCards* instance, NfcDevice* device, Nfc* nfc);
 
-/* Plugins compatibles essayés successivement ; arrêt au premier succès parsing */
+/* Plugins essayés un par un, arrêt au 1er succès parsing */
 
 bool nfc_supported_cards_parse(
     NfcSupportedCards* instance,

@@ -5,11 +5,11 @@
 /* Paramètres profil optionnels via FuriHalBleProfileParams */
 
 typedef struct {
-    char name[FURI_HAL_BT_ADV_NAME_LENGTH]; /**< Full device name */
-    uint8_t mac[GAP_MAC_ADDR_SIZE]; /**< Full device address */
+    char name[FURI_HAL_BT_ADV_NAME_LENGTH]; /**< Nom complet du device */
+    uint8_t mac[GAP_MAC_ADDR_SIZE]; /**< Adresse complète du device */
     bool bonding;
-    GapPairing pairing; /**< Pairing security method */
+    GapPairing pairing; /**< Méthode de sécurité d'appairage */
 } BleProfileHidExtParams;
 
-/** Hid Keyboard Profile descriptor */
+/** Descripteur du profil clavier HID */
 extern const FuriHalBleProfileTemplate* ble_profile_hid_ext;

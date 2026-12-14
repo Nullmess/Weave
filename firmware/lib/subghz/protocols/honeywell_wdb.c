@@ -8,11 +8,7 @@
 
 #define TAG "SubGhzProtocolHoneywellWdb"
 
-/*
- * 
- * https://github.com/klohner/honeywell-wireless-doorbell
- *
- */
+/* Réf https://github.com/klohner/honeywell-wireless-doorbell */
 
 static const SubGhzBlockConst subghz_protocol_honeywell_wdb_const = {
     .te_short = 160,
@@ -216,7 +212,7 @@ void subghz_protocol_decoder_honeywell_wdb_feed(void* context, bool level, uint3
     case Honeywell_WDBDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_honeywell_wdb_const.te_short * 3) <
                         subghz_protocol_honeywell_wdb_const.te_delta)) {
-            //Found header Honeywell_WDB
+            // Header Honeywell_WDB trouvé
             instance->decoder.decode_count_bit = 0;
             instance->decoder.decode_data = 0;
             instance->decoder.parser_step = Honeywell_WDBDecoderStepSaveDuration;
@@ -289,10 +285,10 @@ static void subghz_protocol_honeywell_wdb_check_remote_controller(
     /* Batterie faible : ..............................................X. */
     /* Parité : ...............................................X */
     /* Modification key data semble empêcher reconnaissance */
-    /* Type10 sonnette/01 PIR ; alert00 normal, 01/10 halo, 11 volume maximal */
-    /* Secret knock=1 : triple press ; Relay=1 : retransmission */
-    /* Flag inconnu=1 accepté sans effet observé ; batterie faible=1 : alerte */
-    /* Parité : LSB du nombre bits actifs parmi 47 premiers */
+    /* Type10 sonnette/01 PIR ; alert00 normal, 01/10 halo, 11 volume max */
+    /* Secret knock=1 = triple press ; Relay=1 = retransmission */
+    /* Flag inconnu=1 accepté sans effet ; batterie faible=1 = alerte */
+    /* Parité = LSB du nb de bits actifs parmi 47 premiers */
 
     instance->generic.serial = (instance->generic.data >> 28) & 0xFFFFF;
     switch((instance->generic.data >> 20) & 0x3) {

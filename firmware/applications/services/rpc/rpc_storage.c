@@ -503,8 +503,7 @@ static bool rpc_system_storage_is_dir_is_empty(Storage* storage, const char* pat
     return is_dir_is_empty;
 }
 
-/* A running FAP may still rely on resources from its file. Refuse to
- * unlink that exact file via Android RPC until the loader has closed it. */
+/* Fichier en cours d'usage par FAP, refuse unlink via RPC Android avant fermeture loader */
 static bool rpc_system_storage_is_active_fap(const char* path) {
     if(!path || (strncmp(path, "/ext/apps/", 10) &&
                  strncmp(path, "/int/apps/", 10))) return false;
@@ -540,7 +539,7 @@ static void rpc_system_storage_delete_process(const PB_Main* request, void* cont
         status = PB_CommandStatus_ERROR_STORAGE_DENIED;
     } else {
         FS_Error error_remove = storage_common_remove(rpc_storage->api, path);
-        /* FSE_DENIED ne signifie pas uniquement dossier vide */
+        /* FSE_DENIED ne signifie pas seulement dossier vide */
 
         if((error_remove == FSE_DENIED) &&
            !rpc_system_storage_is_dir_is_empty(rpc_storage->api, path)) {

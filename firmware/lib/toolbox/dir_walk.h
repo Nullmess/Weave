@@ -10,7 +10,7 @@ typedef struct DirWalk DirWalk;
 typedef enum {
     DirWalkOK, /**< OK */
     DirWalkError,
-    DirWalkLast, /**< Last element */
+    DirWalkLast, /**< Dernier élément */
 } DirWalkResult;
 
 typedef bool (*DirWalkFilterCb)(const char* name, FileInfo* fileinfo, void* ctx);
@@ -33,10 +33,7 @@ FS_Error dir_walk_get_error(DirWalk* dir_walk);
 
 DirWalkResult dir_walk_read(DirWalk* dir_walk, FuriString* return_path, FileInfo* fileinfo);
 
-/**
- * Close directory
- * @param dir_walk 
- */
+/** Ferme le répertoire */
 void dir_walk_close(DirWalk* dir_walk);
 
 #ifdef __cplusplus

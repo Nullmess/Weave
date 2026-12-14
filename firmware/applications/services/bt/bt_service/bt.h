@@ -22,7 +22,7 @@ typedef enum {
 
 typedef void (*BtStatusChangedCallback)(BtStatus status, void* context);
 
-/* Changement profil redémarre CPU2 ; params NULL admis */
+/* Changement profil redémarre CPU2, params NULL admis */
 
 FURI_WARN_UNUSED FuriHalBleProfileBase* bt_profile_start(
     Bt* bt,
@@ -37,7 +37,7 @@ void bt_disconnect(Bt* bt);
 
 void bt_set_status_changed_callback(Bt* bt, BtStatusChangedCallback callback, void* context);
 
-/* Forget devices : wipe clés BLE et suppression bt.keys */
+/* Forget devices, wipe clés BLE et suppression bt.keys */
 
 void bt_forget_bonded_devices(Bt* bt);
 

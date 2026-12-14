@@ -132,7 +132,7 @@ static void infrared_find_vacant_remote_name(FuriString* name, const char* path)
     FS_Error status = storage_common_stat(storage, furi_string_get_cstr(base_path), NULL);
 
     if(status == FSE_OK) {
-        /* Nom occupé : essayer name2, name3, etc. */
+        /* Nom occupé, essaie name2, name3, etc. */
         size_t dot = furi_string_search_rchar(base_path, '.');
         furi_string_left(base_path, dot);
 
@@ -525,7 +525,7 @@ static void infrared_load_settings(InfraredApp* infrared) {
         INFRARED_SETTINGS_VERSION);
 
     if(!loaded) {
-        /* Preserve GPIO choices for users upgrading their existing V1 settings. */
+        /* Garde GPIO choisis pour upgrade depuis V1 */
         InfraredSettingsV1 previous = {0};
         if(saved_struct_load(
                INFRARED_SETTINGS_PATH,
@@ -575,8 +575,7 @@ void infrared_signal_received_callback(void* context, InfraredWorkerSignal* rece
         infrared_signal_set_message(
             infrared->current_signal, infrared_worker_get_decoded_signal(received_signal));
     } else {
-        /* Decoded-only mode waits for a recognized IR protocol instead of
-         * treating noise or unknown frames as a new remote button. */
+        /* Mode decoded-only attend protocole IR connu, pas bruit */
         if(infrared->app_state.decode_only) return;
         const uint32_t* timings;
         size_t timings_size;

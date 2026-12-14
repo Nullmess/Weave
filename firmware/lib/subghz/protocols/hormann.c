@@ -105,7 +105,7 @@ static bool subghz_protocol_encoder_hormann_get_upload(SubGhzProtocolEncoderHorm
     } else {
         instance->encoder.size_upload = size_upload;
     }
-    instance->encoder.repeat = 10; /* Remote original : dix repeats */
+    instance->encoder.repeat = 10; /* Remote original = 10 repeats */
 
     for(size_t repeat = 0; repeat < 20; repeat++) {
         /* Émission bit initial */

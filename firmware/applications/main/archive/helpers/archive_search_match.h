@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 
-/* Case-insensitive filename substring search, ASCII-safe, no heap allocation. */
+/* Recherche de sous-chaîne de nom insensible à la casse, ASCII, sans alloc heap */
 static inline bool archive_search_match(const char* name, const char* query) {
     if(!name || !query || !*query) return false;
     for(; *name; ++name) {

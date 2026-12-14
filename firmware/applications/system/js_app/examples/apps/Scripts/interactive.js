@@ -5,7 +5,7 @@ let textInput = require("gui/text_input");
 let loading = require("gui/loading");
 let storage = require("storage");
 
-// Sans eval/exec : charger fichier au nom unique
+// Sans eval exec charger fichier au nom unique
 storage.makeDirectory("/ext/.tmp");
 storage.makeDirectory("/ext/.tmp/js");
 storage.rmrf("/ext/.tmp/js/repl")
@@ -46,13 +46,13 @@ eventLoop.subscribe(views.textInput.input, function (_sub, text, gui, views, ctx
     file.write(text);
     file.close();
 
-    // Masquer GUI pour console visible et éviter deadlock en erreur
+    // Masque GUI si console visible, évite deadlock en err
     gui.viewDispatcher.sendTo("back");
     let result = load(path, ctx.persistentScope); // Load exécute JS, renvoie dernière valeur stack
     storage.remove(path);
 
     // Conversion explicite en string requise
-    if (result === null) { // mJS typeof null=null ; ECMAScript object, avertissement IDE attendu
+    if (result === null) { // mJS typeof null=null, ECMAScript object, warning IDE attendu
         result = "null";
     } else if (typeof result === "string") {
         result = "'" + result + "'";

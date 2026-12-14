@@ -6,15 +6,15 @@
 
 #define TAG "MfClassicPoller"
 
-/* TODO FL-3926: buffer writes Hardnested, state Log après fin et sum matching */
-/* TODO FL-3926: stocker target key dans dictionnaire CUID */
-/* TODO FL-3926: vérifier code mort malloc NULL */
-/* TODO FL-3926: considérer Auth1 static encrypted rare */
-/* TODO FL-3926: réutiliser clés plugins NFC et cache */
+/* TODO FL-3926 buffer writes Hardnested, state Log après fin et sum matching */
+/* TODO FL-3926 stocker target key dans dictionnaire CUID */
+/* TODO FL-3926 vérifier code mort malloc NULL */
+/* TODO FL-3926 considérer Auth1 static encrypted rare */
+/* TODO FL-3926 réutiliser clés plugins NFC et cache */
 
 #define MF_CLASSIC_MAX_BUFF_SIZE (64)
 
-// Ordered by frequency, labeled chronologically
+// Trié par fréquence, labels chronologiques
 const MfClassicBackdoorKeyPair mf_classic_backdoor_keys[] = {
     {{{0xa3, 0x96, 0xef, 0xa4, 0xe2, 0x4f}}, MfClassicBackdoorAuth3}, // Fudan (static encrypted)
     {{{0xa3, 0x16, 0x67, 0xa8, 0xce, 0xc1}}, MfClassicBackdoorAuth1}, // Fudan, Infineon, NXP
@@ -65,7 +65,7 @@ void mf_classic_poller_free(MfClassicPoller* instance) {
     bit_buffer_free(instance->tx_encrypted_buffer);
     bit_buffer_free(instance->rx_encrypted_buffer);
 
-    /* Dict attack actif : libérer toutes ressources associées */
+    /* Dict attack actif, libérer toutes ressources associées */
     if(instance->mode == MfClassicPollerModeDictAttackStandard ||
        instance->mode == MfClassicPollerModeDictAttackEnhanced ||
        instance->mode == MfClassicPollerModeDictAttackCUID) {
@@ -340,7 +340,7 @@ NfcCommand mf_classic_poller_handler_write_block(MfClassicPoller* instance) {
             break;
         }
 
-        // Reauth if necessary
+        // Réauth si besoin
         if(write_ctx->need_halt_before_write) {
             error = mf_classic_poller_auth(
                 instance,
@@ -582,7 +582,7 @@ NfcCommand mf_classic_poller_handler_analyze_backdoor(MfClassicPoller* instance)
     FURI_LOG_D(TAG, "Trying backdoor v%d", backdoor_version);
     dict_attack_ctx->current_key = mf_classic_backdoor_keys[next_key_index].key;
 
-    // Attempt backdoor authentication
+    // Tente auth backdoor
     MfClassicError error = mf_classic_poller_auth(
         instance, 0, &dict_attack_ctx->current_key, MfClassicKeyTypeA, NULL, true);
     if((next_key_index == 0) &&
@@ -590,7 +590,7 @@ NfcCommand mf_classic_poller_handler_analyze_backdoor(MfClassicPoller* instance)
         FURI_LOG_D(TAG, "No backdoor identified");
         dict_attack_ctx->backdoor = MfClassicBackdoorNone;
 
-        /* Clés cached présentes : passer directement à nested */
+        /* Clés cached présentes, passer directement à nested */
         bool has_cached_keys = false;
         for(uint8_t sector = 0; sector < instance->sectors_total; sector++) {
             if(mf_classic_is_key_found(instance->data, sector, MfClassicKeyTypeA) ||
@@ -612,7 +612,7 @@ NfcCommand mf_classic_poller_handler_analyze_backdoor(MfClassicPoller* instance)
     } else if(
         (error == MfClassicErrorAuth) &&
         (next_key_index == (mf_classic_backdoor_keys_count - 1))) {
-        /* Toutes backdoor keys échouées : clé unique à étudier */
+        /* Toutes backdoor keys échouées, clé unique à étudier */
         furi_crash("New backdoor: please report!");
     }
 
@@ -620,7 +620,7 @@ NfcCommand mf_classic_poller_handler_analyze_backdoor(MfClassicPoller* instance)
 }
 
 NfcCommand mf_classic_poller_handler_backdoor_read_sector(MfClassicPoller* instance) {
-    /* TODO FL-3926: réauthentification inutile */
+    /* TODO FL-3926 réauthentification inutile */
     NfcCommand command = NfcCommandContinue;
     MfClassicPollerDictAttackContext* dict_attack_ctx = &instance->mode_ctx.dict_attack_ctx;
     MfClassicError error = MfClassicErrorNone;
@@ -697,7 +697,7 @@ NfcCommand mf_classic_poller_handler_request_key(MfClassicPoller* instance) {
         dict_attack_ctx->current_key = instance->mfc_event_data.key_request_data.key;
         dict_attack_ctx->requested_key_type = instance->mfc_event_data.key_request_data.key_type;
 
-        /* CUID : état Auth directement selon key_type */
+        /* CUID, état Auth directement selon key_type */
         if(dict_attack_ctx->mode == MfClassicPollerModeDictAttackCUID &&
            dict_attack_ctx->requested_key_type == MfClassicKeyTypeB) {
             instance->state = MfClassicPollerStateAuthKeyB;
@@ -717,7 +717,7 @@ NfcCommand mf_classic_poller_handler_auth_a(MfClassicPoller* instance) {
 
     if(mf_classic_is_key_found(
            instance->data, dict_attack_ctx->current_sector, MfClassicKeyTypeA)) {
-        /* CUID : RequestKey direct, test par type de clé */
+        /* CUID, RequestKey direct, test par type de clé */
         if(dict_attack_ctx->mode == MfClassicPollerModeDictAttackCUID) {
             instance->state = MfClassicPollerStateRequestKey;
         } else {
@@ -743,7 +743,7 @@ NfcCommand mf_classic_poller_handler_auth_a(MfClassicPoller* instance) {
             instance->state = MfClassicPollerStateReadSector;
         } else {
             mf_classic_poller_halt(instance);
-            /* CUID : RequestKey direct, test par type de clé */
+            /* CUID, RequestKey direct, test par type de clé */
             if(dict_attack_ctx->mode == MfClassicPollerModeDictAttackCUID) {
                 instance->state = MfClassicPollerStateRequestKey;
             } else {
@@ -761,7 +761,7 @@ NfcCommand mf_classic_poller_handler_auth_b(MfClassicPoller* instance) {
 
     if(mf_classic_is_key_found(
            instance->data, dict_attack_ctx->current_sector, MfClassicKeyTypeB)) {
-        // In CUID mode, just request next key since we iterate by key_idx
+        // Mode CUID, demander clé suivante, itération par key_idx
         if(dict_attack_ctx->mode == MfClassicPollerModeDictAttackCUID) {
             instance->state = MfClassicPollerStateRequestKey;
         } else if(mf_classic_is_key_found(
@@ -811,7 +811,7 @@ NfcCommand mf_classic_poller_handler_next_sector(MfClassicPoller* instance) {
         instance->mfc_event_data.next_sector_data.current_sector = dict_attack_ctx->current_sector;
         command = instance->callback(instance->general_event, instance->context);
 
-        /* CUID : secteur géré par app selon key_idx */
+        /* CUID, secteur géré par app selon key_idx */
         if(dict_attack_ctx->mode == MfClassicPollerModeDictAttackCUID) {
             dict_attack_ctx->current_sector =
                 instance->mfc_event_data.next_sector_data.current_sector;
@@ -901,7 +901,7 @@ NfcCommand mf_classic_poller_handler_key_reuse_start(MfClassicPoller* instance) 
             if(dict_attack_ctx->reuse_key_sector == instance->sectors_total) {
                 instance->mfc_event.type = MfClassicPollerEventTypeKeyAttackStop;
                 command = instance->callback(instance->general_event, instance->context);
-                // Nested entrypoint
+                // Point d'entrée nested
                 bool nested_active = dict_attack_ctx->nested_phase != MfClassicNestedPhaseNone;
                 if((dict_attack_ctx->enhanced_dict) &&
                    ((nested_active &&
@@ -1168,7 +1168,7 @@ NfcCommand mf_classic_poller_handler_nested_calibrate(MfClassicPoller* instance)
     uint8_t nt_enc_collected = 0;
     bool use_backdoor = (dict_attack_ctx->backdoor != MfClassicBackdoorNone);
 
-    // Step 1: Perform full authentication once
+    // Step 1, auth complète une fois
     error = mf_classic_poller_auth(
         instance,
         block,
@@ -1223,7 +1223,7 @@ NfcCommand mf_classic_poller_handler_nested_calibrate(MfClassicPoller* instance)
     }
 
     /* Calibration originale pour tags chiffrés non statiques */
-    // Step 2: Perform nested authentication multiple times
+    // Step 2, auth nested plusieurs fois
     for(uint8_t collection_cycle = 0; collection_cycle < MF_CLASSIC_NESTED_CALIBRATION_COUNT;
         collection_cycle++) {
         error = mf_classic_poller_auth_nested(
@@ -1306,13 +1306,13 @@ NfcCommand mf_classic_poller_handler_nested_calibrate(MfClassicPoller* instance)
             }
         }
 
-        // Calculate median
+        // Calcul médiane
         uint16_t median =
             (valid_distances % 2 == 0) ?
                 (distances[valid_distances / 2 - 1] + distances[valid_distances / 2]) / 2 :
                 distances[valid_distances / 2];
 
-        // Calculate standard deviation
+        // Calcul écart-type
         float sum = 0, sum_sq = 0;
         for(uint8_t i = 0; i < valid_distances; i++) {
             sum += distances[i];
@@ -1322,7 +1322,7 @@ NfcCommand mf_classic_poller_handler_nested_calibrate(MfClassicPoller* instance)
         float variance = (sum_sq / valid_distances) - (mean * mean);
         float std_dev = sqrtf(variance);
 
-        /* Exclure distances à plus de trois écarts-types de la médiane */
+        /* Exclure distances à plus de 3 écarts-types de la médiane */
         for(uint8_t i = 0; i < valid_distances; i++) {
             if(fabsf((float)distances[i] - median) <= 3 * std_dev) {
                 if(distances[i] < dict_attack_ctx->d_min) dict_attack_ctx->d_min = distances[i];
@@ -1330,7 +1330,7 @@ NfcCommand mf_classic_poller_handler_nested_calibrate(MfClassicPoller* instance)
             }
         }
 
-        // Some breathing room
+        // Petite marge
         dict_attack_ctx->d_min = (dict_attack_ctx->d_min > 3) ? dict_attack_ctx->d_min - 3 : 0;
         dict_attack_ctx->d_max += 3;
     }
@@ -1360,8 +1360,8 @@ static inline bool is_byte_found(uint8_t* found, uint8_t byte) {
 }
 
 NfcCommand mf_classic_poller_handler_nested_collect_nt_enc(MfClassicPoller* instance) {
-    /* TODO FL-3926: nonce absent : retry, sans incrément nested_target_key */
-    /* TODO FL-3926: utiliser davantage MfClassicNt */
+    /* TODO FL-3926 nonce absent, retry, sans incrément nested_target_key */
+    /* TODO FL-3926 utiliser davantage MfClassicNt */
     NfcCommand command = NfcCommandContinue;
     MfClassicPollerDictAttackContext* dict_attack_ctx = &instance->mode_ctx.dict_attack_ctx;
 
@@ -1390,7 +1390,7 @@ NfcCommand mf_classic_poller_handler_nested_collect_nt_enc(MfClassicPoller* inst
         uint8_t nt_enc_collected = 0;
         uint8_t parity = 0;
 
-        // Step 1: Perform full authentication once
+        // Step 1, auth complète une fois
         error = mf_classic_poller_auth(
             instance,
             block,
@@ -1406,13 +1406,13 @@ NfcCommand mf_classic_poller_handler_nested_collect_nt_enc(MfClassicPoller* inst
 
         FURI_LOG_D(TAG, "Full authentication successful");
 
-        /* Nested authentification répétée : nt_enc à différents offsets PRNG */
-        /* Nonces fréquents : trois auth connues puis cible, comparées à quatre puis cible */
+        /* Nested auth répétée, nt_enc à différents offsets PRNG */
+        /* Nonces fréquents, 3 auth connues puis cible, comparées à 4 puis cible */
 
-        /* Distance connue validée par parité révèle nt_enc plaintext */
+        /* Distance connue validée par parité, révèle nt_enc plaintext */
         for(uint8_t collection_cycle = 0; collection_cycle < (nt_enc_per_collection - 1);
             collection_cycle++) {
-            /* Boucle obligatoirement identique à calibration */
+            /* Boucle identique à calibration */
             error = mf_classic_poller_auth_nested(
                 instance,
                 block,
@@ -1446,7 +1446,7 @@ NfcCommand mf_classic_poller_handler_nested_collect_nt_enc(MfClassicPoller* inst
         }
 
         uint32_t nt_enc = bit_lib_bytes_to_num_be(auth_ctx.nt.data, sizeof(MfClassicNt));
-        // Collect parity bits
+        // Collecte bits de parité
         const uint8_t* parity_data = bit_buffer_get_parity(instance->rx_plain_buffer);
         for(int i = 0; i < 4; i++) {
             parity = (parity << 1) | (((parity_data[0] >> i) & 0x01) ^ 0x01);
@@ -1582,7 +1582,7 @@ static MfClassicKey* search_dicts_for_nonce_key(
             }
             if(full_match) {
                 MfClassicKey* new_candidate = malloc(sizeof(MfClassicKey));
-                if(new_candidate == NULL) return NULL; // malloc failed
+                if(new_candidate == NULL) return NULL; // Échec malloc
                 memcpy(new_candidate, &stack_key, sizeof(MfClassicKey));
                 return new_candidate;
             }
@@ -1593,8 +1593,8 @@ static MfClassicKey* search_dicts_for_nonce_key(
 }
 
 NfcCommand mf_classic_poller_handler_nested_dict_attack(MfClassicPoller* instance) {
-    /* TODO FL-3926: nonce absent : retry, sans incrément nested_target_key */
-    /* TODO FL-3926: utiliser davantage MfClassicNt */
+    /* TODO FL-3926 nonce absent, retry, sans incrément nested_target_key */
+    /* TODO FL-3926 utiliser davantage MfClassicNt */
     NfcCommand command = NfcCommandContinue;
     MfClassicPollerDictAttackContext* dict_attack_ctx = &instance->mode_ctx.dict_attack_ctx;
 
@@ -1621,7 +1621,7 @@ NfcCommand mf_classic_poller_handler_nested_dict_attack(MfClassicPoller* instanc
 
         if(((is_weak) && (dict_attack_ctx->nested_nonce.count == 0)) ||
            ((!is_weak) && (dict_attack_ctx->nested_nonce.count < 8))) {
-            // Step 1: Perform full authentication once
+            // Step 1, auth complète une fois
             error = mf_classic_poller_auth(
                 instance,
                 block,
@@ -1638,7 +1638,7 @@ NfcCommand mf_classic_poller_handler_nested_dict_attack(MfClassicPoller* instanc
 
             FURI_LOG_D(TAG, "Full authentication successful");
 
-            /* Étape 2 : collecte nested nt et parité */
+            /* Étape 2, collecte nested nt et parité */
             error = mf_classic_poller_auth_nested(
                 instance,
                 target_block,
@@ -1655,7 +1655,7 @@ NfcCommand mf_classic_poller_handler_nested_dict_attack(MfClassicPoller* instanc
             }
 
             uint32_t nt_enc = bit_lib_bytes_to_num_be(auth_ctx.nt.data, sizeof(MfClassicNt));
-            // Collect parity bits
+            // Collecte bits de parité
             const uint8_t* parity_data = bit_buffer_get_parity(instance->rx_plain_buffer);
             for(int i = 0; i < 4; i++) {
                 parity = (parity << 1) | (((parity_data[0] >> i) & 0x01) ^ 0x01);
@@ -1680,7 +1680,7 @@ NfcCommand mf_classic_poller_handler_nested_dict_attack(MfClassicPoller* instanc
 
         if((is_weak && (dict_attack_ctx->nested_nonce.count == 1)) ||
            (is_last_iter_for_hard_key && (dict_attack_ctx->nested_nonce.count == 8))) {
-            // Identify key candidates
+            // Identifie candidats clé
             MfClassicKey* key_candidate = search_dicts_for_nonce_key(
                 dict_attack_ctx,
                 &dict_attack_ctx->nested_nonce,
@@ -1752,7 +1752,7 @@ NfcCommand mf_classic_poller_handler_nested_log(MfClassicPoller* instance) {
         bool params_write_success = true;
         for(size_t i = 0; i < nonce_pair_count; i++) {
             MfClassicNestedNonce* nonce = &dict_attack_ctx->nested_nonce.nonces[i];
-            /* TODO FL-3926: éviter duplication de logique */
+            /* TODO FL-3926 éviter duplication de logique */
             uint8_t nonce_sector = nonce->key_idx / (weak_prng ? 4 : 2);
             MfClassicKeyType nonce_key_type =
                 (nonce->key_idx % (weak_prng ? 4 : 2) < (weak_prng ? 2 : 1)) ? MfClassicKeyTypeA :
@@ -1842,7 +1842,7 @@ bool is_valid_sum(uint16_t sum) {
 }
 
 NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance) {
-    /* Nested : gérer phases et parcourir target keys */
+    /* Nested, gérer phases et parcourir target keys */
     NfcCommand command = mf_classic_poller_handle_data_update(instance);
     MfClassicPollerDictAttackContext* dict_attack_ctx = &instance->mode_ctx.dict_attack_ctx;
     bool initial_dict_attack_iter = false;
@@ -1874,7 +1874,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
             initial_dict_attack_iter = true;
         }
     }
-    // Identify PRNG type
+    // Identifie type PRNG
     if(dict_attack_ctx->nested_phase == MfClassicNestedPhaseAnalyzePRNG) {
         if(dict_attack_ctx->nested_nonce.count < MF_CLASSIC_NESTED_ANALYZE_NT_COUNT) {
             instance->state = MfClassicPollerStateNestedCollectNt;
@@ -1887,7 +1887,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
         } else if(dict_attack_ctx->prng_type == MfClassicPrngTypeNoTag) {
             FURI_LOG_E(TAG, "No tag detected");
 
-            /* TODO FL-3926: considérer .count */
+            /* TODO FL-3926 considérer .count */
             if(dict_attack_ctx->nested_nonce.nonces) {
                 free(dict_attack_ctx->nested_nonce.nonces);
                 dict_attack_ctx->nested_nonce.nonces = NULL;
@@ -1898,7 +1898,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
         }
         if(dict_attack_ctx->nested_nonce.nonces) {
 
-            /* TODO FL-3926: considérer .count */
+            /* TODO FL-3926 considérer .count */
             free(dict_attack_ctx->nested_nonce.nonces);
             dict_attack_ctx->nested_nonce.nonces = NULL;
             dict_attack_ctx->nested_nonce.count = 0;
@@ -1906,7 +1906,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
         dict_attack_ctx->nested_phase = MfClassicNestedPhaseDictAttack;
         initial_dict_attack_iter = true;
     }
-    // Accelerated nested dictionary attack
+    // Dict attack nested accélérée
     bool is_weak = dict_attack_ctx->prng_type == MfClassicPrngTypeWeak;
     uint16_t dict_target_key_max = (dict_attack_ctx->prng_type == MfClassicPrngTypeWeak) ?
                                        (instance->sectors_total * 2) :
@@ -1989,7 +1989,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
                 return command;
             }
             if(dict_attack_ctx->backdoor == MfClassicBackdoorAuth3) {
-                /* Tags statiques avec backdoor : omettre calibration initiale */
+                /* Tags statiques avec backdoor, omettre calibration initiale */
                 dict_attack_ctx->calibrated = true;
             }
             dict_attack_ctx->nested_phase = MfClassicNestedPhaseCalibrate;
@@ -2005,7 +2005,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
             }
         }
         if(dict_attack_ctx->attempt_count >= 3) {
-            // Unpredictable, skip
+            // Imprévisible, skip
             FURI_LOG_E(TAG, "Failed to collect nonce, skipping key");
             dict_attack_ctx->nested_target_key++;
             dict_attack_ctx->attempt_count = 0;
@@ -2050,7 +2050,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
         if(dict_attack_ctx->nested_target_key < nonce_collect_key_max) {
             if((!(is_weak)) && (dict_attack_ctx->msb_count == (UINT8_MAX + 1))) {
                 if(is_valid_sum(dict_attack_ctx->msb_par_sum)) {
-                    // All Hardnested nonces collected
+                    // Tous nonces Hardnested collectés
                     dict_attack_ctx->nested_target_key++;
                     dict_attack_ctx->current_key_checked = false;
                     instance->state = MfClassicPollerStateNestedController;
@@ -2084,11 +2084,11 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
             }
             dict_attack_ctx->auth_passed = true;
 
-            /* Trop de tentatives collecte nonce : ignorer */
+            /* Trop de tentatives collecte nonce, ignorer */
             if((is_weak && (dict_attack_ctx->attempt_count >= MF_CLASSIC_NESTED_RETRY_MAXIMUM)) ||
                (!(is_weak) &&
                 (dict_attack_ctx->attempt_count >= MF_CLASSIC_NESTED_HARD_RETRY_MAXIMUM))) {
-                // Unpredictable, skip
+                // Imprévisible, skip
                 FURI_LOG_W(TAG, "Failed to collect nonce, skipping key");
                 if(dict_attack_ctx->nested_nonce.nonces) {
                     free(dict_attack_ctx->nested_nonce.nonces);
@@ -2135,7 +2135,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
                     return command;
                 }
 
-                /* Clé inconnue : calibrer tags backdoor static encrypted */
+                /* Clé inconnue, calibrer tags backdoor static encrypted */
                 if((dict_attack_ctx->backdoor == MfClassicBackdoorAuth3) &&
                    (dict_attack_ctx->nested_target_key < nonce_collect_key_max) &&
                    !(recalibrated)) {
@@ -2147,7 +2147,7 @@ NfcCommand mf_classic_poller_handler_nested_controller(MfClassicPoller* instance
             }
             FURI_LOG_T(TAG, "Collecting a nonce");
 
-            // Collect a nonce
+            // Collecte un nonce
             dict_attack_ctx->auth_passed = false;
             instance->state = MfClassicPollerStateNestedCollectNtEnc;
             return command;

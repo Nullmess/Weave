@@ -16,7 +16,7 @@ typedef enum {
     ViewPortOrientationHorizontalFlip,
     ViewPortOrientationVertical,
     ViewPortOrientationVerticalFlip,
-    ViewPortOrientationMAX, /* Valeur spéciale ; ne pas utiliser */
+    ViewPortOrientationMAX, /* Valeur spéciale, ne pas utiliser */
 } ViewPortOrientation;
 
 /* Callback depuis thread GUI */
@@ -27,7 +27,7 @@ typedef void (*ViewPortDrawCallback)(Canvas* canvas, void* context);
 
 typedef void (*ViewPortInputCallback)(InputEvent* event, void* context);
 
-/* OOM : arrêt système ; retour toujours valide */
+/* OOM, arrêt système, retour toujours valide */
 
 ViewPort* view_port_alloc(void);
 
@@ -35,17 +35,17 @@ ViewPort* view_port_alloc(void);
 
 void view_port_free(ViewPort* view_port);
 
-/* Largeur limite canvas/autolayout ; 0 automatique */
+/* Largeur limite canvas/autolayout, 0 = auto */
 
 void view_port_set_width(ViewPort* view_port, uint8_t width);
 uint8_t view_port_get_width(const ViewPort* view_port);
 
-/* Hauteur limite canvas/autolayout ; 0 automatique */
+/* Hauteur limite canvas/autolayout, 0 = auto */
 
 void view_port_set_height(ViewPort* view_port, uint8_t height);
 uint8_t view_port_get_height(const ViewPort* view_port);
 
-/* Dispatch automatique event update */
+/* Dispatch auto event update */
 
 void view_port_enabled_set(ViewPort* view_port, bool enabled);
 bool view_port_is_enabled(const ViewPort* view_port);

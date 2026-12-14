@@ -18,7 +18,7 @@ typedef enum {
     BleEventFlowEnable,
 } BleEventFlowStatus;
 
-/* Event data hci_uart_pckt ; contexte utilisateur, headers BLE non exposés */
+/* Data hci_uart_pckt, contexte user, headers BLE non exposés */
 
 typedef BleEventAckStatus (*BleSvcEventHandlerCb)(void* event, void* context);
 
@@ -27,12 +27,12 @@ typedef struct GapEventHandler GapSvcEventHandler;
 /* Appeler une fois au démarrage BLE */
 void ble_event_dispatcher_init(void);
 
-/* Stack reset : désinscrire tous les handlers */
+/* Stack reset, désinscrit tous les handlers */
 void ble_event_dispatcher_reset(void);
 
 BleEventFlowStatus ble_event_dispatcher_process_event(void* payload);
 
-/* Handler application final si services n’acquittent pas event */
+/* Handler app final si services n'acquittent pas l'event */
 BleEventFlowStatus ble_event_app_notification(void* pckt);
 
 FURI_WARN_UNUSED GapSvcEventHandler*

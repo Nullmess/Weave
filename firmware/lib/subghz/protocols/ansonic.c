@@ -210,7 +210,7 @@ void subghz_protocol_decoder_ansonic_feed(void* context, bool level, uint32_t du
     case AnsonicDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_ansonic_const.te_short * 35) <
                         subghz_protocol_ansonic_const.te_delta * 35)) {
-            //Found header Ansonic
+            // Header Ansonic trouvé
             instance->decoder.parser_step = AnsonicDecoderStepFoundStartBit;
         }
         break;
@@ -220,7 +220,7 @@ void subghz_protocol_decoder_ansonic_feed(void* context, bool level, uint32_t du
         } else if(
             DURATION_DIFF(duration, subghz_protocol_ansonic_const.te_short) <
             subghz_protocol_ansonic_const.te_delta) {
-            //Found start bit Ansonic
+            // Start bit Ansonic trouvé
             instance->decoder.parser_step = AnsonicDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
@@ -276,13 +276,7 @@ void subghz_protocol_decoder_ansonic_feed(void* context, bool level, uint32_t du
 
 /* Décodage des données reçues */
 static void subghz_protocol_ansonic_check_remote_controller(SubGhzBlockGeneric* instance) {
-    /*
- *        12345678(10) k   9                    
- * AAA => 10101010 1   01  0
- *
- * 1...10 - DIP
- * k- KEY
- */
+    /* Exemple Ansonic DIP k KEY */
     instance->cnt = instance->data & 0xFFF;
     instance->btn = ((instance->data >> 1) & 0x3);
 }

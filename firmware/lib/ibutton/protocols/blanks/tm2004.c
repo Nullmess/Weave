@@ -23,14 +23,14 @@ bool tm2004_write(OneWireHost* host, const uint8_t* data, size_t data_size) {
 
         onewire_host_write(host, data[i]);
         answer = onewire_host_read(host);
-        /* TODO FL-3529: vérifier CRC réponse */
+        /* TODO FL-3529 vérifier CRC réponse */
 
         /* Pulse signale données correctes */
         furi_delay_us(600);
         onewire_host_write_bit(host, true);
         furi_delay_us(50000);
 
-        // read written key byte
+        // Read key byte écrit
         answer = onewire_host_read(host); //-V519
 
         if(data[i] != answer) {
@@ -38,6 +38,6 @@ bool tm2004_write(OneWireHost* host, const uint8_t* data, size_t data_size) {
         }
     }
 
-    /* TODO FL-3529: améliorer gestion erreurs */
+    /* TODO FL-3529 améliorer gestion err */
     return i == data_size;
 }

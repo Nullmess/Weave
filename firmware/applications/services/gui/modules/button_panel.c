@@ -425,7 +425,7 @@ void button_panel_add_label(
         true);
 }
 
-// Draw an icon but don't make it a button.
+// Dessine icône, pas bouton
 void button_panel_add_icon(
     ButtonPanel* button_panel,
     uint16_t x,

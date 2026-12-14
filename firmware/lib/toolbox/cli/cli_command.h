@@ -14,19 +14,19 @@ extern "C" {
 
 typedef enum {
     CliCommandFlagDefault = 0,
-    CliCommandFlagParallelSafe = (1 << 0), /* Exécution parallèle avec autres applications autorisée */
+    CliCommandFlagParallelSafe = (1 << 0), /* Exécution parallèle avec autres apps autorisée */
     CliCommandFlagInsomniaSafe = (1 << 1), /* Exécution avec insomnia autorisée */
-    CliCommandFlagDontAttachStdio = (1 << 2), /* Sans connexion du pipe I/O au stdio du thread */
+    CliCommandFlagDontAttachStdio = (1 << 2), /* Ss connexion pipe I/O au stdio du thread */
     CliCommandFlagUseShellThread =
         (1
-         << 3), /* Sans thread séparé ; incompatible DontAttachStdio */
+         << 3), /* Ss thread séparé ; incompatible DontAttachStdio */
 
     /* Flags internes ; ne pas assigner directement */
 
-    CliCommandFlagExternal = (1 << 4), /* Commande provenant fichier fal */
+    CliCommandFlagExternal = (1 << 4), /* Commande venant d'un fichier fal */
 } CliCommandFlag;
 
-/* Commande sur thread propre ; args après nom, context utilisateur */
+/* Commande sur thread propre ; args après nom, context user */
 /* Pipe attaché à stdio sauf DontAttachStdio */
 
 typedef void (*CliCommandExecuteCallback)(PipeSide* pipe, FuriString* args, void* context);
@@ -39,24 +39,19 @@ typedef struct {
 } CliCommandDescriptor;
 
 typedef struct {
-    const char* search_directory; /* Répertoire recherche */
+    const char* search_directory; /* Répertoire de recherche */
     const char* fal_prefix; /* Préfixe noms fichiers commandes */
-    const char* appid; //<! Expected plugin-reported appid
+    const char* appid; //< Appid attendu, rapporté par plugin
 } CliCommandExternalConfig;
 
-/* Pipe stdio requis ; ETX/session close détectés, zéro/un octet consommé */
+/* Pipe stdio requis ; ETX/close détectés, 0/1 octet consommé */
 
 bool cli_is_pipe_broken_or_is_etx_next_char(PipeSide* side);
 
-/** Print unified cmd usage tip
- *
- * @param      cmd    cmd name
- * @param      usage  usage tip
- * @param      arg    arg passed by user
- */
+/** Affiche le tip d'usage unifié de la cmd */
 void cli_print_usage(const char* cmd, const char* usage, const char* arg);
 
-/* Sleep ms interrompable ETX/close ; pipe stdio, zéro/un octet consommé */
+/* Sleep ms interrompable ETX/close ; pipe stdio */
 
 bool cli_sleep(PipeSide* side, uint32_t duration_in_ms);
 

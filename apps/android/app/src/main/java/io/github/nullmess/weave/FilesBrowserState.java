@@ -6,7 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** UI state for a verified Flipper directory listing. No artificial entries or capacity figures. */
+/** État UI d'un listing dossier Flipper vérifié ; pas d'entrées ni capacités inventées */
 final class FilesBrowserState {
     static final String INTERNAL = "/int";
     static final String SD = "/ext";
@@ -62,7 +62,7 @@ final class FilesBrowserState {
         selected.clear();
     }
 
-    /** Called only when a device-side response contains the listing for this exact path. */
+    /** Appelé seulement si la réponse device contient le listing de ce chemin exact */
     void setVerifiedListing(String root, String folder, List<Entry> files) {
         if (!storage.equals(root) || !path.equals(folder) || files == null) return;
         ArrayList<Entry> sanitized = new ArrayList<>();
@@ -88,7 +88,7 @@ final class FilesBrowserState {
         visible = Collections.emptyList();
     }
 
-    /** Reveals a global search result without exposing internal firmware storage. */
+    /** Révèle un résultat de recherche globale sans exposer le stockage interne firmware */
     boolean goToDirectory(String absolutePath) {
         if (absolutePath == null || !(absolutePath.equals(SD) || absolutePath.startsWith(SD + "/")))
             return false;

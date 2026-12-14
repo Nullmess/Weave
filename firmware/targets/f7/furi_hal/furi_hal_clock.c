@@ -37,7 +37,7 @@ void furi_hal_clock_init(void) {
     LL_RCC_HSI_Enable();
     while(!HS_CLOCK_IS_READY())
         ;
-    /* HSI après wakeup Stop ; config avant activation CSS obligatoire */
+    /* HSI après wakeup Stop, config avant activation CSS obligatoire */
 
     LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_HSI);
 
@@ -51,10 +51,10 @@ void furi_hal_clock_init(void) {
         ;
 
     LL_EXTI_EnableIT_0_31(
-        LL_EXTI_LINE_18); /* RM0434 table61 : vecteurs CPU1 */
+        LL_EXTI_LINE_18); /* RM0434 table 61, vecteurs CPU1 */
     LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_18);
     LL_RCC_EnableIT_LSECSS();
-    /* ES0394 : extension du cas 2.2.2 */
+    /* ES0394, extension du cas 2.2.2 */
     if(!LL_RCC_IsActiveFlag_BORRST()) {
         LL_RCC_LSE_EnableCSS();
     }
@@ -77,7 +77,7 @@ void furi_hal_clock_init(void) {
 
     LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
 
-    /* Prescaler CPU2 : aucune modification ensuite autorisée */
+    /* Prescaler CPU2, aucune modif ensuite */
     LL_C2_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_2);
 
     /* Flash adaptée à clock système 64 MHz */
@@ -99,7 +99,7 @@ void furi_hal_clock_init(void) {
     while(LL_RCC_MSI_IsReady() != 0)
         ;
 
-    /* Variable CMSIS également modifiable via SystemCoreClockUpdate */
+    /* Variable CMSIS aussi modifiable via SystemCoreClockUpdate */
     LL_SetSystemCoreClock(CPU_CLOCK_PLL_HZ);
 
     LL_Init1msTick(SystemCoreClock);
@@ -173,7 +173,7 @@ bool furi_hal_clock_switch_hse2pll(void) {
 
     /* API invalide avec stack <1.20.0 */
     SHCI_C2_SetSystemClock(SET_SYSTEM_CLOCK_HSE_TO_PLL);
-    // So we'll check results by asking hardware directly
+    // Vérifie les résultats en interrogeant le matériel
     if(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL) {
         return false;
     }
@@ -193,7 +193,7 @@ bool furi_hal_clock_switch_pll2hse(void) {
 
     /* API invalide avec stack <1.20.0 */
     SHCI_C2_SetSystemClock(SET_SYSTEM_CLOCK_PLL_ON_TO_HSE);
-    // So we'll check results by asking hardware directly
+    // Vérifie les résultats en interrogeant le matériel
     if(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSE) {
         return false;
     }

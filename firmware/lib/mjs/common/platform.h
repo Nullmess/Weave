@@ -1,7 +1,7 @@
 #ifndef CS_COMMON_PLATFORM_H_
 #define CS_COMMON_PLATFORM_H_
 
-/* Plateforme custom : includes/dépendances via mg_locals.h */
+/* Plateforme custom, includes/deps via mg_locals.h */
 
 #define CS_P_CUSTOM 0
 #define CS_P_UNIX 1
@@ -23,7 +23,7 @@
 #define CS_P_RS14100 18
 #define CS_P_STM32 16
 #define CS_P_FLIPPER 19
-/* Prochain ID : 20 */
+/* Prochain ID 20 */
 
 #ifndef CS_PLATFORM
 #define CS_PLATFORM CS_P_FLIPPER

@@ -47,9 +47,9 @@ static const uint16_t hid_asciimap[] = {
     HID_KEYBOARD_NONE, /* ENQ */
     HID_KEYBOARD_NONE, /* ACK */
     HID_KEYBOARD_NONE, /* BEL */
-    HID_KEYBOARD_DELETE, /* BS : Backspace */
-    HID_KEYBOARD_TAB, /* TAB : tabulation */
-    HID_KEYBOARD_RETURN, /* LF : Enter */
+    HID_KEYBOARD_DELETE, /* BS Backspace */
+    HID_KEYBOARD_TAB, /* TAB tabulation */
+    HID_KEYBOARD_RETURN, /* LF Enter */
     HID_KEYBOARD_NONE, /* VT */
     HID_KEYBOARD_NONE, /* FF */
     HID_KEYBOARD_NONE, /* CR */
@@ -86,7 +86,7 @@ static const uint16_t hid_asciimap[] = {
     HID_KEYBOARD_COMMA, /* , */
     HID_KEYBOARD_MINUS, /* - */
     HID_KEYBOARD_DOT, /* . */
-    HID_KEYBOARD_SLASH, /* / */
+    HID_KEYBOARD_SLASH,
     HID_KEYBOARD_0, /* 0 */
     HID_KEYBOARD_1, /* 1 */
     HID_KEYBOARD_2, /* 2 */
@@ -97,7 +97,7 @@ static const uint16_t hid_asciimap[] = {
     HID_KEYBOARD_7, /* 7 */
     HID_KEYBOARD_8, /* 8 */
     HID_KEYBOARD_9, /* 9 */
-    HID_KEYBOARD_SEMICOLON | KEY_MOD_LEFT_SHIFT, /* : */
+    HID_KEYBOARD_SEMICOLON | KEY_MOD_LEFT_SHIFT, /* Caractère deux-points */
     HID_KEYBOARD_SEMICOLON, /* ; */
     HID_KEYBOARD_COMMA | KEY_MOD_LEFT_SHIFT, /* < */
     HID_KEYBOARD_EQUAL_SIGN, /* = */

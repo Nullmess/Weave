@@ -65,27 +65,26 @@ static void protocol_h10301_decoder_store_data(ProtocolH10301* protocol, bool da
 static bool protocol_h10301_can_be_decoded(const uint32_t* card_data) {
     const uint8_t* encoded_data = (const uint8_t*)card_data;
 
-    // packet preamble
-    // raw data
+    // Préambule packet, raw data
     if(*(encoded_data + 3) != 0x1D) {
         return false;
     }
 
-    // encoded company/oem
+    // Company/OEM encodé
     /* Codage transitions 01=0 et 10=1 */
     /* Stockage dans word 0 */
     if((*card_data >> 10 & 0x3FFF) != 0x1556) {
         return false;
     }
 
-    // encoded format/length
+    // Format/longueur encodé
     /* Codage transitions 01=0 et 10=1 */
     /* Stocké dans words 0/1 */
     if((((*card_data & 0x3FF) << 12) | ((*(card_data + 1) >> 20) & 0xFFF)) != 0x155556) {
         return false;
     }
 
-    // data decoding
+    // Décodage data
     uint32_t result = 0;
 
     /* Décodage depuis word 1 */
@@ -120,7 +119,7 @@ static bool protocol_h10301_can_be_decoded(const uint32_t* card_data) {
         }
     }
 
-    // trailing parity (odd) test
+    // Test parité trailing (impaire)
     uint8_t parity_sum = 0;
     for(int8_t i = 0; i < 13; i++) {
         if(((result >> i) & 1) == 1) {
@@ -132,7 +131,7 @@ static bool protocol_h10301_can_be_decoded(const uint32_t* card_data) {
         return false;
     }
 
-    // leading parity (even) test
+    // Test parité leading (paire)
     parity_sum = 0;
     for(int8_t i = 13; i < 26; i++) {
         if(((result >> i) & 1) == 1) {
@@ -148,7 +147,7 @@ static bool protocol_h10301_can_be_decoded(const uint32_t* card_data) {
 }
 
 static void protocol_h10301_decode(const uint32_t* card_data, uint8_t* decoded_data) {
-    // data decoding
+    // Décodage data
     uint32_t result = 0;
 
     /* Décodage depuis word 1 */
@@ -253,7 +252,7 @@ void protocol_h10301_encode(const uint8_t* decoded_data, uint8_t* encoded_data) 
     protocol_h10301_write_raw_bit(0, 6, card_data);
     protocol_h10301_write_raw_bit(1, 7, card_data);
 
-    // company / OEM code 1
+    // Code company/OEM 1
     protocol_h10301_write_bit(0, 8, card_data);
     protocol_h10301_write_bit(0, 10, card_data);
     protocol_h10301_write_bit(0, 12, card_data);
@@ -262,7 +261,7 @@ void protocol_h10301_encode(const uint8_t* decoded_data, uint8_t* encoded_data) 
     protocol_h10301_write_bit(0, 18, card_data);
     protocol_h10301_write_bit(1, 20, card_data);
 
-    // card format / length 1
+    // Format/longueur carte 1
     protocol_h10301_write_bit(0, 22, card_data);
     protocol_h10301_write_bit(0, 24, card_data);
     protocol_h10301_write_bit(0, 26, card_data);
@@ -301,7 +300,7 @@ LevelDuration protocol_h10301_encoder_yield(ProtocolH10301* protocol) {
     bool level = 0;
     uint32_t duration = 0;
 
-    /* Pulse nul : niveau haut, sinon bas */
+    /* Pulse nul, niveau haut sinon bas */
     if(protocol->encoder.pulse == 0) {
         // get bit
         uint8_t bit =
@@ -319,7 +318,7 @@ LevelDuration protocol_h10301_encoder_yield(ProtocolH10301* protocol) {
             }
         }
 
-        /* Durée divisée par deux pour sortie haut/bas */
+        /* Durée divisée par 2 pour sortie haut/bas */
         duration = duration / 2;
         protocol->encoder.pulse = duration;
         level = true;

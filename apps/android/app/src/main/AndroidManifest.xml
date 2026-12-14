@@ -29,7 +29,7 @@
         <provider android:name=".WeaveUpdateProvider" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".WeaveService" android:exported="false"
                  android:foregroundServiceType="connectedDevice"/>
-        <!-- Optional notification access is granted explicitly in Android Settings. -->
+        <!-- Accès notifs optionnel, accordé explicitement ds Réglages Android -->
         <service android:name=".WeaveAlertListener"
                  android:label="Weave call and SMS alerts" android:exported="true"
                  android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
@@ -37,7 +37,7 @@
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
-        <!-- Optional protected SMS_RECEIVED system broadcast; no message content read. -->
+        <!-- Broadcast système SMS_RECEIVED protégé, optionnel ; contenu jamais lu -->
         <receiver android:name=".SmsAlertRelay" android:exported="true">
             <intent-filter>
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />

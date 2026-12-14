@@ -45,11 +45,11 @@ struct mjs_bcode_part {
         size_t len;
     } data;
 
-    /* Évaluation réussie MJS_OK évite réexécution ; parsing invalide jamais commité */
+    /* Évaluation réussie MJS_OK évite réexécution, parsing invalide jamais commit */
 
     mjs_err_t exec_res : 4;
 
-    /* Actif : bytecode ne doit pas être libéré */
+    /* Actif, bytecode ne doit pas être libéré */
     unsigned in_rom : 1;
 };
 
@@ -104,7 +104,7 @@ MJS_PRIVATE int mjs_getretvalpos(struct mjs* mjs);
 
 MJS_PRIVATE enum mjs_type mjs_get_type(mjs_val_t v);
 
-/* Trace depuis offset donné puis offsets call_stack */
+/* Trace depuis offset donné, puis offsets call_stack */
 
 MJS_PRIVATE void mjs_gen_stack_trace(struct mjs* mjs, size_t offset);
 

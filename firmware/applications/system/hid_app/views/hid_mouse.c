@@ -46,10 +46,10 @@ static void hid_mouse_draw_callback(Canvas* canvas, void* context) {
         elements_multiline_text_aligned(canvas, 13, 62, AlignLeft, AlignBottom, "Hold to exit");
     }
 
-    // Keypad circles
+    // Cercles keypad
     canvas_draw_icon(canvas, 63, 9, &I_Dpad_49x46);
 
-    // Up
+    // Haut
     if(model->up_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 81, 10, &I_Pressed_Button_13x13);
@@ -59,7 +59,7 @@ static void hid_mouse_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 84, 12, &I_Pin_arrow_up_7x9);
     canvas_set_color(canvas, ColorBlack);
 
-    // Down
+    // Bas
     if(model->down_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 81, 41, &I_Pressed_Button_13x13);
@@ -69,7 +69,7 @@ static void hid_mouse_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 84, 43, &I_Pin_arrow_down_7x9);
     canvas_set_color(canvas, ColorBlack);
 
-    // Left
+    // Gauche
     if(model->left_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 65, 25, &I_Pressed_Button_13x13);
@@ -79,7 +79,7 @@ static void hid_mouse_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 67, 28, &I_Pin_arrow_left_9x7);
     canvas_set_color(canvas, ColorBlack);
 
-    // Right
+    // Droite
     if(model->right_pressed) {
         canvas_set_bitmap_mode(canvas, true);
         canvas_draw_icon(canvas, 97, 25, &I_Pressed_Button_13x13);
@@ -96,7 +96,7 @@ static void hid_mouse_draw_callback(Canvas* canvas, void* context) {
         canvas_draw_icon(canvas, 83, 27, &I_Left_mouse_icon_9x10);
     }
 
-    // Back
+    // Retour
     if(model->right_mouse_pressed) {
         canvas_draw_icon(canvas, 108, 49, &I_Ok_btn_pressed_13x12);
     } else {
@@ -132,7 +132,7 @@ static void hid_mouse_process(HidMouse* hid_mouse, InputEvent* event) {
                 } else if(event->type == InputTypePress) {
                     model->left_mouse_pressed = true;
                 } else if(event->type == InputTypeRelease) {
-                    // Only release if it wasn't a long press
+                    // Release seulement si pas un long press
                     if(!model->left_mouse_held) model->left_mouse_pressed = false;
                 }
             } else if(event->key == InputKeyRight) {

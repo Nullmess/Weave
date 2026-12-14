@@ -1,7 +1,4 @@
-/**
- * @file application_manifest.h
- * Flipper application manifest
- */
+/** Header manifest application Flipper */
 #pragma once
 
 #include <stdint.h>
@@ -16,7 +13,7 @@ extern "C" {
 #define FAP_MANIFEST_SUPPORTED_VERSION 1
 
 #define FAP_MANIFEST_MAX_APP_NAME_LENGTH 32
-#define FAP_MANIFEST_MAX_ICON_SIZE 32 /* TODO FL-3524: réduire taille */
+#define FAP_MANIFEST_MAX_ICON_SIZE 32 /* TODO FL-3524, réduire taille */
 
 #pragma pack(push, 1)
 

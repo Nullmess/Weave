@@ -1,7 +1,4 @@
-/**
- * @file cli_vcp.h
- * VCP HAL API
- */
+/** API HAL VCP */
 
 #pragma once
 

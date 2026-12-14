@@ -42,7 +42,7 @@ bool bq25896_init(const FuriHalI2cBusHandle* handle) {
     result &= furi_hal_i2c_write_reg_8(
         handle, BQ25896_ADDRESS, 0x14, *(uint8_t*)&bq25896_regs.r14, BQ25896_I2C_TIMEOUT);
 
-    // Readout all registers
+    // Lit tous les registres
     result &= furi_hal_i2c_read_mem(
         handle,
         BQ25896_ADDRESS,
@@ -51,7 +51,7 @@ bool bq25896_init(const FuriHalI2cBusHandle* handle) {
         sizeof(bq25896_regs),
         BQ25896_I2C_TIMEOUT);
 
-    // Poll ADC forever
+    // Poll ADC en boucle
     bq25896_regs.r02.CONV_START = 1;
     bq25896_regs.r02.CONV_RATE = 1;
     result &= furi_hal_i2c_write_reg_8(
@@ -61,9 +61,9 @@ bool bq25896_init(const FuriHalI2cBusHandle* handle) {
     result &= furi_hal_i2c_write_reg_8(
         handle, BQ25896_ADDRESS, 0x07, *(uint8_t*)&bq25896_regs.r07, BQ25896_I2C_TIMEOUT);
 
-    // OTG power configuration
-    bq25896_regs.r0A.BOOSTV = 0x8; // BOOST Voltage: 5.062V
-    bq25896_regs.r0A.BOOST_LIM = BoostLim_1400; // BOOST Current limit: 1.4A
+    // Config alim OTG
+    bq25896_regs.r0A.BOOSTV = 0x8; // Tension BOOST 5.062V
+    bq25896_regs.r0A.BOOST_LIM = BoostLim_1400; // Limite courant BOOST 1.4A
     result &= furi_hal_i2c_write_reg_8(
         handle, BQ25896_ADDRESS, 0x0A, *(uint8_t*)&bq25896_regs.r0A, BQ25896_I2C_TIMEOUT);
 
@@ -157,11 +157,11 @@ void bq25896_set_vreg_voltage(const FuriHalI2cBusHandle* handle, uint16_t vreg_v
         vreg_voltage = 4208;
     }
 
-    /* Voltage le plus proche : offset soustrait, puis division */
-    /* Troncature inférieure, par exemple 4200→4192 mV */
+    /* Voltage le plus proche, offset soustrait puis division */
+    /* Troncature inférieure, ex 4200 vers 4192 mV */
     bq25896_regs.r06.VREG = (uint8_t)((vreg_voltage - 3840) / 16);
 
-    // Apply changes
+    // Applique les changements
     furi_hal_i2c_write_reg_8(
         handle, BQ25896_ADDRESS, 0x06, *(uint8_t*)&bq25896_regs.r06, BQ25896_I2C_TIMEOUT);
 }

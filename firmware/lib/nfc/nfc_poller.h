@@ -1,4 +1,4 @@
-/* Activation/lecture protocolaire ; events remis au callback */
+/* Activation/lecture protocolaire, events remis au callback */
 
 #pragma once
 
@@ -11,7 +11,7 @@ extern "C" {
 
 typedef struct NfcPoller NfcPoller;
 
-/* Event parent : cast selon protocole ; sans parent, origine Nfc */
+/* Event parent, cast selon protocole, sans parent origine Nfc */
 
 typedef struct {
     NfcGenericInstance* poller;
@@ -31,7 +31,7 @@ void nfc_poller_free(NfcPoller* instance);
 
 void nfc_poller_start(NfcPoller* instance, NfcGenericCallback callback, void* context);
 
-/* Mode étendu : events parent et instance pour state machine personnalisée */
+/* Mode étendu, events parent et instance pour state machine perso */
 
 void nfc_poller_start_ex(NfcPoller* instance, NfcGenericCallbackEx callback, void* context);
 
@@ -39,7 +39,7 @@ void nfc_poller_start_ex(NfcPoller* instance, NfcGenericCallbackEx callback, voi
 
 void nfc_poller_stop(NfcPoller* instance);
 
-/* Détection protocolaire appelée automatiquement par NfcScanner */
+/* Détection protocolaire appelée auto par NfcScanner */
 
 bool nfc_poller_detect(NfcPoller* instance);
 

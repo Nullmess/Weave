@@ -1,8 +1,8 @@
 /* Timings expérimentaux, dépendants fréquence I2C */
-/* Reset puis attendre INITCOMP avant configuration */
-/* Aucune mise à jour partielle ; reset avant nouvelle config */
-/* Échec configuration : attendre 4 secondes avant retry */
-/* Conserver sealed ; INITCOMP bloqué nécessite reset */
+/* Reset puis attente INITCOMP avant config */
+/* Aucune maj partielle, reset avant nouvelle config */
+/* Échec config, attente 4 s avant retry */
+/* Garder sealed, INITCOMP bloqué nécessite reset */
 
 #pragma once
 
@@ -29,7 +29,7 @@ _Static_assert(sizeof(Bq27220ControlStatus) == 2, "Incorrect Bq27220ControlStatu
 typedef struct {
     /* Octet bas, bit faible en premier */
     bool DSG      : 1; /* État DISCHARGE */
-    bool SYSDWN   : 1; /* System down : arrêt système requis */
+    bool SYSDWN   : 1; /* System down, arrêt système requis */
     bool TDA      : 1; /* Alarme fin décharge */
     bool BATTPRES : 1; /* Batterie présente */
     bool AUTH_GD  : 1; /* Insertion batterie détectée */
@@ -86,7 +86,7 @@ typedef struct {
     bool CF       : 1; /* Conditionnement batterie nécessaire */
     /* Octet haut, bit faible en premier */
     uint8_t RSVD1 : 2; /* Réservé */
-    bool FCCX     : 1; /* Clock fcc1hz vers CC : 0=1 Hz ; 1=16 Hz */
+    bool FCCX     : 1; /* Clock fcc1hz vers CC, 0=1 Hz, 1=16 Hz */
     uint8_t RSVD2 : 2; /* Réservé */
     bool EDV1     : 1; /* Tension au-dessus/dessous EDV1 */
     bool EDV2     : 1; /* Tension au-dessus/dessous EDV2 */
@@ -98,7 +98,7 @@ _Static_assert(sizeof(Bq27220GaugingStatus) == 2, "Incorrect Bq27220GaugingStatu
 typedef struct BQ27220DMData BQ27220DMData;
 
 /* Vérifie ID 0220, profil 0 et data memory */
-/* Unseal, vérifications/reset/configuration puis seal */
+/* Unseal, vérifs/reset/config puis seal */
 
 bool bq27220_init(const FuriHalI2cBusHandle* handle, const BQ27220DMData* data_memory);
 

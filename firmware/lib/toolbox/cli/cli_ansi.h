@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-// text styling
+// Style de texte
 
 #define ANSI_RESET  "\e[0m"
 #define ANSI_BOLD   "\e[1m"
@@ -49,7 +49,7 @@ extern "C" {
 
 #define ANSI_FLIPPER_BRAND_ORANGE "\e[38;2;255;130;0m"
 
-// cursor positioning
+// Positionnement curseur
 
 #define ANSI_CURSOR_UP_BY(rows)                    "\e[" rows "A"
 #define ANSI_CURSOR_DOWN_BY(rows)                  "\e[" rows "B"
@@ -60,7 +60,7 @@ extern "C" {
 #define ANSI_CURSOR_HOR_POS(pos)                   "\e[" pos "G"
 #define ANSI_CURSOR_POS(row, col)                  "\e[" row ";" col "H"
 
-// erasing
+// Effacement
 
 #define ANSI_ERASE_FROM_CURSOR_TO_END   "0"
 #define ANSI_ERASE_FROM_START_TO_CURSOR "1"
@@ -70,7 +70,7 @@ extern "C" {
 #define ANSI_ERASE_LINE(portion)     "\e[" portion "K"
 #define ANSI_ERASE_SCROLLBACK_BUFFER ANSI_ERASE_DISPLAY("3")
 
-// misc
+// Divers
 
 #define ANSI_INSERT_MODE_ENABLE  "\e[4h"
 #define ANSI_INSERT_MODE_DISABLE "\e[4l"
@@ -121,22 +121,16 @@ typedef struct {
     CliKeyCombo result;
 } CliAnsiParserResult;
 
-/**
- * @brief Allocates an ANSI parser
- */
+/** Alloue un parser ANSI */
 CliAnsiParser* cli_ansi_parser_alloc(void);
 
-/**
- * @brief Frees an ANSI parser
- */
+/** Libère un parser ANSI */
 void cli_ansi_parser_free(CliAnsiParser* parser);
 
-/**
- * @brief Feeds an ANSI parser a character
- */
+/** Envoie un caractère au parser ANSI */
 CliAnsiParserResult cli_ansi_parser_feed(CliAnsiParser* parser, char c);
 
-/* Timeout ANSI ~10 ms après dernier caractère, jamais entre chars escape */
+/* Timeout ANSI ~10 ms après dernier char, jamais ds escape */
 
 CliAnsiParserResult cli_ansi_parser_feed_timeout(CliAnsiParser* parser);
 

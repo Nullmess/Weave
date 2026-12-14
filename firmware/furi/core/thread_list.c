@@ -3,8 +3,7 @@
 #include "kernel.h"
 #include "memmgr_heap.h"
 
-/* System-state snapshots contain internal kernel handles even with MPU v2.
-   Keep raw kernel APIs confined to this privileged diagnostics unit. */
+/* Snapshots exposent handles kernel, APIs brutes confinées ici */
 #define MPU_WRAPPERS_INCLUDED_FROM_API_FILE
 #include <FreeRTOS.h>
 #include <task.h>
@@ -141,7 +140,7 @@ bool furi_thread_enumerate(FuriThreadList* thread_list) {
     furi_check(thread_list);
     furi_check(!FURI_IS_IRQ_MODE());
 #if (portUSING_MPU_WRAPPERS == 1)
-    /* Never expose the raw snapshot/TCB addresses to unprivileged callers. */
+    /* Ne jamais exposer adresses snapshot/TCB brutes aux non privilégiés */
     if(__get_CONTROL() & CONTROL_nPRIV_Msk) return false;
 #endif
     if(xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED) return false;
@@ -167,7 +166,7 @@ bool furi_thread_enumerate(FuriThreadList* thread_list) {
             const TaskStatus_t* status = &tasks[i];
             TaskHandle_t raw = status->xHandle;
             FuriThread* thread = pvTaskGetThreadLocalStoragePointer(raw, 0);
-            /* Furi objects and kernel-only TCBs are distinct identities. */
+            /* Objets Furi et TCB kernel = identités distinctes */
             uintptr_t key = thread ? (uintptr_t)thread : (uintptr_t)raw;
             FuriThreadListEntry* entry = furi_thread_list_get_entry(thread_list, key);
             FuriThreadListItem* item = &entry->item;

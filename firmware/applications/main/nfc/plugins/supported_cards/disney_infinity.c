@@ -11,7 +11,7 @@
 #define TAG     "DisneyInfinity"
 #define UID_LEN 7
 
-/* Source : https://nfc.toys/#new-interoperability-for-infinity */
+/* Source nfc.toys/#new-interoperability-for-infinity */
 static uint8_t seed[38] = {0x0A, 0x14, 0xFD, 0x05, 0x07, 0xFF, 0x4B, 0xCD, 0x02, 0x6B,
                            0xA8, 0x3F, 0x0A, 0x3B, 0x89, 0xA9, 0x00, 0x00, 0x00, 0x00,
                            0x00, 0x00, 0x00, 0x28, 0x63, 0x29, 0x20, 0x44, 0x69, 0x73,
@@ -114,7 +114,7 @@ static const FlipperAppPluginDescriptor disney_infinity_plugin_descriptor = {
     .entry_point = &disney_infinity_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* disney_infinity_plugin_ep(void) {
     return &disney_infinity_plugin_descriptor;
 }

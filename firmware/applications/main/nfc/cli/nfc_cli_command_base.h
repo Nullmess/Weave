@@ -4,7 +4,7 @@
 #include <toolbox/cli/cli_command.h>
 #include <nfc/nfc.h>
 
-/* Context action créé avant exécution, géré par callbacks de l’action */
+/* Contexte action créé avant exécution, géré par callbacks */
 
 typedef void NfcCliActionContext;
 
@@ -12,7 +12,7 @@ typedef NfcCliActionContext* (*NfcCliActionContextAlloc)(Nfc* nfc);
 
 typedef void (*NfcCliActionContextFree)(NfcCliActionContext* action_ctx);
 
-/* Réutilisation context décidée par action, notamment raw keep_field */
+/* Réutilisation context selon action, ex raw keep_field */
 
 typedef bool (*NfcCliActionContextCanReuse)(NfcCliActionContext* ctx);
 
@@ -20,7 +20,7 @@ typedef bool (*NfcCliActionContextCanReuse)(NfcCliActionContext* ctx);
 
 typedef void (*NfcCliActionHandlerCallback)(PipeSide* pipe, NfcCliActionContext* ctx);
 
-/* Parser obligatoire par clé ; false empêche exécution et affiche erreur */
+/* Parser obligatoire par clé, false bloque exécution et affiche err */
 
 typedef bool (*NfcCliArgParseCallback)(FuriString* value, NfcCliActionContext* ctx);
 

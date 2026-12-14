@@ -14,7 +14,7 @@
 #define INPUT_LONG_PRESS_COUNTS   2
 #define INPUT_THREAD_FLAG_ISR     0x00000001
 
-/** Input pin state */
+/** State pin input */
 typedef struct {
     const InputPin* pin;
     // State
@@ -26,7 +26,7 @@ typedef struct {
     volatile uint32_t counter;
 } InputPinState;
 
-/** Input CLI command handler */
+/** Handler commande CLI input */
 void input_cli(PipeSide* pipe, FuriString* args, void* context);
 
 // #define INPUT_DEBUG
@@ -128,12 +128,12 @@ int32_t input_srv(void* p) {
             } else if(pin_states[i].state != state) {
                 pin_states[i].state = state;
 
-                // Common state info
+                // Info state commune
                 InputEvent event;
                 event.sequence_source = INPUT_SEQUENCE_SOURCE_HARDWARE;
                 event.key = pin_states[i].pin->key;
 
-                // Short / Long / Repeat timer routine
+                // Routine timer Short / Long / Repeat
                 if(state) {
                     pin_states[i].counter = counter++;
                     event.sequence_counter = pin_states[i].counter;

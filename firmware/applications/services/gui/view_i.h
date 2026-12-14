@@ -1,7 +1,4 @@
-/**
- * @file view_i.h
- * GUI: internal View API
- */
+/** API View interne GUI */
 
 #pragma once
 
@@ -31,7 +28,7 @@ struct View {
     void* context;
 };
 
-/** IconAnimation tie callback */
+/** Callback tie IconAnimation */
 void view_icon_animation_callback(IconAnimation* instance, void* context);
 
 void view_unlock_model(View* view);

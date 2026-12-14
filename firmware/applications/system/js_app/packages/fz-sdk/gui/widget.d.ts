@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→widget ; children, SDK0.2/baseline1.0
+// Ordre imports event_loop→gui→widget, children, SDK0.2/baseline1.0
 
 
 
@@ -43,17 +43,17 @@ type TextBoxElement = { element: "text_box", stripToDots: boolean } & Position &
 type TextScrollElement = { element: "text_scroll" } & Position & Size & Text;
 type ButtonElement = { element: "button", button: "left" | "center" | "right" } & Text;
 type IconElement = { element: "icon", iconData: IconData } & Position;
-// SDK0.3 gui-widget-extras ; baseline1.0
+// SDK0.3 gui-widget-extras, baseline1.0
 
 
 
 type RectElement = { element: "rect", radius: number, fill: boolean } & Position & Size;
-// SDK0.3 gui-widget-extras ; baseline1.0
+// SDK0.3 gui-widget-extras, baseline1.0
 
 
 
 type CircleElement = { element: "circle", radius: number, fill: boolean } & Position;
-// SDK0.3 gui-widget-extras ; baseline1.0
+// SDK0.3 gui-widget-extras, baseline1.0
 
 
 

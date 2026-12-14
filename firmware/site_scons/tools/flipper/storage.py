@@ -72,8 +72,7 @@ class BufferedRead:
 
     def until(self, eol: str = "\n", cut_eol: bool = True, timeout: float = None):
         eol = eol.encode("ascii")
-        # Normal callers preserve the original unbounded behavior.
-        # selfupdate.py explicitly enables a deadline during USB transfers.
+        # Appelants normaux sans timeout, selfupdate.py en active un (USB)
         if timeout is None:
             timeout = self.default_timeout
         deadline = None if timeout is None else time.monotonic() + timeout
@@ -106,7 +105,7 @@ class BufferedRead:
 class FlipperStorage:
     CLI_PROMPT = ">: "
     CLI_EOL = "\r\n"
-    # Copie silencieuse : timeout pour CLI/RPC bloqué
+    # Copie silencieuse, timeout pour CLI/RPC bloqué
 
     WRITE_CHUNK_TIMEOUT = 60.0
 
@@ -114,7 +113,7 @@ class FlipperStorage:
         self.port = serial.Serial()
         self.port.port = portname
         self.port.timeout = 2
-        # Timeout écriture contre backpressure CDC RX/SD bloquée
+        # Timeout écriture, contre backpressure CDC RX/SD bloquée
 
 
         self.port.write_timeout = cli_timeout or self.WRITE_CHUNK_TIMEOUT
@@ -174,7 +173,7 @@ class FlipperStorage:
 
         for line in lines:
             try:
-                # TODO FL-3539: décoder les caractères non-ASCII
+                # TODO FL-3539 décoder les caractères non ASCII
                 line = line.decode("ascii")
             except Exception:
                 continue
@@ -217,7 +216,7 @@ class FlipperStorage:
 
         for line in lines:
             try:
-                # TODO FL-3539: décoder les caractères non-ASCII
+                # TODO FL-3539 décoder les caractères non ASCII
                 line = line.decode("ascii")
             except Exception:
                 continue
@@ -247,7 +246,7 @@ class FlipperStorage:
 
                 pass
 
-        # Parcours topdown : yield avant récursion
+        # Parcours topdown, yield avant récursion
         yield path, dirs, nondirs
         for new_path in walk_dirs:
             yield from self.walk(new_path)

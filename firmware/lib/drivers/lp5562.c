@@ -24,7 +24,7 @@ void lp5562_configure(const FuriHalI2cBusHandle* handle) {
 void lp5562_enable(const FuriHalI2cBusHandle* handle) {
     Reg00_Enable reg = {.CHIP_EN = true, .LOG_EN = true};
     furi_hal_i2c_write_reg_8(handle, LP5562_ADDRESS, 0x00, *(uint8_t*)&reg, LP5562_I2C_TIMEOUT);
-    /* Après écriture registre 0x00, délai >488 µs requis pour program engine */
+    /* Après écriture 0x00, délai >488 µs requis pour program engine */
     furi_delay_us(500);
 }
 
@@ -127,17 +127,17 @@ void lp5562_execute_program(
 
     furi_hal_i2c_read_reg_8(handle, LP5562_ADDRESS, 0x00, &enable_reg, LP5562_I2C_TIMEOUT);
 
-    // Engine configuration
+    // Config engine
     bit_offset = (3 - eng) * 2;
     furi_hal_i2c_read_reg_8(handle, LP5562_ADDRESS, 0x01, &reg_val, LP5562_I2C_TIMEOUT);
     reg_val &= ~(0x3 << bit_offset);
-    reg_val |= (0x01 << bit_offset); // load
+    reg_val |= (0x01 << bit_offset); // Chargement
     furi_hal_i2c_write_reg_8(handle, LP5562_ADDRESS, 0x01, reg_val, LP5562_I2C_TIMEOUT);
     furi_delay_us(100);
 
-    // Program load
+    // Chargement programme
     for(uint8_t i = 0; i < 16; i++) {
-        /* Program words big endian : inverser octets avant chargement */
+        /* Program words big endian, inverser octets avant chargement */
         program[i] = __REV16(program[i]);
     }
     furi_hal_i2c_write_mem(
@@ -148,18 +148,18 @@ void lp5562_execute_program(
         16 * 2,
         LP5562_I2C_TIMEOUT);
 
-    // Program start
+    // Démarrage programme
     bit_offset = (3 - eng) * 2;
     furi_hal_i2c_read_reg_8(handle, LP5562_ADDRESS, 0x01, &reg_val, LP5562_I2C_TIMEOUT);
     reg_val &= ~(0x3 << bit_offset);
-    reg_val |= (0x02 << bit_offset); // run
+    reg_val |= (0x02 << bit_offset); // Run
     furi_hal_i2c_write_reg_8(handle, LP5562_ADDRESS, 0x01, reg_val, LP5562_I2C_TIMEOUT);
 
     /* Basculer sortie vers Execution Engine */
     lp5562_set_channel_src(handle, ch, eng);
 
     enable_reg &= ~(0x3 << bit_offset);
-    enable_reg |= (0x02 << bit_offset); // run
+    enable_reg |= (0x02 << bit_offset); // Run
     furi_hal_i2c_write_reg_8(handle, LP5562_ADDRESS, 0x00, enable_reg, LP5562_I2C_TIMEOUT);
 }
 
@@ -168,7 +168,7 @@ void lp5562_stop_program(const FuriHalI2cBusHandle* handle, LP5562Engine eng) {
     uint8_t reg_val = 0;
     uint8_t bit_offset = 0;
 
-    // Engine configuration
+    // Config engine
     bit_offset = (3 - eng) * 2;
     furi_hal_i2c_read_reg_8(handle, LP5562_ADDRESS, 0x01, &reg_val, LP5562_I2C_TIMEOUT);
     reg_val &= ~(0x3 << bit_offset);
@@ -188,10 +188,10 @@ void lp5562_execute_ramp(
     /* Remplacement temporaire du registre par constante */
     lp5562_set_channel_src(handle, ch, LP5562Direct);
 
-    // Prepare command sequence
+    // Prépare command sequence
     uint16_t program[16];
     uint8_t diff = (val_end > val_start) ? (val_end - val_start) : (val_start - val_end);
-    if(diff == 0) { // Making division below safer
+    if(diff == 0) { // Division rendue plus sûre
         diff = 1;
     }
     uint16_t time_step = time * 2 / diff;
@@ -208,15 +208,15 @@ void lp5562_execute_ramp(
 
     program[0] = 0x4000 | val_start;
     if(val_end > val_start) {
-        program[1] = (prescaller << 14) | (time_step << 8) | ((diff / 2) & 0x7F); // Ramp Up
+        program[1] = (prescaller << 14) | (time_step << 8) | ((diff / 2) & 0x7F); // Ramp up
     } else {
         program[1] = (prescaller << 14) | (time_step << 8) | 0x80 |
-                     ((diff / 2) & 0x7F); // Ramp Down
+                     ((diff / 2) & 0x7F); // Ramp down
     }
     program[2] = 0xA001 | ((2 - 1) << 7); /* Boucler étape 1 deux fois pour échelle 8 bits */
-    program[3] = 0xC000; // End
+    program[3] = 0xC000; // Fin
 
-    // Execute program
+    // Exécute programme
     lp5562_execute_program(handle, eng, LP5562ChannelWhite, program);
 
     lp5562_set_channel_value(handle, ch, val_end);
@@ -232,7 +232,7 @@ void lp5562_execute_blink(
     /* Remplacement temporaire du registre par constante */
     lp5562_set_channel_src(handle, ch, LP5562Direct);
 
-    // Prepare command sequence
+    // Prépare command sequence
     uint16_t program[16];
     uint16_t time_step = 0;
     uint8_t prescaller = 0;
@@ -250,7 +250,7 @@ void lp5562_execute_blink(
         time_step = 1;
     } else if(time_step > 0x3F)
         time_step = 0x3F;
-    program[1] = (prescaller << 14) | (time_step << 8); // Delay
+    program[1] = (prescaller << 14) | (time_step << 8); // Délai
 
     program[2] = 0x4000 | 0;
 
@@ -265,10 +265,10 @@ void lp5562_execute_blink(
         time_step = 1;
     } else if(time_step > 0x3F)
         time_step = 0x3F;
-    program[3] = (prescaller << 14) | (time_step << 8); // Delay
+    program[3] = (prescaller << 14) | (time_step << 8); // Délai
 
     program[4] = 0x0000;
 
-    // Execute program
+    // Exécute programme
     lp5562_execute_program(handle, eng, ch, program);
 }

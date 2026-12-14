@@ -1,4 +1,4 @@
-/* Privilégier les APIs nfc.h et nfc_protocol.h au HAL */
+/* Privilégier nfc.h et nfc_protocol.h plutôt que le HAL */
 #pragma once
 
 #include <stdint.h>
@@ -12,7 +12,7 @@ extern "C" {
 /* Fréquence carrier en Hz */
 #define FURI_HAL_NFC_CARRIER_HZ (13560000UL)
 
-/* Sentinelle d’attente sans timeout */
+/* Sentinelle d'attente sans timeout */
 #define FURI_HAL_NFC_EVENT_WAIT_FOREVER (0xFFFFFFFFU)
 
 typedef enum {
@@ -48,7 +48,7 @@ typedef enum {
     FuriHalNfcModePoller,
     FuriHalNfcModeListener,
 
-    FuriHalNfcModeNum, /* Sentinelle interne : nombre de modes */
+    FuriHalNfcModeNum, /* Sentinelle interne, nombre de modes */
 } FuriHalNfcMode;
 
 typedef enum {
@@ -57,7 +57,7 @@ typedef enum {
     FuriHalNfcTechIso15693,
     FuriHalNfcTechFelica,
 
-    FuriHalNfcTechNum, /* Sentinelle interne : nombre de technologies */
+    FuriHalNfcTechNum, /* Sentinelle interne, nombre de technologies */
     FuriHalNfcTechInvalid, /* État interne non configuré */
 } FuriHalNfcTech;
 
@@ -69,7 +69,7 @@ FuriHalNfcError furi_hal_nfc_is_hal_ready(void);
 /* Acquisition exclusive requise avant tout accès NFC */
 FuriHalNfcError furi_hal_nfc_acquire(void);
 
-/* Release depuis le thread ayant acquis le NFC */
+/* Release depuis le thread qui a acquis le NFC */
 FuriHalNfcError furi_hal_nfc_release(void);
 
 /* Passer en low-power entre les utilisations NFC */
@@ -89,7 +89,7 @@ FuriHalNfcError furi_hal_nfc_field_detect_stop(void);
 
 bool furi_hal_nfc_field_is_present(void);
 
-/* Carrier non modulé avant démarrage explicite de transmission */
+/* Carrier non modulé avant démarrage explicite de TX */
 FuriHalNfcError furi_hal_nfc_poller_field_on(void);
 
 /* Timeout en ms */
@@ -101,19 +101,19 @@ FuriHalNfcEvent furi_hal_nfc_listener_wait_event(uint32_t timeout_ms);
 /* Longueur TX en bits */
 FuriHalNfcError furi_hal_nfc_poller_tx(const uint8_t* tx_data, size_t tx_bits);
 
-/* Buffer RX dimensionné en bytes ; longueur reçue en bits */
+/* Buffer RX en octets, longueur reçue en bits */
 FuriHalNfcError furi_hal_nfc_poller_rx(uint8_t* rx_data, size_t rx_data_size, size_t* rx_bits);
 
 /* Longueur TX en bits */
 FuriHalNfcError furi_hal_nfc_listener_tx(const uint8_t* tx_data, size_t tx_bits);
 
-/* Buffer RX dimensionné en bytes ; longueur reçue en bits */
+/* Buffer RX en octets, longueur reçue en bits */
 FuriHalNfcError furi_hal_nfc_listener_rx(uint8_t* rx_data, size_t rx_data_size, size_t* rx_bits);
 
-/* Listener : état Sleep/Halt */
+/* Listener, état Sleep/Halt */
 FuriHalNfcError furi_hal_nfc_listener_sleep(void);
 
-/* Listener : état Sense/Idle */
+/* Listener, état Sense/Idle */
 FuriHalNfcError furi_hal_nfc_listener_idle(void);
 
 FuriHalNfcError furi_hal_nfc_listener_enable_rx(void);
@@ -124,7 +124,7 @@ FuriHalNfcError furi_hal_nfc_trx_reset(void);
 /* Appel depuis le même thread que wait_event */
 FuriHalNfcError furi_hal_nfc_event_start(void);
 
-/* Appel autorisé depuis n’importe quel thread */
+/* Appel autorisé depuis n'importe quel thread */
 FuriHalNfcError furi_hal_nfc_event_stop(void);
 
 FuriHalNfcError furi_hal_nfc_abort(void);
@@ -144,7 +144,7 @@ void furi_hal_nfc_timer_block_tx_stop(void);
 
 bool furi_hal_nfc_timer_block_tx_is_running(void);
 
-/* Hardware NFC : implémentations partielles nécessitant des APIs spécifiques */
+/* Hardware NFC, implémentations partielles nécessitant des APIs spécifiques */
 
 typedef enum {
     FuriHalNfcaShortFrameAllReq,
@@ -156,22 +156,22 @@ FuriHalNfcError furi_hal_nfc_iso14443a_poller_trx_short_frame(FuriHalNfcaShortFr
 /* Longueur TX en bits */
 FuriHalNfcError furi_hal_nfc_iso14443a_tx_sdd_frame(const uint8_t* tx_data, size_t tx_bits);
 
-/* Buffer RX dimensionné en bytes ; longueur reçue en bits */
+/* Buffer RX en octets, longueur reçue en bits */
 FuriHalNfcError
     furi_hal_nfc_iso14443a_rx_sdd_frame(uint8_t* rx_data, size_t rx_data_size, size_t* rx_bits);
 
-/* Parité fournie par le caller, pas calculée automatiquement */
+/* Parité fournie par l'appelant, pas calculée auto */
 FuriHalNfcError
     furi_hal_nfc_iso14443a_poller_tx_custom_parity(const uint8_t* tx_data, size_t tx_bits);
 
-/* UID en bytes, longueur compatible protocole requise */
+/* UID en octets, longueur compatible protocole requise */
 FuriHalNfcError furi_hal_nfc_iso14443a_listener_set_col_res_data(
     uint8_t* uid,
     uint8_t uid_len,
     uint8_t* atqa,
     uint8_t sak);
 
-/* Parité bit-packed ; longueur TX en bits */
+/* Parité bit-packed, longueur TX en bits */
 FuriHalNfcError furi_hal_nfc_iso14443a_listener_tx_custom_parity(
     const uint8_t* tx_data,
     const uint8_t* tx_parity,
@@ -179,7 +179,7 @@ FuriHalNfcError furi_hal_nfc_iso14443a_listener_tx_custom_parity(
 
 FuriHalNfcError furi_hal_nfc_iso15693_listener_tx_sof(void);
 
-/* IDm/PMm en bytes ; sys_code issu de SYS_C */
+/* IDm/PMm en bytes, sys_code issu de SYS_C */
 FuriHalNfcError furi_hal_nfc_felica_listener_set_sensf_res_data(
     const uint8_t* idm,
     const uint8_t idm_len,

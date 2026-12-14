@@ -185,7 +185,7 @@ MJS_PRIVATE mjs_err_t mjs_set_internal(
             goto clean;
         }
     } else {
-        /* Pointeur fourni : name_v ignoré, mis à undefined */
+        /* Pointeur fourni, name_v ignoré, mis à undefined */
 
         name_v = MJS_UNDEFINED;
     }
@@ -198,7 +198,7 @@ MJS_PRIVATE mjs_err_t mjs_set_internal(
             return MJS_REFERENCE_ERROR;
         }
 
-        /* name_v non-string : conversion nécessaire */
+        /* name_v non-string, conversion nécessaire */
 
         if(!mjs_is_string(name_v)) {
             name_v = mjs_mk_string(mjs, name, name_len, 1);
@@ -300,7 +300,7 @@ mjs_val_t
     obj = mjs_mk_object(mjs);
     /* Protéger objet contre GC pendant construction */
     mjs_own(mjs, &obj);
-    /* Insertion en tête : parcourir définition à l’envers */
+    /* Insertion en tête, parcourir définition à l'envers */
 
     while(def->name != NULL)
         def++;

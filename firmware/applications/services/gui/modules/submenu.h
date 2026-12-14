@@ -1,7 +1,4 @@
-/**
- * @file submenu.h
- * GUI: SubMenu view module API
- */
+/** API module SubMenu GUI */
 
 #pragma once
 
@@ -11,7 +8,7 @@
 extern "C" {
 #endif
 
-/** Submenu anonymous structure */
+/** Struct Submenu anonyme */
 typedef struct Submenu Submenu;
 typedef void (*SubmenuItemCallback)(void* context, uint32_t index);
 typedef void (*SubmenuItemCallbackEx)(void* context, InputType input_type, uint32_t index);
@@ -22,7 +19,7 @@ void submenu_free(Submenu* submenu);
 
 View* submenu_get_view(Submenu* submenu);
 
-/* Index callback peut être partagé par plusieurs items */
+/* Callback idx partageable entre plusieurs items */
 
 void submenu_add_item(
     Submenu* submenu,
@@ -31,7 +28,7 @@ void submenu_add_item(
     SubmenuItemCallback callback,
     void* callback_context);
 
-/* Index callback peut être partagé ; events press étendus */
+/* Callback idx partageable, events press étendus */
 
 void submenu_add_item_ex(
     Submenu* submenu,
@@ -42,7 +39,7 @@ void submenu_add_item_ex(
 
 void submenu_change_item_label(Submenu* submenu, uint32_t index, const char* label);
 
-/* Index partagé : retirer uniquement premier item correspondant */
+/* Idx partagé, retire seulement le 1er item correspondant */
 
 void submenu_remove_item(Submenu* submenu, uint32_t index);
 

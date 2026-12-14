@@ -1,8 +1,4 @@
-/**
- * @file saved_struct.h
- * @brief SavedStruct - data serialization/de-serialization
- * 
- */
+/** Sérialisation de données SavedStruct */
 #pragma once
 
 #include <stdint.h>
@@ -22,7 +18,7 @@ bool saved_struct_save(
     uint8_t magic,
     uint8_t version);
 
-/* magic/version/payload_size NULL admis si résultat inutile */
+/* magic/version/payload_size NULL admis si inutile */
 
 bool saved_struct_get_metadata(
     const char* path,

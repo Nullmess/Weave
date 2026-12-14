@@ -66,13 +66,13 @@ static bool itso_parse(const NfcDevice* device, FuriString* parsed_data) {
         char* cardp = cardBuff + 4;
         cardp[18] = '\0';
 
-        /* Préfixe numéro ITSO : 633597 */
+        /* Préfixe numéro ITSO 633597 */
         if(strncmp(cardp, "633597", 6) != 0) break;
 
         char* datep = dateBuff + 12;
         dateBuff[17] = '\0';
 
-        /* DateStamp BS EN1545 : jours depuis 1997-01-01 */
+        /* DateStamp BS EN1545, jours depuis 1997-01-01 */
         uint32_t dateStamp;
         if(strint_to_uint32(datep, NULL, &dateStamp, 16) != StrintParseNoError) {
             return false;
@@ -122,7 +122,7 @@ static const FlipperAppPluginDescriptor itso_plugin_descriptor = {
     .entry_point = &itso_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* itso_plugin_ep(void) {
     return &itso_plugin_descriptor;
 }

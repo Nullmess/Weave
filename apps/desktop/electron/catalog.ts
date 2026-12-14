@@ -1,4 +1,4 @@
-/** Official Flipper app archive + source manifest enrichment, like Android's AppCatalogClient. */
+/** Enrichissement archive officielle + manifeste source, comme AppCatalogClient Android */
 const HOST = 'https://catalog.flipperzero.one';
 const CATALOG = 'https://github.com/flipperdevices/flipper-application-catalog/blob/main/';
 const RAW = 'https://raw.githubusercontent.com/flipperdevices/flipper-application-catalog/main/';
@@ -82,8 +82,7 @@ async function manifest(row:ManifestIndexRow):Promise<ManifestRow>{
     const doc=await getText(RAW+row.path,200_000);
     const item=parseManifest(row,doc);
     if(item.icon_url&&item.version)return item;
-    // Android also reads a pinned application.fam when icon/version is absent
-    // from manifest.yml. Never invent a logo from the catalog alias.
+    // Android lit aussi application.fam si icône/version absente ; pas de logo inventé
     const origin=githubRepo(scalar(doc,'origin'));
     const sha=scalar(doc,'commit_sha'),subdir=scalar(doc,'subdir');
     if(!origin||!/^[a-f0-9]{40}$/i.test(sha)||(subdir&&!safeRelative(subdir)))return item;
@@ -99,7 +98,7 @@ async function pool<T,R>(items:T[],count:number,task:(item:T)=>Promise<R>,apply:
     let next=0;
     await Promise.all(Array.from({length:Math.min(count,items.length)},async()=>{
         while(next<items.length){const i=next++;
-            try{apply(await task(items[i]));}catch{/* One broken manifest must not hide all apps. */}
+            try{apply(await task(items[i]));}catch{/* Un manifeste cassé ne doit pas cacher toutes les apps */}
         }
     }));
 }
@@ -107,7 +106,7 @@ export async function getCatalogManifests():Promise<ManifestRow[]>{
     if(expandedCache&&expandedCache.expires>Date.now())return expandedCache.rows;
     const rows=await index();
     const enriched=new Map<string,ManifestRow>();
-    // Bound Github requests; all other aliases remain discoverable, never silently hidden.
+    // Requêtes GitHub bornées ; les autres alias restent découvrables, jamais cachés en silence
     const subset=rows.filter(r=>r.alias==='totp').concat(rows.filter(r=>r.alias!=='totp').slice(0,119));
     await pool(subset,6,manifest,item=>enriched.set(item.alias,item));
     const complete=rows.map(r=>enriched.get(r.alias)||{
@@ -127,7 +126,7 @@ export async function getCatalogVisual(alias:string):Promise<Pick<ManifestRow,'a
     }catch{return {alias,icon_url:'',name:alias,category:row.category};}
 }
 
-// Read actual Flipper .fap binary sizes, not generic repository/ZIP sizes.
+// Lire les vraies tailles de binaires .fap, pas les tailles génériques repo/ZIP
 export function publishedFapBytes(node:unknown,depth=0):number{
     if(depth>7||node===null||typeof node!=='object')return 0;
     if(Array.isArray(node)){
@@ -204,7 +203,7 @@ export async function getCatalogDetail(alias:string):Promise<ManifestRow & {_id?
     if(source?.descriptionUrl){
         try{description=await getText(source.descriptionUrl,220_000,8000);}catch{}
     }else if(source?.repository&&description.length<200){
-        // Readme text is only taken from the source recorded in the official manifest.
+        // Texte README pris seulement depuis la source enregistrée dans le manifeste officiel
         const repo=source.repository.slice('https://github.com/'.length);
         for(const branch of ['main','master']){
             try{const url=`https://raw.githubusercontent.com/${repo}/${branch}/README.md`;

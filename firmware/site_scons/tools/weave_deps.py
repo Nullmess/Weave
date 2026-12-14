@@ -86,7 +86,7 @@ def retry_git(args, *, cwd=None, label, cleanup=None):
 
 
 def fetch_dependency(upstream, relative):
-    # FreeRTOS is supplied by a versioned, checksum-pinned release archive.
+    # FreeRTOS en archive versionnée, checksum épinglé
     if relative.as_posix() == "lib/FreeRTOS-Kernel":
         raise RuntimeError("FreeRTOS must use the pinned release archive")
     args = ["submodule", "update", "--init", "--recursive", "--jobs", "2", "--", relative.as_posix()]
@@ -128,9 +128,7 @@ def previous_cache_link(path):
         resolved.parts[-3:] == ("deps", "releases", f"FreeRTOS-Kernel-V{FREERTOS_VERSION}")
     ):
         return True
-    # Cache locations from previous Weave versions, and the current cache
-    # when the source tree is moved between machines (e.g. a GitHub runner).
-    # Match whole path components, never a substring of an arbitrary target.
+    # Caches des anciennes versions Weave et cache courant, match par composant de chemin entier
     for prefix in (
         ("build", "deps"),
         ("weave", "deps"),
@@ -147,10 +145,7 @@ def relocate_cache_link(path):
     if not is_link(path) or managed_link(path):
         return
     if not previous_cache_link(path):
-        # A checkout may contain stale, absolute symlinks committed by
-        # accident. In the ephemeral GitHub Actions workspace, an already
-        # broken dependency link contains no data worth preserving. Never
-        # unlink an unknown *working* link or a local user's custom link.
+        # Symlinks absolus périmés OK à retirer en CI, jamais un lien working ou user
         if os.environ.get("GITHUB_ACTIONS") == "true" and not path.exists():
             unlink(path)
             print(f"Weave : lien de dépendance cassé retiré (CI) : {path.relative_to(ROOT)}", flush=True)

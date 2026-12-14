@@ -322,7 +322,7 @@ uint8_t u8x8_byte_ks0108(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_p
         u8x8_gpio_SetDC(u8x8, arg_int);
         break;
     case U8X8_MSG_BYTE_START_TRANSFER:
-        /* arg_int : trois bits chip select */
+        /* arg_int = 3 bits chip select */
         u8x8_byte_set_ks0108_cs(u8x8, arg_int);
         u8x8->gpio_and_delay_cb(
             u8x8, U8X8_MSG_DELAY_NANO, u8x8->display_info->post_chip_enable_wait_ns, NULL);
@@ -338,7 +338,7 @@ uint8_t u8x8_byte_ks0108(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_p
     return 1;
 }
 
-/* SED1520/SBN1661 : GPIO_E→E1, GPIO_CS→E2 */
+/* SED1520/SBN1661 = GPIO_E->E1, GPIO_CS->E2 */
 
 uint8_t u8x8_byte_sed1520(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     uint8_t i, b;
@@ -394,7 +394,7 @@ uint8_t u8x8_byte_sed1520(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_
     return 1;
 }
 
-/* I2C logiciel : ACK ignoré, aucune lecture device */
+/* I2C logiciel = ACK ignoré, pas de lecture device */
 
 static void i2c_delay(u8x8_t* u8x8) U8X8_NOINLINE;
 static void i2c_delay(u8x8_t* u8x8) {
@@ -412,7 +412,7 @@ static void i2c_init(u8x8_t* u8x8) {
 /* SCL non observé ; aucune valeur renvoyée */
 
 static void i2c_read_scl_and_delay(u8x8_t* u8x8) {
-    /* Entrée : ligne haute */
+    /* Entrée = ligne haute */
     u8x8_gpio_SetI2CClock(u8x8, 1);
 
     i2c_delay(u8x8);
@@ -423,18 +423,18 @@ static void i2c_clear_scl(u8x8_t* u8x8) {
 }
 
 static void i2c_read_sda(u8x8_t* u8x8) {
-    /* Entrée : ligne haute */
+    /* Entrée = ligne haute */
     u8x8_gpio_SetI2CData(u8x8, 1);
 }
 
 static void i2c_clear_sda(u8x8_t* u8x8) {
-    /* Open collector : sortie basse */
+    /* Open collector = sortie basse */
     u8x8_gpio_SetI2CData(u8x8, 0);
 }
 
 static void i2c_start(u8x8_t* u8x8) {
     if(u8x8->i2c_started != 0) {
-        /* Déjà démarré : repeated start */
+        /* Déjà démarré repeated start */
         i2c_read_sda(u8x8);
         i2c_delay(u8x8);
         i2c_read_scl_and_delay(u8x8);
@@ -491,8 +491,8 @@ static void i2c_write_byte(u8x8_t* u8x8, uint8_t b) {
     i2c_write_bit(u8x8, b & 2);
     i2c_write_bit(u8x8, b & 1);
 
-    /* 0 : ACK reçu */
-    /* 1 : aucun ACK */
+    /* 0 = ACK reçu */
+    /* 1 = aucun ACK */
     i2c_read_bit(u8x8);
 }
 
@@ -542,7 +542,7 @@ void i2c_transfer(u8x8_t* u8x8, uint8_t adr, uint8_t cnt, uint8_t* data) {
 }
 
 uint8_t u8x8_byte_sw_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
-    static uint8_t buffer[32]; /* u8g2/u8x8 : jamais plus de 32 octets */
+    static uint8_t buffer[32]; /* u8g2/u8x8 = jamais plus de 32 octets */
     static uint8_t buf_idx;
     uint8_t* data;
 

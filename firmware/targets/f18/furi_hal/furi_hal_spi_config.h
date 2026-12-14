@@ -29,7 +29,7 @@ extern FuriHalSpiBus furi_hal_spi_bus_d;
 
 /* Bus SPI R externe, preset 1edge_low_2m */
 /* MISO PA6, MOSI PA7, SCK PB3, CS logiciel PA4 */
-/* Init handle explicite requise ; pins flottantes inactives, CS haut après init */
+/* Init handle explicite requise, CS haut après init */
 
 extern const FuriHalSpiBusHandle furi_hal_spi_bus_handle_external;
 

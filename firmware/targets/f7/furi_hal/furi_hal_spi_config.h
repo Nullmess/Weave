@@ -21,7 +21,7 @@ extern const LL_SPI_InitTypeDef furi_hal_spi_preset_1edge_low_16m;
 /* Preset SD lent */
 extern const LL_SPI_InitTypeDef furi_hal_spi_preset_1edge_low_2m;
 
-/** Furi Hal Spi Bus R (Radio: CC1101, Nfc, External)*/
+/** Furi Hal Spi Bus R (Radio CC1101 Nfc External) */
 extern FuriHalSpiBus furi_hal_spi_bus_r;
 
 /** Furi Hal Spi Bus D (Display, SdCard) */
@@ -35,7 +35,7 @@ extern const FuriHalSpiBusHandle furi_hal_spi_bus_handle_nfc;
 
 /* Bus SPI R externe, preset 1edge_low_2m */
 /* MISO PA6, MOSI PA7, SCK PB3, CS logiciel PA4 */
-/* Init handle explicite requise ; pins flottantes inactives, CS haut après init */
+/* Init handle explicite requise, CS haut après init */
 
 extern const FuriHalSpiBusHandle furi_hal_spi_bus_handle_external;
 

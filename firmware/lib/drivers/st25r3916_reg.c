@@ -3,30 +3,30 @@
 #include <furi.h>
 
 #define ST25R3916_WRITE_MODE \
-    (0U << 6) /* ST25R3916 : mode écriture */
+    (0U << 6) /* ST25R3916 mode écriture */
 #define ST25R3916_READ_MODE \
-    (1U << 6) /* ST25R3916 : mode lecture */
+    (1U << 6) /* ST25R3916 mode lecture */
 #define ST25R3916_CMD_MODE \
-    (3U << 6) /*!< ST25R3916 Operation Mode: Direct Command                       */
+    (3U << 6) /*! ST25R3916, mode opération Direct Command */
 #define ST25R3916_FIFO_LOAD \
-    (0x80U) /* ST25R3916 : chargement FIFO */
+    (0x80U) /* ST25R3916 chargement FIFO */
 #define ST25R3916_FIFO_READ \
-    (0x9FU) /* ST25R3916 : lecture FIFO */
+    (0x9FU) /* ST25R3916 lecture FIFO */
 #define ST25R3916_PT_A_CONFIG_LOAD \
-    (0xA0U) /* ST25R3916 : chargement passive target A config */
+    (0xA0U) /* ST25R3916, chargement config passive target A */
 #define ST25R3916_PT_F_CONFIG_LOAD \
-    (0xA8U) /* ST25R3916 : chargement passive target F config */
+    (0xA8U) /* ST25R3916, chargement config passive target F */
 #define ST25R3916_PT_TSN_DATA_LOAD \
-    (0xACU) /* ST25R3916 : chargement passive target TSN */
+    (0xACU) /* ST25R3916, chargement passive target TSN */
 #define ST25R3916_PT_MEM_READ \
-    (0xBFU) /* ST25R3916 : lecture mémoire passive target */
+    (0xBFU) /* ST25R3916 lecture mémoire passive target */
 
 #define ST25R3916_CMD_LEN \
-    (1U) /*!< ST25R3916 CMD length                                           */
+    (1U) /*! ST25R3916, longueur CMD */
 #define ST25R3916_FIFO_DEPTH (512U)
 #define ST25R3916_BUF_LEN \
     (ST25R3916_CMD_LEN +  \
-     ST25R3916_FIFO_DEPTH) /*!< ST25R3916 communication buffer: CMD + FIFO length    */
+     ST25R3916_FIFO_DEPTH) /*! ST25R3916, buffer com, longueur CMD + FIFO */
 
 static void st25r3916_reg_tx_byte(const FuriHalSpiBusHandle* handle, uint8_t byte) {
     uint8_t val = byte;

@@ -96,7 +96,7 @@ static void updater_start_app(void* context, uint32_t arg) {
         return;
     }
 
-    /* Callbacks dans loader au démarrage : thread séparé contre deadlock record */
+    /* Callbacks loader au démarrage, thread séparé contre deadlock record */
 
     Loader* loader = furi_record_open(RECORD_LOADER);
     loader_start(loader, "UpdaterApp", NULL, NULL);

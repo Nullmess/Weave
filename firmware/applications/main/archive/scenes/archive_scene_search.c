@@ -34,7 +34,7 @@ static int32_t archive_search_worker(void* context) {
         DirWalkResult status = DirWalkOK;
         while(!search->cancel && (status = dir_walk_read(walk, path, &info)) == DirWalkOK) {
             search->scanned++;
-            /* Reject very deep names rather than retaining unbounded paths in RAM. */
+            /* Rejeter les noms très profonds plutôt que garder des chemins non bornés en RAM */
             if(furi_string_size(path) > 255) continue;
             const char* full = furi_string_get_cstr(path);
             const char* leaf = strrchr(full, '/');

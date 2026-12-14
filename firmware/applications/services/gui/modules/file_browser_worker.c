@@ -19,8 +19,7 @@
 #define FILE_NAME_LEN_MAX   256
 #define LONG_LOAD_THRESHOLD 100
 
-/* Compact stable category sort: nine 32-bit counters per active folder.
- * Names stay on the SD, not in heap-allocated in-memory indexes. */
+/* Tri catégorie compact, 9 compteurs 32 bits par dossier actif, noms restent sur SD */
 #define BROWSER_FILE_GROUPS 9
 
 typedef enum {
@@ -127,7 +126,7 @@ static uint8_t browser_file_type_group(FuriString* name, bool is_folder) {
 }
 
 static bool browser_filter_by_name(BrowserWorker* browser, FuriString* name, bool is_folder) {
-    // Skip dot files if enabled
+    // Skip dot files si activé
     if(browser->hide_dot_files) {
         if(furi_string_start_with_str(name, ".")) {
             return false;
@@ -135,14 +134,14 @@ static bool browser_filter_by_name(BrowserWorker* browser, FuriString* name, boo
     }
 
     if(is_folder) {
-        // Skip assets folders (if enabled)
+        // Skip dossiers assets (si activé)
         if(browser->skip_assets) {
             return (furi_string_cmp_str(name, ASSETS_DIR) == 0) ? (false) : (true);
         } else {
             return true;
         }
     } else {
-        // Filter files by extension
+        // Filtre fichiers par extension
         if(ExtFilterArray_size(browser->ext_filter) == 0) {
             return true;
         }
@@ -232,7 +231,7 @@ static bool browser_folder_init(
                     (*item_cnt)++;
                 }
                 if(total_files_cnt == LONG_LOAD_THRESHOLD) {
-                    /* Comptage dossier volumineux : notifier application */
+                    /* Comptage dossier volumineux, notifie app */
                     if(browser->long_load_cb) {
                         browser->long_load_cb(browser->cb_ctx);
                     }
@@ -394,7 +393,7 @@ static int32_t browser_worker(void* context) {
         furi_check((flags & FuriFlagError) == 0);
 
         if(flags & WorkerEvtConfigChange) {
-            /* Chemin fichier initial : rechercher son index dans dossier */
+            /* Chemin fichier initial, cherche son idx dans dossier */
             if(browser_path_is_file(browser->path_next)) {
                 path_extract_filename(browser->path_next, filename, false);
             }
@@ -513,7 +512,7 @@ static BrowserWorker* file_browser_worker_alloc_impl(
     return browser;
 } //-V773
 
-/* Public API: original five-argument signature, preserved for FAP ABI 88.4. */
+/* API publique, signature 5 args conservée pour FAP ABI 88.4 */
 BrowserWorker* file_browser_worker_alloc(
     FuriString* path,
     const char* base_path,
@@ -524,7 +523,7 @@ BrowserWorker* file_browser_worker_alloc(
         path, base_path, ext_filter, skip_assets, hide_dot_files, false);
 }
 
-/* Firmware-internal Archive entry point: category sorting, no SDK change. */
+/* Entrée firmware interne Archive, tri catégorie, pas de changement SDK */
 BrowserWorker* file_browser_worker_alloc_sorted(
     FuriString* path,
     const char* base_path,

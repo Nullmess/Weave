@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→sous-module ; longueur octets édités
+// Ordre imports event_loop→gui→sous-module, longueur octets édités
 
 
 

@@ -30,7 +30,7 @@ static void js_app_compact_trace(FuriString* trace_str) {
         furi_string_left(trace_str, line_end);
     }
 
-    // Remove full path
+    // Retire le chemin complet
     FuriString* file_name = furi_string_alloc();
     size_t filename_start = furi_string_search_rchar(trace_str, '/');
     if(filename_start > 0) {

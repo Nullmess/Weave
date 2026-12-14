@@ -118,7 +118,7 @@ static bool subghz_protocol_encoder_intertechno_v3_get_upload(
     /* Émission clé */
     for(uint8_t i = instance->generic.data_count_bit; i > 0; i--) {
         if((instance->generic.data_count_bit == INTERTECHNO_V3_DIMMING_COUNT_BIT) && (i == 9)) {
-            //send bit dimm
+            // Envoi bit dimm
             instance->encoder.upload[index++] =
                 level_duration_make(true, (uint32_t)subghz_protocol_intertechno_v3_const.te_short);
             instance->encoder.upload[index++] = level_duration_make(
@@ -293,7 +293,7 @@ void subghz_protocol_decoder_intertechno_v3_feed(void* context, bool level, uint
         break;
     case IntertechnoV3DecoderStepCheckDuration:
         if(level) {
-            //Add 0 bit
+            // Ajoute bit 0
             if((DURATION_DIFF(
                     instance->decoder.te_last, subghz_protocol_intertechno_v3_const.te_short) <
                 subghz_protocol_intertechno_v3_const.te_delta) &&
@@ -302,7 +302,7 @@ void subghz_protocol_decoder_intertechno_v3_feed(void* context, bool level, uint
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = IntertechnoV3DecoderStepEndDuration;
             } else if(
-                //Add 1 bit
+                // Ajoute bit 1
                 (DURATION_DIFF(
                      instance->decoder.te_last, subghz_protocol_intertechno_v3_const.te_long) <
                  subghz_protocol_intertechno_v3_const.te_delta * 2) &&
@@ -312,7 +312,7 @@ void subghz_protocol_decoder_intertechno_v3_feed(void* context, bool level, uint
                 instance->decoder.parser_step = IntertechnoV3DecoderStepEndDuration;
 
             } else if(
-                //Add dimm_state
+                // Ajoute dimm_state
                 (DURATION_DIFF(
                      instance->decoder.te_last, subghz_protocol_intertechno_v3_const.te_short) <
                  subghz_protocol_intertechno_v3_const.te_delta * 2) &&
@@ -347,9 +347,9 @@ static void subghz_protocol_intertechno_v3_check_remote_controller(SubGhzBlockGe
     /* Frame 32 ou 36 bits, timings en multiples T */
     /* Start T/10T ; 0 T/T/T/5T ; 1 T/5T/T/T */
     /* Dimm T/T/T/T ; stop T/38T */
-    /* 32 bits : serial26/all_ch/on_off/channel inversé4 */
-    /* 36 bits : serial26/all_ch/dimm/channel inversé4/dimm_level4 */
-    /* Exemples : 32b 0x3F86C59F ; 36b 0x42D2E8856 */
+    /* 32 bits = serial26/all_ch/on_off/channel inversé4 */
+    /* 36 bits = serial26/all_ch/dimm/channel inversé4/dimm_level4 */
+    /* Exemples = 32b 0x3F86C59F ; 36b 0x42D2E8856 */
 
     if(instance->data_count_bit == subghz_protocol_intertechno_v3_const.min_count_bit_for_found) {
         instance->serial = (instance->data >> 6) & 0x3FFFFFF;

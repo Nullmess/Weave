@@ -17,7 +17,7 @@
 
 #define LOADER_MAGIC_THREAD_VALUE 0xDEADBEEF
 
-// helpers
+// Helpers
 
 static const char* loader_find_external_application_by_name(const char* app_name) {
     for(size_t i = 0; i < FLIPPER_EXTERNAL_APPS_COUNT; i++) {
@@ -123,7 +123,7 @@ static void loader_show_gui_error(
         dialog_message_set_buttons(message, NULL, "OK", NULL);
         dialog_message_show(dialogs, message);
     } else if(status.value == LoaderStatusErrorInternal) {
-        /* TODO FL-3522: empêcher double start depuis desktop/menu */
+        /* TODO FL-3522 empêcher double start depuis desktop/menu */
         /* LoaderStatusErrorAppStarted actuellement masqué */
         switch(status.error) {
         case LoaderStatusErrorInvalidFile:
@@ -162,7 +162,7 @@ static void loader_show_gui_error(
             }
             break;
         default:
-            // Generic error
+            // Erreur générique
             dialog_message_set_header(message, "Error", 64, 0, AlignCenter, AlignTop);
 
             furi_string_replace(error_message, "/ext/apps/", "");
@@ -325,7 +325,7 @@ void loader_clear_launch_queue(Loader* loader) {
     loader_generic_synchronous_request(loader, &message);
 }
 
-// callbacks
+// Callbacks
 
 static void loader_menu_closed_callback(void* context) {
     Loader* loader = context;
@@ -355,7 +355,7 @@ static void
     }
 }
 
-// implementation
+// Implémentation
 
 static Loader* loader_alloc(void) {
     Loader* loader = malloc(sizeof(Loader));
@@ -388,9 +388,7 @@ static const FlipperInternalApplication* loader_find_application_by_name(const c
         {FLIPPER_SETTINGS_APPS, FLIPPER_SETTINGS_APPS_COUNT},
         {FLIPPER_SYSTEM_APPS, FLIPPER_SYSTEM_APPS_COUNT},
         {FLIPPER_DEBUG_APPS, FLIPPER_DEBUG_APPS_COUNT},
-        // APP-category applications are compiled into FLIPPER_APPS and appear
-        // in the regular launcher, but must also be discoverable by name/AppID
-        // through loader_start() (including PB_App.StartRequest over RPC).
+        // Apps catégorie APP dans FLIPPER_APPS, trouvables par nom/AppID via loader_start()
         {FLIPPER_APPS, FLIPPER_APPS_COUNT},
     };
 
@@ -406,7 +404,7 @@ static const FlipperInternalApplication* loader_find_application_by_name(const c
 }
 
 static void loader_start_app_thread(Loader* loader, FlipperInternalApplicationFlag flags) {
-    // setup heap trace
+    // Setup heap trace
     FuriHalRtcHeapTrackMode mode = furi_hal_rtc_get_heap_track_mode();
     if(mode > FuriHalRtcHeapTrackModeNone) {
         furi_thread_enable_heap_trace(loader->app.thread);
@@ -414,7 +412,7 @@ static void loader_start_app_thread(Loader* loader, FlipperInternalApplicationFl
         furi_thread_disable_heap_trace(loader->app.thread);
     }
 
-    // setup insomnia
+    // Setup insomnia
     if(!(flags & FlipperInternalApplicationFlagInsomniaSafe)) {
         furi_hal_power_insomnia_enter();
         loader->app.insomniac = true;
@@ -422,7 +420,7 @@ static void loader_start_app_thread(Loader* loader, FlipperInternalApplicationFl
         loader->app.insomniac = false;
     }
 
-    // setup thread state callbacks
+    // Setup callbacks state thread
     furi_thread_set_state_context(loader->app.thread, loader);
     furi_thread_set_state_callback(loader->app.thread, loader_thread_state_callback);
 
@@ -435,7 +433,7 @@ static void loader_start_internal_app(
     const char* args) {
     FURI_LOG_I(TAG, "Starting %s", app->name);
 
-    // store args
+    // Stocke args
     furi_assert(loader->app.args == NULL);
     if(args && strlen(args) > 0) {
         loader->app.args = strdup(args);
@@ -566,7 +564,7 @@ static LoaderMessageLoaderStatusResult loader_start_external_app(
         /* Flag debugger pour break au lancement app */
         if(furi_hal_debug_is_gdb_session_active()) {
             FURI_LOG_W(TAG, "Triggering BP for debugger");
-            /* Après ce point : réactiver breakpoints préexistants dans FAP */
+            /* Après ce point réactiver breakpoints préexistants dans FAP */
 
             __asm volatile("bkpt 0");
         }
@@ -585,7 +583,7 @@ static LoaderMessageLoaderStatusResult loader_start_external_app(
     return result;
 }
 
-// process messages
+// Traite messages
 
 static void loader_do_menu_show(Loader* loader) {
     if(!loader->loader_menu) {
@@ -634,7 +632,7 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
     furi_pubsub_publish(loader->pubsub, &event);
 
     do {
-        // check lock
+        // Vérifie lock
         if(loader_do_is_locked(loader)) {
             if(loader->app.thread == (FuriThread*)LOADER_MAGIC_THREAD_VALUE) {
                 status.value = loader_make_status_error(
@@ -652,7 +650,7 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
             break;
         }
 
-        // check internal apps
+        // Vérifie apps internes
         {
             const FlipperInternalApplication* app = loader_find_application_by_name(name);
             if(app) {
@@ -662,14 +660,14 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
             }
         }
 
-        // check Applications
+        // Vérifie Applications
         if(strcmp(name, LOADER_APPLICATIONS_NAME) == 0) {
             loader_do_applications_show(loader);
             status.value = loader_make_success_status(error_message);
             break;
         }
 
-        // check External Applications
+        // Vérifie External Applications
         {
             const char* path = loader_find_external_application_by_name(name);
             if(path) {
@@ -677,7 +675,7 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
             }
         }
 
-        // check Faps
+        // Vérifie FAP
         {
             Storage* storage = furi_record_open(RECORD_STORAGE);
             if(storage_file_exists(storage, name)) {
@@ -788,8 +786,7 @@ static void loader_do_app_closed(Loader* loader) {
         Weave* network = NULL;
         if(*id && strlen(id) < 64 && furi_record_exists(RECORD_WEAVE)) {
             network = furi_record_open(RECORD_WEAVE);
-            /* Never unload mapped code while a Weave callback is active.
-             * A broken callback can stall unload; freeing it would be unsafe. */
+            /* Ne jamais décharger code mappé pendant callback Weave actif, unload bloqué sinon */
             while(!weave_network_release_owner(network, id, 1000)) {
                 FURI_LOG_E(TAG, "Waiting for Weave network callbacks to return");
             }
@@ -862,7 +859,7 @@ static bool loader_do_get_application_launch_path(Loader* loader, FuriString* pa
     return false;
 }
 
-// app
+// App
 
 int32_t loader_srv(void* p) {
     UNUSED(p);

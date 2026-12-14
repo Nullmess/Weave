@@ -321,7 +321,7 @@ void subghz_protocol_decoder_magellan_feed(void* context, bool level, uint32_t d
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = MagellanDecoderStepSaveDuration;
             } else if(duration >= (subghz_protocol_magellan_const.te_long * 3)) {
-                //Found stop bit
+                // Stop bit trouvé
                 if((instance->decoder.decode_count_bit ==
                     subghz_protocol_magellan_const.min_count_bit_for_found) &&
                    subghz_protocol_magellan_check_crc(instance)) {
@@ -345,12 +345,12 @@ void subghz_protocol_decoder_magellan_feed(void* context, bool level, uint32_t d
 
 /* Décodage des données reçues */
 static void subghz_protocol_magellan_check_remote_controller(SubGhzBlockGeneric* instance) {
-    /* Frame32 : data24 + CRC8 ; data inversée pour interprétation */
+    /* Frame32 = data24 + CRC8 ; data inversée pour interprétation */
     /* Event type nibble haut ; subtype nibble bas */
     /* Types 0 aucun, 1 porte, 2 mouvement, 3 fumée */
     /* Types 4 REM1, 5 REM1 Off1, 6 REM2, 7 REM2 Off1 */
     /* Remote subtype 0 Arm1, 1..3 Btn1..3 */
-    /* Sensor subtype 0 sealed, 1 alarm, 2 tamper, 3 les deux */
+    /* Sensor subtype 0 sealed, 1 alarm, 2 tamper, 3 both */
     /* Subtype8 reset, 9 low battery, A battery OK, B learn */
     /* Autres valeurs inconnues ; exemple 037AE48 inversé=1275EC */
 

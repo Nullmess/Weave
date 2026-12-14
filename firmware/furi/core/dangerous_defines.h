@@ -1,6 +1,6 @@
 #pragma once
 
-/* Cast de const : opération dangereuse */
+/* Cast de const opération dangereuse */
 #ifndef FURI_CONST_ASSIGN
 #define FURI_CONST_ASSIGN_(T, x, y) \
     ({                              \

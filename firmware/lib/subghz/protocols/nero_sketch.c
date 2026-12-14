@@ -268,7 +268,7 @@ void subghz_protocol_decoder_nero_sketch_feed(void* context, bool level, uint32_
         if(level) {
             if(duration >= (subghz_protocol_nero_sketch_const.te_short * 2 +
                             subghz_protocol_nero_sketch_const.te_delta * 2)) {
-                //Found stop bit
+                // Stop bit trouvé
                 instance->decoder.parser_step = NeroSketchDecoderStepReset;
                 if(instance->decoder.decode_count_bit ==
                    subghz_protocol_nero_sketch_const.min_count_bit_for_found) {

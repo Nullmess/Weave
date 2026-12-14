@@ -3,17 +3,17 @@
 
 class AccessorEvent {
 public:
-    // events enum
+    // Enum des events
     enum class Type : uint8_t {
         Tick,
         Back,
     };
 
-    // payload
+    // Payload
     union {
         uint32_t menu_index;
     } payload;
 
-    // event type
+    // Type d'event
     Type type;
 };

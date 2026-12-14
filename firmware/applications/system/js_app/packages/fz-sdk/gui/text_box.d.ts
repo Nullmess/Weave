@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→text_box ; font text/hex, focus start/end
+// Ordre imports event_loop→gui→text_box, font text/hex, focus start/end
 
 
 

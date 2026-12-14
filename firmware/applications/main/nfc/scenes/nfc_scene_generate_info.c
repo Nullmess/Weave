@@ -30,7 +30,7 @@ void nfc_scene_generate_info_on_enter(void* context) {
     widget_add_string_element(widget, 0, 13, AlignLeft, AlignTop, FontSecondary, "NFC-A");
 
     FuriString* temp_str = furi_string_alloc_printf("UID:");
-    // Append UID
+    // Ajoute UID
     for(int i = 0; i < iso14443_3a_data->uid_len; i++) {
         furi_string_cat_printf(temp_str, " %02X", iso14443_3a_data->uid[i]);
     }
@@ -58,6 +58,6 @@ bool nfc_scene_generate_info_on_event(void* context, SceneManagerEvent event) {
 void nfc_scene_generate_info_on_exit(void* context) {
     NfcApp* instance = context;
 
-    // Clean views
+    // Vues clean
     widget_reset(instance->widget);
 }

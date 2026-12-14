@@ -65,7 +65,7 @@ struct Iso14443_4Layer {
     uint8_t pcb;
     uint8_t pcb_prev;
 
-    // Listener specific
+    // Spécifique listener
     uint8_t cid;
     uint8_t nad;
     bool can_pps;
@@ -205,7 +205,7 @@ Iso14443_4LayerResult iso14443_4_layer_decode_command(
                 uint8_t pps1 = bit_buffer_get_byte(input_data, 2);
                 uint8_t dsi = pps1 & ISO14443_4_BLOCK_PPS_1_DSI_MASK;
                 uint8_t dri = pps1 & ISO14443_4_BLOCK_PPS_1_DRI_MASK;
-                /* DRI/DSI acquittés, mais timings restent par défaut */
+                /* DRI/DSI acquittés, timings restent par défaut */
 
                 UNUSED(dsi);
                 UNUSED(dri);
@@ -223,8 +223,7 @@ Iso14443_4LayerResult iso14443_4_layer_decode_command(
     instance->pcb = bit_buffer_get_byte(input_data, prologue_len++);
 
     if(ISO14443_4_BLOCK_PCB_IS_I_BLOCK(instance->pcb)) {
-        /* The listener has no reassembly support. Never deliver fragments as
-         * independent application messages. */
+        /* Listener sans réassemblage, jamais fragments comme messages app indépendants */
         if(ISO14443_4_BLOCK_PCB_IS_CHAIN_ACTIVE(instance->pcb)) return Iso14443_4LayerResultSkip;
         if(instance->pcb & ISO14443_4_BLOCK_PCB_I_CID_MASK) {
             if(input_size <= prologue_len) return Iso14443_4LayerResultSkip;
@@ -236,7 +235,7 @@ Iso14443_4LayerResult iso14443_4_layer_decode_command(
         } else if(instance->cid != ISO14443_4_LAYER_CID_NOT_SUPPORTED && instance->cid != 0) {
             return Iso14443_4LayerResultSkip;
         }
-        /* Sans chaining : chaque I-block remonte comme message complet */
+        /* Sans chaining, chaque I-block remonte comme message complet */
         if(instance->pcb & ISO14443_4_BLOCK_PCB_I_NAD_MASK) {
             if(instance->nad == ISO14443_4_LAYER_NAD_NOT_SUPPORTED) {
                 return Iso14443_4LayerResultSkip;
@@ -270,7 +269,7 @@ Iso14443_4LayerResult iso14443_4_layer_decode_command(
         }
 
     } else if(ISO14443_4_BLOCK_PCB_IS_R_BLOCK(instance->pcb)) {
-        /* Sans chaining : R-block toujours NACK */
+        /* Sans chaining, R-block toujours NACK */
         iso14443_4_layer_update_pcb(instance, true);
         instance->pcb |= ISO14443_4_BLOCK_PCB_R_NACK_MASK;
         bit_buffer_reset(block_data);

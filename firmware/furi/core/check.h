@@ -1,4 +1,4 @@
-/* Crash : message via r12, r0-r10 sauvegardés/restaurés via RAM2 */
+/* Crash, message via r12, r0-r10 save/restore via RAM2 */
 /* Seul r11 est perdu */
 #pragma once
 
@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-/* Flags plutôt que pointers : environ 4 bytes économisés */
+/* Flags plutôt que pointers, ~4 bytes économisés */
 #define __FURI_ASSERT_MESSAGE_FLAG (0x01)
 #define __FURI_CHECK_MESSAGE_FLAG  (0x02)
 
@@ -66,7 +66,7 @@ FURI_NORETURN void __furi_halt_implementation(void);
     } while(0)
 #endif
 
-/* Vérification uniquement en build debug ; message optionnel */
+/* Check seulement en build debug, message optionnel */
 #define furi_assert(...) \
     M_APPLY(__furi_assert, M_DEFAULT_ARGS(2, (__FURI_ASSERT_MESSAGE_FLAG), __VA_ARGS__))
 

@@ -70,14 +70,14 @@ void animation_manager_set_interact_callback(
     AnimationManager* animation_manager,
     AnimationManagerInteractCallback callback);
 
-/* Thread principal ; true si event consommé */
+/* Thread principal, true si event consommé */
 
 bool animation_manager_interact_process(AnimationManager* animation_manager);
 
 bool animation_manager_is_animation_loaded(AnimationManager* animation_manager);
 
-/* Stall fige première frame jusqu’à load_and_continue */
-/* Pas de Stall répété ; chaque Stall exige Continue */
+/* Stall fige 1re frame jusqu'à load_and_continue */
+/* Pas de Stall répété, chaque Stall exige Continue */
 
 void animation_manager_unload_and_stall_animation(AnimationManager* animation_manager);
 

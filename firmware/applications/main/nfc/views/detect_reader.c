@@ -39,7 +39,7 @@ static void detect_reader_draw_callback(Canvas* canvas, void* model) {
 
     canvas_draw_str_aligned(canvas, 64, 0, AlignCenter, AlignTop, text);
 
-    // Draw collected nonces
+    // Dessine nonces collectés
     if(m->state == DetectReaderStateStart) {
         canvas_set_font(canvas, FontPrimary);
         canvas_draw_str_aligned(canvas, 51, 22, AlignLeft, AlignTop, "Emulating...");
@@ -58,7 +58,7 @@ static void detect_reader_draw_callback(Canvas* canvas, void* model) {
         snprintf(text, sizeof(text), "Nonce pairs: %d/%d", m->nonces, m->nonces_max);
         canvas_draw_str_aligned(canvas, 51, 35, AlignLeft, AlignTop, text);
     }
-    // Draw button
+    // Dessine bouton
     if(m->nonces > 0) {
         elements_button_center(canvas, "Done");
     }

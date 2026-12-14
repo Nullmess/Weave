@@ -1,5 +1,5 @@
 /* Scanner teste tous les protocoles, même après détection */
-/* Sans carte compatible : continue jusqu’à arrêt explicite */
+/* Sans carte compatible, continue jusqu'à arrêt explicite */
 
 #pragma once
 

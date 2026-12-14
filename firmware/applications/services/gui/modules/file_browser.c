@@ -433,7 +433,7 @@ static void
                 (browser->hide_ext) && (item.type == BrowserItemTypeFile));
         }
 
-        /* Sans callback custom : pas de redraw par item */
+        /* Sans callback custom, pas de redraw par item */
         /* Sinon risque flickering écran */
         bool instant_update = (browser->item_callback != NULL);
         with_view_model(

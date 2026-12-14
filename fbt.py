@@ -78,7 +78,7 @@ WORK = PUBLIC_BUILD / ".work"
 # Package FBT interne
 __path__ = [str(ROOT / "site_scons" / "tools" / "fbt")]
 
-BUILD = ROOT / "build"  # Path FBT lié à build/.work pour les releases.
+BUILD = ROOT / "build"  # Chemin FBT lié à build/.work pour les releases
 USER_CACHE = Path(os.environ.get("WEAVE_CACHE_HOME", str(
     (Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "Weave" / "cache")
     if os.name == "nt" else
@@ -100,7 +100,7 @@ def _run_command(*args, **options):
         options["stderr"] = subprocess.PIPE
     if input_bytes is not None:
         options["stdin"] = subprocess.PIPE
-    # Isoler le process group pour Ctrl+C.
+    # Isoler le process group pour Ctrl+C
     if os.name == "nt":
         options["creationflags"] = options.get("creationflags", 0) | subprocess.CREATE_NEW_PROCESS_GROUP
     else:
@@ -191,12 +191,12 @@ def clean():
         sys.path.insert(0, str(ROOT / "site_scons" / "tools"))
         from weave_deps import clean_links
 
-        # Retirer les symlinks Weave avant le clean.
+        # Retirer les symlinks Weave avant clean
         clean_links()
         project = ROOT.parent
         generated = (
             BUILD,
-            project / "build",  # Releases et workspace build.
+            project / "build",  # Releases et workspace build
             project / "apps" / "desktop" / "node_modules",
             project / "apps" / "desktop" / "dist",
             project / "apps" / "desktop" / "dist-electron",
@@ -216,7 +216,7 @@ def clean():
                 print(f"Weave clean: {os.path.relpath(path, project)}")
         _clean_imported_ringtones()
 
-        # Purger les caches Python/TS hors .git et symlinks.
+        # Purger les caches Python/TS hors .git et symlinks
         for parent, dirs, files in os.walk(project, followlinks=False):
             dirs[:] = [name for name in dirs if name != ".git"]
             current = Path(parent)
@@ -265,7 +265,7 @@ def dependencies():
 
 
 def compile_firmware(args):
-    # Préparer le cache offline des ringtones.
+    # Préparer le cache offline des ringtones
     if os.environ.get("WEAVE_RINGTONES_FETCH", "1") != "0":
         importer = ROOT / "site_scons" / "tools" / "fetch_weave_ringtones.py"
         if importer.is_file():
@@ -275,7 +275,7 @@ def compile_firmware(args):
         flags.append("-Q")
     env = os.environ.copy()
     BUILD.mkdir(parents=True, exist_ok=True)
-    # Réutiliser la toolchain ARM en cache.
+    # Réutiliser la toolchain ARM en cache
     env["FBT_TOOLCHAIN_PATH"] = str(USER_CACHE)
     env["PYTHONPYCACHEPREFIX"] = str(USER_CACHE / "pycache")
     script = ROOT / "site_scons" / "tools" / "toolchain"
@@ -448,7 +448,7 @@ def detect_dfu_devices():
                 if vendor == "0483" and product == "df11":
                     devices.append(str(entry))
             return devices
-        # Fallback lsusb sans sysfs.
+        # Fallback lsusb sans sysfs
         if shutil.which("lsusb"):
             try:
                 result = subprocess.run(
@@ -659,7 +659,7 @@ def _prepare_build() -> None:
         raise RuntimeError("firmware/build exists outside the managed workspace. "
                            "Run 'python3 fbt.py clean' before switching layouts")
     if os.name == "nt":
-        # Junction NTFS sans Developer Mode.
+        # Junction NTFS sans Developer Mode
         subprocess.run(["cmd", "/d", "/c", "mklink", "/J", str(BUILD),
                         str(WORK)], check=True)
     else:
@@ -733,7 +733,7 @@ def _publish(firmware_only: bool) -> None:
     if not _managed_link():
         raise RuntimeError("Unsafe firmware/build link; refusing to delete build workspace")
     _remove_generated(BUILD)
-    # Nettoyer les outputs Electron après publication des ZIP.
+    # Nettoyer les outputs Electron après publication des ZIP
     desktop = PROJECT / "apps" / "desktop"
     for name in ("dist", "dist-electron", "release", "build"):
         generated = desktop / name
@@ -752,12 +752,11 @@ def _publish(firmware_only: bool) -> None:
 
 
 PROFILES = ("standard", "mpu", "secure-boot")
-# Vecteur RFC 8032 n°1, clé privée publique, CI uniquement.
+# Vecteur RFC 8032 n°1, clé privée publique, CI seule
 TEST_ROOT = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
 TEST_SCOPE = hashlib.sha256(b"Weave ARM build validation only").hexdigest()
 OTP_OFFSET, OTP_SIZE = 128, 144
-# The secure-boot image does not fit the CPU1 slot yet: it is compiled and linked
-# against the whole Flash only to catch build errors. Never flash it.
+# Image secure-boot hors slot CPU1 ; build seul, jamais flasher
 COMPILE_ONLY = {"secure-boot": "WEAVE_VALIDATION_COMPILE_ONLY=1"}
 
 
@@ -841,11 +840,11 @@ def validate_profile(profile):
     verify_image(*firmware, ".isr_vector", 0x0800B000 if profile == "secure-boot" else 0x08000000, flash_end)
     verify_image(*updater, ".isr_vector", 0x20000000, 0x20030000)
     if profile == "secure-boot":
-        # Réutiliser le cache toolchain FBT du launcher.
+        # Réutiliser le cache toolchain FBT du launcher
         env["FBT_TOOLCHAIN_PATH"] = str(USER_CACHE)
         setup = ROOT / "site_scons/tools/toolchain/fbtenv.sh"
         boot_tool = ROOT / "site_scons/tools/build_secure_boot.py"
-        # Build POSIX/CI Linux sans device ni provisioning.
+        # Build POSIX/CI Linux sans device ni provisioning
         subprocess.run(["sh", "-c", '. "$1" && shift && arm-none-eabi-gcc --version && exec python3 "$@"',
                         "fbt", str(setup), str(boot_tool), "--output", str(boot_dir),
                         "--root", TEST_ROOT, "--scope", TEST_SCOPE,
@@ -885,7 +884,7 @@ def validate(args):
         for profile in profiles:
             validate_profile(profile)
             target = destination / profile
-            # Archiver le build validé avec état SCons, sans réutiliser les objets.
+            # Archiver le build validé avec état SCons, sans réutiliser les objets
             if BUILD.is_symlink() or not BUILD.is_dir():
                 raise ValueError("Unexpected native build directory")
             BUILD.rename(target)
@@ -907,7 +906,7 @@ def _dispatch(args):
     if args and args[0] == "region":
         return region(args[1:])
     if args and args[0] in ("backup", "restore"):
-        # Utiliser Python FBT pour pyserial.
+        # Utiliser Python FBT pour pyserial
         helper = ROOT / "site_scons" / "tools" / "flipper_snapshot.py"
         env = os.environ.copy()
         env["PYTHONPYCACHEPREFIX"] = str(USER_CACHE / "pycache")
@@ -968,7 +967,7 @@ Use a clean firmware workspace before validation. Results: build/arm-validation/
     if firmware_only:
         args = [arg for arg in args if arg != "--firmware-only"]
     args = build_args(args)
-    # Vérifier les versions avant fetch/build.
+    # Vérifier les versions avant fetch/build
     version_check = _run_command([sys.executable, str(ROOT / "site_scons" / "tools" / "check_version.py")], cwd=ROOT, check=False)
     if version_check.returncode:
         return version_check.returncode
@@ -997,7 +996,7 @@ def main(args=None) -> int:
         if len(args) != 1:
             print("Usage: python3 fbt.py sdk", file=sys.stderr)
             return 2
-        # Réutiliser la config release, conserver assets et cache build.
+        # Réutiliser la config release, conserver assets et cache build
         _prepare_build()
         version = (PROJECT / "VERSION").read_text().strip()
         dist = WORK / "dist" / "f7-C"
@@ -1017,13 +1016,13 @@ def main(args=None) -> int:
         return _dispatch(args)
     firmware_only = "--firmware-only" in args
     _prepare_build()
-    # Purger les outputs des builds échoués.
+    # Purger les outputs des builds échoués
     for stale in (WORK / "release-status.json", WORK / "releases"):
         if stale.exists():
             _remove_generated(stale)
     result = _dispatch(args)
     if result:
-        # Exit 1 possible hors OS natif ; valider le status et les assets locaux.
+        # Exit 1 possible hors OS natif ; valider statut et assets locaux
         if not (WORK / "release-status.json").is_file():
             print("Weave: build failed; previous build/ assets preserved.", file=sys.stderr)
             return result

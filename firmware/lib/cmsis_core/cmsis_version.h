@@ -1,9 +1,4 @@
-/**************************************************************************//**
- * @file     cmsis_version.h
- * @brief    CMSIS Core(M) Version definitions
- * @version  V5.0.5
- * @date     02. February 2022
- ******************************************************************************/
+/** Header version CMSIS Core(M) */
 /*
  * Copyright (c) 2009-2022 ARM Limited. All rights reserved.
  *
@@ -31,8 +26,8 @@
 #ifndef __CMSIS_VERSION_H
 #define __CMSIS_VERSION_H
 
-#define __CM_CMSIS_VERSION_MAIN  ( 5U)                                      /* Version CMSIS majeure [31:16] */
-#define __CM_CMSIS_VERSION_SUB   ( 6U)                                      /* Version CMSIS mineure [15:0] */
+#define __CM_CMSIS_VERSION_MAIN  ( 5U)                                      /* Version CMSIS majeure [31..16] */
+#define __CM_CMSIS_VERSION_SUB   ( 6U)                                      /* Version CMSIS mineure [15..0] */
 #define __CM_CMSIS_VERSION       ((__CM_CMSIS_VERSION_MAIN << 16U) | \
                                    __CM_CMSIS_VERSION_SUB           )       /* Version CMSIS Core(M) */
 #endif

@@ -1,6 +1,5 @@
 #pragma once
-/* Internal policy building blocks. No native FAP isolation or hardware counter
- * is enabled by these functions. Do not export as an SDK security guarantee. */
+/* Briques internes de politique, pas d'isolation FAP ni compteur matériel, pas garantie SDK */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -20,12 +19,7 @@ typedef enum {
     WeaveTrustInvalid,
 } WeaveTrustResult;
 
-/* A future privileged backend must bind each scope to a distinct, provisioned
- * anchor, protect it against reset/replay, and atomically compare+advance both
- * generation and digest. No fallback to the SD card or ordinary flash.
- * read() must fail on an unprovisioned anchor. authenticate() must verify the
- * exact candidate digest/generation/scope against a trusted signature or MAC.
- * A successful advance must be durable before returning. */
+/* Backend privilégié futur, ancre distincte, anti-replay, pas de fallback SD/flash */
 typedef struct {
     void* context;
     bool (*read)(void*, const uint8_t scope[32], WeaveTrustAnchor*);
@@ -34,58 +28,42 @@ typedef struct {
                     const WeaveTrustAnchor* next);
 } WeaveTrustBackend;
 
-/* Reads must match the committed state exactly. Future generations are not
- * accepted until committed. Caller must use the exact bytes it authenticated. */
+/* Lectures = état commit exact, générations futures refusées, utiliser octets authentifiés */
 WeaveTrustResult weave_trust_verify(const WeaveTrustBackend*, const uint8_t scope[32],
                                   const WeaveTrustAnchor* candidate);
-/* Commit only AFTER the candidate bytes are durable and independently verified.
- * Must be called by an authorized privileged transaction coordinator. On a
- * conflict or I/O failure re-read the protected anchor before recovering. */
+/* Commit seulement après octets candidats durables et vérifiés, par transaction privilégiée */
 WeaveTrustResult weave_trust_commit(const WeaveTrustBackend*, const uint8_t scope[32],
                                   const WeaveTrustAnchor* candidate);
 
-/* Exact ARMv7-M MPU region candidates. All four allocations must be owned
- * exclusively by the isolated task; code is RX, the other three regions XN.
- * This validates layout only: it does not allocate, switch privilege or program
- * the MPU. No DMA or syscall isolation follows from this check. */
+/* Régions MPU ARMv7-M candidates, 4 allocations exclusives task isolée, layout seulement */
 typedef struct { uint32_t base; uint32_t size; } WeaveMpuRange;
 typedef struct {
     WeaveMpuRange code, readonly, data, stack;
 } WeaveMpuLayout;
-/* arena is a trusted, exclusively reserved RAM range, not an FAP input. */
+/* Arena = plage RAM réservée et de confiance, pas une entrée FAP */
 bool weave_mpu_layout_valid(const WeaveMpuLayout*, WeaveMpuRange arena);
-/* Syscall buffer check: reject wraparound, zero length and cross-region access.
- * The privileged caller still must copy inputs once and prevent TOCTOU. */
+/* Check buffer syscall, rejette wraparound, longueur 0, accès inter-région */
 bool weave_mpu_buffer_valid(const WeaveMpuLayout*, uint32_t address, size_t length, bool write);
 
-/* ARMv7-M RBAR/RASR values for a future trusted context switch. This only
- * encodes four regions, it neither programs registers nor changes privilege.
- * occupied is the trusted mask of all static/reserved regions; no overlap in
- * register indices is allowed. The caller must also prove there are no other
- * enabled regions granting wider unprivileged access and mediate DMA. */
+/* Valeurs RBAR/RASR ARMv7-M pour context switch futur, 4 régions, sans programmer */
 typedef struct { uint32_t rbar, rasr; } WeaveMpuRegionRegisters;
 #define WEAVE_MPU_STACK_GUARD_SIZE 32U
 #define WEAVE_MPU_TASK_REGION_COUNT 5U
 bool weave_mpu_encode_layout(const WeaveMpuLayout*, WeaveMpuRange arena,
     unsigned first, unsigned region_count, uint32_t occupied,
     WeaveMpuRegionRegisters out[4]);
-/* Four task regions plus a higher-priority privileged-read-only stack guard. */
+/* 4 régions task plus garde stack privilégiée RO prioritaire */
 bool weave_mpu_encode_task_layout(const WeaveMpuLayout*, WeaveMpuRange arena,
     unsigned first, unsigned region_count, uint32_t occupied,
     WeaveMpuRegionRegisters out[WEAVE_MPU_TASK_REGION_COUNT]);
 
-/* STM32WB register programming only, internal privileged scheduler contract.
- * Install refuses existing user-accessible regions or occupied slots. Remove
- * only slots owned by the caller. Neither function changes thread privilege. */
+/* Programmation registres STM32WB seulement, install refuse régions user ou slots occupés */
 bool weave_mpu_native_install(const WeaveMpuLayout*, WeaveMpuRange arena, unsigned first);
 bool weave_mpu_native_remove(unsigned first);
-/* Read back the four exact mappings; reject any other user-accessible slot. */
+/* Relit les 4 mappings exacts, rejette tout autre slot accessible user */
 bool weave_mpu_native_matches(const WeaveMpuLayout*, WeaveMpuRange arena, unsigned first);
 
-/* Experimental internal syscall message ABI for a future patched MPU port.
- * This is not the native SDK and does not install an SVC handler. A privileged
- * scheduler must pin the task, validate its arena and exclude DMA writers
- * throughout the call. The callbacks and layout are trusted kernel objects. */
+/* ABI syscall interne expérimental pour futur port MPU, pas le SDK natif, pas de handler SVC */
 #define WEAVE_MPU_CALL_SHA256 1U
 #define WEAVE_MPU_CALL_HMAC_SHA256 2U
 #define WEAVE_MPU_CALL_HKDF_SHA256 3U
@@ -134,12 +112,12 @@ typedef struct {
     bool (*copy_from)(void*, uint32_t, void*, size_t);
     bool (*copy_to)(void*, uint32_t, const void*, size_t);
     bool (*sha256)(const uint8_t*, size_t, uint8_t[32]);
-    /* Kernel-owned signed grants, not read from the application's arena. */
+    /* Grants signés possédés par le kernel, pas lus depuis l'arena app */
     uint32_t capabilities;
     bool (*hmac)(const uint8_t*, size_t, const uint8_t*, size_t, uint8_t[32]);
     bool (*hkdf)(const uint8_t*, size_t, const uint8_t*, size_t,
                  const uint8_t*, size_t, uint8_t*, size_t);
-    /* Trusted, bounded mailbox operations; never call a blocking API here. */
+    /* Opérations mailbox bornées et de confiance, jamais d'API bloquante ici */
     bool (*deferred)(uint32_t operation, const uint8_t* input, uint8_t* output);
 } WeaveMpuCallBackend;
 bool weave_mpu_dispatch_call(const WeaveMpuLayout*, WeaveMpuRange arena,

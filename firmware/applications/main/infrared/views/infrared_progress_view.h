@@ -1,8 +1,4 @@
-/**
-  * @file infrared_progress_view.h
-  * Infrared: Custom Infrared view module.
-  * It shows popup progress bar during brute force.
-  */
+/** Vue progression brute force (popup) */
 #pragma once
 #include <gui/view.h>
 
@@ -10,7 +6,7 @@
 extern "C" {
 #endif
 
-/** Anonymous instance */
+/** Instance anonyme */
 typedef struct InfraredProgressView InfraredProgressView;
 
 typedef enum {
@@ -36,7 +32,7 @@ void infrared_progress_view_set_progress_total(
     InfraredProgressView* instance,
     uint16_t progress_max);
 
-/* is_paused=true : vue paused ; false : sending */
+/* is_paused=true vue paused, false sending */
 
 void infrared_progress_view_set_paused(InfraredProgressView* instance, bool is_paused);
 

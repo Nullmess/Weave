@@ -80,22 +80,22 @@ void ble_glue_init(void) {
 
     TL_MM_Config_t tl_mm_config;
     SHCI_TL_HciInitConf_t SHci_Tl_Init_Conf;
-    // Reference table initialization
+    // Init table de références
     TL_Init();
 
     ble_glue->shci_mtx = furi_mutex_alloc(FuriMutexTypeNormal);
     /* Mutex acquis puis libéré par SHCI */
     furi_check(furi_mutex_acquire(ble_glue->shci_mtx, FuriWaitForever) == FuriStatusOk);
 
-    // FreeRTOS system task creation
+    // Création task système FreeRTOS
     ble_event_thread_start();
 
-    // System channel initialization
+    // Init canal système
     SHci_Tl_Init_Conf.p_cmdbuffer = (uint8_t*)&ble_glue_cmd_buff;
     SHci_Tl_Init_Conf.StatusNotCallBack = ble_sys_status_not_callback;
     shci_init(ble_sys_user_event_callback, (void*)&SHci_Tl_Init_Conf);
 
-    /**< Memory Manager channel initialization */
+    /**< Init canal memory manager */
     tl_mm_config.p_BleSpareEvtBuffer = ble_spare_event_buff;
     tl_mm_config.p_SystemSpareEvtBuffer = ble_glue_spare_event_buff;
     tl_mm_config.p_AsynchEvtPool = ble_event_pool;
@@ -293,7 +293,7 @@ BleGlueCommandResult ble_glue_force_c2_mode(BleGlueC2Mode desired_mode) {
         uint8_t fus_state = SHCI_C2_FUS_GetState(&error_code);
         FURI_LOG_D(TAG, "FUS state: %X, error = %x", fus_state, error_code);
         if(fus_state == SHCI_FUS_CMD_NOT_SUPPORTED) {
-            /* Deuxième SHCI_C2_FUS_GetState : redémarre MCU et lance FUS */
+            /* Deuxième SHCI_C2_FUS_GetState redémarre MCU et lance FUS */
             fus_state = SHCI_C2_FUS_GetState(&error_code);
             FURI_LOG_D(TAG, "FUS state#2: %X, error = %x", fus_state, error_code);
             return BleGlueCommandResultRestartPending;
@@ -320,9 +320,9 @@ static void ble_sys_status_not_callback(SHCI_TL_CmdStatus_t status) {
     }
 }
 
-/* Ready venant FUS : ne pas libérer buffer */
+/* Ready venant FUS, ne pas libérer buffer */
 /* Définir status=SHCI_TL_UserEventFlow_Disable dans tSHCI_UserEvtRxParam */
-/* Status absent : libération par défaut */
+/* Status absent, libération par défaut */
 
 static void ble_sys_user_event_callback(void* pPayload) {
     UNUSED(pPayload);

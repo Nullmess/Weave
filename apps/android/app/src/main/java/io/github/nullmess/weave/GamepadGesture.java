@@ -1,6 +1,6 @@
 package io.github.nullmess.weave;
 
-/** Etat des inputs physiques virtuels, sans dependance Android. */
+/** État des inputs physiques virtuels, sans dépendance Android */
 final class GamepadGesture {
     private boolean pressed;
     private boolean held;
@@ -23,6 +23,6 @@ final class GamepadGesture {
     int up(boolean cancelled) {
         if (!pressed) return -2;
         pressed = false;
-        return cancelled || held ? -1 : 2; // SHORT, puis RELEASE
+        return cancelled || held ? -1 : 2; // SHORT puis RELEASE
     }
 }

@@ -64,7 +64,7 @@ static bool infrared_check_preamble(InfraredCommonDecoder* decoder) {
     return result;
 }
 
-/* databit_len[0] maximal ; suivants : versions protocole plus courtes */
+/* databit_len[0] max, suivants = versions plus courtes */
 
 static InfraredStatus infrared_common_decode_bits(InfraredCommonDecoder* decoder) {
     furi_assert(decoder);
@@ -78,7 +78,7 @@ static InfraredStatus infrared_common_decode_bits(InfraredCommonDecoder* decoder
 
         if(timings->min_split_time && !level) {
             if(timing > timings->min_split_time) {
-                /* Long niveau bas : vérifier variantes du protocole */
+                /* Long niveau bas vérifier variantes du protocole */
                 for(size_t i = 0; i < COUNT_OF(decoder->protocol->databit_len) &&
                                   decoder->protocol->databit_len[i];
                     ++i) {
@@ -87,7 +87,7 @@ static InfraredStatus infrared_common_decode_bits(InfraredCommonDecoder* decoder
                     }
                 }
             } else if(decoder->protocol->databit_len[0] == decoder->databit_cnt) {
-                /* Timing low court : signal trop long pour protocole maximal */
+                /* Low court, signal trop long pour protocole max */
                 return InfraredStatusError;
             }
         }
@@ -144,7 +144,7 @@ InfraredStatus
     return status;
 }
 
-/* Transition au milieu du quantum temporel */
+/* Transition au milieu du quantum */
 InfraredStatus
     infrared_common_decode_manchester(InfraredCommonDecoder* decoder, bool level, uint32_t timing) {
     furi_assert(decoder);
@@ -162,7 +162,7 @@ InfraredStatus
     }
 
     if(decoder->protocol->manchester_start_from_space && (decoder->databit_cnt == 0)) {
-        *switch_detect = 1; /* Simule état précédent au milieu du time-quant */
+        *switch_detect = 1; /* Simule état précédent au milieu du quantum */
         accumulate_lsb(decoder, 0);
     }
 
@@ -170,10 +170,10 @@ InfraredStatus
         if(double_timing) {
             return InfraredStatusError;
         }
-        /* Timing simple : changement niveau au milieu du time-quant */
+        /* Timing simple, changement niveau au milieu du quantum */
         *switch_detect = 1;
     } else {
-        /* Timing double : retour milieu time-quant */
+        /* Timing double, retour au milieu du quantum */
         if(single_timing) *switch_detect = 0;
     }
 
@@ -223,7 +223,7 @@ InfraredMessage*
     if(decoder->level == level) {
         infrared_common_decoder_reset(decoder);
     }
-    decoder->level = level; /* Commencer niveau bas, Space timing */
+    decoder->level = level; /* Commence niveau bas, Space timing */
 
     decoder->timings[decoder->timings_cnt] = duration;
     decoder->timings_cnt++;
@@ -246,7 +246,7 @@ InfraredMessage*
                 if(message) {
                     continue;
                 } else if(decoder->protocol->databit_len[0] == decoder->databit_cnt) {
-                    /* Décodage protocole maximal impossible : reprendre depuis début */
+                    /* Décodage protocole max impossible, reprendre au début */
                     decoder->state = InfraredCommonDecoderStateWaitPreamble;
                 }
             } else if(status == InfraredStatusError) {
@@ -274,7 +274,7 @@ InfraredMessage*
 void* infrared_common_decoder_alloc(const InfraredCommonProtocolSpec* protocol) {
     furi_assert(protocol);
 
-    /* databit_len[0] obligatoirement taille décodable maximale */
+    /* databit_len[0] = taille décodable max */
     for(size_t i = 1; i < COUNT_OF(protocol->databit_len); ++i) {
         furi_assert(protocol->databit_len[i] <= protocol->databit_len[0]);
     }

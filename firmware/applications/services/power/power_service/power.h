@@ -59,14 +59,10 @@ typedef struct {
     uint8_t health;
 } PowerInfo;
 
-/** Power off device
- */
+/** Éteint device */
 void power_off(Power* power);
 
-/** Reboot device
- *
- * @param mode      PowerBootMode
- */
+/** Reboot device, mode PowerBootMode */
 void power_reboot(Power* power, PowerBootMode mode);
 
 void power_get_info(Power* power, PowerInfo* info);

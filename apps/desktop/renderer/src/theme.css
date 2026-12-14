@@ -14,7 +14,7 @@
 @media(max-width:980px){.sidebar{width:175px}.main{padding:25px 22px}.status-row{grid-template-columns:1fr 1fr}.controls{gap:20px}}
 @media(max-width:780px){.sidebar{width:78px;padding:16px 8px}.brand img{width:43px}.brand>div,.nav-item:not(.active){font-size:0}.nav-item{justify-content:center;padding:14px 0;font-size:0}.nav-icon{font-size:24px}.sidebar-foot{font-size:0}.sidebar-foot small{display:none}.main{padding:20px}.status-row{grid-template-columns:1fr}.topbar h1{font-size:22px}}
 
-/* Settings: one orange button for check, available update and download progress. */
+/* Réglages, un bouton orange pour check, MAJ dispo et progression DL */
 .update-status-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 .update-card{min-height:204px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;padding:16px 18px}
 .update-card .update-logo{height:65px;width:75px;object-fit:contain;margin-bottom:10px}
@@ -27,7 +27,7 @@ button.update-action.downloading{background:#713404!important;opacity:1!importan
 @media(max-width:780px){.update-status-row{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.update-status-row{grid-template-columns:1fr}}
 
-/* Quiet transitions; never animate layout dimensions or text during transfers. */
+/* Transitions discrètes ; pas d'animation de dimensions ni de texte pendant transferts */
 @keyframes weave-enter{from{opacity:.83;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .main>.stack,.main>.panel{animation:weave-enter .22s ease-out both}
 .app-tile{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
@@ -41,14 +41,14 @@ button:not(.nav-item,.app-tile):active{transform:scale(.985)}
   .app-tile:hover,button:not(.nav-item,.app-tile):active{transform:none}
 }
 
-/* Find my Device is intentionally dismissed by either Stop or clicking outside. */
+/* Find my Device se ferme volontairement par Stop ou clic à l'extérieur */
 .finder-overlay{position:fixed;inset:0;z-index:999;background:#000b;display:flex;align-items:center;justify-content:center;padding:22px}
 .finder-dialog{max-width:360px;width:100%;background:#121212;border:1px solid #414141;border-radius:18px;padding:26px;text-align:center;box-shadow:0 20px 80px #000a}
 .finder-dialog h2{margin:0;color:#fff}.finder-dialog p{color:#b6b6b6;margin:13px 0 24px}
 .finder-dialog button{width:100%}
 .settings-link:disabled{opacity:.4;cursor:not-allowed;color:#999!important}
 
-/* GitHub-style Markdown in application detail pages, scoped to avoid icon rules. */
+/* Markdown style GitHub sur les fiches d'appli, scopé pour éviter les règles d'icônes */
 .app-detail .markdown-body{width:min(100%,740px);text-align:left;line-height:1.6;color:#d7d7d7;overflow-wrap:anywhere;}
 .app-detail .markdown-body h1,.app-detail .markdown-body h2,.app-detail .markdown-body h3{margin:1.2em 0 .5em;color:#fff;line-height:1.3;}
 .app-detail .markdown-body p{max-width:none;text-align:left;margin:.6em 0;}
@@ -63,12 +63,12 @@ button:not(.nav-item,.app-tile):active{transform:scale(.985)}
 .app-detail .markdown-body hr{border:0;border-top:1px solid #363636;}
 .app-detail .markdown-body img.markdown-image{width:auto;height:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:6px;}
 
-/* Desktop uses the Android-like status header rather than a connection card. */
+/* Bureau utilise l'en-tête de statut type Android plutôt qu'une carte de connexion */
 .flipper-indicator{display:inline-flex;gap:12px;align-items:center;color:#eee;font-weight:700;font-size:15px;white-space:nowrap}
 .flipper-indicator strong{font-size:23px;line-height:1;font-weight:900;color:#8c3931;letter-spacing:-2px}
 .flipper-indicator strong.ready{color:#ff7a18}
 
-/* Home must fit in the Electron viewport, without page-level scrolling. */
+/* Home doit tenir dans la vue Electron, sans scroll de page */
 .app-shell.home-page{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .home-page .sidebar{height:100%;min-height:0}
 .home-page .main{height:100%;min-height:0;padding-block:clamp(10px,2vh,22px);gap:clamp(6px,1.1vh,14px);overflow:hidden}
@@ -98,7 +98,7 @@ button:not(.nav-item,.app-tile):active{transform:scale(.985)}
   .home-display-label{display:none}
 }
 
-/* Android-inspired catalog: centered identity, metrics, gallery, full Markdown. */
+/* Catalogue inspiré d'Android ; identité centrée, métriques, galerie, Markdown complet */
 .apps-page{min-width:0}
 .apps-page .app-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
 .apps-page .app-tile{padding:18px 10px;min-height:146px}
@@ -133,10 +133,10 @@ button:not(.nav-item,.app-tile):active{transform:scale(.985)}
   .home-page .nav-icon{font-size:24px}
   .home-page .status-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-/* Preserve the exact 128:64 display ratio at every window size. */
+/* Garder le ratio exact 128 x 64 à toute taille de fenêtre */
 .home-page .flipper-screen{width:min(100%,80vh);height:auto;max-height:100%;aspect-ratio:2/1;flex:0 1 auto}
 
-/* All desktop pages fit the native Electron viewport. Only bounded content panes scroll. */
+/* Toutes les pages bureau tiennent dans la vue Electron ; seuls les panneaux bornés défilent */
 html,body,#root{height:100%;max-height:100%;overflow:hidden}
 body{min-width:0}
 .app-shell{height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden}
@@ -197,7 +197,7 @@ body{min-width:0}
 .flipper-indicator:focus-visible{outline:2px solid #ff7a18;outline-offset:4px;border-radius:4px}
 .apps-page .app-tile img{object-fit:contain;background:#202020;padding:9px;border-radius:13px}
 .apps-page .app-detail img.detail-icon{width:84px;height:84px;padding:9px;object-fit:contain;border-radius:16px}
-/* Desktop themed scrollbars: thin, in content, never an entire page. */
+/* Barres de scroll bureau fines, dans le contenu, jamais sur toute la page */
 .app-grid,.app-detail,.file-list,.terminal pre,.settings-list,.update-status-row,.info,.detail-gallery{
   scrollbar-width:thin;scrollbar-color:#a65320 #171717}
 .app-grid::-webkit-scrollbar,.app-detail::-webkit-scrollbar,.file-list::-webkit-scrollbar,
@@ -230,7 +230,7 @@ body{min-width:0}
   .app-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
 }
 
-/* Weave desktop detail/Home/Info polishing — bounded scrolling only. */
+/* Finitions fiche/Home/Info bureau ; scroll borné seulement */
 .app-shell .topbar h1{margin-top:0}
 .home-page .home-display-label{display:block!important;align-self:flex-start;flex:0 0 auto;margin-bottom:8px}
 .home-page .home-display{justify-content:flex-start;align-items:center;min-height:0;gap:8px;padding-top:clamp(3px,1vh,13px)}
@@ -244,7 +244,7 @@ body{min-width:0}
   .home-page .home-display-label{margin-bottom:3px}
   .home-page .flipper-screen{height:min(100%,39vh)}
 }
-/* Gallery is an actual image preview, never a tiny cropped strip. */
+/* Galerie = vrai aperçu image, jamais une mini bande recadrée */
 .apps-page .app-detail{overflow-x:hidden;max-width:100%;width:min(100%,980px)}
 .apps-page .app-detail .detail-gallery{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,min(78%,360px));
   overflow-x:auto;overflow-y:hidden;max-width:100%;width:100%;padding:8px 2px 12px;gap:14px;scroll-snap-type:x mandatory}
@@ -280,13 +280,13 @@ body{min-width:0}
   .apps-page .app-detail .markdown-body table{font-size:12px}
   .apps-page .app-detail .markdown-body th,.apps-page .app-detail .markdown-body td{padding:4px}
 }
-/* In-directory parent entry is visually consistent with normal folders. */
+/* L'entrée dossier parent est visuellement cohérente avec les dossiers normaux */
 .files-page .file-heading{justify-content:flex-start}
 .files-page .parent-folder-row{display:flex;text-align:left;color:inherit;background:transparent;border:1px solid transparent;cursor:pointer}
 .files-page .parent-folder-row:hover{background:#242019;color:#ff9d60}
 .files-page .parent-folder-row .filename{flex:1;font-weight:700}
 .files-page .parent-folder-row .parent-space{width:25px;min-width:25px}
-/* Info: only technical context and author, no generic platform advertisement. */
+/* Info, seulement contexte technique et auteur, pas de pub générique */
 .info .info-story{text-align:left;align-self:stretch;width:100%;max-width:700px;margin:0 auto;padding:14px 0 6px}
 .info .info-story h3{font-size:15px;margin:0 0 8px}
 .info .info-story p{max-width:none;text-align:left;margin:0;font-size:13px;color:#aaa}
@@ -296,7 +296,6 @@ body{min-width:0}
 .info .author-link img{width:19px;height:19px;border-radius:0;padding:0;background:none;object-fit:contain;flex:0 0 19px}
 .info .author-link:hover{background:#ff9745!important}
 @media(max-width:780px){.info .author{flex-wrap:wrap}.info .author>div{min-width:110px}}
-/* The detail is the scroll container; its children must retain their actual size.
-   Otherwise flex shrink compresses a 240px gallery to a 35px strip. */
+/* Fiche = conteneur de scroll ; enfants gardent leur taille (sinon flex-shrink) */
 .apps-page .app-detail>*{flex-shrink:0}
 .apps-page .app-detail .detail-gallery{flex:0 0 auto;min-height:clamp(205px,30vh,282px)}

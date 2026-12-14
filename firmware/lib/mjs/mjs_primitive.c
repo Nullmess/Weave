@@ -30,7 +30,7 @@ int mjs_is_undefined(mjs_val_t v) {
 mjs_val_t mjs_mk_number(struct mjs* mjs, double v) {
     mjs_val_t res;
     (void)mjs;
-    /* Tout NaN IEEE754 n’est pas NaN JS */
+    /* Tout NaN IEEE754 n'est pas NaN JS */
     if(isnan(v)) {
         res = MJS_TAG_NAN;
     } else {
@@ -50,7 +50,7 @@ static double get_double(mjs_val_t v) {
         mjs_val_t v;
     } u;
     u.v = v;
-    /* NaN packing : valeurs non numériques déjà NaN valides */
+    /* NaN packing, valeurs non numériques déjà NaN valides */
     return u.d;
 }
 
@@ -61,7 +61,7 @@ double mjs_get_double(struct mjs* mjs, mjs_val_t v) {
 
 int mjs_get_int(struct mjs* mjs, mjs_val_t v) {
     (void)mjs;
-    /* NOTE(dfrank): sans double cast, valeurs >=0x80000000 tronquées à 0x80000000 */
+    /* NOTE(dfrank) sans double cast, valeurs >=0x80000000 tronquées */
 
     return (int)(unsigned int)get_double(v);
 }

@@ -106,7 +106,7 @@ static void emit_op(struct pstate* pstate, int tok) {
         if(findtok(ops, p->tok.tok) != TOK_EOF) {                                   \
             int op = p->tok.tok;                                                    \
             size_t off_if = 0;                                                      \
-            /* AND/OR : short-circuit */                    \
+            /* AND OR court-circuit */                    \
             if(ops[0] == TOK_LOGICAL_AND || ops[0] == TOK_LOGICAL_OR) {             \
                 emit_byte(                                                          \
                     p,                                                              \
@@ -171,7 +171,7 @@ static mjs_err_t parse_statement_list(struct pstate* p, int et) {
             pnext1(p);
     }
 
-    /* Liste instructions vide : empiler undefined */
+    /* Liste instructions vide, empiler undefined */
 
     if(!drop) {
         emit_byte(p, OP_PUSH_UNDEF);
@@ -310,7 +310,7 @@ static enum mjs_err parse_literal(struct pstate* p, const struct tok* t) {
         emit_str(p, t->ptr, t->len);
         emit_byte(p, (uint8_t)(prev_tok == TOK_DOT ? OP_SWAP : OP_FIND_SCOPE));
         if(!findtok(s_assign_ops, next_tok) && !findtok(s_postfix_ops, next_tok) &&
-           /* TODO(dfrank): corriger opérateurs préfixes */
+           /* TODO(dfrank) corriger opérateurs préfixes */
            !findtok(s_postfix_ops, prev_tok)) {
             emit_byte(p, OP_GET);
         }
@@ -372,7 +372,7 @@ static mjs_err_t parse_call_dot_mem(struct pstate* p, int prev_op) {
             emit_byte(p, OP_SWAP);
             EXPECT(p, TOK_CLOSE_BRACKET);
             if(!findtok(s_assign_ops, p->tok.tok) && !findtok(s_postfix_ops, p->tok.tok) &&
-               /* TODO(dfrank): corriger opérateurs préfixes */
+               /* TODO(dfrank) corriger opérateurs préfixes */
                !findtok(s_postfix_ops, prev_tok)) {
                 emit_byte(p, OP_GET);
             }
@@ -499,7 +499,7 @@ static mjs_err_t parse_ternary(struct pstate* p, int prev_op) {
         EXPECT(p, TOK_COLON);
         if((res = parse_ternary(p, TOK_EOF)) != MJS_OK) return res;
 
-        /* NOTE: réajuster off_endif si insertion déplace code */
+        /* NOTE réajuster off_endif si insertion déplace code */
 
         off_endif += mjs_bcode_insert_offset(
             p, p->mjs, off_else, p->cur_idx - off_else - MJS_INIT_OFFSET_SIZE);
@@ -610,7 +610,7 @@ static mjs_err_t parse_for_in(struct pstate* p) {
     mjs_bcode_insert_offset(
         p, p->mjs, off_check_end, p->cur_idx - off_check_end - MJS_INIT_OFFSET_SIZE);
 
-    /* NOTE: lien C→condition déjà établi, offset zéro */
+    /* NOTE lien C→condition déjà établi, offset zéro */
 
     emit_byte(p, OP_BREAK);
 
@@ -648,7 +648,7 @@ static mjs_err_t parse_for(struct pstate* p) {
 
     if(check_for_in(p)) return parse_for_in(p);
 
-    /* Liens for : condition→break, init→condition, continue→incr, break→del_scope */
+    /* Liens for, condition→break, init→condition, continue→incr, break→del_scope */
 
     /* Nouveau scope requis avant OP_LOOP */
     emit_byte(p, OP_NEW_SCOPE);
@@ -678,7 +678,7 @@ static mjs_err_t parse_for(struct pstate* p) {
     if((res = parse_expr(p)) != MJS_OK) return res;
     EXPECT(p, TOK_SEMICOLON);
 
-    /* Placer incr avant condition ; réajuster cur_idx */
+    /* Placer incr avant condition, réajuster cur_idx */
     buf_cur_idx = p->cur_idx;
     p->cur_idx = off_incr_begin;
 
@@ -686,7 +686,7 @@ static mjs_err_t parse_for(struct pstate* p) {
     EXPECT(p, TOK_CLOSE_PAREN);
     emit_byte(p, OP_DROP);
 
-    /* Incr inséré : restaurer cur_idx et offset condition */
+    /* Incr inséré, restaurer cur_idx et offset condition */
 
     {
         int incr_size = p->cur_idx - off_incr_begin;
@@ -711,7 +711,7 @@ static mjs_err_t parse_for(struct pstate* p) {
     mjs_bcode_insert_offset(
         p, p->mjs, off_cond_end, p->cur_idx - off_cond_end - MJS_INIT_OFFSET_SIZE);
 
-    /* Lien init→condition ; réajuster off_incr_begin après déplacement */
+    /* Lien init→condition, réajuster off_incr_begin après déplacement */
     off_incr_begin += mjs_bcode_insert_offset(
         p, p->mjs, off_init_end, off_cond_begin - off_init_end - MJS_INIT_OFFSET_SIZE);
 
@@ -736,7 +736,7 @@ static mjs_err_t parse_while(struct pstate* p) {
     /* Nouveau scope requis avant OP_LOOP */
     emit_byte(p, OP_NEW_SCOPE);
 
-    /* Liens while : condition→break, continue→condition, break→del_scope */
+    /* Liens while, condition→break, continue→condition, break→del_scope */
 
     emit_byte(p, OP_LOOP);
     off_b = p->cur_idx;
@@ -763,7 +763,7 @@ static mjs_err_t parse_while(struct pstate* p) {
     mjs_bcode_insert_offset(
         p, p->mjs, off_cond_end, p->cur_idx - off_cond_end - MJS_INIT_OFFSET_SIZE);
 
-    /* NOTE: lien C→condition déjà établi, offset zéro */
+    /* NOTE lien C→condition déjà établi, offset zéro */
 
     emit_byte(p, OP_BREAK);
 
@@ -789,7 +789,7 @@ static mjs_err_t parse_if(struct pstate* p) {
     if((res = parse_block_or_stmt(p, 1)) != MJS_OK) return res;
 
     if(p->tok.tok == TOK_KEYWORD_ELSE) {
-        /* Avec else : saut condition après opcode jump-over-else */
+        /* Avec else, saut condition après opcode jump-over-else */
 
         size_t off_else, off_endelse;
         pnext1(p);
@@ -802,7 +802,7 @@ static mjs_err_t parse_if(struct pstate* p) {
         if((res = parse_block_or_stmt(p, 1)) != MJS_OK) return res;
         off_endelse = p->cur_idx;
 
-        /* NOTE: réajuster off_endif si insertion déplace code */
+        /* NOTE réajuster off_endif si insertion déplace code */
 
         off_endif += mjs_bcode_insert_offset(
             p, p->mjs, off_else, off_endelse - off_else - MJS_INIT_OFFSET_SIZE);
@@ -835,7 +835,7 @@ static mjs_err_t parse_return(struct pstate* p) {
     p_saved = *p;
     old_bcode_gen_len = p->mjs->bcode_gen.len;
     if(parse_expr(p) != MJS_OK) {
-        /* Échec parsing retour : restaurer état puis empiler undefined */
+        /* Échec parsing retour, restaurer état puis empiler undefined */
 
         pstate_revert(p, &p_saved, old_bcode_gen_len);
         emit_byte(p, OP_PUSH_UNDEF);
@@ -914,7 +914,7 @@ MJS_PRIVATE mjs_err_t mjs_parse(const char* path, const char* buf, struct mjs* m
     p.cur_idx = p.mjs->bcode_gen.len;
     emit_byte(&p, OP_BCODE_HEADER);
 
-    /* TODO(dfrank): utiliser emit API pour préserver cur_idx */
+    /* TODO(dfrank) utiliser emit API pour garder cur_idx */
 
     start_idx = p.mjs->bcode_gen.len;
     mbuf_append(&p.mjs->bcode_gen, NULL, sizeof(mjs_header_item_t) * MJS_HDR_ITEMS_CNT);
@@ -955,7 +955,7 @@ MJS_PRIVATE mjs_err_t mjs_parse(const char* path, const char* buf, struct mjs* m
 
     mbuf_free(&p.offset_lineno_map);
 
-    /* Parsing réussi : commit bytecode ; sinon abandon */
+    /* Parsing réussi, commit bytecode, sinon abandon */
 
     if(res == MJS_OK) {
         mjs_bcode_commit(mjs);

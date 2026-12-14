@@ -2,11 +2,11 @@
 
 #include "../infrared_i.h"
 
-/* Sony SIRC : sbprojects.net/knowledge/ir/sirc.php, picprojects.org.uk */
-/* Préambule 2400/600 ; PWM 600/1200, période 45000 */
-/* Command 7 bits LSB ; address 5/8/13 bits selon SIRC12/15/20 */
-/* Repeat indiscernable ; remotes Sony transmettent au moins trois messages */
-/* SIRC20 : huit bits étendus finaux considérés address */
+/* Sony SIRC sbprojects.net/knowledge/ir/sirc.php, picprojects.org.uk */
+/* Préambule 2400/600, PWM 600/1200, période 45000 */
+/* Command 7 bits LSB, address 5/8/13 bits selon SIRC12/15/20 */
+/* Repeat indiscernable, remotes Sony envoient 3 messages min */
+/* SIRC20, 8 bits étendus finaux = address */
 
 void* infrared_decoder_sirc_alloc(void);
 void infrared_decoder_sirc_reset(void* decoder);

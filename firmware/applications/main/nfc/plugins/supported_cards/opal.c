@@ -48,9 +48,9 @@ static const char* opal_usages[14] = {
     "Tap on: new journey",
     "Tap on: transfer from same mode",
     "Tap on: transfer from other mode",
-    NULL, // Manly Ferry: new journey
-    NULL, /* Manly Ferry : transfert depuis ferry */
-    NULL, /* Manly Ferry : transfert depuis autre transport */
+    NULL, // Manly Ferry, new journey
+    NULL, /* Manly Ferry, transfert depuis ferry */
+    NULL, /* Manly Ferry, transfert depuis autre transport */
     "Tap off: distance fare",
     "Tap off: flat fare",
     "Automated tap off: failed to tap off",
@@ -60,7 +60,7 @@ static const char* opal_usages[14] = {
     "Unknown usage",
 };
 
-// Opal file 0x7 structure. Assumes a little-endian CPU.
+// Structure Opal file 0x7, suppose CPU little-endian
 typedef struct FURI_PACKED {
     uint32_t serial         : 32;
     uint8_t check_digit     : 4;
@@ -78,12 +78,12 @@ typedef struct FURI_PACKED {
 
 static_assert(sizeof(OpalFile) == 16, "OpalFile");
 
-/* Opal : jours depuis 1980-01-01, minutes depuis minuit */
+/* Opal, jours depuis 1980-01-01, minutes depuis minuit */
 /* Chaque jour supposé 1440 minutes */
 static void opal_date_time_to_furi(uint16_t days, uint16_t minutes, DateTime* out) {
     out->year = 1980;
     out->month = 1;
-    /* 1980-01-01 : mardi */
+    /* 1980-01-01 mardi */
     out->weekday = ((days + 1) % 7) + 1;
     out->hour = minutes / 60;
     out->minute = minutes % 60;
@@ -140,7 +140,7 @@ static bool opal_parse(const NfcDevice* device, FuriString* parsed_data) {
 
         if(opal_file->check_digit > 9) break;
 
-        /* Signe séparé pour préserver soldes de -99..-1 cents */
+        /* Signe séparé, préserve soldes -99..-1 cents */
 
         const bool is_negative_balance = (opal_file->balance < 0);
         const char* sign = is_negative_balance ? "-" : "";
@@ -152,11 +152,11 @@ static bool opal_parse(const NfcDevice* device, FuriString* parsed_data) {
         DateTime timestamp;
         opal_date_time_to_furi(opal_file->days, opal_file->minutes, &timestamp);
 
-        /* Manly Ferry usages 4..6 correspondent usages 1..3 classiques */
+        /* Manly Ferry usages 4..6 = usages 1..3 classiques */
 
         const bool is_manly_ferry = (opal_file->usage >= 4) && (opal_file->usage <= 6);
 
-        /* Modes 3..7 réservés ; 4 réutilisé pour Manly Ferry */
+        /* Modes 3..7 réservés, 4 réutilisé pour Manly Ferry */
         const uint8_t mode = is_manly_ferry ? 4 : opal_file->mode;
         const uint8_t usage = is_manly_ferry ? opal_file->usage - 3 : opal_file->usage;
 
@@ -222,7 +222,7 @@ static const FlipperAppPluginDescriptor opal_plugin_descriptor = {
     .entry_point = &opal_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* opal_plugin_ep(void) {
     return &opal_plugin_descriptor;
 }

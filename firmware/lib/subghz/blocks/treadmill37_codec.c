@@ -7,7 +7,7 @@
 #define TM_GAP_DELTA 600U
 #define TM_BITS 37U
 
-/* Absolute difference without signed/unsigned conversion pitfalls. */
+/* Diff absolue, ss piège signed/unsigned */
 static bool tm_near(uint32_t actual, uint32_t expected, uint32_t tolerance) {
     return actual >= expected - tolerance && actual <= expected + tolerance;
 }
@@ -27,14 +27,14 @@ bool subghz_treadmill37_codec_feed(
     uint64_t* result) {
     if(!codec || !result) return false;
     switch(codec->state) {
-    case 0: /* Synchronize after a frame gap. */
+    case 0: /* Sync après un gap de frame */
         if(!level && tm_near(duration, TM_GAP, TM_GAP_DELTA)) {
             codec->data = 0;
             codec->bits = 0;
             codec->state = 1;
         }
         return false;
-    case 1: /* Rising mark. */
+    case 1: /* Mark montant */
         if(level) {
             codec->last_high = duration;
             codec->state = 2;
@@ -42,14 +42,13 @@ bool subghz_treadmill37_codec_feed(
             subghz_treadmill37_codec_reset(codec);
         }
         return false;
-    case 2: /* Space determines the current symbol or terminates the frame. */
+    case 2: /* Space définit le symbole ou termine la frame */
         if(level) {
             subghz_treadmill37_codec_reset(codec);
             return false;
         }
         if(tm_near(duration, TM_GAP, TM_GAP_DELTA)) {
-            /* The final bit uses the normal mark but the space is a gap.
-             * Retain the terminating symbol and reject malformed tails. */
+            /* Dernier bit = mark normal, space = gap ; rejette queues malformées */
             const bool is_zero = tm_near(codec->last_high, TM_SHORT, TM_DELTA);
             const bool is_one = tm_near(codec->last_high, TM_LONG, TM_DELTA);
             const uint8_t bit = is_one ? 1U : 0U;
@@ -58,7 +57,7 @@ bool subghz_treadmill37_codec_feed(
             codec->data = 0;
             codec->bits = 0;
             codec->last_high = 0;
-            codec->state = 1; /* Gap also starts the next frame. */
+            codec->state = 1; /* Gap démarre aussi la frame suivante */
             return valid;
         }
         bool is_zero = tm_near(codec->last_high, TM_SHORT, TM_DELTA) &&

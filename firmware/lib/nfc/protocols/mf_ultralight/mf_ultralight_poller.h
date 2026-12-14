@@ -12,27 +12,25 @@ typedef struct MfUltralightPoller MfUltralightPoller;
 typedef enum {
     MfUltralightPollerEventTypeRequestMode,
     MfUltralightPollerEventTypeAuthRequest,
-    MfUltralightPollerEventTypeAuthSuccess, /**< Authentication succeeded. */
-    MfUltralightPollerEventTypeAuthFailed, /**< Authentication failed. */
-    MfUltralightPollerEventTypeReadSuccess, /**< Poller read card successfully. */
+    MfUltralightPollerEventTypeAuthSuccess, /**< Authentification réussie */
+    MfUltralightPollerEventTypeAuthFailed, /**< Authentification échouée */
+    MfUltralightPollerEventTypeReadSuccess, /**< Poller a lu carte avec succès */
     MfUltralightPollerEventTypeReadFailed,
     MfUltralightPollerEventTypeRequestWriteData,
     MfUltralightPollerEventTypeCardMismatch, /* Type carte présenté incompatible avec écriture */
     MfUltralightPollerEventTypeCardLocked, /* Carte verrouillée par password/AUTH0/lock bytes */
-    MfUltralightPollerEventTypeWriteSuccess, /**< Poller wrote card successfully. */
+    MfUltralightPollerEventTypeWriteSuccess, /**< Poller a écrit carte avec succès */
     MfUltralightPollerEventTypeWriteFail,
     MfUltralightPollerEventTypeRequestKey,
 } MfUltralightPollerEventType;
 
 typedef enum {
-    MfUltralightPollerModeRead, /* Mode défaut : lecture seule */
+    MfUltralightPollerModeRead, /* Mode défaut, lecture seule */
     MfUltralightPollerModeWrite, /* Écrire carte sauvegardée vers autre carte */
-    MfUltralightPollerModeDictAttack, /* Dictionary attack */
+    MfUltralightPollerModeDictAttack, /* Dict attack */
 } MfUltralightPollerMode;
 
-/**
- * @brief MfUltralight poller authentication context.
- */
+/** Contexte auth poller MfUltralight */
 typedef struct {
     MfUltralightAuthPassword password;
     MfUltralightC3DesAuthKey tdes_key;
@@ -41,41 +39,39 @@ typedef struct {
     bool skip_auth; /* true pour ignorer auth */
 } MfUltralightPollerAuthContext;
 
-/**
- * @brief MfUltralight poller key request data.
- */
+/** Données key request poller MfUltralight */
 typedef struct {
     MfUltralightC3DesAuthKey key;
-    bool key_provided; /* true si clé fournie ; false arrête attaque */
+    bool key_provided; /* true si clé fournie, false arrête attaque */
 } MfUltralightPollerKeyRequestData;
 
 typedef union {
-    MfUltralightPollerAuthContext auth_context; /**< Authentication context. */
+    MfUltralightPollerAuthContext auth_context; /**< Contexte authentification */
     MfUltralightError error;
     const MfUltralightData* write_data;
     MfUltralightPollerMode poller_mode;
-    MfUltralightPollerKeyRequestData key_request_data; /**< Key request data. */
+    MfUltralightPollerKeyRequestData key_request_data; /**< Données key request */
 } MfUltralightPollerEventData;
 
 typedef struct {
     MfUltralightPollerEventType type;
-    MfUltralightPollerEventData* data; /* Données propres à l’événement */
+    MfUltralightPollerEventData* data; /* Données propres à l'événement */
 } MfUltralightPollerEvent;
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfUltralightError mf_ultralight_poller_auth_pwd(
     MfUltralightPoller* instance,
     MfUltralightPollerAuthContext* data);
 
-/* Usage uniquement dans callback ; RndA généré aléatoirement requis */
+/* Usage callback seulement, RndA aléatoire requis */
 MfUltralightError mf_ultralight_poller_authenticate_start(
     MfUltralightPoller* instance,
     const uint8_t* RndA,
     uint8_t* output);
 
-/* Ultralight C : request RndA + RndB déchiffré et décalé */
-/* RndB reçu de la carte à l’étape précédente */
-/* Réponse : RndA chiffré/décalé, déchiffré ici */
+/* Ultralight C, request RndA + RndB déchiffré et décalé */
+/* RndB reçu de la carte à l'étape précédente */
+/* Réponse, RndA chiffré/décalé, déchiffré ici */
 
 MfUltralightError mf_ultralight_poller_authenticate_end(
     MfUltralightPoller* instance,
@@ -83,40 +79,40 @@ MfUltralightError mf_ultralight_poller_authenticate_end(
     const uint8_t* request,
     uint8_t* response);
 
-/* Usage uniquement dans callback ; réponse de quatre pages depuis start_page */
+/* Usage callback seulement, réponse 4 pages depuis start_page */
 MfUltralightError mf_ultralight_poller_read_page(
     MfUltralightPoller* instance,
     uint8_t start_page,
     MfUltralightPageReadCommandData* data);
 
-/* Usage uniquement dans callback ; commande dédiée aux tags NTAGI2C */
+/* Usage callback seulement, commande dédiée tags NTAGI2C */
 MfUltralightError mf_ultralight_poller_read_page_from_sector(
     MfUltralightPoller* instance,
     uint8_t sector,
     uint8_t tag,
     MfUltralightPageReadCommandData* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfUltralightError mf_ultralight_poller_write_page(
     MfUltralightPoller* instance,
     uint8_t page,
     const MfUltralightPage* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfUltralightError
     mf_ultralight_poller_read_version(MfUltralightPoller* instance, MfUltralightVersion* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfUltralightError
     mf_ultralight_poller_read_signature(MfUltralightPoller* instance, MfUltralightSignature* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfUltralightError mf_ultralight_poller_read_counter(
     MfUltralightPoller* instance,
     uint8_t counter_num,
     MfUltralightCounter* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfUltralightError mf_ultralight_poller_read_tearing_flag(
     MfUltralightPoller* instance,
     uint8_t tearing_falg_num,

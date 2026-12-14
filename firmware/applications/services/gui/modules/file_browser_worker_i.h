@@ -1,7 +1,6 @@
 #pragma once
 
-/* Internal firmware-only entry point.  Keep the public SDK allocator ABI stable
- * so existing third-party FAPs are not broken by the Archive sorting option. */
+/* Entrée firmware interne seulement, ABI allocator SDK stable pour FAP tiers */
 #include "file_browser_worker.h"
 
 #ifdef __cplusplus

@@ -155,7 +155,7 @@ class AppBuilder:
         if not app_sources:
             raise UserError(f"No source files found for {self.app.appid}")
 
-        # Icons incluses indépendamment des sources configurées
+        # Icons incluses, indép. des sources configurées
         if self.icons_src and not self.icons_src in app_sources:
             app_sources.append(self.icons_src)
 
@@ -226,7 +226,7 @@ class AppBuilder:
         app_elf_dump = self.app_env.ObjDump(app_artifacts.debug)
         self.app_env.Alias(f"{self.app_alias}_list", app_elf_dump)
 
-        # Dépendances : manifest et icon
+        # Dépendances manifest et icon
         manifest_vals = {
             k: v
             for k, v in vars(self.app).items()
@@ -338,7 +338,7 @@ def GetExtAppByIdOrPath(env, app_dir):
 def _embed_app_metadata_emitter(target, source, env):
     app = env["APP"]
 
-    # HACK: extension spécifique aux libs FAP
+    # HACK ext spécifique aux libs FAP
     if app.apptype == FlipperAppType.PLUGIN:
         target[0].name = target[0].name.replace(".fap", ".fal")
 

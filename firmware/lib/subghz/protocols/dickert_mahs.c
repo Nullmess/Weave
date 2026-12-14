@@ -88,7 +88,7 @@ static void subghz_protocol_encoder_dickert_mahs_parse_buffer(
         data >>= 1;
     }
 
-    // Decode symbols
+    // Décode symboles
     FuriString* code = furi_string_alloc();
     for(size_t i = 0; i < 35; i += 2) {
         uint8_t dip = (bits[i] << 1) + bits[i + 1];
@@ -284,7 +284,7 @@ void subghz_protocol_decoder_dickert_mahs_feed(void* context, bool level, uint32
 
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_dickert_mahs_const.te_long * 50) <
                         subghz_protocol_dickert_mahs_const.te_delta * 70)) {
-            //Found header DICKERT_MAHS 44k us
+            // Header DICKERT_MAHS 44k us trouvé
             instance->decoder.parser_step = DickertMAHSDecoderStepInitial;
         }
         break;
@@ -294,7 +294,7 @@ void subghz_protocol_decoder_dickert_mahs_feed(void* context, bool level, uint32
         } else if(
             DURATION_DIFF(duration, subghz_protocol_dickert_mahs_const.te_short) <
             subghz_protocol_dickert_mahs_const.te_delta) {
-            //Found start bit DICKERT_MAHS
+            // Start bit DICKERT_MAHS trouvé
             instance->decoder.parser_step = DickertMAHSDecoderStepRecording;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

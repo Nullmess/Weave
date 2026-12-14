@@ -29,7 +29,7 @@ static bool region_istream_decode_band(pb_istream_t* stream, const pb_field_t* f
         return false;
     }
 
-    // power_limit is int8_t in PB_Region_Band; its range is checked by the type.
+    // power_limit int8_t, plage vérifiée par le type
     if(region->bands_count >= 32 || band.start >= band.end || band.duty_cycle > 100) {
         FURI_LOG_E(TAG, "Invalid region band");
         return false;
@@ -90,8 +90,7 @@ static int32_t region_load_file(void* context) {
             .bytes_left = fileinfo.size,
         };
 
-        // calloc is essential: the nanopb band callback increments bands_count.
-        // malloc left this count uninitialized, risking heap corruption.
+        // calloc essentiel, callback nanopb incrémente bands_count, malloc laisse valeur indéfinie
         pb_region.bands.arg = calloc(1, sizeof(FuriHalRegion));
         if(!pb_region.bands.arg) {
             FURI_LOG_E(TAG, "Out of memory allocating region");
@@ -119,7 +118,7 @@ static int32_t region_load_file(void* context) {
             MIN(pb_region.country_code->size, sizeof(region->country_code) - 1));
 
         furi_hal_region_set(region);
-        pb_region.bands.arg = NULL; // HAL owns and frees the dynamically allocated region.
+        pb_region.bands.arg = NULL; // HAL possède et libère la région allouée
 
         FURI_LOG_I(TAG, "Dynamic region set: %s", region->country_code);
     } while(0);

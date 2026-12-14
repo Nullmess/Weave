@@ -104,10 +104,10 @@ void subghz_tx_rx_worker_tx(SubGhzTxRxWorker* instance, uint8_t* data, size_t si
         subghz_devices_idle(instance->device);
     }
     subghz_devices_write_packet(instance->device, data, size);
-    subghz_devices_set_tx(instance->device); //start send
+    subghz_devices_set_tx(instance->device); // Start send
     instance->status = SubGhzTxRxWorkerStatusTx;
     while(!furi_hal_gpio_read(
-        instance->device_data_gpio)) { /* GDO0 actif : sync transmise */
+        instance->device_data_gpio)) { /* GDO0 actif = sync transmise */
         furi_delay_tick(1);
         if(!--timeout) {
             FURI_LOG_W(TAG, "TX !cc1101_g0 timeout");
@@ -115,7 +115,7 @@ void subghz_tx_rx_worker_tx(SubGhzTxRxWorker* instance, uint8_t* data, size_t si
         }
     }
     while(furi_hal_gpio_read(
-        instance->device_data_gpio)) { /* GDO0 inactif : fin paquet */
+        instance->device_data_gpio)) { /* GDO0 inactif = fin paquet */
         furi_delay_tick(1);
         if(!--timeout) {
             FURI_LOG_W(TAG, "TX cc1101_g0 timeout");
@@ -148,7 +148,7 @@ static int32_t subghz_tx_rx_worker_thread(void* context) {
     bool callback_rx = false;
 
     while(instance->worker_running) {
-        //transmit
+        // Transmet
         size_tx = furi_stream_buffer_bytes_available(instance->stream_tx);
         if(size_tx > 0 && !timeout_tx) {
             timeout_tx = 10; //20ms
@@ -165,7 +165,7 @@ static int32_t subghz_tx_rx_worker_thread(void* context) {
                 subghz_tx_rx_worker_tx(instance, data, size_tx);
             }
         } else {
-            //recive
+            // Réception
             if(subghz_tx_rx_worker_rx(instance, data, size_rx)) {
                 if(furi_stream_buffer_spaces_available(instance->stream_rx) >= size_rx[0]) {
                     if(instance->callback_have_read &&

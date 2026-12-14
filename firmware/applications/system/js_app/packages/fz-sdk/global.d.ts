@@ -1,8 +1,4 @@
-// SDK major : changement incompatible ; minor : fonctionnalité compatible
-// Compatibilité TypeScript selon semver-ts.org
-// Extra features amont deviennent baseline au prochain major
-// Vérifier compatibilité et fonctionnalités avant utilisation
-// Check automatique configurable via fz-sdk.config.json5
+// Major = breaking, minor = compatible, check auto via fz-sdk.config.json5
 
 
 
@@ -68,8 +64,7 @@
 
 
 
-// compatible si versions admises ; firmwareTooOld si major/minor insuffisant
-// firmwareTooNew si major firmware supérieur
+// compatible si versions ok, firmwareTooOld/firmwareTooNew sinon
 
 
 
@@ -101,7 +96,7 @@ declare function sdkCompatibilityStatus(expectedMajor: number, expectedMinor: nu
 
 declare function isSdkCompatible(expectedMajor: number, expectedMinor: number): boolean;
 
-// Version incompatible : demander poursuite utilisateur
+// Version incompatible, demande confirmation utilisateur
 
 
 
@@ -113,7 +108,7 @@ declare function isSdkCompatible(expectedMajor: number, expectedMinor: number): 
 
 declare function checkSdkCompatibility(expectedMajor: number, expectedMinor: number): void | never;
 
-// Baseline feature renvoie false, même si présente
+// Baseline feature renvoie false même si présente
 
 
 
@@ -143,7 +138,7 @@ declare function checkSdkFeatures(features: string[]): void | never;
 
 declare function delay(ms: number): void;
 
-// Arguments convertis en strings, concaténés sans espaces
+// Args convertis en strings, concaténés sans espaces
 
 
 
@@ -171,7 +166,7 @@ declare const __dirname: string;
 
 declare const __filename: string;
 
-// Dernière valeur évaluée renvoyée ; fichier cached pour session
+// Renvoie dernière valeur évaluée, fichier cached pour session
 
 
 
@@ -185,7 +180,7 @@ declare const __filename: string;
 
 declare function load(path: string, scope?: object): any;
 
-// ASCII 0..255 ; null si n invalide/non numérique
+// ASCII 0..255, null si n invalide/non numérique
 
 
 
@@ -209,7 +204,7 @@ declare function require(module: string): any;
 
 declare function die(message: string): never;
 
-// RawPointer opaque : transmettre uniquement entre fonctions natives
+// RawPointer opaque, à transmettre entre fonctions natives
 
 
 
@@ -220,7 +215,7 @@ declare function die(message: string): never;
 
 
 declare type RawPointer = symbol & { "__tag__": "raw_ptr" };
-// Type nominal : propriété __tag__ inexistante au runtime
+// Type nominal, __tag__ inexistant au runtime
 
 
 
@@ -239,7 +234,7 @@ declare class ArrayBuffer {
 
 
     byteLength: number;
-    // Slice [start,end[ ; end exclu
+    // Slice [start,end[, end exclu
 
 
 
@@ -287,28 +282,28 @@ declare function Uint32Array(data: ArrayBuffer | number | number[]): Uint32Array
 declare function Int32Array(data: ArrayBuffer | number | number[]): Int32Array;
 
 declare const console: {
-    // Logs niveau I ; arguments concaténés sans espaces
+    // Logs niveau I, args concaténés sans espaces
 
 
 
 
 
     log(...args: any[]): void;
-    // Logs niveau D ; arguments concaténés sans espaces
+    // Logs niveau D, args concaténés sans espaces
 
 
 
 
 
     debug(...args: any[]): void;
-    // Logs niveau W ; arguments concaténés sans espaces
+    // Logs niveau W, args concaténés sans espaces
 
 
 
 
 
     warn(...args: any[]): void;
-    // Logs niveau E ; arguments concaténés sans espaces
+    // Logs niveau E, args concaténés sans espaces
 
 
 

@@ -17,7 +17,7 @@ Iso14443_3aSignal* iso14443_3a_signal_alloc(const GpioPin* pin);
 
 void iso14443_3a_signal_free(Iso14443_3aSignal* instance);
 
-/* Bloque jusqu’à fin transmission ; parité bit-packed, tx_bits en bits */
+/* Bloque jusqu'à fin transmission, parité bit-packed, tx_bits en bits */
 
 void iso14443_3a_signal_tx(
     Iso14443_3aSignal* instance,

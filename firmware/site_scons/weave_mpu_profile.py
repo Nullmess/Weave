@@ -47,9 +47,7 @@ def firmware_defines(inherited, extra_defines, is_base_firmware):
     return effective
 
 
-# A bare -DNAME={a,b,...} may be expanded by the shell used by SCons.
-# Encode the two binary initializers as eight shell-safe numeric words each.
-# The public CLI format is unchanged; C reconstructs the exact byte order.
+# -DNAME={a,b} peut être étendu par le shell, encodage en 8 mots numériques
 OTP_INITIALIZERS = ("WEAVE_BOOT_OTP_ROOT_KEY", "WEAVE_BOOT_OTP_SCOPE")
 
 

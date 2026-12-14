@@ -138,7 +138,7 @@ static bool mizip_read(Nfc* nfc, NfcDevice* device) {
         MfClassicError error = mf_classic_poller_sync_detect_type(nfc, &type);
         if(error != MfClassicErrorNone) break;
 
-        /* TODO: corriger sync_detect_type pour différencier Mini/1K */
+        /* TODO corriger sync_detect_type, diff Mini/1K */
         data->type = MfClassicTypeMini;
         MizipCardConfig cfg = {};
         if(!mizip_get_card_config(&cfg, data->type)) break;
@@ -214,7 +214,7 @@ static bool mizip_parse(const NfcDevice* device, FuriString* parsed_data) {
         uint16_t previus_balance = (data->block[previus_credit_pointer].data[2] << 8) |
                                    (data->block[previus_credit_pointer].data[1]);
 
-        //parse data
+        // Parse data
         furi_string_cat_printf(parsed_data, "\e#MiZIP Card\n");
         furi_string_cat_printf(parsed_data, "UID:");
         for(size_t i = 0; i < UID_LENGTH; i++) {
@@ -249,7 +249,7 @@ static const FlipperAppPluginDescriptor mizip_plugin_descriptor = {
     .entry_point = &mizip_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* mizip_plugin_ep(void) {
     return &mizip_plugin_descriptor;
 }

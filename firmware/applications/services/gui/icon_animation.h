@@ -1,7 +1,4 @@
-/**
- * @file icon_animation.h
- * GUI: IconAnimation API
- */
+/** API IconAnimation GUI */
 
 #pragma once
 
@@ -16,17 +13,14 @@ extern "C" {
 /** Icon Animation */
 typedef struct IconAnimation IconAnimation;
 
-/* Animation callback déclenche notification update */
+/* Callback animation déclenche update */
 typedef void (*IconAnimationCallback)(IconAnimation* instance, void* context);
 
-/* OOM : arrêt système ; retour toujours valide */
+/* OOM, arrêt système, retour toujours valide */
 
 IconAnimation* icon_animation_alloc(const Icon* icon);
 
-/** Release icon animation instance
- *
- * @param      instance  IconAnimation instance
- */
+/** Libère instance IconAnimation */
 void icon_animation_free(IconAnimation* instance);
 
 /* Préférer view_tie_icon_animation */

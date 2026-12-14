@@ -64,8 +64,7 @@ if os_suffix := os.environ.get("DIST_SUFFIX", None):
 
 
 SetOption("num_jobs", multiprocessing.cpu_count())
-# Caches désactivés : effets défavorables dans ce build
-# Éviter scan complet à chaque lancement
+# Caches off, effets défavorables ici, évite scan complet à chaque lancement
 
 
 

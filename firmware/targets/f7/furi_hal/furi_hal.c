@@ -63,7 +63,7 @@ void furi_hal_init(void) {
 
 void furi_hal_switch(void* address) {
     __set_BASEPRI(0);
-    /* Reset simulé : charger MSP puis appeler Reset ISR */
+    /* Reset simulé, charge MSP puis appelle Reset ISR */
     asm volatile("ldr    r3, [%0]    \n"
                  "msr    msp, r3     \n"
                  "ldr    r3, [%1]    \n"

@@ -83,7 +83,7 @@ void desktop_settings_scene_favorite_on_enter(void* context) {
         favorite_id |= SCENE_STATE_SET_DUMMY_APP;
     }
 
-    // Special case: Application browser
+    // Cas spécial, navigateur d'apps
     submenu_add_item(
         submenu,
         default_passport ? (PASSPORT_NAME) : (EXTERNAL_BROWSER_NAME),
@@ -91,7 +91,7 @@ void desktop_settings_scene_favorite_on_enter(void* context) {
         desktop_settings_scene_favorite_submenu_callback,
         app);
 
-    // Special case: Specific application
+    // Cas spécial, app spécifique
     submenu_add_item(
         submenu,
         EXTERNAL_APPLICATION_NAME,
@@ -163,7 +163,7 @@ void desktop_settings_scene_favorite_on_enter(void* context) {
         break;
     }
 
-    submenu_set_selected_item(submenu, pre_select_item); // If set during loop, visual glitch.
+    submenu_set_selected_item(submenu, pre_select_item); // Si défini pendant la boucle, glitch visuel
 
     view_dispatcher_switch_to_view(app->view_dispatcher, DesktopSettingsAppViewMenu);
 }

@@ -6,9 +6,9 @@
 extern "C" {
 #endif
 
-// EM4305/4205 chip config definitions, thanks proxmark3!
+// Définitions config EM4305/4205, merci proxmark3
 #define EM4x05_GET_BITRATE(x)        ((((x) & 0x3F) * 2) + 2)
-/* Data rates 8/16/32/40/64 ; 40 seulement EM4305 330pF */
+/* Data rates 8/16/32/40/64, 40 seulement EM4305 330pF */
 #define EM4x05_SET_BITRATE(x)        (((x) - 2) / 2)
 #define EM4x05_MODULATION_NRZ        (0x00000000)
 #define EM4x05_MODULATION_MANCHESTER (0x00000040)
@@ -50,7 +50,7 @@ typedef struct {
     uint16_t mask; /**< Word mask */
 } LFRFIDEM4305;
 
-/* Écriture EM4305 : masque extrait des données */
+/* Écriture EM4305, masque extrait des données */
 
 void em4305_write(LFRFIDEM4305* data);
 

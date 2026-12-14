@@ -25,5 +25,4 @@ storage.remove(path);
 
 print("Done")
 
-// Fermeture fichier entre opérations facultative
-// Autres options dans types du firmware
+// Fermeture fichier entre ops facultative, autres options ds types fw

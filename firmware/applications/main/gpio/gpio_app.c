@@ -47,7 +47,7 @@ GpioApp* gpio_app_alloc(void) {
 
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
-    // Dialog view
+    // Vue dialog
     app->dialog = dialog_ex_alloc();
     view_dispatcher_add_view(
         app->view_dispatcher, GpioAppViewExitConfirm, dialog_ex_get_view(app->dialog));

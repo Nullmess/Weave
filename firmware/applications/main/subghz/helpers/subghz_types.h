@@ -3,7 +3,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 
-/** SubGhzNotification state */
+/** State SubGhzNotification */
 typedef enum {
     SubGhzNotificationStateStarting,
     SubGhzNotificationStateIDLE,
@@ -12,7 +12,7 @@ typedef enum {
     SubGhzNotificationStateRxDone,
 } SubGhzNotificationState;
 
-/** SubGhzTxRx state */
+/** State SubGhzTxRx */
 typedef enum {
     SubGhzTxRxStateIDLE,
     SubGhzTxRxStateRx,
@@ -20,7 +20,7 @@ typedef enum {
     SubGhzTxRxStateSleep,
 } SubGhzTxRxState;
 
-/** SubGhzHopperState state */
+/** State SubGhzHopper */
 typedef enum {
     SubGhzHopperStateOFF,
     SubGhzHopperStateRunnig,
@@ -28,7 +28,7 @@ typedef enum {
     SubGhzHopperStateRSSITimeOut,
 } SubGhzHopperState;
 
-/** SubGhzSpeakerState state */
+/** State SubGhzSpeaker */
 typedef enum {
     SubGhzSpeakerStateDisable,
     SubGhzSpeakerStateShutdown,
@@ -42,7 +42,7 @@ typedef enum {
     SubGhzRadioDeviceTypeExternalCC1101,
 } SubGhzRadioDeviceType;
 
-/** SubGhzRxKeyState state */
+/** State SubGhzRxKey */
 typedef enum {
     SubGhzRxKeyStateIDLE,
     SubGhzRxKeyStateNoSave,
@@ -56,7 +56,7 @@ typedef enum {
     SubGhzRxKeyStateRAWSave,
 } SubGhzRxKeyState;
 
-/** SubGhzLoadKeyState state */
+/** State SubGhzLoadKey */
 typedef enum {
     SubGhzLoadKeyStateUnknown,
     SubGhzLoadKeyStateOK,
@@ -83,7 +83,7 @@ typedef enum {
 
 } SubGhzViewId;
 
-/** SubGhz load type file */
+/** Type fichier SubGhz load */
 typedef enum {
     SubGhzLoadTypeFileNoLoad,
     SubGhzLoadTypeFileKey,

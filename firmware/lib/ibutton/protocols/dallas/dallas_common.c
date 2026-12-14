@@ -98,7 +98,7 @@ bool dallas_common_write_mem(
     size_t page_size,
     const uint8_t* data,
     size_t data_size) {
-    /* Taille data multiple de taille page requise */
+    /* Taille data multiple de taille page */
     furi_check(data_size % page_size == 0);
 
     DallasCommonAddressRegs regs;
@@ -116,7 +116,7 @@ bool dallas_common_write_mem(
         if(!dallas_common_skip_rom(host)) break;
         if(!dallas_common_read_scratchpad(host, &regs, scratch, page_size)) break;
 
-        // Verify scratchpad contents
+        // Vérif contenu scratchpad
         if(memcmp(data_ptr, scratch, page_size) != 0) break;
 
         if(!onewire_host_reset(host)) break;
@@ -145,7 +145,7 @@ bool dallas_common_emulate_search_rom(OneWireSlave* bus, const DallasCommonRomDa
             if(!onewire_slave_send_bit(bus, !bit)) return false;
 
             onewire_slave_receive_bit(bus);
-            /* TODO FL-3530: vérifier erreurs et interrompre */
+            /* TODO FL-3530 vérifier err et interrompre */
         }
     }
 

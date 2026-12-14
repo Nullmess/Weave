@@ -68,52 +68,52 @@ Hid* hid_alloc() {
     // Scene Manager
     app->scene_manager = scene_manager_alloc(&hid_scene_handlers, app);
 
-    // Device Type Submenu view
+    // View sous-menu type de device
     app->submenu = submenu_alloc();
 
     view_dispatcher_add_view(app->view_dispatcher, HidViewSubmenu, submenu_get_view(app->submenu));
 
-    // Dialog view
+    // Vue dialog
     app->dialog = dialog_ex_alloc();
     view_dispatcher_add_view(app->view_dispatcher, HidViewDialog, dialog_ex_get_view(app->dialog));
 
-    // Popup view
+    // View popup
     app->popup = popup_alloc();
     view_dispatcher_add_view(app->view_dispatcher, HidViewPopup, popup_get_view(app->popup));
 
-    // Keynote view
+    // View Keynote
     app->hid_keynote = hid_keynote_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewKeynote, hid_keynote_get_view(app->hid_keynote));
 
-    // Keyboard view
+    // View clavier
     app->hid_keyboard = hid_keyboard_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewKeyboard, hid_keyboard_get_view(app->hid_keyboard));
 
-    // Media view
+    // View média
     app->hid_media = hid_media_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewMedia, hid_media_get_view(app->hid_media));
 
-    // TikTok view
+    // View TikTok
     app->hid_tiktok = hid_tiktok_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher, BtHidViewTikTok, hid_tiktok_get_view(app->hid_tiktok));
 
-    // Mouse view
+    // View souris
     app->hid_mouse = hid_mouse_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewMouse, hid_mouse_get_view(app->hid_mouse));
 
-    // Mouse clicker view
+    // View clicker souris
     app->hid_mouse_clicker = hid_mouse_clicker_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher,
         HidViewMouseClicker,
         hid_mouse_clicker_get_view(app->hid_mouse_clicker));
 
-    // Mouse jiggler view
+    // View jiggler souris
     app->hid_mouse_jiggler = hid_mouse_jiggler_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher,

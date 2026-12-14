@@ -16,7 +16,7 @@ struct FuriEventFlag {
     FuriEventLoopLink event_loop_link;
 };
 
-/* Container obligatoirement premier membre */
+/* Container en premier membre obligatoire */
 static_assert(offsetof(FuriEventFlag, container) == 0);
 
 FuriEventFlag* furi_event_flag_alloc(void) {
@@ -86,9 +86,9 @@ uint32_t furi_event_flag_clear(FuriEventFlag* instance, uint32_t flags) {
         if(xEventGroupClearBitsFromISR(hEventGroup, (EventBits_t)flags) == pdFAIL) {
             rflags = (uint32_t)FuriStatusErrorResource;
         } else {
-            /* ISR : effacement reporté dans la queue timer */
+            /* ISR, effacement reporté dans la queue timer */
             /* Yield requis pour préserver l’ordre d’effacement */
-            /* Ordre FreeRTOS : https://github.com/FreeRTOS/FreeRTOS-Kernel/issues/93 */
+            /* Ordre FreeRTOS, github.com/FreeRTOS/FreeRTOS-Kernel/issues/93 */
             portYIELD_FROM_ISR(pdTRUE);
         }
     } else {

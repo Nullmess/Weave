@@ -1,15 +1,14 @@
 
 
 
-# Évaluation SCons à chaque invocation fbt
-# SCons construit les dépendances au démarrage ; certains targets restent conditionnels
+# Éval SCons à chaque appel fbt ; certaines cibles restent conditionnelles
 
 
 
 import os
 from fbt.util import open_browser_action
 
-# Historique SCons sous build/ au lieu de la racine.
+# Historique SCons sous build/, pas à la racine
 SConsignFile("build/.sconsign.dblite")
 
 DefaultEnvironment(tools=[])
@@ -18,7 +17,7 @@ EnsurePythonVersion(3, 8)
 
 
 
-# Environnement réservé aux options et validations de chemins
+# Env réservé aux options et validations de chemins
 fbt_variables = SConscript("site_scons/commandline.scons")
 cmd_environment = Environment(
     toolpath=["#/site_scons/tools/fbt_tools"],
@@ -173,8 +172,7 @@ Depends(
     fap_dist,
     list(app_artifact.validator for app_artifact in external_app_list),
 )
-# dist efface dist/<flavor> ; installer les FAP après les builds demandés
-# Ordonnancement global provoquerait des effacements croisés
+# dist efface dist/<flavor> ; installer FAP après builds demandés, sinon effacements croisés
 Requires(
     fap_dist,
     [
@@ -220,7 +218,7 @@ distenv.Alias("copro_dist", copro_dist)
 firmware_flash = distenv.AddFwFlashTarget(firmware_env)
 distenv.Alias("flash", firmware_flash)
 
-# TODO: implémenter dans fwflash.py
+# TODO implémenter ds fwflash.py
 firmware_jflash = distenv.AddJFlashTarget(firmware_env)
 distenv.Alias("jflash", firmware_jflash)
 

@@ -25,23 +25,23 @@ extern "C" {
 #endif
 
 typedef struct {
-    // records
+    // Records
     Gui* gui;
     NotificationApp* notification;
     Storage* fs_api;
 
-    // view management
+    // Gestion des vues
     SceneManager* scene_manager;
     ViewDispatcher* view_dispatcher;
 
-    // view modules
+    // Modules de vue
     Submenu* submenu;
     DialogEx* dialog_ex;
 
-    // text
+    // Texte
     FuriString* text_string;
 
-    // helpers
+    // Helpers
     SubmenuSettingsHelperDescriptor* helper_descriptor;
     SubmenuSettingsHelper* settings_helper;
 } StorageSettings;

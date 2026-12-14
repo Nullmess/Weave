@@ -296,8 +296,7 @@ void HardFault_Handler(void) {
 }
 
 #ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
-/* Capture EXC_RETURN before any compiler prologue; C runs on the MSP.
- * Preserve PRIMASK and the exception LR, replace only the quarantined PSP. */
+/* Capture EXC_RETURN avant prologue compilo, préserve PRIMASK et LR exception */
 __attribute__((used,noinline,__noreturn__)) static void memmanage_fatal(void);
 __attribute__((naked,used)) void MemManage_Handler(void) {
     __asm volatile(
@@ -323,14 +322,14 @@ void MemManage_Handler(void) {
     if(FURI_BIT(SCB->CFSR, SCB_CFSR_MMARVALID_Pos)) {
         uint32_t memfault_address = SCB->MMFAR;
         if(memfault_address < (1024 * 1024)) {
-            /* 0x00..1 MB ; voir FuriHalMpuRegionNULL */
+            /* 0x00..1 MB, voir FuriHalMpuRegionNULL */
             furi_crash("NULL pointer dereference");
         } else {
-            /* Lecture/écriture région MPU 1 : FuriHalMpuRegionThreadStack */
+            /* Lecture/écriture région MPU 1, FuriHalMpuRegionThreadStack */
             furi_crash("MPU fault, possibly stack overflow");
         }
     } else if(FURI_BIT(SCB->CFSR, SCB_CFSR_MSTKERR_Pos)) {
-        /* Push stack région MPU 1 : FuriHalMpuRegionThreadStack */
+        /* Push stack région MPU 1, FuriHalMpuRegionThreadStack */
         furi_crash("MemManage fault, possibly stack overflow");
     }
 

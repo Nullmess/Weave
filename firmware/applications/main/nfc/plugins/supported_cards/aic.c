@@ -601,7 +601,7 @@ bool aic_parse(const NfcDevice* device, FuriString* parsed_data) {
         break;
     default:
         parsed = false;
-        return parsed; // Unknown vendor
+        return parsed; // Vendor inconnu
     }
     furi_string_cat_str(
         parsed_data, "::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::");
@@ -630,7 +630,7 @@ bool aic_parse(const NfcDevice* device, FuriString* parsed_data) {
     furi_string_cat_str(
         parsed_data, "::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::");
 
-    // Parse Access Code
+    // Parse access code
     if(access_code_is_bcd && access_code[0] == 5) {
         furi_string_cat_str(parsed_data, "\n");
         parse_access_code(access_code, parsed_data);
@@ -670,7 +670,7 @@ static const FlipperAppPluginDescriptor aic_plugin_descriptor = {
     .entry_point = &aic_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* aic_plugin_ep(void) {
     return &aic_plugin_descriptor;
 }

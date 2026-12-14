@@ -56,7 +56,7 @@ static void input_cli_send(PipeSide* pipe, FuriString* args, FuriPubSub* event_p
     bool parsed = false;
 
     do {
-        // Parse Key
+        // Parse touche
         if(!args_read_string_and_trim(args, key_str)) {
             break;
         }
@@ -75,7 +75,7 @@ static void input_cli_send(PipeSide* pipe, FuriString* args, FuriPubSub* event_p
         } else {
             break;
         }
-        // Parse Type
+        // Parse type
         if(!furi_string_cmp(args, "press")) {
             event.type = InputTypePress;
         } else if(!furi_string_cmp(args, "release")) {

@@ -9,22 +9,22 @@ extern "C" {
 /* Paramètres profil optionnels via FuriHalBleProfileParams */
 
 typedef struct {
-    const char* device_name_prefix; /* Préfixe nom device strictement inférieur à huit caractères */
+    const char* device_name_prefix; /* Préfixe nom device < 8 caractères */
     uint16_t mac_xor; /* Masque XOR adresse pour unicité */
 } BleProfileHidParams;
 
-/** Hid Keyboard Profile descriptor */
+/** Descripteur du profil clavier HID */
 extern const FuriHalBleProfileTemplate* ble_profile_hid;
 
-/* Button code HID */
+/* Code bouton HID */
 
 bool ble_profile_hid_kb_press(FuriHalBleProfileBase* profile, uint16_t button);
 
-/* Button code HID */
+/* Code bouton HID */
 
 bool ble_profile_hid_kb_release(FuriHalBleProfileBase* profile, uint16_t button);
 
-/* Relâcher toutes touches ; true si réussi */
+/* Relâche toutes touches, true si réussi */
 
 bool ble_profile_hid_kb_release_all(FuriHalBleProfileBase* profile);
 
@@ -42,7 +42,7 @@ bool ble_profile_hid_mouse_release(FuriHalBleProfileBase* profile, uint8_t butto
 
 bool ble_profile_hid_mouse_release_all(FuriHalBleProfileBase* profile);
 
-/* Delta : nombre pas scroll */
+/* Delta, nb de pas scroll */
 
 bool ble_profile_hid_mouse_scroll(FuriHalBleProfileBase* profile, int8_t delta);
 

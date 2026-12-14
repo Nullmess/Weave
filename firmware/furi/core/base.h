@@ -37,7 +37,7 @@ typedef enum {
         -5, /* Allocation ou réservation mémoire impossible */
     FuriStatusErrorISR =
         -6, /* Appel interdit depuis ISR */
-    FuriStatusReserved = 0x7FFFFFFF /* Empêche réduction de la taille enum par le compiler */
+    FuriStatusReserved = 0x7FFFFFFF /* Empêche réduction taille enum par le compiler */
 } FuriStatus;
 
 typedef enum {

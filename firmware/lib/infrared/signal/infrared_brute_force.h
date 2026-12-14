@@ -1,4 +1,4 @@
-/* Bruteforce par catégorie pour Universal Remote */
+/* Bruteforce par catégorie, Universal Remote */
 
 #pragma once
 
@@ -20,11 +20,11 @@ void infrared_brute_force_free(InfraredBruteForce* brute_force);
 
 void infrared_brute_force_set_db_filename(InfraredBruteForce* brute_force, const char* db_filename);
 
-/* Rebâtir dictionnaire après chaque changement database */
+/* Rebâtir dictionnaire après chaque changement de database */
 
 InfraredErrorCode infrared_brute_force_calculate_messages(InfraredBruteForce* brute_force);
 
-/* record_count=0 si échec ; true si catégorie trouvée et fichier ouvert */
+/* record_count=0 si échec, true si catégorie trouvée et fichier ouvert */
 
 bool infrared_brute_force_start(
     InfraredBruteForce* brute_force,
@@ -35,7 +35,7 @@ bool infrared_brute_force_is_started(const InfraredBruteForce* brute_force);
 
 void infrared_brute_force_stop(InfraredBruteForce* brute_force);
 
-/* signal_index dans catégorie selon record_count de start */
+/* signal_index dans catégorie selon record_count du start */
 
 bool infrared_brute_force_send(InfraredBruteForce* brute_force, uint32_t signal_index);
 

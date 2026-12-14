@@ -38,7 +38,7 @@ void desktop_debug_render(Canvas* canvas, void* model) {
 
     canvas_set_font(canvas, FontSecondary);
 
-    // Hardware version
+    // Version hardware
     const char* my_name = furi_hal_version_get_name_ptr();
     snprintf(
         buffer,

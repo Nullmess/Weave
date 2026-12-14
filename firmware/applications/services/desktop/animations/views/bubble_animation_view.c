@@ -252,7 +252,7 @@ static void bubble_animation_timer_callback(void* context) {
     }
 }
 
-/* Figer premier frame passif ; unfreeze active animation après deux frames */
+/* Fige 1re frame passive, unfreeze anim active après 2 frames */
 
 static Icon* bubble_animation_clone_first_frame(const Icon* icon_orig) {
     furi_assert(icon_orig);
@@ -263,7 +263,7 @@ static Icon* bubble_animation_clone_first_frame(const Icon* icon_orig) {
     memcpy(icon_clone, icon_orig, sizeof(Icon));
 
     icon_clone->frames = malloc(sizeof(uint8_t*));
-    /* Bitmap compressée seulement si plus petite ; max width*height+1 octets */
+    /* Bitmap compressée si plus petite, max width*height+1 octets */
 
     size_t max_bitmap_size = ROUND_UP_TO(icon_orig->width, 8) * icon_orig->height + 1;
     FURI_CONST_ASSIGN_PTR(icon_clone->frames[0], malloc(max_bitmap_size));
@@ -365,7 +365,7 @@ void bubble_animation_view_set_animation(
         }
     }
 
-    /* select bubble sequence */
+    /* Sélectionne séquence bubble */
     model->current_bubble = bubble_animation_pick_bubble(model, false);
     model->current_frame = 0;
     model->active_cycle = 0;

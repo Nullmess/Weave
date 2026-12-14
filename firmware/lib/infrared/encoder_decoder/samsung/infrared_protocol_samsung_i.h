@@ -13,7 +13,7 @@
 #define INFRARED_SAMSUNG_REPEAT_PAUSE1      46000
 #define INFRARED_SAMSUNG_REPEAT_PAUSE2      97000
 #define INFRARED_SAMSUNG_REPEAT_COUNT_MIN   1
-/* Silence Samsung >REPEAT_MAX requis car préambules repeat/message proches */
+/* Silence Samsung >REPEAT_MAX requis, préambules proches */
 
 #define INFRARED_SAMSUNG_MIN_SPLIT_TIME     5000
 #define INFRARED_SAMSUNG_SILENCE            145000

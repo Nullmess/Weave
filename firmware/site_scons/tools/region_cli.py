@@ -27,7 +27,7 @@ def main(argv=None):
             print('No Flipper found. Connect over USB and close qFlipper before retrying.')
             return 1
         with FlipperStorage(port, chunk_size=256, cli_timeout=30) as storage:
-            # Deliberately replaces a corrupt or outdated region when explicitly requested.
+            # Remplace volontairement une région corrompue ou obsolète, sur demande
             country, changed = provision(storage, logger=logger, force=True)
             if changed:
                 print(f'Official Sub-GHz region {country} written and verified; rebooting Flipper to activate.')

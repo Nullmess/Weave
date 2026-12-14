@@ -10,5 +10,4 @@ while (1) {
     }
 }
 
-// serial.end permet nouvelle configuration dans même script
-// readAny(timeout) évite starvation par lectures mono-octet
+// serial.end permet reconfig ds même script, readAny évite starvation

@@ -1,7 +1,5 @@
-/*------------------------------------------------------------------------*/
 /* Unicode - OEM code bidirectional converter  (C)ChaN, 2015              */
 /* CP949 (Korean EUC-KR)                                                  */
-/*------------------------------------------------------------------------*/
 
 #include "../ff.h"
 
@@ -8545,9 +8543,9 @@ const WCHAR oem2uni[] = {
 	0, 0
 };
 
-WCHAR ff_convert (	/* Code converti ; 0 erreur conversion */
+WCHAR ff_convert (	/* Code converti, 0 erreur conversion */
 	WCHAR	chr,	/* Code caractère à convertir */
-	UINT	dir		/* 0 Unicode vers OEM ; 1 OEM vers Unicode */
+	UINT	dir		/* 0 Unicode vers OEM, 1 OEM vers Unicode */
 )
 {
 	const WCHAR *p;

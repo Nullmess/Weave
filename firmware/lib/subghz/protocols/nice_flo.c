@@ -207,7 +207,7 @@ void subghz_protocol_decoder_nice_flo_feed(void* context, bool level, uint32_t d
     case NiceFloDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_nice_flo_const.te_short * 36) <
                         subghz_protocol_nice_flo_const.te_delta * 36)) {
-            //Found header Nice Flo
+            // Header Nice Flo trouvé
             instance->decoder.parser_step = NiceFloDecoderStepFoundStartBit;
         }
         break;
@@ -217,7 +217,7 @@ void subghz_protocol_decoder_nice_flo_feed(void* context, bool level, uint32_t d
         } else if(
             DURATION_DIFF(duration, subghz_protocol_nice_flo_const.te_short) <
             subghz_protocol_nice_flo_const.te_delta) {
-            //Found start bit Nice Flo
+            // Start bit Nice Flo trouvé
             instance->decoder.parser_step = NiceFloDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

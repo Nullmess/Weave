@@ -305,12 +305,12 @@
 
 #define MAX_DIR		0x200000		/* Taille maximale répertoire FAT */
 #define MAX_DIR_EX	0x10000000		/* Taille maximale répertoire exFAT */
-#define MAX_FAT12	0xFF5			/* Limite FAT12 adaptée au comportement DOS/Windows, différente des specs */
-#define	MAX_FAT16	0xFFF5			/* Limite FAT16 adaptée au comportement DOS/Windows, différente des specs */
+#define MAX_FAT12	0xFF5			/* Limite FAT12 adaptée DOS/Windows, diffère des specs */
+#define	MAX_FAT16	0xFFF5			/* Limite FAT16 adaptée DOS/Windows, diffère des specs */
 #define	MAX_FAT32	0x0FFFFFF5		/* Limite pratique FAT32, non spécifiée */
-#define	MAX_EXFAT	0x7FFFFFFD		/* Limite exFAT propre à l’implémentation, différente des specs */
+#define	MAX_EXFAT	0x7FFFFFFD		/* Limite exFAT propre à l'implémentation, diffère des specs */
 
-/* FAT en bytes : structures C non compatibles entre plateformes */
+/* FAT en bytes, structures C non compatibles entre plateformes */
 
 #define BS_JmpBoot			0		/* Instruction jump x86 de 3 bytes */
 #define BS_OEMName			3		/* Nom OEM de 8 bytes */
@@ -335,99 +335,99 @@
 #define BS_BootCode			62		/* Code boot sur 448 bytes */
 #define BS_55AA				510		/* Signature WORD */
 
-#define BPB_FATSz32			36		/* FAT32 : taille FAT en secteurs, DWORD */
-#define BPB_ExtFlags32		40		/* FAT32 : flags étendus, WORD */
-#define BPB_FSVer32			42		/* FAT32 : version filesystem, WORD */
-#define BPB_RootClus32		44		/* FAT32 : cluster répertoire racine, DWORD */
-#define BPB_FSInfo32		48		/* FAT32 : offset secteur FSINFO, WORD */
-#define BPB_BkBootSec32		50		/* FAT32 : offset secteur boot de secours, WORD */
-#define BS_DrvNum32			64		/* FAT32 : lecteur physique int13h, BYTE */
-#define BS_NTres32			65		/* FAT32 : flag erreur, BYTE */
-#define BS_BootSig32		66		/* FAT32 : signature boot étendue, BYTE */
-#define BS_VolID32			67		/* FAT32 : numéro série volume, DWORD */
-#define BS_VolLab32			71		/* FAT32 : label volume sur 8 bytes */
-#define BS_FilSysType32		82		/* FAT32 : type filesystem sur 8 bytes */
-#define BS_BootCode32		90		/* FAT32 : code boot sur 420 bytes */
+#define BPB_FATSz32			36		/* FAT32, taille FAT en secteurs, DWORD */
+#define BPB_ExtFlags32		40		/* FAT32, flags étendus, WORD */
+#define BPB_FSVer32			42		/* FAT32, version filesystem, WORD */
+#define BPB_RootClus32		44		/* FAT32, cluster répertoire racine, DWORD */
+#define BPB_FSInfo32		48		/* FAT32, offset secteur FSINFO, WORD */
+#define BPB_BkBootSec32		50		/* FAT32, offset secteur boot de secours, WORD */
+#define BS_DrvNum32			64		/* FAT32, lecteur physique int13h, BYTE */
+#define BS_NTres32			65		/* FAT32, flag erreur, BYTE */
+#define BS_BootSig32		66		/* FAT32, signature boot étendue, BYTE */
+#define BS_VolID32			67		/* FAT32, numéro série volume, DWORD */
+#define BS_VolLab32			71		/* FAT32, label volume sur 8 bytes */
+#define BS_FilSysType32		82		/* FAT32, type filesystem sur 8 bytes */
+#define BS_BootCode32		90		/* FAT32, code boot sur 420 bytes */
 
-#define BPB_ZeroedEx		11		/* exFAT : champ MBZ sur 53 bytes */
-#define BPB_VolOfsEx		64		/* exFAT : offset volume depuis lecteur en secteurs, QWORD */
-#define BPB_TotSecEx		72		/* exFAT : taille volume en secteurs, QWORD */
-#define BPB_FatOfsEx		80		/* exFAT : offset FAT depuis volume en secteurs, DWORD */
-#define BPB_FatSzEx			84		/* exFAT : taille FAT en secteurs, DWORD */
-#define BPB_DataOfsEx		88		/* exFAT : offset données depuis volume en secteurs, DWORD */
-#define BPB_NumClusEx		92		/* exFAT : nombre de clusters, DWORD */
-#define BPB_RootClusEx		96		/* exFAT : premier cluster répertoire racine, DWORD */
-#define BPB_VolIDEx			100		/* exFAT : numéro série volume, DWORD */
-#define BPB_FSVerEx			104		/* exFAT : version filesystem, WORD */
-#define BPB_VolFlagEx		106		/* exFAT : flags volume, BYTE */
-#define BPB_ActFatEx		107		/* exFAT : flags FAT active, BYTE */
-#define BPB_BytsPerSecEx	108		/* exFAT : log2 taille secteur en bytes, BYTE */
-#define BPB_SecPerClusEx	109		/* exFAT : log2 taille cluster en secteurs, BYTE */
-#define BPB_NumFATsEx		110		/* exFAT : nombre de FAT, BYTE */
-#define BPB_DrvNumEx		111		/* exFAT : lecteur physique int13h, BYTE */
-#define BPB_PercInUseEx		112		/* exFAT : pourcentage utilisé, BYTE */
-#define	BPB_RsvdEx			113		/* exFAT : 7 bytes réservés */
-#define BS_BootCodeEx		120		/* exFAT : code boot sur 390 bytes */
+#define BPB_ZeroedEx		11		/* exFAT, champ MBZ sur 53 bytes */
+#define BPB_VolOfsEx		64		/* exFAT, offset volume depuis lecteur en secteurs, QWORD */
+#define BPB_TotSecEx		72		/* exFAT, taille volume en secteurs, QWORD */
+#define BPB_FatOfsEx		80		/* exFAT, offset FAT depuis volume en secteurs, DWORD */
+#define BPB_FatSzEx			84		/* exFAT, taille FAT en secteurs, DWORD */
+#define BPB_DataOfsEx		88		/* exFAT, offset données depuis volume en secteurs, DWORD */
+#define BPB_NumClusEx		92		/* exFAT, nombre de clusters, DWORD */
+#define BPB_RootClusEx		96		/* exFAT, premier cluster répertoire racine, DWORD */
+#define BPB_VolIDEx			100		/* exFAT, numéro série volume, DWORD */
+#define BPB_FSVerEx			104		/* exFAT, version filesystem, WORD */
+#define BPB_VolFlagEx		106		/* exFAT, flags volume, BYTE */
+#define BPB_ActFatEx		107		/* exFAT, flags FAT active, BYTE */
+#define BPB_BytsPerSecEx	108		/* exFAT, log2 taille secteur en bytes, BYTE */
+#define BPB_SecPerClusEx	109		/* exFAT, log2 taille cluster en secteurs, BYTE */
+#define BPB_NumFATsEx		110		/* exFAT, nombre de FAT, BYTE */
+#define BPB_DrvNumEx		111		/* exFAT, lecteur physique int13h, BYTE */
+#define BPB_PercInUseEx		112		/* exFAT, pourcentage utilisé, BYTE */
+#define	BPB_RsvdEx			113		/* exFAT, 7 bytes réservés */
+#define BS_BootCodeEx		120		/* exFAT, code boot sur 390 bytes */
 
 #define	DIR_Name			0		/* Nom court sur 11 bytes */
 #define	DIR_Attr			11		/* Attribut BYTE */
 #define	DIR_NTres			12		/* Flag minuscules, BYTE */
-#define DIR_CrtTime10		13		/* Création : fraction de seconde, BYTE */
+#define DIR_CrtTime10		13		/* Création, fraction de seconde, BYTE */
 #define	DIR_CrtTime			14		/* Timestamp création, DWORD */
 #define DIR_LstAccDate		18		/* Date dernier accès, WORD */
-#define	DIR_FstClusHI		20		/* Premier cluster : 16 bits supérieurs, WORD */
+#define	DIR_FstClusHI		20		/* Premier cluster, 16 bits supérieurs, WORD */
 #define	DIR_ModTime			22		/* Timestamp modification, DWORD */
-#define	DIR_FstClusLO		26		/* Premier cluster : 16 bits inférieurs, WORD */
+#define	DIR_FstClusLO		26		/* Premier cluster, 16 bits inférieurs, WORD */
 #define	DIR_FileSize		28		/* Taille fichier, DWORD */
-#define	LDIR_Ord			0		/* LFN : ordre et flag LLE, BYTE */
-#define	LDIR_Attr			11		/* LFN : attribut, BYTE */
-#define	LDIR_Type			12		/* LFN : type entrée, BYTE */
-#define	LDIR_Chksum			13		/* LFN : checksum du SFN, BYTE */
-#define	LDIR_FstClusLO		26		/* LFN : champ MBZ, WORD */
-#define	XDIR_Type			0		/* exFAT : type entrée répertoire, BYTE */
-#define	XDIR_NumLabel		1		/* exFAT : nombre caractères du label volume, BYTE */
-#define	XDIR_Label			2		/* exFAT : label volume sur 11 WORD */
-#define	XDIR_CaseSum		4		/* exFAT : checksum table conversion casse, DWORD */
-#define	XDIR_NumSec			1		/* exFAT : nombre entrées secondaires, BYTE */
-#define	XDIR_SetSum			2		/* exFAT : checksum ensemble entrées répertoire, WORD */
-#define	XDIR_Attr			4		/* exFAT : attribut fichier, WORD */
-#define	XDIR_CrtTime		8		/* exFAT : timestamp création, DWORD */
-#define	XDIR_ModTime		12		/* exFAT : timestamp modification, DWORD */
-#define	XDIR_AccTime		16		/* exFAT : timestamp dernier accès, DWORD */
-#define	XDIR_CrtTime10		20		/* exFAT : création fraction de seconde, BYTE */
-#define	XDIR_ModTime10		21		/* exFAT : modification fraction de seconde, BYTE */
-#define	XDIR_CrtTZ			22		/* exFAT : timezone création, BYTE */
-#define	XDIR_ModTZ			23		/* exFAT : timezone modification, BYTE */
-#define	XDIR_AccTZ			24		/* exFAT : timezone dernier accès, BYTE */
-#define	XDIR_GenFlags		33		/* exFAT : flags secondaires généraux, WORD */
-#define	XDIR_NumName		35		/* exFAT : nombre caractères nom fichier, BYTE */
-#define	XDIR_NameHash		36		/* exFAT : hash nom fichier, WORD */
-#define XDIR_ValidFileSize	40		/* exFAT : taille valide fichier, QWORD */
-#define	XDIR_FstClus		52		/* exFAT : premier cluster données fichier, DWORD */
-#define	XDIR_FileSize		56		/* exFAT : taille fichier/répertoire, QWORD */
+#define	LDIR_Ord			0		/* LFN, ordre et flag LLE, BYTE */
+#define	LDIR_Attr			11		/* LFN, attribut, BYTE */
+#define	LDIR_Type			12		/* LFN, type entrée, BYTE */
+#define	LDIR_Chksum			13		/* LFN, checksum du SFN, BYTE */
+#define	LDIR_FstClusLO		26		/* LFN, champ MBZ, WORD */
+#define	XDIR_Type			0		/* exFAT, type entrée répertoire, BYTE */
+#define	XDIR_NumLabel		1		/* exFAT, nb caractères label volume, BYTE */
+#define	XDIR_Label			2		/* exFAT, label volume sur 11 WORD */
+#define	XDIR_CaseSum		4		/* exFAT, checksum table conversion casse, DWORD */
+#define	XDIR_NumSec			1		/* exFAT, nb entrées secondaires, BYTE */
+#define	XDIR_SetSum			2		/* exFAT, checksum ensemble entrées répertoire, WORD */
+#define	XDIR_Attr			4		/* exFAT, attribut fichier, WORD */
+#define	XDIR_CrtTime		8		/* exFAT, timestamp création, DWORD */
+#define	XDIR_ModTime		12		/* exFAT, timestamp modification, DWORD */
+#define	XDIR_AccTime		16		/* exFAT, timestamp dernier accès, DWORD */
+#define	XDIR_CrtTime10		20		/* exFAT, création fraction de seconde, BYTE */
+#define	XDIR_ModTime10		21		/* exFAT, modification fraction de seconde, BYTE */
+#define	XDIR_CrtTZ			22		/* exFAT, timezone création, BYTE */
+#define	XDIR_ModTZ			23		/* exFAT, timezone modification, BYTE */
+#define	XDIR_AccTZ			24		/* exFAT, timezone dernier accès, BYTE */
+#define	XDIR_GenFlags		33		/* exFAT, flags secondaires généraux, WORD */
+#define	XDIR_NumName		35		/* exFAT, nb caractères nom fichier, BYTE */
+#define	XDIR_NameHash		36		/* exFAT, hash nom fichier, WORD */
+#define XDIR_ValidFileSize	40		/* exFAT, taille valide fichier, QWORD */
+#define	XDIR_FstClus		52		/* exFAT, premier cluster données fichier, DWORD */
+#define	XDIR_FileSize		56		/* exFAT, taille fichier/répertoire, QWORD */
 
 #define	SZDIRE				32		/* Taille entrée répertoire */
 #define	DDEM				0xE5	/* Marque entrée supprimée dans DIR_Name[0] */
 #define	RDDEM				0x05	/* Remplacement du caractère confondu avec DDEM */
 #define	LLEF				0x40	/* Flag dernière entrée longue dans LDIR_Ord */
 
-#define	FSI_LeadSig			0		/* FSI FAT32 : signature initiale, DWORD */
-#define	FSI_StrucSig		484		/* FSI FAT32 : signature structure, DWORD */
-#define	FSI_Free_Count		488		/* FSI FAT32 : clusters libres, DWORD */
-#define	FSI_Nxt_Free		492		/* FSI FAT32 : dernier cluster alloué, DWORD */
+#define	FSI_LeadSig			0		/* FSI FAT32, signature initiale, DWORD */
+#define	FSI_StrucSig		484		/* FSI FAT32, signature structure, DWORD */
+#define	FSI_Free_Count		488		/* FSI FAT32, clusters libres, DWORD */
+#define	FSI_Nxt_Free		492		/* FSI FAT32, dernier cluster alloué, DWORD */
 
-#define MBR_Table			446		/* MBR : offset table partitions */
-#define	SZ_PTE				16		/* MBR : taille entrée table partitions */
-#define PTE_Boot			0		/* MBR PTE : indicateur boot */
-#define PTE_StHead			1		/* MBR PTE : tête début */
-#define PTE_StSec			2		/* MBR PTE : secteur début */
-#define PTE_StCyl			3		/* MBR PTE : cylindre début */
-#define PTE_System			4		/* MBR PTE : ID système */
-#define PTE_EdHead			5		/* MBR PTE : tête fin */
-#define PTE_EdSec			6		/* MBR PTE : secteur fin */
-#define PTE_EdCyl			7		/* MBR PTE : cylindre fin */
-#define PTE_StLba			8		/* MBR PTE : début en LBA */
-#define PTE_SizLba			12		/* MBR PTE : taille en LBA */
+#define MBR_Table			446		/* MBR, offset table partitions */
+#define	SZ_PTE				16		/* MBR, taille entrée table partitions */
+#define PTE_Boot			0		/* MBR PTE, indicateur boot */
+#define PTE_StHead			1		/* MBR PTE, tête début */
+#define PTE_StSec			2		/* MBR PTE, secteur début */
+#define PTE_StCyl			3		/* MBR PTE, cylindre début */
+#define PTE_System			4		/* MBR PTE, ID système */
+#define PTE_EdHead			5		/* MBR PTE, tête fin */
+#define PTE_EdSec			6		/* MBR PTE, secteur fin */
+#define PTE_EdCyl			7		/* MBR PTE, cylindre fin */
+#define PTE_StLba			8		/* MBR PTE, début en LBA */
+#define PTE_SizLba			12		/* MBR PTE, taille en LBA */
 
 #define	ABORT(fs, res)		{ fp->err = (BYTE)(res); LEAVE_FF(fs, res); }
 
@@ -473,14 +473,14 @@
 #error _FS_LOCK must be 0 at read-only configuration
 #endif
 typedef struct {
-	FATFS *fs;		/* Object ID 1 : volume ; NULL entrée vide */
-	DWORD clu;		/* Object ID 2 : répertoire parent ; 0 racine */
-	DWORD ofs;		/* Object ID 3 : offset répertoire */
-	WORD ctr;		/* Open count : 0 aucun, 1..255 lectures, 0x100 écriture */
+	FATFS *fs;		/* Object ID 1, volume, NULL entrée vide */
+	DWORD clu;		/* Object ID 2, répertoire parent, 0 racine */
+	DWORD ofs;		/* Object ID 3, offset répertoire */
+	WORD ctr;		/* Open count, 0 aucun, 1..255 lectures, 0x100 écriture */
 } FILESEM;
 #endif
 
-/* Variables sans initializer : zéro/NULL garantis au démarrage C */
+/* Variables sans initializer, zéro/NULL garantis au démarrage C */
 
 #if _VOLUMES < 1 || _VOLUMES > 10
 #error Wrong _VOLUMES setting
@@ -507,16 +507,16 @@ static FILESEM Files[_FS_LOCK];
 #endif
 #define MAXDIRB(nc)	((nc + 44U) / 15 * SZDIRE)
 
-#if _USE_LFN == 1		/* LFN : buffer statique */
+#if _USE_LFN == 1		/* LFN, buffer statique */
 #if _FS_EXFAT
 static BYTE	DirBuf[MAXDIRB(_MAX_LFN)];	/* Buffer temporaire du bloc d’entrées répertoire */
 #endif
-static WCHAR LfnBuf[_MAX_LFN + 1];	/* LFN : buffer statique */
+static WCHAR LfnBuf[_MAX_LFN + 1];	/* LFN, buffer statique */
 #define	DEF_NAMBUF
 #define INIT_NAMBUF(fs)
 #define	FREE_NAMBUF()
 
-#elif _USE_LFN == 2 	/* LFN : buffer dynamique stack */
+#elif _USE_LFN == 2 	/* LFN, buffer dynamique stack */
 #if _FS_EXFAT
 #define	DEF_NAMBUF		WCHAR lbuf[_MAX_LFN+1]; BYTE dbuf[MAXDIRB(_MAX_LFN)];
 #define INIT_NAMBUF(fs)	{ (fs)->lfnbuf = lbuf; (fs)->dirbuf = dbuf; }
@@ -527,7 +527,7 @@ static WCHAR LfnBuf[_MAX_LFN + 1];	/* LFN : buffer statique */
 #define	FREE_NAMBUF()
 #endif
 
-#elif _USE_LFN == 3 	/* LFN : buffer dynamique heap */
+#elif _USE_LFN == 3 	/* LFN, buffer dynamique heap */
 #if _FS_EXFAT
 #define	DEF_NAMBUF		WCHAR *lfn;
 #define INIT_NAMBUF(fs)	{ lfn = ff_memalloc((_MAX_LFN+1)*2 + MAXDIRB(_MAX_LFN)); if (!lfn) LEAVE_FF(fs, FR_NOT_ENOUGH_CORE); (fs)->lfnbuf = lfn; (fs)->dirbuf = (BYTE*)(lfn+_MAX_LFN+1); }
@@ -688,7 +688,7 @@ void unlock_fs (
 static
 FRESULT chk_lock (
 	DIR* dp,
-	int acc			/* Accès : 0 lecture, 1 écriture, 2 delete/rename */
+	int acc			/* Accès, 0 lecture, 1 écriture, 2 delete/rename */
 )
 {
 	UINT i, be;
@@ -720,9 +720,9 @@ int enq_lock (void)
 }
 
 static
-UINT inc_lock (	/* Retour index semaphore ; 0 erreur interne */
+UINT inc_lock (	/* Renvoie index semaphore, 0 erreur interne */
 	DIR* dp,
-	int acc		/* Accès : 0 lecture, 1 écriture, 2 delete/rename */
+	int acc		/* Accès, 0 lecture, 1 écriture, 2 delete/rename */
 )
 {
 	UINT i;
@@ -735,14 +735,14 @@ UINT inc_lock (	/* Retour index semaphore ; 0 erreur interne */
 
 	if (i == _FS_LOCK) {
 		for (i = 0; i < _FS_LOCK && Files[i].fs; i++) ;
-		if (i == _FS_LOCK) return 0;	/* Aucune entrée libre : erreur interne */
+		if (i == _FS_LOCK) return 0;	/* Aucune entrée libre, erreur interne */
 		Files[i].fs = dp->obj.fs;
 		Files[i].clu = dp->obj.sclust;
 		Files[i].ofs = dp->dptr;
 		Files[i].ctr = 0;
 	}
 
-	if (acc && Files[i].ctr) return 0;	/* Violation d’accès : erreur interne */
+	if (acc && Files[i].ctr) return 0;	/* Violation d'accès, erreur interne */
 
 	Files[i].ctr = acc ? 0x100 : Files[i].ctr + 1;
 
@@ -838,7 +838,7 @@ FRESULT move_window (	/* Retour FR_OK ou FR_DISK_ERROR */
 #if !_FS_READONLY
 
 static
-FRESULT sync_fs (	/* FR_OK succès ; sinon erreur */
+FRESULT sync_fs (	/* FR_OK succès, sinon erreur */
 	FATFS* fs		/* Objet système de fichiers */
 )
 {
@@ -870,7 +870,7 @@ FRESULT sync_fs (	/* FR_OK succès ; sinon erreur */
 #endif
 
 static
-DWORD clust2sect (	/* Retour secteur ; 0 cluster invalide */
+DWORD clust2sect (	/* Renvoie secteur, 0 cluster invalide */
 	FATFS* fs,		/* Objet système de fichiers */
 	DWORD clst
 )
@@ -954,7 +954,7 @@ DWORD get_fat (	/* 0xFFFFFFFF erreur disque, 1 interne, 2..0x7FFFFFFF état clus
 #if !_FS_READONLY
 
 static
-FRESULT put_fat (	/* FR_OK(0) succès ; sinon erreur */
+FRESULT put_fat (	/* FR_OK(0) succès, sinon erreur */
 	FATFS* fs,
 	DWORD clst,
 	DWORD val
@@ -1008,10 +1008,10 @@ FRESULT put_fat (	/* FR_OK(0) succès ; sinon erreur */
 
 #if _FS_EXFAT && !_FS_READONLY
 
-/* exFAT : FAT et allocation bitmap */
+/* exFAT, FAT et allocation bitmap */
 
 static
-DWORD find_bitmap (	/* Retour 0 absent, >=2 cluster trouvé, 0xFFFFFFFF erreur disque */
+DWORD find_bitmap (	/* Renvoie 0 absent, >=2 cluster trouvé, 0xFFFFFFFF erreur disque */
 	FATFS* fs,	/* Objet système de fichiers */
 	DWORD clst,
 	DWORD ncl	/* Nombre de clusters contigus requis, depuis 1 */
@@ -1025,7 +1025,7 @@ DWORD find_bitmap (	/* Retour 0 absent, >=2 cluster trouvé, 0xFFFFFFFF erreur d
 	if (clst >= fs->n_fatent - 2) clst = 0;
 	scl = val = clst; ctr = 0;
 	for (;;) {
-		if (move_window(fs, fs->database + val / 8 / SS(fs)) != FR_OK) return 0xFFFFFFFF;	/* Hypothèse : bitmap au début du cluster heap */
+		if (move_window(fs, fs->database + val / 8 / SS(fs)) != FR_OK) return 0xFFFFFFFF;	/* Hypothèse, bitmap au début du cluster heap */
 		i = val / 8 % SS(fs); bm = 1 << (val % 8);
 		do {
 			do {
@@ -1036,7 +1036,7 @@ DWORD find_bitmap (	/* Retour 0 absent, >=2 cluster trouvé, 0xFFFFFFFF erreur d
 				if (!bv) {
 					if (++ctr == ncl) return scl + 2;
 				} else {
-					scl = val; ctr = 0;		/* Cluster occupé : reprise du scan */
+					scl = val; ctr = 0;		/* Cluster occupé, reprise du scan */
 				}
 				if (val == clst) return 0;
 			} while (bm);
@@ -1050,7 +1050,7 @@ FRESULT change_bitmap (
 	FATFS* fs,	/* Objet système de fichiers */
 	DWORD clst,
 	DWORD ncl,
-	int bv		/* Bit à fixer : 0 ou 1 */
+	int bv		/* Bit à fixer, 0 ou 1 */
 )
 {
 	BYTE bm;
@@ -1089,7 +1089,7 @@ FRESULT fill_first_frag (
 			res = put_fat(obj->fs, cl, cl + 1);
 			if (res != FR_OK) return res;
 		}
-		obj->stat = 0;	/* État modifié : chaîne FAT valide */
+		obj->stat = 0;	/* État modifié, chaîne FAT valide */
 	}
 	return FR_OK;
 }
@@ -1116,10 +1116,10 @@ FRESULT fill_last_frag (
 #if !_FS_READONLY
 
 static
-FRESULT remove_chain (	/* FR_OK(0) succès ; sinon erreur */
+FRESULT remove_chain (	/* FR_OK(0) succès, sinon erreur */
 	_FDID* obj,
 	DWORD clst,
-	DWORD pclst			/* Cluster précédent ; 0 chaîne entière */
+	DWORD pclst			/* Cluster précédent, 0 chaîne entière */
 )
 {
 	FRESULT res = FR_OK;
@@ -1166,7 +1166,7 @@ FRESULT remove_chain (	/* FR_OK(0) succès ; sinon erreur */
 #if _USE_TRIM
 			rt[0] = clust2sect(fs, scl);					/* Secteur début */
 			rt[1] = clust2sect(fs, ecl) + fs->csize - 1;	/* Secteur fin */
-			disk_ioctl(fs->drv, CTRL_TRIM, rt);				/* Notification device : bloc effaçable */
+			disk_ioctl(fs->drv, CTRL_TRIM, rt);				/* Notification device, bloc effaçable */
 #endif
 			scl = ecl = nxt;
 		}
@@ -1189,9 +1189,9 @@ FRESULT remove_chain (	/* FR_OK(0) succès ; sinon erreur */
 }
 
 static
-DWORD create_chain (	/* Retour 0 plein, 1 erreur interne, 0xFFFFFFFF disque, >=2 cluster */
+DWORD create_chain (	/* Renvoie 0 plein, 1 erreur interne, 0xFFFFFFFF disque, >=2 cluster */
 	_FDID* obj,
-	DWORD clst			/* Cluster à étendre ; 0 crée une nouvelle chaîne */
+	DWORD clst			/* Cluster à étendre, 0 crée une nouvelle chaîne */
 )
 {
 	DWORD cs, ncl, scl;
@@ -1271,7 +1271,7 @@ DWORD create_chain (	/* Retour 0 plein, 1 erreur interne, 0xFFFFFFFF disque, >=2
 #if _USE_FASTSEEK
 
 static
-DWORD clmt_clust (	/* Retour <2 erreur ; >=2 numéro cluster */
+DWORD clmt_clust (	/* Renvoie <2 erreur, >=2 numéro cluster */
 	FIL* fp,		/* Pointeur objet fichier */
 	FSIZE_t ofs		/* Offset fichier à convertir en cluster */
 )
@@ -1283,7 +1283,7 @@ DWORD clmt_clust (	/* Retour <2 erreur ; >=2 numéro cluster */
 	cl = (DWORD)(ofs / SS(fs) / fs->csize);
 	for (;;) {
 		ncl = *tbl++;			/* Nombre de clusters dans le fragment */
-		if (ncl == 0) return 0;	/* Fin de table : erreur */
+		if (ncl == 0) return 0;	/* Fin de table, erreur */
 		if (cl < ncl) break;
 		cl -= ncl; tbl++;
 	}
@@ -1293,7 +1293,7 @@ DWORD clmt_clust (	/* Retour <2 erreur ; >=2 numéro cluster */
 #endif
 
 static
-FRESULT dir_sdi (	/* FR_OK(0) succès ; sinon erreur */
+FRESULT dir_sdi (	/* FR_OK(0) succès, sinon erreur */
 	DIR* dp,
 	DWORD ofs
 )
@@ -1305,17 +1305,17 @@ FRESULT dir_sdi (	/* FR_OK(0) succès ; sinon erreur */
 		return FR_INT_ERR;
 	}
 	dp->dptr = ofs;
-	clst = dp->obj.sclust;		/* Cluster initial de table ; 0 racine */
+	clst = dp->obj.sclust;		/* Cluster initial de table, 0 racine */
 	if (clst == 0 && fs->fs_type >= FS_FAT32) {	/* Remplacer cluster 0 par cluster racine */
 		clst = fs->dirbase;
-		if (_FS_EXFAT) dp->obj.stat = 0;	/* exFAT : répertoire racine doté d’une chaîne FAT */
+		if (_FS_EXFAT) dp->obj.stat = 0;	/* exFAT, répertoire racine doté d'une chaîne FAT */
 	}
 
 	if (clst == 0) {	/* Table statique racine FAT12/16 */
 		if (ofs / SZDIRE >= fs->n_rootdir)	return FR_INT_ERR;	/* Index hors limites */
 		dp->sect = fs->dirbase;
 
-	} else {			/* Table dynamique : sous-répertoire ou racine FAT32+ */
+	} else {			/* Table dynamique, sous-répertoire ou racine FAT32+ */
 		csz = (DWORD)fs->csize * SS(fs);	/* Bytes par cluster */
 		while (ofs >= csz) {
 			clst = get_fat(&dp->obj, clst);
@@ -1336,7 +1336,7 @@ FRESULT dir_sdi (	/* FR_OK(0) succès ; sinon erreur */
 static
 FRESULT dir_next (	/* FR_OK succès, FR_NO_FILE fin de table, FR_DENIED extension refusée */
 	DIR* dp,		/* Pointeur objet répertoire */
-	int stretch		/* 0 interdit extension table ; 1 autorise si nécessaire */
+	int stretch		/* 0 interdit extension table, 1 autorise si nécessaire */
 )
 {
 	DWORD ofs, clst;
@@ -1398,7 +1398,7 @@ FRESULT dir_next (	/* FR_OK succès, FR_NO_FILE fin de table, FR_DENIED extensio
 #if !_FS_READONLY
 
 static
-FRESULT dir_alloc (	/* FR_OK(0) succès ; sinon erreur */
+FRESULT dir_alloc (	/* FR_OK(0) succès, sinon erreur */
 	DIR* dp,		/* Pointeur objet répertoire */
 	UINT nent		/* Nombre d’entrées contiguës à allouer */
 )
@@ -1420,7 +1420,7 @@ FRESULT dir_alloc (	/* FR_OK(0) succès ; sinon erreur */
 #endif
 				if (++n == nent) break;
 			} else {
-				n = 0;					/* Entrée occupée : reprise recherche */
+				n = 0;					/* Entrée occupée, reprise recherche */
 			}
 			res = dir_next(dp, 1);
 		} while (res == FR_OK);	/* Entrée suivante, extension table autorisée */
@@ -1469,7 +1469,7 @@ static
 const BYTE LfnOfs[] = {1,3,5,7,9,14,16,18,20,22,24,28,30};	/* Offset caractères LFN dans entrée répertoire */
 
 static
-int cmp_lfn (				/* 1 correspondance ; 0 incompatibilité */
+int cmp_lfn (				/* 1 correspondance, 0 incompatibilité */
 	const WCHAR* lfnbuf,
 	BYTE* dir
 )
@@ -1501,7 +1501,7 @@ int cmp_lfn (				/* 1 correspondance ; 0 incompatibilité */
 #if _FS_MINIMIZE <= 1 || _FS_RPATH >= 2 || _USE_LABEL || _FS_EXFAT
 
 static
-int pick_lfn (			/* 1 succès ; 0 overflow buffer ou entrée LFN invalide */
+int pick_lfn (			/* 1 succès, 0 overflow buffer ou entrée LFN invalide */
 	WCHAR* lfnbuf,
 	BYTE* dir
 )
@@ -1581,7 +1581,7 @@ void gen_numname (
 
 	mem_cpy(dst, src, 11);
 
-	if (seq > 5) {	/* Collisions nombreuses : hash plutôt que numéro séquentiel */
+	if (seq > 5) {	/* Collisions nombreuses, hash plutôt que numéro séquentiel */
 		sr = seq;
 		while (*lfn) {
 			wc = *lfn++;
@@ -1701,17 +1701,17 @@ void get_xdir_info (
 	for (si = SZDIRE * 2; di < dirb[XDIR_NumName]; si += 2, di++) {
 		if ((si % SZDIRE) == 0) si += 2;		/* Ignorer champ type entrée */
 		w = ld_word(dirb + si);
-		if (di >= _MAX_LFN) { di = 0; break; }	/* Overflow buffer : nom objet inaccessible */
+		if (di >= _MAX_LFN) { di = 0; break; }	/* Overflow buffer, nom objet inaccessible */
 		fno->fname[di] = w;
 	}
 #else
 	for (si = SZDIRE * 2, nc = 0; nc < dirb[XDIR_NumName]; si += 2, nc++) {
 		if ((si % SZDIRE) == 0) si += 2;		/* Ignorer champ type entrée */
 		w = ff_convert(ld_word(dirb + si), 0);
-		if (_DF1S && w >= 0x100) {				/* DBCS : deux bytes ; toujours false en SBCS */
+		if (_DF1S && w >= 0x100) {				/* DBCS, deux bytes, toujours false en SBCS */
 			fno->fname[di++] = (char)(w >> 8);
 		}
-		if (w == 0 || di >= _MAX_LFN) { di = 0; break; }	/* Caractère invalide ou overflow : nom inaccessible */
+		if (w == 0 || di >= _MAX_LFN) { di = 0; break; }	/* Caractère invalide ou overflow, nom inaccessible */
 		fno->fname[di++] = (char)w;
 	}
 #endif
@@ -1728,7 +1728,7 @@ void get_xdir_info (
 #endif
 
 static
-FRESULT load_xdir (	/* FR_INT_ERR : bloc d’entrées invalide */
+FRESULT load_xdir (	/* FR_INT_ERR, bloc d'entrées invalide */
 	DIR* dp			/* Répertoire de lecture positionné sur entrée 85 */
 )
 {
@@ -1861,7 +1861,7 @@ void create_xdir (
 static
 FRESULT dir_read (
 	DIR* dp,		/* Pointeur objet répertoire */
-	int vol			/* Filtre : 0 fichier/répertoire, 1 label volume */
+	int vol			/* Filtre, 0 fichier/répertoire, 1 label volume */
 )
 {
 	FRESULT res = FR_NO_FILE;
@@ -1925,14 +1925,14 @@ FRESULT dir_read (
 		if (res != FR_OK) break;
 	}
 
-	if (res != FR_OK) dp->sect = 0;		/* Erreur ou EOT : arrêt de lecture */
+	if (res != FR_OK) dp->sect = 0;		/* Erreur ou EOT, arrêt de lecture */
 	return res;
 }
 
 #endif
 
 static
-FRESULT dir_find (	/* FR_OK(0) succès ; sinon erreur */
+FRESULT dir_find (	/* FR_OK(0) succès, sinon erreur */
 	DIR* dp
 )
 {
@@ -2025,7 +2025,7 @@ FRESULT dir_register (	/* FR_OK succès, FR_DENIED entrées/collisions SFN, FR_D
 	if (fs->fs_type == FS_EXFAT) {	/* Sur volume exFAT */
 		DIR dj;
 
-		nent = (nlen + 14) / 15 + 2;	/* Nombre d’entrées à allouer : 85+C0+C1s */
+		nent = (nlen + 14) / 15 + 2;	/* Nombre d'entrées à allouer, 85+C0+C1s */
 		res = dir_alloc(dp, nent);
 		if (res != FR_OK) return res;
 		dp->blk_ofs = dp->dptr - SZDIRE * (nent - 1);
@@ -2051,7 +2051,7 @@ FRESULT dir_register (	/* FR_OK succès, FR_DENIED entrées/collisions SFN, FR_D
 #endif
 	/* Sur volume FAT12/16/32 */
 	mem_cpy(sn, dp->fn, 12);
-	if (sn[NSFLAG] & NS_LOSS) {			/* LFN hors format 8.3 : création nom numéroté */
+	if (sn[NSFLAG] & NS_LOSS) {			/* LFN hors format 8.3, création nom numéroté */
 		dp->fn[NSFLAG] = NS_NOLFN;
 		for (n = 1; n < 100; n++) {
 			gen_numname(dp->fn, sn, fs->lfnbuf, n);
@@ -2104,7 +2104,7 @@ FRESULT dir_register (	/* FR_OK succès, FR_DENIED entrées/collisions SFN, FR_D
 #if !_FS_READONLY && _FS_MINIMIZE == 0
 
 static
-FRESULT dir_remove (	/* FR_OK succès ; FR_DISK_ERR erreur disque */
+FRESULT dir_remove (	/* FR_OK succès, FR_DISK_ERR erreur disque */
 	DIR* dp
 )
 {
@@ -2125,7 +2125,7 @@ FRESULT dir_remove (	/* FR_OK succès ; FR_DISK_ERR erreur disque */
 				dp->dir[DIR_Name] = DDEM;
 			}
 			fs->wflag = 1;
-			if (dp->dptr >= last) break;	/* Dernière entrée atteinte : objet entièrement supprimé */
+			if (dp->dptr >= last) break;	/* Dernière entrée atteinte, objet entièrement supprimé */
 			res = dir_next(dp, 0);
 		} while (res == FR_OK);
 		if (res == FR_NO_FILE) res = FR_INT_ERR;
@@ -2270,7 +2270,7 @@ int pattern_matching (	/* 0 incompatibilité, 1 correspondance */
 	const TCHAR* pat,
 	const TCHAR* nam,
 	int skip,			/* Nombre de caractères à ignorer, selon les ? */
-	int inf				/* Wildcard * : recherche sans limite */
+	int inf				/* Wildcard *, recherche sans limite */
 )
 {
 	const TCHAR *pp, *np;
@@ -2299,7 +2299,7 @@ int pattern_matching (	/* 0 incompatibilité, 1 correspondance */
 			if (pc == 0) return 1;	/* Correspondance à la fin des deux chaînes */
 		}
 		get_achar(&nam);
-	} while (inf && nc);			/* Wildcard * : retry jusqu’à fin du nom */
+	} while (inf && nc);			/* Wildcard *, retry jusqu'à fin du nom */
 
 	return 0;
 }
@@ -2307,7 +2307,7 @@ int pattern_matching (	/* 0 incompatibilité, 1 correspondance */
 #endif
 
 static
-FRESULT create_name (	/* FR_OK succès ; FR_INVALID_NAME création impossible */
+FRESULT create_name (	/* FR_OK succès, FR_INVALID_NAME création impossible */
 	DIR* dp,			/* Pointeur objet répertoire */
 	const TCHAR** path	/* Pointer du segment dans la chaîne chemin */
 )
@@ -2330,7 +2330,7 @@ FRESULT create_name (	/* FR_OK succès ; FR_INVALID_NAME création impossible */
 		if (di >= _MAX_LFN) return FR_INVALID_NAME;	/* Nom trop long refusé */
 #if !_LFN_UNICODE
 		w &= 0xFF;
-		if (IsDBCS1(w)) {				/* Premier byte DBC ; toujours false en SBCS */
+		if (IsDBCS1(w)) {				/* Premier byte DBC, toujours false en SBCS */
 			b = (BYTE)p[si++];
 			w = (w << 8) + b;
 			if (!IsDBCS2(b)) return FR_INVALID_NAME;	/* Séquence invalide refusée */
@@ -2394,7 +2394,7 @@ FRESULT create_name (	/* FR_OK succès ; FR_INVALID_NAME création impossible */
 			cf |= NS_LFN;				/* Création entrée LFN forcée */
 		}
 
-		if (_DF1S && w >= 0x100) {		/* DBCS ; toujours false en SBCS */
+		if (_DF1S && w >= 0x100) {		/* DBCS, toujours false en SBCS */
 			if (i >= ni - 1) {
 				cf |= NS_LOSS | NS_LFN; i = ni; continue;
 			}
@@ -2418,10 +2418,10 @@ FRESULT create_name (	/* FR_OK succès ; FR_INVALID_NAME création impossible */
 	if (dp->fn[0] == DDEM) dp->fn[0] = RDDEM;	/* Premier caractère DDEM remplacé par RDDEM */
 
 	if (ni == 8) b <<= 2;
-	if ((b & 0x0C) == 0x0C || (b & 0x03) == 0x03) cf |= NS_LFN;	/* Casse mixte : création entrée LFN */
-	if (!(cf & NS_LFN)) {						/* Format 8.3 sans caractère étendu : création flags NT */
-		if ((b & 0x03) == 0x01) cf |= NS_EXT;	/* Flag NT : extension entièrement minuscule */
-		if ((b & 0x0C) == 0x04) cf |= NS_BODY;	/* Flag NT : nom entièrement minuscule */
+	if ((b & 0x0C) == 0x0C || (b & 0x03) == 0x03) cf |= NS_LFN;	/* Casse mixte, création entrée LFN */
+	if (!(cf & NS_LFN)) {						/* Format 8.3 sans caractère étendu, création flags NT */
+		if ((b & 0x03) == 0x01) cf |= NS_EXT;	/* Flag NT, extension entièrement minuscule */
+		if ((b & 0x0C) == 0x04) cf |= NS_BODY;	/* Flag NT, nom entièrement minuscule */
 	}
 
 	dp->fn[NSFLAG] = cf;
@@ -2466,11 +2466,11 @@ FRESULT create_name (	/* FR_OK succès ; FR_INVALID_NAME création impossible */
 			c = ExCvt[c - 0x80];		/* Caractères étendus en majuscules SBCS */
 #else
 #if !_DF1S
-			return FR_INVALID_NAME;		/* Configuration ASCII : caractères étendus refusés */
+			return FR_INVALID_NAME;		/* Config ASCII, caractères étendus refusés */
 #endif
 #endif
 		}
-		if (IsDBCS1(c)) {				/* Premier byte DBC ; toujours false en SBCS */
+		if (IsDBCS1(c)) {				/* Premier byte DBC, toujours false en SBCS */
 			d = (BYTE)p[si++];
 			if (!IsDBCS2(d) || i >= ni - 1) return FR_INVALID_NAME;	/* DBC invalide refusé */
 			sfn[i++] = c;
@@ -2492,7 +2492,7 @@ FRESULT create_name (	/* FR_OK succès ; FR_INVALID_NAME création impossible */
 }
 
 static
-FRESULT follow_path (	/* FR_OK(0) succès ; sinon code erreur */
+FRESULT follow_path (	/* FR_OK(0) succès, sinon code erreur */
 	DIR* dp,
 	const TCHAR* path	/* Chemin complet du fichier/répertoire */
 )
@@ -2528,7 +2528,7 @@ FRESULT follow_path (	/* FR_OK(0) succès ; sinon code erreur */
 #endif
 #endif
 
-	if ((UINT)*path < ' ') {				/* Chemin vide : répertoire d’origine */
+	if ((UINT)*path < ' ') {				/* Chemin vide, répertoire d'origine */
 		dp->fn[NSFLAG] = NS_NONAME;
 		res = dir_sdi(dp, 0);
 
@@ -2540,7 +2540,7 @@ FRESULT follow_path (	/* FR_OK(0) succès ; sinon code erreur */
 			ns = dp->fn[NSFLAG];
 			if (res != FR_OK) {
 				if (res == FR_NO_FILE) {
-					if (_FS_RPATH && (ns & NS_DOT)) {	/* Entrée point absente : conserver répertoire courant */
+					if (_FS_RPATH && (ns & NS_DOT)) {	/* Entrée point absente, conserver répertoire courant */
 						if (!(ns & NS_LAST)) continue;
 						dp->fn[NSFLAG] = NS_NONAME;
 						res = FR_OK;
@@ -2552,7 +2552,7 @@ FRESULT follow_path (	/* FR_OK(0) succès ; sinon code erreur */
 			}
 			if (ns & NS_LAST) break;
 
-			if (!(obj->attr & AM_DIR)) {		/* Objet non-répertoire : poursuite impossible */
+			if (!(obj->attr & AM_DIR)) {		/* Objet non-répertoire, poursuite impossible */
 				res = FR_NO_PATH; break;
 			}
 #if _FS_EXFAT
@@ -2575,7 +2575,7 @@ FRESULT follow_path (	/* FR_OK(0) succès ; sinon code erreur */
 }
 
 static
-int get_ldnumber (		/* Numéro lecteur logique ; -1 invalide */
+int get_ldnumber (		/* Numéro lecteur logique, -1 invalide */
 	const TCHAR** path
 )
 {
@@ -2595,13 +2595,13 @@ int get_ldnumber (		/* Numéro lecteur logique ; -1 invalide */
 			tp = *path;
 			i = *tp++ - '0';
 			if (i < 10 && tp == tt) {
-				if (i < _VOLUMES) {	/* Drive ID reconnu : retrait du préfixe */
+				if (i < _VOLUMES) {	/* Drive ID reconnu, retrait du préfixe */
 					vol = (int)i;
 					*path = ++tt;
 				}
 			}
 #if _STR_VOLUME_ID
-			 else {	/* Drive ID non numérique : recherche ID string */
+			 else {	/* Drive ID non numérique, recherche ID string */
 				i = 0; tt++;
 				do {
 					sp = volid[i]; tp = *path;
@@ -2610,7 +2610,7 @@ int get_ldnumber (		/* Numéro lecteur logique ; -1 invalide */
 						if (IsLower(tc)) tc -= 0x20;
 					} while (c && (TCHAR)c == tc);
 				} while ((c || tp != tt) && ++i < _VOLUMES);
-				if (i < _VOLUMES) {	/* Drive ID reconnu : retrait du préfixe */
+				if (i < _VOLUMES) {	/* Drive ID reconnu, retrait du préfixe */
 					vol = (int)i;
 					*path = tt;
 				}
@@ -2649,10 +2649,10 @@ BYTE check_fs (	/* 0 FAT, 1 exFAT, 2 boot non-FAT, 3 non-boot, 4 erreur disque *
 }
 
 static
-FRESULT find_volume (	/* FR_OK(0) succès ; sinon erreur */
+FRESULT find_volume (	/* FR_OK(0) succès, sinon erreur */
 	const TCHAR** path,
 	FATFS** rfs,
-	BYTE mode			/* Valeur non nulle : vérifier protection pour écriture */
+	BYTE mode			/* Valeur non nulle, vérifier protection en écriture */
 )
 {
 	BYTE fmt, *pt;
@@ -2673,7 +2673,7 @@ FRESULT find_volume (	/* FR_OK(0) succès ; sinon erreur */
 	ENTER_FF(fs);
 	*rfs = fs;
 
-	mode &= (BYTE)~FA_READ;				/* Mode d’accès souhaité : écriture ou non */
+	mode &= (BYTE)~FA_READ;				/* Mode d'accès souhaité, écriture ou non */
 	if (fs->fs_type) {
 		stat = disk_status(fs->drv);
 		if (!(stat & STA_NOINIT)) {
@@ -2688,7 +2688,7 @@ FRESULT find_volume (	/* FR_OK(0) succès ; sinon erreur */
 	fs->drv = LD2PD(vol);
 	stat = disk_initialize(fs->drv);
 	if (stat & STA_NOINIT) {
-		return FR_NOT_READY;			/* Initialisation échouée : aucun support ou erreur hardware */
+		return FR_NOT_READY;			/* Init échouée, aucun support ou erreur hardware */
 	}
 	if (!_FS_READONLY && mode && (stat & STA_PROTECT)) {
 		return FR_WRITE_PROTECTED;
@@ -2698,7 +2698,7 @@ FRESULT find_volume (	/* FR_OK(0) succès ; sinon erreur */
 	if (SS(fs) > _MAX_SS || SS(fs) < _MIN_SS || (SS(fs) & (SS(fs) - 1))) return FR_DISK_ERR;
 #endif
 
-	/* Partitions génériques uniquement : FDISK ou SFD */
+	/* Partitions génériques seulement, FDISK ou SFD */
 	bsect = 0;
 	fmt = check_fs(fs, bsect);			/* Secteur 0 vérifié comme FAT-VBR SFD */
 	if (fmt == 2 || (fmt < 2 && LD2PT(vol) != 0)) {	/* Non FAT-VBR ou numéro partition forcé */
@@ -2706,7 +2706,7 @@ FRESULT find_volume (	/* FR_OK(0) succès ; sinon erreur */
 			pt = fs->win + (MBR_Table + i * SZ_PTE);
 			br[i] = pt[PTE_System] ? ld_dword(pt + PTE_StLba) : 0;
 		}
-		i = LD2PT(vol);					/* Partition : 0 auto, 1..4 forcée */
+		i = LD2PT(vol);					/* Partition, 0 auto, 1..4 forcée */
 		if (i) i--;
 		do {
 			bsect = br[i];
@@ -2883,9 +2883,9 @@ FRESULT validate (	/* Retour FR_OK ou FR_INVALID_OBJECT */
 }
 
 FRESULT f_mount (
-	FATFS* fs,			/* Filesystem NULL : démontage */
+	FATFS* fs,			/* Filesystem NULL, démontage */
 	const TCHAR* path,
-	BYTE opt			/* Mount : 0 différé, 1 immédiat */
+	BYTE opt			/* Mount, 0 différé, 1 immédiat */
 )
 {
 	FATFS *cfs;
@@ -3167,7 +3167,7 @@ FRESULT f_read (
 					cc = fs->csize - csect;
 				}
 				if (disk_read(fs->drv, rbuff, sect, cc) != RES_OK) ABORT(fs, FR_DISK_ERR);
-#if !_FS_READONLY && _FS_MINIMIZE <= 2			/* Secteur dirty : priorité aux données en cache */
+#if !_FS_READONLY && _FS_MINIMIZE <= 2			/* Secteur dirty, priorité aux données en cache */
 #if _FS_TINY
 				if (fs->wflag && fs->winsect - sect < cc) {
 					mem_cpy(rbuff + ((fs->winsect - sect) * SS(fs)), fs->win, SS(fs));
@@ -3227,7 +3227,7 @@ FRESULT f_write (
 	if (res != FR_OK || (res = (FRESULT)fp->err) != FR_OK) LEAVE_FF(fs, res);
 	if (!(fp->flag & FA_WRITE)) LEAVE_FF(fs, FR_DENIED);
 
-	/* FATxx : taille fichier strictement inférieure à 4 GiB */
+	/* FATxx, taille fichier < 4 GiB */
 	if ((!_FS_EXFAT || fs->fs_type != FS_EXFAT) && (DWORD)(fp->fptr + btw) < (DWORD)fp->fptr) {
 		btw = (UINT)(0xFFFFFFFF - (DWORD)fp->fptr);
 	}
@@ -3252,7 +3252,7 @@ FRESULT f_write (
 						clst = create_chain(&fp->obj, fp->clust);
 					}
 				}
-				if (clst == 0) break;		/* Allocation cluster impossible : disque plein */
+				if (clst == 0) break;		/* Allocation cluster impossible, disque plein */
 				if (clst == 1) ABORT(fs, FR_INT_ERR);
 				if (clst == 0xFFFFFFFF) ABORT(fs, FR_DISK_ERR);
 				fp->clust = clst;
@@ -3292,7 +3292,7 @@ FRESULT f_write (
 				continue;
 			}
 #if _FS_TINY
-			if (fp->fptr >= fp->obj.objsize) {	/* Bord de croissance : éviter chargement cache inutile */
+			if (fp->fptr >= fp->obj.objsize) {	/* Bord de croissance, éviter chargement cache inutile */
 				if (sync_window(fs) != FR_OK) ABORT(fs, FR_DISK_ERR);
 				fs->winsect = sect;
 			}
@@ -3514,8 +3514,8 @@ FRESULT f_getcwd (
 	if (res == FR_OK) {
 		dj.obj.fs = fs;
 		INIT_NAMBUF(fs);
-		i = len;			/* Fond du buffer : base stack répertoire */
-		if (!_FS_EXFAT || fs->fs_type != FS_EXFAT) {	/* exFAT : getcwd indisponible, retour chemin racine */
+		i = len;			/* Fond du buffer, base stack répertoire */
+		if (!_FS_EXFAT || fs->fs_type != FS_EXFAT) {	/* exFAT, getcwd indispo, retour chemin racine */
 			dj.obj.sclust = fs->cdir;
 			while ((ccl = dj.obj.sclust) != 0) {	/* Parcours tant que répertoire courant non racine */
 				res = dir_sdi(&dj, 1 * SZDIRE);
@@ -3644,9 +3644,9 @@ FRESULT f_lseek (
 
 	{
 #if _FS_EXFAT
-		if (fs->fs_type != FS_EXFAT && ofs >= 0x100000000) ofs = 0xFFFFFFFF;	/* FATxx : limite 4 GiB-1 */
+		if (fs->fs_type != FS_EXFAT && ofs >= 0x100000000) ofs = 0xFFFFFFFF;	/* FATxx, limite 4 GiB-1 */
 #endif
-		if (ofs > fp->obj.objsize && (_FS_READONLY || !(fp->flag & FA_WRITE))) {	/* Lecture seule : offset limité à la taille fichier */
+		if (ofs > fp->obj.objsize && (_FS_READONLY || !(fp->flag & FA_WRITE))) {	/* Lecture seule, offset limité à la taille fichier */
 			ofs = fp->obj.objsize;
 		}
 		ifptr = fp->fptr;
@@ -3661,7 +3661,7 @@ FRESULT f_lseek (
 			} else {									/* Seek vers cluster antérieur */
 				clst = fp->obj.sclust;					/* Parcours depuis premier cluster */
 #if !_FS_READONLY
-				if (clst == 0) {						/* Chaîne absente : création d’une nouvelle */
+				if (clst == 0) {						/* Chaîne absente, création d'une nouvelle */
 					clst = create_chain(&fp->obj, 0);
 					if (clst == 1) ABORT(fs, FR_INT_ERR);
 					if (clst == 0xFFFFFFFF) ABORT(fs, FR_DISK_ERR);
@@ -3675,18 +3675,18 @@ FRESULT f_lseek (
 					ofs -= bcs; fp->fptr += bcs;
 #if !_FS_READONLY
 					if (fp->flag & FA_WRITE) {
-						if (_FS_EXFAT && fp->fptr > fp->obj.objsize) {	/* Sans chaîne FAT : objsize requis pour générer valeur FAT */
+						if (_FS_EXFAT && fp->fptr > fp->obj.objsize) {	/* Sans chaîne FAT, objsize requis pour générer valeur FAT */
 							fp->obj.objsize = fp->fptr;
 							fp->flag |= FA_MODIFIED;
 						}
 						clst = create_chain(&fp->obj, clst);	/* Parcours avec extension forcée */
-						if (clst == 0) {				/* Disque plein : taille fichier limitée */
+						if (clst == 0) {				/* Disque plein, taille fichier limitée */
 							ofs = 0; break;
 						}
 					} else
 #endif
 					{
-						clst = get_fat(&fp->obj, clst);	/* Hors mode write : parcours chaîne cluster */
+						clst = get_fat(&fp->obj, clst);	/* Hors mode write, parcours chaîne cluster */
 					}
 					if (clst == 0xFFFFFFFF) ABORT(fs, FR_DISK_ERR);
 					if (clst <= 1 || clst >= fs->n_fatent) ABORT(fs, FR_INT_ERR);
@@ -3771,7 +3771,7 @@ FRESULT f_opendir (
 						obj->lockid = inc_lock(dp, 0);
 						if (!obj->lockid) res = FR_TOO_MANY_OPEN_FILES;
 					} else {
-						obj->lockid = 0;	/* Racine : aucun lock requis */
+						obj->lockid = 0;	/* Racine, aucun lock requis */
 					}
 				}
 #endif
@@ -3925,13 +3925,13 @@ FRESULT f_getfree (
 	res = find_volume(&path, &fs, 0);
 	if (res == FR_OK) {
 		*fatfs = fs;
-		/* Free_clst valide : retour sans scan complet */
+		/* Free_clst valide, retour sans scan complet */
 		if (fs->free_clst <= fs->n_fatent - 2) {
 			*nclst = fs->free_clst;
 		} else {
 
 			nfree = 0;
-			if (fs->fs_type == FS_FAT12) {	/* FAT12 : entrées FAT non alignées secteur */
+			if (fs->fs_type == FS_FAT12) {	/* FAT12, entrées FAT non alignées secteur */
 				clst = 2; obj.fs = fs;
 				do {
 					stat = get_fat(&obj, clst);
@@ -3941,7 +3941,7 @@ FRESULT f_getfree (
 				} while (++clst < fs->n_fatent);
 			} else {
 #if _FS_EXFAT
-				if (fs->fs_type == FS_EXFAT) {	/* exFAT : scan bitmap */
+				if (fs->fs_type == FS_EXFAT) {	/* exFAT, scan bitmap */
 					BYTE bm;
 					UINT b;
 
@@ -3958,7 +3958,7 @@ FRESULT f_getfree (
 					} while (clst);
 				} else
 #endif
-				{	/* FAT16/32 : entrées FAT alignées secteur */
+				{	/* FAT16/32, entrées FAT alignées secteur */
 					clst = fs->n_fatent; sect = fs->fatbase;
 					i = 0; p = 0;
 					do {
@@ -4000,10 +4000,10 @@ FRESULT f_truncate (
 	if (!(fp->flag & FA_WRITE)) LEAVE_FF(fs, FR_DENIED);
 
 	if (fp->fptr < fp->obj.objsize) {	/* Truncate uniquement si fptr !=eof */
-		if (fp->fptr == 0) {	/* Taille zéro : suppression complète de la chaîne cluster */
+		if (fp->fptr == 0) {	/* Taille zéro, suppression complète de la chaîne cluster */
 			res = remove_chain(&fp->obj, fp->obj.sclust, 0);
 			fp->obj.sclust = 0;
-		} else {				/* Truncate partiel : suppression des clusters restants */
+		} else {				/* Truncate partiel, suppression des clusters restants */
 			ncl = get_fat(&fp->obj, fp->clust);
 			res = FR_OK;
 			if (ncl == 0xFFFFFFFF) res = FR_DISK_ERR;
@@ -4196,7 +4196,7 @@ FRESULT f_mkdir (
 					res = sync_fs(fs);
 				}
 			} else {
-				remove_chain(&dj.obj, dcl, 0);		/* Échec register : suppression chaîne cluster */
+				remove_chain(&dj.obj, dcl, 0);		/* Échec register, suppression chaîne cluster */
 			}
 		}
 		FREE_NAMBUF();
@@ -4249,7 +4249,7 @@ FRESULT f_rename (
 						mem_cpy(fs->dirbuf, buf, SZDIRE * 2);
 						fs->dirbuf[XDIR_NumSec] = nf; fs->dirbuf[XDIR_NumName] = nn;
 						st_word(fs->dirbuf + XDIR_NameHash, nh);
-/* Section critique : interruption susceptible de créer un cross-link */
+/* Section critique, interruption pouvant créer un cross-link */
 						res = store_xdir(&djn);
 					}
 				}
@@ -4274,7 +4274,7 @@ FRESULT f_rename (
 							if (!dw) {
 								res = FR_INT_ERR;
 							} else {
-/* Section critique : interruption susceptible de créer un cross-link */
+/* Section critique, interruption pouvant créer un cross-link */
 								res = move_window(fs, dw);
 								dir = fs->win + SZDIRE * 1;	/* Pointer vers entrée parent .. */
 								if (res == FR_OK && dir[1] == '.') {
@@ -4446,7 +4446,7 @@ FRESULT f_getlabel (
 				}
 			}
 		}
-		if (res == FR_NO_FILE) {	/* Aucun label : retour chaîne vide */
+		if (res == FR_NO_FILE) {	/* Aucun label, retour chaîne vide */
 			label[0] = 0;
 			res = FR_OK;
 		}
@@ -4530,7 +4530,7 @@ FRESULT f_setlabel (
 #ifdef _EXCVT
 				if (w >= 0x80) w = ExCvt[w - 0x80];	/* Caractères étendus en majuscules SBCS */
 #else
-				if (!_DF1S && w >= 0x80) w = 0;		/* Configuration ASCII : caractères étendus refusés */
+				if (!_DF1S && w >= 0x80) w = 0;		/* Config ASCII, caractères étendus refusés */
 #endif
 #endif
 #endif
@@ -4541,7 +4541,7 @@ FRESULT f_setlabel (
 				dirvn[j++] = (BYTE)w;
 			} while (i < slen);
 			while (j < 11) dirvn[j++] = ' ';
-			if (dirvn[0] == DDEM) LEAVE_FF(fs, FR_INVALID_NAME);	/* DDEM initial : nom interdit */
+			if (dirvn[0] == DDEM) LEAVE_FF(fs, FR_INVALID_NAME);	/* DDEM initial, nom interdit */
 		}
 	}
 
@@ -4750,7 +4750,7 @@ FRESULT f_mkfs (
 	UINT len			/* Taille buffer de travail */
 )
 {
-	const UINT n_fats = 1;		/* Nombre de FAT : 1 ou 2 en FAT12/16/32 */
+	const UINT n_fats = 1;		/* Nombre de FAT, 1 ou 2 en FAT12/16/32 */
 	const UINT n_rootdir = 512;	/* Nombre entrées racine FAT12/16 */
 	static const WORD cst[] = {1, 4, 16, 64, 256, 512, 0};	/* Limite taille cluster FAT12/16 en unités de 4 KiB */
 	static const WORD cst32[] = {1, 2, 4, 8, 16, 32, 0};	/* Limite taille cluster FAT32 en unités de 128 KiB */
@@ -4770,7 +4770,7 @@ FRESULT f_mkfs (
 	if (vol < 0) return FR_INVALID_DRIVE;
 	if (FatFs[vol]) FatFs[vol]->fs_type = 0;
 	pdrv = LD2PD(vol);
-	part = LD2PT(vol);	/* Partition : 0 nouvelle, 1..4 depuis table */
+	part = LD2PT(vol);	/* Partition, 0 nouvelle, 1..4 depuis table */
 
 	stat = disk_initialize(pdrv);
 	if (stat & STA_NOINIT) return FR_NOT_READY;
@@ -4832,7 +4832,7 @@ FRESULT f_mkfs (
 
 		if (sz_vol < 0x1000) return FR_MKFS_ABORTED;	/* Volume trop petit */
 #if _USE_TRIM
-		tbl[0] = b_vol; tbl[1] = b_vol + sz_vol - 1;	/* Notification device : volume effaçable */
+		tbl[0] = b_vol; tbl[1] = b_vol + sz_vol - 1;	/* Notification device, volume effaçable */
 		disk_ioctl(pdrv, CTRL_TRIM, tbl);
 #endif
 
@@ -4922,11 +4922,11 @@ FRESULT f_mkfs (
 		} while (nsect);
 
 		mem_set(buf, 0, szb_buf);
-		buf[SZDIRE * 0 + 0] = 0x83;		/* Entrée 83 : label volume */
-		buf[SZDIRE * 1 + 0] = 0x81;		/* Entrée 81 : allocation bitmap */
+		buf[SZDIRE * 0 + 0] = 0x83;		/* Entrée 83, label volume */
+		buf[SZDIRE * 1 + 0] = 0x81;		/* Entrée 81, allocation bitmap */
 		st_dword(buf + SZDIRE * 1 + 20, 2);
 		st_dword(buf + SZDIRE * 1 + 24, szb_bit);
-		buf[SZDIRE * 2 + 0] = 0x82;		/* Entrée 82 : table majuscules */
+		buf[SZDIRE * 2 + 0] = 0x82;		/* Entrée 82, table majuscules */
 		st_dword(buf + SZDIRE * 2 + 4, sum);
 		st_dword(buf + SZDIRE * 2 + 20, 2 + tbl[0]);
 		st_dword(buf + SZDIRE * 2 + 24, szb_case);
@@ -5016,11 +5016,11 @@ FRESULT f_mkfs (
 			b_fat = b_vol + sz_rsv;						/* Base FAT */
 			b_data = b_fat + sz_fat * n_fats + sz_dir;	/* Base données */
 
-			/* Media Flash : base données alignée sur erase block */
+			/* Media Flash, base données alignée sur erase block */
 			n = ((b_data + sz_blk - 1) & ~(sz_blk - 1)) - b_data;	/* Erase block suivant le plus proche */
-			if (fmt == FS_FAT32) {		/* FAT32 : déplacement base FAT */
+			if (fmt == FS_FAT32) {		/* FAT32, déplacement base FAT */
 				sz_rsv += n; b_fat += n;
-			} else {					/* FAT12/16 : extension taille FAT */
+			} else {					/* FAT12/16, extension taille FAT */
 				sz_fat += n / n_fats;
 			}
 
@@ -5054,7 +5054,7 @@ FRESULT f_mkfs (
 		} while (1);
 
 #if _USE_TRIM
-		tbl[0] = b_vol; tbl[1] = b_vol + sz_vol - 1;	/* Notification device : volume effaçable */
+		tbl[0] = b_vol; tbl[1] = b_vol + sz_vol - 1;	/* Notification device, volume effaçable */
 		disk_ioctl(pdrv, CTRL_TRIM, tbl);
 #endif
 
@@ -5078,7 +5078,7 @@ FRESULT f_mkfs (
 			st_dword(buf + BS_VolID32, GET_FATTIME());	/* VSN */
 			st_dword(buf + BPB_FATSz32, sz_fat);		/* Taille FAT en secteurs */
 			st_dword(buf + BPB_RootClus32, 2);			/* Cluster racine numéro 2 */
-			st_word(buf + BPB_FSInfo32, 1);				/* Offset FSINFO : VBR+1 */
+			st_word(buf + BPB_FSInfo32, 1);				/* Offset FSINFO, VBR+1 */
 			st_word(buf + BPB_BkBootSec32, 6);			/* VBR de secours à VBR+6 */
 			buf[BS_DrvNum32] = 0x80;					/* Numéro lecteur pour int13 */
 			buf[BS_BootSig32] = 0x29;					/* Signature boot étendue */
@@ -5111,7 +5111,7 @@ FRESULT f_mkfs (
 			if (fmt == FS_FAT32) {
 				st_dword(buf + 0, 0xFFFFFFF8);
 				st_dword(buf + 4, 0xFFFFFFFF);
-				st_dword(buf + 8, 0x0FFFFFFF);	/* Entrée 2 : répertoire racine */
+				st_dword(buf + 8, 0x0FFFFFFF);	/* Entrée 2, répertoire racine */
 			} else {
 				st_dword(buf + 0, (fmt == FS_FAT12) ? 0xFFFFF8 : 0xFFFFFFF8);
 			}
@@ -5140,9 +5140,9 @@ FRESULT f_mkfs (
 			sys = 0x0C;		/* FAT32X */
 		} else {
 			if (sz_vol >= 0x10000) {
-				sys = 0x06;	/* FAT12/16 : au moins 64 Ki secteurs */
+				sys = 0x06;	/* FAT12/16, au moins 64 Ki secteurs */
 			} else {
-				sys = (fmt == FS_FAT16) ? 0x04 : 0x01;	/* FAT16 ou FAT12 : moins de 64 Ki secteurs */
+				sys = (fmt == FS_FAT16) ? 0x04 : 0x01;	/* FAT16 ou FAT12, moins de 64 Ki secteurs */
 			}
 		}
 	}
@@ -5259,13 +5259,13 @@ TCHAR* f_gets (
 		c = s[0];
 		if (c >= 0x80) {
 			if (c < 0xC0) continue;	/* Ignorer continuation UTF-8 isolée */
-			if (c < 0xE0) {			/* Séquence 2 bytes : 0x80..0x7FF */
+			if (c < 0xE0) {			/* Séquence 2 bytes, 0x80..0x7FF */
 				f_read(fp, s, 1, &rc);
 				if (rc != 1) break;
 				c = (c & 0x1F) << 6 | (s[0] & 0x3F);
 				if (c < 0x80) c = '?';	/* Plage de code invalide refusée */
 			} else {
-				if (c < 0xF0) {		/* Séquence 3 bytes : 0x800..0xFFFF */
+				if (c < 0xF0) {		/* Séquence 3 bytes, 0x800..0xFFFF */
 					f_read(fp, s, 2, &rc);
 					if (rc != 2) break;
 					c = c << 12 | (s[0] & 0x3F) << 6 | (s[1] & 0x3F);
@@ -5306,7 +5306,7 @@ TCHAR* f_gets (
 		if (c == '\n') break;
 	}
 	*p = 0;
-	return n ? buff : 0;			/* Aucune donnée lue, EOF ou erreur : retour erreur */
+	return n ? buff : 0;			/* Aucune donnée lue, EOF ou erreur, renvoie erreur */
 }
 
 #if !_FS_READONLY
@@ -5314,7 +5314,7 @@ TCHAR* f_gets (
 
 typedef struct {
 	FIL *fp;
-	int idx, nchr;	/* Index write buf[] ; -1 erreur ; nombre caractères écrits */
+	int idx, nchr;	/* Index write buf[], -1 erreur, nb caractères écrits */
 	BYTE buf[64];
 } putbuff;
 

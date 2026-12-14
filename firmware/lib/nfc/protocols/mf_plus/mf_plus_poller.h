@@ -8,9 +8,7 @@
 extern "C" {
 #endif
 
-/**
- * @brief MIFARE Plus poller opaque type definition.
- */
+/** Type opaque poller MIFARE Plus */
 typedef struct MfPlusPoller MfPlusPoller;
 
 typedef enum {
@@ -18,19 +16,17 @@ typedef enum {
     MfPlusPollerEventTypeReadFailed, /* Échec lecture carte */
 } MfPlusPollerEventType;
 
-/**
- * @brief MIFARE Plus poller event data.
- */
+/** Données event poller MIFARE Plus */
 typedef union {
     MfPlusError error;
 } MfPlusPollerEventData;
 
 typedef struct {
     MfPlusPollerEventType type;
-    MfPlusPollerEventData* data; /* Données propres à l’événement */
+    MfPlusPollerEventData* data; /* Données propres à l'événement */
 } MfPlusPollerEvent;
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfPlusError mf_plus_poller_read_version(MfPlusPoller* instance, MfPlusVersion* data);
 
 #ifdef __cplusplus

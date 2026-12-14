@@ -32,10 +32,10 @@ typedef enum {
     FuriHalClockMcoDiv16 = LL_RCC_MCO1_DIV_16,
 } FuriHalClockMcoDivisorId;
 
-/** Early initialization */
+/** Init early */
 void furi_hal_clock_init_early(void);
 
-/** Early deinitialization */
+/** Deinit early */
 void furi_hal_clock_deinit_early(void);
 
 void furi_hal_clock_init(void);
@@ -44,18 +44,18 @@ void furi_hal_clock_switch_hse2hsi(void);
 
 void furi_hal_clock_switch_hsi2hse(void);
 
-/* true si changement HSE→PLL réussi */
+/* true si changement HSE vers PLL réussi */
 
 bool furi_hal_clock_switch_hse2pll(void);
 
-/* true si changement PLL→HSE réussi */
+/* true si changement PLL vers HSE réussi */
 
 bool furi_hal_clock_switch_pll2hse(void);
 
 /* Arrêter SysTick sans reset */
 void furi_hal_clock_suspend_tick(void);
 
-/** Continue SysTick counter operation */
+/** Reprend le compteur SysTick */
 void furi_hal_clock_resume_tick(void);
 
 void furi_hal_clock_mco_enable(FuriHalClockMcoSourceId source, FuriHalClockMcoDivisorId div);

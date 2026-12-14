@@ -17,7 +17,7 @@ void subghz_protocol_decoder_somfy_telis_free(void* context);
 
 void subghz_protocol_decoder_somfy_telis_reset(void* context);
 
-/* Level true=haut ; durée en µs */
+/* Level true=haut ; durée µs */
 void subghz_protocol_decoder_somfy_telis_feed(void* context, bool level, uint32_t duration);
 
 uint8_t subghz_protocol_decoder_somfy_telis_get_hash_data(void* context);

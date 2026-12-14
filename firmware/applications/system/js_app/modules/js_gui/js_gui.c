@@ -13,12 +13,12 @@ typedef struct {
     FuriEventLoop* loop;
     Gui* gui;
     ViewDispatcher* dispatcher;
-    // event stuff
+    // Trucs event
     JsEventLoopContract custom_contract;
     FuriMessageQueue* custom;
     JsEventLoopContract navigation_contract;
     FuriSemaphore*
-        navigation; /* FIXME (-nofl): callback dès support FuriEventLoop */
+        navigation; /* FIXME (-nofl), callback dès support FuriEventLoop */
 } JsGui;
 
 /* Utile aux factories */
@@ -49,9 +49,7 @@ static mjs_val_t
     return mjs_mk_number(mjs, (double)event);
 }
 
-/**
- * @brief ViewDispatcher custom event callback
- */
+/** Callback event custom du ViewDispatcher */
 static bool js_gui_vd_custom_callback(void* context, uint32_t event) {
     furi_check(context);
     JsGui* module = context;
@@ -59,9 +57,7 @@ static bool js_gui_vd_custom_callback(void* context, uint32_t event) {
     return true;
 }
 
-/**
- * @brief ViewDispatcher navigation event callback
- */
+/** Callback navigation du ViewDispatcher */
 static bool js_gui_vd_nav_callback(void* context) {
     furi_check(context);
     JsGui* module = context;
@@ -69,9 +65,7 @@ static bool js_gui_vd_nav_callback(void* context) {
     return true;
 }
 
-/**
- * @brief `viewDispatcher.sendCustom`
- */
+/** Envoie event custom ViewDispatcher */
 static void js_gui_vd_send_custom(struct mjs* mjs) {
     static const JsValueDeclaration js_gui_vd_send_custom_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeInt32),
@@ -86,9 +80,7 @@ static void js_gui_vd_send_custom(struct mjs* mjs) {
     view_dispatcher_send_custom_event(module->dispatcher, (uint32_t)event);
 }
 
-/**
- * @brief `viewDispatcher.sendTo`
- */
+/** Envoie à une view du ViewDispatcher */
 static void js_gui_vd_send_to(struct mjs* mjs) {
     typedef enum {
         JsSendDirToFront,
@@ -115,9 +107,7 @@ static void js_gui_vd_send_to(struct mjs* mjs) {
     }
 }
 
-/**
- * @brief `viewDispatcher.switchTo`
- */
+/** Bascule vers une view */
 static void js_gui_vd_switch_to(struct mjs* mjs) {
     static const JsValueDeclaration js_gui_vd_switch_to_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeAny),
@@ -141,7 +131,7 @@ static void* js_gui_create(struct mjs* mjs, mjs_val_t* object, JsModules* module
     if(M_UNLIKELY(!js_loop)) return NULL;
     FuriEventLoop* loop = js_event_loop_get_loop(js_loop);
 
-    // create C object
+    // Crée objet C
     JsGui* module = malloc(sizeof(JsGui));
     module->loop = loop;
     module->gui = furi_record_open(RECORD_GUI);
@@ -174,7 +164,7 @@ static void* js_gui_create(struct mjs* mjs, mjs_val_t* object, JsModules* module
             },
     };
 
-    // create viewDispatcher object
+    // Crée objet viewDispatcher
     mjs_val_t view_dispatcher = mjs_mk_object(mjs);
     JS_ASSIGN_MULTI(mjs, view_dispatcher) {
         JS_FIELD(INST_PROP_NAME, mjs_mk_foreign(mjs, module));
@@ -186,7 +176,7 @@ static void* js_gui_create(struct mjs* mjs, mjs_val_t* object, JsModules* module
         JS_FIELD("currentView", MJS_NULL);
     }
 
-    // create API object
+    // Crée objet API
     mjs_val_t api = mjs_mk_object(mjs);
     mjs_set(mjs, api, "viewDispatcher", ~0, view_dispatcher);
 
@@ -290,9 +280,7 @@ static bool js_gui_view_internal_set_children(
     return true;
 }
 
-/**
- * @brief `View.set`
- */
+/** Modifie properties de la View */
 static void js_gui_view_set(struct mjs* mjs) {
     static const JsValueDeclaration js_gui_view_set_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeString),
@@ -310,9 +298,7 @@ static void js_gui_view_set(struct mjs* mjs) {
     mjs_return(mjs, MJS_UNDEFINED);
 }
 
-/**
- * @brief `View.addChild`
- */
+/** Ajoute un child à la View */
 static void js_gui_view_add_child(struct mjs* mjs) {
     static const JsValueDeclaration js_gui_view_add_child_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeAny),
@@ -332,9 +318,7 @@ static void js_gui_view_add_child(struct mjs* mjs) {
     mjs_return(mjs, MJS_UNDEFINED);
 }
 
-/**
- * @brief `View.resetChildren`
- */
+/** Retire tous les children */
 static void js_gui_view_reset_children(struct mjs* mjs) {
     JsGuiViewData* data = JS_GET_CONTEXT(mjs);
     if(!data->descriptor->add_child || !data->descriptor->reset_children)
@@ -344,9 +328,7 @@ static void js_gui_view_reset_children(struct mjs* mjs) {
     mjs_return(mjs, MJS_UNDEFINED);
 }
 
-/**
- * @brief `View.setChildren`
- */
+/** Remplace les children */
 static void js_gui_view_set_children(struct mjs* mjs) {
     static const JsValueDeclaration js_gui_view_set_children_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeAnyArray),
@@ -364,9 +346,7 @@ static void js_gui_view_set_children(struct mjs* mjs) {
     js_gui_view_internal_set_children(mjs, children, data, true);
 }
 
-/**
- * @brief `View` destructor
- */
+/** Destructeur de View */
 static void js_gui_view_destructor(struct mjs* mjs, mjs_val_t obj) {
     JsGuiViewData* data = JS_GET_INST(mjs, obj);
     view_dispatcher_remove_view(js_gui->dispatcher, data->id);
@@ -384,7 +364,7 @@ static mjs_val_t js_gui_make_view(struct mjs* mjs, const JsViewDescriptor* descr
     uint32_t view_id = js_gui->next_view_id++;
     view_dispatcher_add_view(js_gui->dispatcher, view_id, view);
 
-    // generic view API
+    // API view générique
     mjs_val_t view_obj = mjs_mk_object(mjs);
     JS_ASSIGN_MULTI(mjs, view_obj) {
         JS_FIELD("set", MJS_MK_FN(js_gui_view_set));
@@ -393,7 +373,7 @@ static mjs_val_t js_gui_make_view(struct mjs* mjs, const JsViewDescriptor* descr
         JS_FIELD("setChildren", MJS_MK_FN(js_gui_view_set_children));
     }
 
-    // object data
+    // Données objet
     JsGuiViewData* data = malloc(sizeof(JsGuiViewData));
     *data = (JsGuiViewData){
         .descriptor = descriptor,
@@ -408,17 +388,13 @@ static mjs_val_t js_gui_make_view(struct mjs* mjs, const JsViewDescriptor* descr
     return view_obj;
 }
 
-/**
- * @brief `ViewFactory.make`
- */
+/** Crée une View via factory */
 static void js_gui_vf_make(struct mjs* mjs) {
     const JsViewDescriptor* descriptor = JS_GET_CONTEXT(mjs);
     mjs_return(mjs, js_gui_make_view(mjs, descriptor));
 }
 
-/**
- * @brief `ViewFactory.makeWith`
- */
+/** Crée une View avec properties initiales */
 static void js_gui_vf_make_with(struct mjs* mjs) {
     static const JsValueDeclaration js_gui_vf_make_with_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeAnyObject),
@@ -434,7 +410,7 @@ static void js_gui_vf_make_with(struct mjs* mjs) {
     mjs_val_t view_obj = js_gui_make_view(mjs, descriptor);
     JsGuiViewData* data = JS_GET_INST(mjs, view_obj);
 
-    // assign properties one by one
+    // Assigne properties une par une
     mjs_val_t key, iter = MJS_UNDEFINED;
     while((key = mjs_next(mjs, props, &iter)) != MJS_UNDEFINED) {
         furi_check(mjs_is_string(key));
@@ -447,7 +423,7 @@ static void js_gui_vf_make_with(struct mjs* mjs) {
         }
     }
 
-    // assign children
+    // Assigne children
     if(mjs_is_array(children)) {
         if(!data->descriptor->add_child || !data->descriptor->reset_children)
             JS_ERROR_AND_RETURN(mjs, MJS_BAD_ARGS_ERROR, "this View can't have children");

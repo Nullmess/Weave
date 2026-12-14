@@ -11,9 +11,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-/** Remote text input for Flipper apps. The Flipper sends a one-use X25519
- * public key; the answer is sealed with X25519 + HKDF-SHA256 + AES-256-GCM so
- * the text never crosses the microSD in clear. Must match weave.c. */
+/** Saisie distante ; X25519 1 usage + HKDF-SHA256 + AES-256-GCM, doit matcher weave.c */
 final class RemoteInput {
     static final String VERB = "INPUT";
     static final class Prompt {
@@ -30,7 +28,7 @@ final class RemoteInput {
     private static final BigInteger P = BigInteger.ONE.shiftLeft(255).subtract(BigInteger.valueOf(19));
     private static final BigInteger A24 = BigInteger.valueOf(121665);
 
-    /** Body: 1, kind, max, key[32], app length, app, prompt. */
+    /** Corps 1, kind, max, key[32], longueur appli, appli, prompt */
     static Prompt parse(NetworkMailbox.Request request) {
         if(request == null || !VERB.equals(request.verb)) return null;
         byte[] b = request.data;
@@ -46,7 +44,7 @@ final class RemoteInput {
             b[1], max, Arrays.copyOfRange(b, 3, 35));
     }
 
-    /** Returns the WN2 reply data, or null when the text is invalid. */
+    /** Renvoie les données WN2, ou null si texte invalide */
     static byte[] seal(Prompt prompt, String text) throws GeneralSecurityException {
         byte[] plain = text.getBytes(StandardCharsets.UTF_8);
         if(plain.length < 1 || plain.length > prompt.max) return null;
@@ -71,7 +69,7 @@ final class RemoteInput {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, nonce));
             cipher.updateAAD(aad);
-            byte[] sealed = cipher.doFinal(plain); // ciphertext || tag
+            byte[] sealed = cipher.doFinal(plain); // chiffré || tag
             byte[] out = new byte[1 + 32 + 12 + sealed.length];
             out[0] = 1;
             System.arraycopy(pub, 0, out, 1, 32);
@@ -112,7 +110,7 @@ final class RemoteInput {
         return out;
     }
 
-    /** RFC 7748 X25519 (Montgomery ladder; BigInteger is fine for one-off use). */
+    /** X25519 RFC 7748 (ladder Montgomery ; BigInteger OK pour usage ponctuel) */
     static byte[] x25519(byte[] scalar, byte[] point) {
         byte[] k = scalar.clone();
         k[0] &= (byte) 248; k[31] &= 127; k[31] |= 64;

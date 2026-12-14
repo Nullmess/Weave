@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Orders real catalog build links. This NEVER changes the firmware's advertised API. */
+/** Ordonne les vrais liens de build catalogue ; ne change JAMAIS l'API firmware annoncée */
 final class FapBuildSelector {
     private static final Pattern SDK = Pattern.compile(
             "/build/f7/(\\d+)\\.(\\d+)$");
@@ -37,10 +37,7 @@ final class FapBuildSelector {
         return build != null && device != null && build[0] == device[0] && build[1] <= device[1];
     }
 
-    /**
-     * Exact or backwards-compatible builds first; only then try another published build.
-     * When the API cannot be read, use the newest published SDK build, not a fabricated API.
-     */
+    /** Exact ou rétro-compatible d'abord ; API illisible = build SDK le plus récent */
     static List<String> ordered(Collection<String> publishedLinks, String deviceApi) {
         final int[] device = version(deviceApi);
         List<String> result = new ArrayList<>();
@@ -54,7 +51,7 @@ final class FapBuildSelector {
                 int pa = priority(a, device), pb = priority(b, device);
                 if (pa != pb) return Integer.compare(pa, pb);
                 if (device != null && pa == 1) {
-                    // For newer minor versions, try the smallest difference first.
+                    // Pour les minor plus récents, essayer d'abord la plus petite différence
                     int cmp = Integer.compare(a[1], b[1]);
                     if (cmp != 0) return cmp;
                 }

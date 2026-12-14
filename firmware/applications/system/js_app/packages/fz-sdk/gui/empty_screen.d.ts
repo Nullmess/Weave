@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→sous-module ; aucune property
+// Ordre imports event_loop→gui→sous-module, aucune property
 
 
 

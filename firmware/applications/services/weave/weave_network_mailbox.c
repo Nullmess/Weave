@@ -1,11 +1,5 @@
 #include "weave_internal.h"
-/* Weave Network WN2 over official USB/BLE Storage RPC.
- * The companion explicitly opts in and renews a leased heartbeat.
- * Requests and replies are complete binary files. The response.ready marker
- * is committed only after the entire reply upload finishes. Firmware streams
- * reply data from SD in 512-byte callbacks: no huge microcontroller buffers.
- * One outstanding operation per Flipper; sockets live in the companion.
- */
+/* Network WN2 via Storage RPC USB/BLE, fichiers binaires, streaming SD par 512 o */
 #include "weave_i.h"
 #include "weave_ringtone.h"
 #include <storage/storage.h>
@@ -32,14 +26,13 @@
 #define WN_TIMEOUT(w) WN_REQUEST_TIMEOUT_MS
 #endif
 #define WN_POLL_MS 200U
-/* Pic mesuré 3568 o avant sortie des tampons de la pile ; marge >= 1 Ko. */
+/* Pic mesuré 3568 o avant sortie des tampons pile, marge >= 1 Ko */
 #define WN_STACK_SIZE 4608U
 #define WN_FAP_INDEX_REQ EXT_PATH(".weave/fap-index.req")
 #define WN_FAP_INDEX EXT_PATH(".weave/fap-index.txt")
 #define WN_FAP_INDEX_TMP EXT_PATH(".weave/fap-index.tmp")
 
-/* BLE CLI, notifications and network requests share the Storage RPC polling
- * thread to avoid permanently reserving a second idle thread stack. */
+/* BLE CLI, notifs et requêtes réseau partagent le thread polling Storage RPC */
 extern void weave_ble_cli_poll(Storage* storage);
 
 typedef struct {
@@ -60,7 +53,7 @@ typedef struct {
     bool events_cleared;
 } WeaveNetworkWorker;
 
-/* Tampon transitoire sur le heap : la pile du service reste petite. */
+/* Tampon transitoire sur heap, pile du service reste petite */
 static void* wn_scratch(size_t size) {
     return memmgr_heap_get_max_free_block() >= size + 64U ? malloc(size) : NULL;
 }
@@ -86,7 +79,7 @@ static void wn_heartbeat(WeaveNetworkWorker* worker, Storage* storage, uint32_t 
        storage_common_stat(storage, WN_RESPONSE, &info) == FSE_OK &&
        info.size != worker->response_size_seen) {
         worker->response_size_seen = info.size;
-        worker->last_heartbeat = now; /* Active RPC upload renews the lease. */
+        worker->last_heartbeat = now; /* Upload RPC actif renouvelle le lease */
     }
     if(n && sscanf(data, "WN1|%3[^|]|%lu%c", type, &sequence, &end) == 3 &&
        end == '\n' && sequence <= UINT32_MAX &&
@@ -159,7 +152,7 @@ static void wn_reply(WeaveNetworkWorker* worker, Storage* storage) {
     bool matched = id == worker->request_id;
     uint8_t* buffer = matched ? wn_scratch(WEAVE_RESPONSE_MAX) : NULL;
     if(matched && !buffer) {
-        /* Heap saturé : réessai au prochain poll, marqueurs conservés. */
+        /* Heap saturé, réessai au prochain poll, marqueurs conservés */
         storage_file_close(file);
         storage_file_free(file);
         return;
@@ -190,13 +183,10 @@ static void wn_reply(WeaveNetworkWorker* worker, Storage* storage) {
     storage_file_free(file);
     storage_common_remove(storage, WN_RESPONSE);
     storage_common_remove(storage, WN_READY);
-    /* The request may contain user-supplied headers or other sensitive data.
-     * Do not retain the completed WN2 request file on microSD. */
+    /* Requête peut contenir headers user ou données sensibles, ne pas garder WN2 sur SD */
     if(matched) storage_common_remove(storage,WN_REQUEST);
 }
-/* A companion may commit one unsolicited socket event at a time.
- * Its ready marker is written last; both files are consumed together.
- * Event data is delivered to FAP listeners in bounded chunks. */
+/* Un event socket non sollicité à la fois, marker ready écrit en dernier, consommés ensemble */
 static void wn_socket_event(WeaveNetworkWorker* worker, Storage* storage) {
     char ready[32] = {0};
     const size_t count = wn_read(storage,WN_EVENT_READY,(uint8_t*)ready,sizeof(ready)-1);
@@ -243,7 +233,7 @@ static void wn_socket_event(WeaveNetworkWorker* worker, Storage* storage) {
     }
     uint8_t* bytes = valid ? wn_scratch(WEAVE_RESPONSE_MAX) : NULL;
     if(valid && !bytes) {
-        /* Heap saturé : l'événement reste sur SD pour le prochain poll. */
+        /* Heap saturé, l'événement reste sur SD pour le prochain poll */
         storage_file_close(file);
         storage_file_free(file);
         return;
@@ -269,7 +259,7 @@ static void wn_socket_event(WeaveNetworkWorker* worker, Storage* storage) {
     storage_common_remove(storage,WN_EVENT);
     storage_common_remove(storage,WN_EVENT_READY);
 }
-/* Appends a request body from SD without mapping it into SRAM. */
+/* Ajoute corps de requête depuis SD sans le mapper en SRAM */
 static bool wn_send_file(Storage* storage, File* output, const char* path, uint32_t size) {
     File* input = storage_file_alloc(storage);
     uint8_t* buffer = wn_scratch(WEAVE_RESPONSE_MAX);
@@ -350,7 +340,7 @@ typedef struct {
     char line[400];
 } WnIndexScratch;
 
-/* L'index FAP est généré à la demande, jamais à chaque heartbeat. */
+/* Index FAP généré à la demande, jamais à chaque heartbeat */
 static bool wn_index_faps(Storage* storage, const char* token) {
     static const char* dirs[] = {
         "USB", "GPIO", "Tools", "Bluetooth", "NFC", "RFID", "Sub-GHz",
@@ -451,12 +441,12 @@ static int32_t wn_thread(void* context) {
                 storage_common_remove(storage,WN_LINK);
                 worker.sd_initialized = true;
             }
-            // Limite les I/O SD du lease hors trafic pour fluidifier GUI/RPC.
+            // Limite I/O SD du lease hors trafic, fluidifie GUI/RPC
             if((uint32_t)(now-worker.last_lease_poll) >= furi_ms_to_ticks(800U)) {
                 worker.last_lease_poll = now;
                 wn_heartbeat(&worker,storage,now);
             }
-            /* Index sollicité par Android ; throttle SD en dehors des requêtes réseau. */
+            /* Index demandé par Android, throttle SD hors requêtes réseau */
             if((uint32_t)(now - worker.last_fap_poll) >= furi_ms_to_ticks(5000U)) {
                 worker.last_fap_poll = now;
                 FileInfo index_request;
@@ -471,8 +461,7 @@ static int32_t wn_thread(void* context) {
                     }
                 }
             }
-            /* A transport change aborts the operation. Do not keep the previous
-             * mailbox lease alive and block the new FIFO head. */
+            /* Changement de transport annule l'opération, ne pas garder l'ancien lease bloquant la FIFO */
             if(worker.request_id && !weave_gateway_active(worker.weave,worker.request_id)) {
                 storage_common_remove(storage,WN_REQUEST);
                 storage_common_remove(storage,WN_RESPONSE);
@@ -483,14 +472,13 @@ static int32_t wn_thread(void* context) {
                 worker.events_cleared = false;
                 wn_socket_event(&worker,storage);
             } else if(!worker.events_cleared) {
-                /* Purge unique à la perte du transport, pas à chaque poll. */
+                /* Purge unique à la perte du transport, pas à chaque poll */
                 storage_common_remove(storage,WN_EVENT);
                 storage_common_remove(storage,WN_EVENT_READY);
                 worker.events_cleared = true;
             }
 #ifndef WEAVE_RESTRICTED_FAP
-            /* The app left (Back or exit) while the user was still typing:
-             * free the mailbox now instead of waiting for the timeout. */
+            /* App quittée pdt saisie, libère mailbox maintenant sans attendre timeout */
             if(worker.request_id && worker.input &&
                weave_gateway_detached(worker.weave,worker.request_id)) {
                 wn_error(&worker,WeaveStatusDenied);
@@ -525,8 +513,7 @@ static int32_t wn_thread(void* context) {
     return 0;
 }
 void weave_network_mailbox_init(Weave* weave) {
-    /* Permanent worker: use the platform's SRAM2 service pool when available,
-     * falling back to the ordinary heap. Do not shrink the stack blindly. */
+    /* Worker permanent, pool SRAM2 si dispo, sinon heap, ne pas réduire la pile au hasard */
     const size_t heap_before = memmgr_get_free_heap();
     const size_t pool_before = memmgr_pool_get_free();
     FuriThread* thread = furi_thread_alloc_service("WeaveNetwork",WN_STACK_SIZE,wn_thread,weave);

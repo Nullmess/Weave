@@ -13,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
 
-/** Strict on-phone extraction of the FBT update bundle; nothing is flashed here. */
+/** Extraction stricte sur téléphone du bundle FBT ; rien n'est flashé ici */
 final class WeaveFirmwarePackage {
     static final long MAX_FILE_BYTES = 16_000_000;
     private static final long MAX_TOTAL_BYTES = 48_000_000;
@@ -58,7 +58,7 @@ final class WeaveFirmwarePackage {
                 boolean allZero = true;
                 for (byte value : header) if (value != 0) { allZero = false; break; }
                 if (allZero) break;
-                // POSIX tar checksum rejects a corrupt archive before placing files on the SD.
+                // Checksum tar POSIX rejette une archive corrompue avant de poser les fichiers sur la SD
                 long expected = octal(header, 148, 8);
                 long sum = 0;
                 for (int i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : header[i] & 0xff;
@@ -71,7 +71,7 @@ final class WeaveFirmwarePackage {
                 if (size < 0 || size > MAX_FILE_BYTES || total + size > MAX_TOTAL_BYTES)
                     throw new IOException("Firmware archive exceeds transfer limits");
                 boolean directory = type == '5';
-                // Reject links, PAX path overrides and other special file kinds outright.
+                // Rejeter liens, overrides de chemin PAX et autres types de fichiers spéciaux
                 if (!(type == '0' || type == 0 || directory))
                     throw new IOException("Unsupported firmware archive entry type");
                 String normalized = name.endsWith("/") ? name.substring(0, name.length() - 1) : name;
@@ -100,7 +100,7 @@ final class WeaveFirmwarePackage {
                     files.add(new Member(target, "/ext/update/" + root + "/" + parts[1], size));
                     total += size;
                     if ("update.fuf".equals(parts[1])) {
-                        // Flipper update manifests are plain text and begin with a magic header.
+                        // Manifestes de mise à jour Flipper = texte brut commençant par un magic header
                         if (size < 40 || size > 16384) throw new IOException("Invalid update manifest size");
                         try (FileInputStream check = new FileInputStream(target)) {
                             byte[] signature = new byte[80];
@@ -126,8 +126,7 @@ final class WeaveFirmwarePackage {
             for (Member member : files) member.file.delete();
             throw new IOException("Firmware bundle has no update.fuf");
         }
-        // Le manifeste doit référencer uniquement des fichiers du TGZ vérifié,
-        // jamais un ancien fichier laissé sur la SD par un transfert interrompu.
+        // Manifeste ne référence que les fichiers du TGZ vérifié, jamais un vieux fichier SD
         try {
             java.util.Map<String, String> fields = new java.util.HashMap<>();
             for (String line : java.nio.file.Files.readAllLines(new File(stage, "update.fuf").toPath(),
@@ -151,7 +150,7 @@ final class WeaveFirmwarePackage {
             for (Member member : files) member.file.delete();
             throw invalid;
         }
-        // Publier le manifeste en dernier. Aucun reboot avant l'ACK de préparation RPC.
+        // Publier le manifeste en dernier ; aucun reboot avant l'ACK de prepare RPC
         files.sort((a, b) -> Boolean.compare(a.remotePath.endsWith("/update.fuf"),
                 b.remotePath.endsWith("/update.fuf")));
         return new Prepared(files, "/ext/update/" + root + "/update.fuf", total);

@@ -1,10 +1,6 @@
-# File: List.py
-# Author: Carl Allendorph
-# Date: 05NOV2014
+# List.py - Carl Allendorph - 05NOV2014
 
-# Description:
-#   This file contains the class for inspecting
-# a FreeRTOS List Object
+# Inspection d'un objet List FreeRTOS
 
 
 

@@ -32,7 +32,7 @@ typedef struct {
 
 bool dfu_file_validate_crc(File* dfuf, const DfuPageTaskProgressCb progress_cb, void* context);
 
-/* Nombre targets valides ; 0 si fichier invalide */
+/* Nb targets valides ; 0 si fichier invalide */
 
 uint8_t dfu_file_validate_headers(File* dfuf, const DfuValidationParams* reference_params);
 

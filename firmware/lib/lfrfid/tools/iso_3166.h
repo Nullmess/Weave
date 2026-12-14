@@ -8,18 +8,18 @@
 extern "C" {
 #endif
 
-/* ISO3166 Alpha2 ; Storage valide et FuriString destination allouée */
+/* ISO3166 Alpha2, Storage valide, FuriString allouée */
 
 bool iso_3166_get_two_letter(Storage* storage, uint16_t country_code, FuriString* out_two_letter);
 
-/* ISO3166 Alpha3 ; Storage valide et FuriString destination allouée */
+/* ISO3166 Alpha3, Storage valide, FuriString allouée */
 
 bool iso_3166_get_three_letter(
     Storage* storage,
     uint16_t country_code,
     FuriString* out_three_letter);
 
-/* Storage valide et FuriString destination allouée */
+/* Storage valide, FuriString allouée */
 
 bool iso_3166_get_full_name(Storage* storage, uint16_t country_code, FuriString* out_full_name);
 

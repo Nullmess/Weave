@@ -1,7 +1,4 @@
-/**
- * @file file_browser.h
- * GUI: FileBrowser view module API
- */
+/** API module FileBrowser GUI */
 
 #pragma once
 

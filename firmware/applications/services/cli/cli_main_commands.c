@@ -13,7 +13,7 @@
 #include <lib/toolbox/strint.h>
 #include <toolbox/pipe.h>
 
-// Close to ISO, `date +'%Y-%m-%d %H:%M:%S %u'`
+// Proche ISO, format de date shell
 #define CLI_DATE_FORMAT "%.4d-%.2d-%.2d %.2d:%.2d:%.2d %d"
 
 void cli_command_info_callback(const char* key, const char* value, bool last, void* context) {
@@ -22,7 +22,7 @@ void cli_command_info_callback(const char* key, const char* value, bool last, vo
     printf("%-30s: %s\r\n", key, value);
 }
 
-/* Info humaine : device/power/power_debug */
+/* Info humaine, device/power/power_debug */
 
 void cli_command_info(PipeSide* pipe, FuriString* args, void* context) {
     UNUSED(pipe);
@@ -95,7 +95,7 @@ void cli_command_date(PipeSide* pipe, FuriString* args, void* context) {
         }
 
         furi_hal_rtc_set_datetime(&datetime);
-        // Verification
+        // Vérification
         furi_hal_rtc_get_datetime(&datetime);
         printf(
             "New datetime is: " CLI_DATE_FORMAT,
@@ -179,7 +179,7 @@ void cli_command_log(PipeSide* pipe, FuriString* args, void* context) {
     furi_log_remove_handler(log_handler);
 
     if(restore_log_level) {
-        /* Changer log level depuis settings pendant commande log peut interférer */
+        /* Changer log level via settings pdt commande log peut interférer */
         furi_log_set_level(previous_level);
     }
 }
@@ -328,7 +328,7 @@ void cli_command_led(PipeSide* pipe, FuriString* args, void* context) {
 
     notification_led_message.data.led.value = value;
 
-    // Form notification sequence
+    // Forme séquence notification
     const NotificationSequence notification_sequence = {
         &notification_led_message,
         NULL,
@@ -454,9 +454,7 @@ void cli_command_i2c(PipeSide* pipe, FuriString* args, void* context) {
     furi_hal_i2c_release(&furi_hal_i2c_handle_external);
 }
 
-/**
- * Echoes any bytes it receives except ASCII ETX (0x03, Ctrl+C)
- */
+/** Echo tous octets reçus sauf ETX ASCII (0x03, Ctrl+C) */
 void cli_command_echo(PipeSide* pipe, FuriString* args, void* context) {
     UNUSED(args);
     UNUSED(context);
@@ -475,7 +473,7 @@ void cli_command_echo(PipeSide* pipe, FuriString* args, void* context) {
     }
 }
 
-/* Durée ms/s/m/h ; défaut secondes ; arrêt Ctrl+C ou session close */
+/* Durée ms/s/m/h, défaut secondes, arrêt Ctrl+C ou session close */
 
 void cli_command_sleep(PipeSide* pipe, FuriString* args, void* context) {
     UNUSED(context);

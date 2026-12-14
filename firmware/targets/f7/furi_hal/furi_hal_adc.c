@@ -159,14 +159,14 @@ void furi_hal_adc_configure_ex(
     LL_VREFBUF_Enable();
     LL_VREFBUF_DisableHIZ();
 
-    timer = furi_hal_cortex_timer_get(500000); /* Stabilisation VREF : 500 ms */
+    timer = furi_hal_cortex_timer_get(500000); /* Stabilisation VREF, 500 ms */
     while(!LL_VREFBUF_IsVREFReady()) {
         furi_check(!furi_hal_cortex_timer_is_expired(timer), "VREF fail");
     };
 
     furi_hal_bus_enable(FuriHalBusADC);
 
-    // ADC Common config
+    // Config commune ADC
     LL_ADC_CommonInitTypeDef ADC_CommonInitStruct = {0};
     ADC_CommonInitStruct.CommonClock = furi_hal_adc_clock[clock];
     furi_check(
@@ -177,14 +177,14 @@ void furi_hal_adc_configure_ex(
         LL_ADC_PATH_INTERNAL_VREFINT | LL_ADC_PATH_INTERNAL_TEMPSENSOR |
             LL_ADC_PATH_INTERNAL_VBAT);
 
-    // ADC config part 1
+    // Config ADC partie 1
     LL_ADC_InitTypeDef ADC_InitStruct = {0};
     ADC_InitStruct.Resolution = LL_ADC_RESOLUTION_12B; //-V1048
     ADC_InitStruct.DataAlignment = LL_ADC_DATA_ALIGN_RIGHT;
     ADC_InitStruct.LowPowerMode = LL_ADC_LP_MODE_NONE;
     furi_check(LL_ADC_Init(handle->adc, &ADC_InitStruct) == SUCCESS);
 
-    // ADC config part 2: groups parameters
+    // Config ADC partie 2, paramètres des groupes
     LL_ADC_REG_InitTypeDef ADC_REG_InitStruct = {0};
     ADC_REG_InitStruct.TriggerSource = LL_ADC_REG_TRIG_SOFTWARE; //-V1048
     ADC_REG_InitStruct.SequencerLength = LL_ADC_REG_SEQ_SCAN_DISABLE;
@@ -206,7 +206,7 @@ void furi_hal_adc_configure_ex(
 
     for(FuriHalAdcChannel channel = FuriHalAdcChannel0; channel < FuriHalAdcChannelNone;
         channel++) {
-        /* 47.5 cycles à64 MHz : premier sampling interne significatif */
+        /* 47,5 cycles à 64 MHz, 1er sampling interne significatif */
         LL_ADC_SetChannelSamplingTime(
             handle->adc,
             furi_hal_adc_channel_map[channel],
@@ -225,7 +225,7 @@ void furi_hal_adc_configure_ex(
     while(!furi_hal_cortex_timer_is_expired(timer))
         ;
 
-    // Run ADC self calibration
+    // Lance l'auto-calibration ADC
     LL_ADC_StartCalibration(handle->adc, LL_ADC_SINGLE_ENDED);
     /* Attendre calibration ADC effective */
     while(LL_ADC_IsCalibrationOnGoing(handle->adc) != 0)

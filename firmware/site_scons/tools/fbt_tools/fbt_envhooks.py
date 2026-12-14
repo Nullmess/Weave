@@ -54,7 +54,7 @@ def generate(env):
         isinstance(fbt_hooks, DefaultFbtHooks)
         and env.subst("${FIRMWARE_ORIGIN}") != "Official"
     ):
-        # Build personnalisé sans fbt_hooks : créer site_scons/tools/fbt/fbt_hooks.py
+        # Build sans fbt_hooks, créer site_scons/tools/fbt/fbt_hooks.py
 
         pass
 

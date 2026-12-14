@@ -69,16 +69,16 @@ static void gap_verify_connection_parameters(Gap* gap) {
 
     GapConnectionParamsRequest* params = &gap->config->conn_param;
 
-    /* Intervalle connexion maximal selon nombre négociations précédentes */
-    /* Première négociation : intervalle connexion minimal souhaité */
-    // If platform disagree then we request wider range
+    /* Intervalle max selon nb de négociations précédentes */
+    /* Première négo, intervalle min souhaité */
+    // Si plateforme refuse, on demande une plage plus large
     uint16_t connection_interval_max = gap->negotiation_round ? params->conn_int_max :
                                                                 params->conn_int_min;
 
-    /* Intervalle <30 ms : CPU2 interdit flash controller */
+    /* Intervalle <30 ms, CPU2 interdit flash controller */
     bool negotiation_failed = params->conn_int_min > gap->connection_params.conn_interval;
 
-    // We don't care about upper bound till connection become secure
+    // Borne sup ignorée tant que la connexion n'est pas sécurisée
     if(gap->is_secure) {
         negotiation_failed |= connection_interval_max < gap->connection_params.conn_interval;
     }
@@ -140,7 +140,7 @@ BleEventFlowStatus ble_event_app_notification(void* pckt) {
         // Enterprise sleep
         furi_delay_us(666 + 666);
         if(gap->enable_adv) {
-            // Restart advertising
+            // Relance advertising
             gap_advertise_start(GapStateAdvFast);
         }
         GapEvent event = {.type = GapEventTypeDisconnected};
@@ -212,9 +212,8 @@ BleEventFlowStatus ble_event_app_notification(void* pckt) {
             break;
 
         case ACI_GAP_PASS_KEY_REQ_VSEVT_CODE: {
-            // Generate random PIN code
-            /* Hardware TRNG: a pairing secret must never rely on libc rand().
-             * Do not disclose the code in serial logs, even when unlocked. */
+            // Génère un code PIN aléatoire
+            /* TRNG matériel, jamais rand() libc, pas de PIN dans les logs série */
             uint32_t pin = furi_hal_random_get() % 1000000u;
             aci_gap_pass_key_resp(gap->service.connection_handle, pin);
             FURI_LOG_I(TAG, "Pass key request event");
@@ -329,11 +328,11 @@ static void gap_init_svc(Gap* gap, const GapRootSecurityKeys* root_keys) {
     tBleStatus status;
     uint32_t srd_bd_addr[2];
 
-    // Configure mac address
+    // Configure l'adresse MAC
     aci_hal_write_config_data(
         CONFIG_DATA_PUBADDR_OFFSET, CONFIG_DATA_PUBADDR_LEN, gap->config->mac_address);
 
-    /* Random static : deux MSB1, bas32 depuis UDN ; RNG possible au boot */
+    /* Random static, deux MSB à 1, bas 32 bits depuis UDN, RNG possible au boot */
 
 
 
@@ -346,12 +345,12 @@ static void gap_init_svc(Gap* gap, const GapRootSecurityKeys* root_keys) {
     aci_hal_write_config_data(CONFIG_DATA_IR_OFFSET, CONFIG_DATA_IR_LEN, root_keys->irk);
     /* Encryption root key pour dérivation LTK/CSRK */
     aci_hal_write_config_data(CONFIG_DATA_ER_OFFSET, CONFIG_DATA_ER_LEN, root_keys->erk);
-    /* Puissance TX : 0 dBm */
+    /* Puissance TX 0 dBm */
     aci_hal_set_tx_power_level(1, 0x19);
 
     aci_gatt_init();
 
-    // Skip first symbol AD_TYPE_COMPLETE_LOCAL_NAME
+    // Saute le 1er symbole AD_TYPE_COMPLETE_LOCAL_NAME
     char* name = gap->service.adv_name + 1;
     aci_gap_init(
         GAP_PERIPHERAL_ROLE,
@@ -394,10 +393,10 @@ static void gap_init_svc(Gap* gap, const GapRootSecurityKeys* root_keys) {
         aci_gap_set_io_capability(IO_CAP_DISPLAY_YES_NO);
         keypress_supported = true;
     } else if(gap->config->pairing_method == GapPairingNone) {
-        /* Just works observé accepté iOS, pas Android/Linux */
+        /* Just works accepté par iOS, pas Android/Linux */
         auth_req_mitm_mode = MITM_PROTECTION_NOT_REQUIRED;
         auth_req_use_fixed_pin = USE_FIXED_PIN_FOR_PAIRING_ALLOWED;
-        /* Sans just works : numeric comparison souhaitée */
+        /* Sans just works, numeric comparison souhaitée */
         aci_gap_set_io_capability(IO_CAP_DISPLAY_YES_NO);
         keypress_supported = true;
     }
@@ -412,7 +411,7 @@ static void gap_init_svc(Gap* gap, const GapRootSecurityKeys* root_keys) {
         auth_req_use_fixed_pin,
         0,
         CFG_IDENTITY_ADDRESS);
-    // Configure whitelist
+    // Configure la whitelist
     aci_gap_configure_whitelist();
 }
 
@@ -448,7 +447,7 @@ static void gap_advertise_start(GapState new_state) {
         hci_le_set_scan_response_data(gap->service.mfg_data_len, gap->service.mfg_data);
     }
 
-    // Configure advertising
+    // Configure l'advertising
     status = aci_gap_set_discoverable(
         ADV_IND,
         min_interval,
@@ -475,7 +474,7 @@ static void gap_advertise_stop(void) {
     tBleStatus ret;
     if(gap->state > GapStateIdle) {
         if(gap->state == GapStateConnected) {
-            // Terminate connection
+            // Termine la connexion
             ret = aci_gap_terminate(gap->service.connection_handle, 0x13);
             if(ret != BLE_STATUS_SUCCESS) {
                 FURI_LOG_E(TAG, "terminate failed %d", ret);
@@ -551,10 +550,10 @@ bool gap_init(
     gap->service.connection_handle = 0xFFFF;
     gap->enable_adv = true;
 
-    // Command queue allocation
+    // Alloc de la command queue
     gap->command_queue = furi_message_queue_alloc(8, sizeof(GapCommand));
 
-    // Thread configuration
+    // Config du thread
     gap->thread = furi_thread_alloc_ex("BleGapDriver", 1024, gap_app, gap);
     furi_thread_start(gap->thread);
 

@@ -79,7 +79,7 @@ typedef unsigned long uintptr_t;
 #endif
 #endif
 
-/* Réserve offset jump : 1 par défaut ; 0/4 pour tests */
+/* Réserve offset jump, 1 par défaut, 0/4 pour tests */
 
 #ifndef MJS_INIT_OFFSET_SIZE
 #define MJS_INIT_OFFSET_SIZE 1

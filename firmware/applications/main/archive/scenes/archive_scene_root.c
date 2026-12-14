@@ -2,8 +2,7 @@
 #include "../helpers/archive_browser.h"
 #include <storage/storage.h>
 
-/* Compatibility fallback: there is no storage chooser. File Manager opens
- * directly in /ext even when entered via an old saved scene reference. */
+/* Repli de compat ; pas de sélecteur ; ouvre direct /ext, même via ancienne scène */
 void archive_scene_root_on_enter(void* context) {
     ArchiveApp* app = context;
     archive_open_storage(app->browser, STORAGE_EXT_PATH_PREFIX);

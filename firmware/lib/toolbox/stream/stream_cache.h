@@ -34,7 +34,7 @@ size_t stream_cache_read(StreamCache* cache, uint8_t* data, size_t size);
 
 size_t stream_cache_write(StreamCache* cache, const uint8_t* data, size_t size);
 
-/* Seek relatif ; renvoie offset réel, égal demande si atteinte */
+/* Seek relatif ; renvoie offset réel */
 
 int32_t stream_cache_seek(StreamCache* cache, int32_t offset);
 

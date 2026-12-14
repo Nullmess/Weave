@@ -1,10 +1,6 @@
-# File: Task.py
-# Author: Carl Allendorph
-# Date: 05NOV2014
+# Task.py - Carl Allendorph - 05NOV2014
 
-# Description:
-#  This file contains the implementation of a class to use for
-# inspecting the state of a FreeRTOS Task in GDB
+# Inspection de l'état d'une task FreeRTOS dans GDB
 
 
 import gdb

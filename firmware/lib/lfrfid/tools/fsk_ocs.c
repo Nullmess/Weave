@@ -44,7 +44,7 @@ bool fsk_osc_next(FSKOsc* osc, bool bit, uint32_t* period) {
 bool fsk_osc_next_half(FSKOsc* osc, bool bit, bool* level, uint32_t* duration) {
     bool advance = false;
 
-    /* Pulse nul : niveau haut, sinon bas */
+    /* Pulse nul, niveau haut sinon bas */
     if(osc->pulse == 0) {
         uint32_t length;
         advance = fsk_osc_next(osc, bit, &length);

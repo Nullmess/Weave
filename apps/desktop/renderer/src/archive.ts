@@ -1,4 +1,4 @@
-/** ZIP STORE writer. No external dependency; preserves paths and binary bytes. */
+/** Writer ZIP STORE ; pas de dépendance externe ; garde chemins et octets binaires */
 export type ArchiveItem={path:string;data:Uint8Array;directory:boolean};
 function write16(out:number[],n:number){out.push(n&255,(n>>>8)&255);}
 function write32(out:number[],n:number){out.push(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255);}

@@ -125,7 +125,7 @@ class STM32WB55:
         self.openocd.send_tcl(f"reset {mode.value}")
 
     def clear_flash_errors(self):
-        # Errata 2.2.9 : OPTVERR toujours actif après reset
+        # Errata 2.2.9, OPTVERR toujours actif après reset
 
         self.logger.debug("Resetting flash errors")
         self.FLASH_SR.load()
@@ -247,7 +247,7 @@ class STM32WB55:
 
     def flash_wait_for_operation(self):
 
-        # TODO FL-3537: gérer timeout
+        # TODO FL-3537 gérer timeout
         while True:
             self.FLASH_SR.load()
             if self.FLASH_SR.BSY == 0:
@@ -329,8 +329,7 @@ class STM32WB55:
         self.FLASH_CR.PG = 1
         self.FLASH_CR.store()
 
-        # Programmation Flash uniquement par double word 64 bits
-        # Écriture premier word
+        # Flash prog par double word 64 bits, écriture 1er word
         self.openocd.send_tcl(f"mww 0x{address:08x} 0x{word_1:08x}")
         # Écriture second word
         self.openocd.send_tcl(f"mww 0x{(address + 4):08x} 0x{word_2:08x}")

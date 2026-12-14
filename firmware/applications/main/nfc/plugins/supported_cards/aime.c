@@ -88,19 +88,19 @@ static bool aime_parse(const NfcDevice* device, FuriString* parsed_data) {
         uint64_t key = bit_lib_bytes_to_num_be(sec_tr->key_a.data, 6);
         if(key != aime_key) break;
 
-        /* Aime magic : bloc 1, offset 0, quatre octets */
+        /* Aime magic, bloc 1, offset 0, 4 octets */
         const uint8_t* aime_magic = &data->block[1].data[0];
 
-        // verify aime magic
+        // Vérifie aime magic
         if(aime_magic[0] != 'S' || aime_magic[1] != 'B' || aime_magic[2] != 'S' ||
            aime_magic[3] != 'D')
             break;
 
-        /* Aime checksum : bloc 1, offset 13, trois octets */
-        /* Vérification probablement limitée aux anciens jeux, notamment Chunithm */
+        /* Aime checksum, bloc 1, offset 13, 3 octets */
+        /* Vérif limitée anciens jeux, ex Chunithm */
         const uint8_t* aime_checksum = &data->block[1].data[13];
 
-        /* Aime access code : bloc 2, offset 6, dix octets decimal-hex */
+        /* Aime access code, bloc 2, offset 6, 10 octets decimal-hex */
         const uint8_t* aime_accesscode = &data->block[2].data[6];
 
         char aime_accesscode_str[24 + 1];
@@ -119,7 +119,7 @@ static bool aime_parse(const NfcDevice* device, FuriString* parsed_data) {
             aime_accesscode[8],
             aime_accesscode[9]);
 
-        // validate decimal hex representation
+        // Valide représentation decimal-hex
         bool code_is_hex = true;
         for(int i = 0; i < 24; i++) {
             if(aime_accesscode_str[i] == ' ') continue;
@@ -130,7 +130,7 @@ static bool aime_parse(const NfcDevice* device, FuriString* parsed_data) {
         }
         if(!code_is_hex) break;
 
-        /* NOTE: autres contrôles access code Aime non publics */
+        /* NOTE autres contrôles access code Aime non publics */
         /* Numéro non vérifié par ce parser */
 
         furi_string_printf(
@@ -163,7 +163,7 @@ static const FlipperAppPluginDescriptor aime_plugin_descriptor = {
     .entry_point = &aime_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* aime_plugin_ep(void) {
     return &aime_plugin_descriptor;
 }

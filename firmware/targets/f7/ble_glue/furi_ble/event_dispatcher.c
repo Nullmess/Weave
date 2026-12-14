@@ -26,19 +26,19 @@ BleEventFlowStatus ble_event_dispatcher_process_event(void* payload) {
         const GapSvcEventHandler* item = GapSvcEventHandlerList_cref(it);
         ack_status = item->callback(payload, item->context);
         if(ack_status == BleEventNotAck) {
-            /* Keep going */
+            /* Continuer */
             continue;
         } else if((ack_status == BleEventAckFlowEnable) || (ack_status == BleEventAckFlowDisable)) {
             break;
         }
     }
 
-    /* TODO: implémenter events client-mode */
+    /* TODO implémenter events client-mode */
 
-    /* Flow control selon résultats de tous handlers */
+    /* Flow control selon résultats des handlers */
     switch(ack_status) {
     case BleEventNotAck:
-        /* Event non traité : transmettre à application */
+        /* Event non traité, transmis à l'app */
         return ble_event_app_notification(payload);
     case BleEventAckFlowEnable:
         return BleEventFlowEnable;

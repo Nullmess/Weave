@@ -9,7 +9,7 @@
 #include <furi_hal_random.h>
 #include <string.h>
 #include <stdlib.h>
-/* Internal f7 APIs, not exported to FAPs. */
+/* APIs f7 internes, non exportées aux FAP */
 extern Nfc* nfc_try_alloc(uint32_t timeout);
 extern uint16_t iso14443_4a_listener_peer_frame_size(const Iso14443_4aListener* instance);
 extern bool nfc_listener_enable_weave_isodep(NfcListener* instance);
@@ -66,14 +66,13 @@ static NfcCommand exchange(NfcGenericEvent event, void* context) {
           deadline_start=furi_get_tick();FURI_CRITICAL_EXIT(); }
         if(!ready) action=WeaveIsoAbort;
         else {
-            /* The mailbox now owns the request. */
+            /* La mailbox possède maintenant la requête */
             weave_security_wipe(isodep->request,sizeof(isodep->request));
             isodep->request_size=0;
         }
     }
     if(action==WeaveIsoRequest||action==WeaveIsoWait) {
-        /* FWI=8 (~77 ms). Each acknowledged WTXM=8 grants ~618 ms.
-         * Leave margin for native radio/RTOS scheduling; bound total time. */
+        /* FWI=8 (~77 ms), chaque WTXM=8 accusé donne ~618 ms, marge pour ordonnancement, temps borné */
         const uint32_t budget=furi_ms_to_ticks(action==WeaveIsoRequest?25U:400U);
         const uint32_t start=furi_get_tick();
         uint8_t response[WEAVE_NFC_PACKET_MAX];size_t size=0;
@@ -91,7 +90,7 @@ static NfcCommand exchange(NfcGenericEvent event, void* context) {
     if(action==WeaveIsoSend||action==WeaveIsoHalt) {
         bit_buffer_copy_bytes(tx,isodep->frame,isodep->frame_size);
         bool sent=iso14443_4a_listener_send_raw(event.instance,tx);
-        /* Wipe native staging buffer after transmission; cache lives in state. */
+        /* Efface buffer staging natif après émission, cache dans state */
         uint8_t zero[WEAVE_ISODEP_FRAME_MAX]={0};
         bit_buffer_copy_bytes(tx,zero,isodep->frame_size);bit_buffer_reset(tx);
         if(!sent) action=WeaveIsoAbort;
@@ -101,7 +100,7 @@ static NfcCommand exchange(NfcGenericEvent event, void* context) {
 }
 static int32_t worker_run(void* context) {
     (void)context;
-    /* This worker owns both acquire and release of the native NFC mutex. */
+    /* Ce worker acquiert et libère le mutex NFC natif */
     Nfc* nfc=nfc_try_alloc(furi_ms_to_ticks(100));
     if(!nfc) {
         FURI_CRITICAL_ENTER();failed=true;FURI_CRITICAL_EXIT();return 0;
@@ -111,7 +110,7 @@ static int32_t worker_run(void* context) {
     iso14443_4a_set_uid(data,uid,sizeof(uid));
     data->iso14443_3a_data->atqa[0]=0x04;data->iso14443_3a_data->atqa[1]=0;
     data->iso14443_3a_data->sak=0x20;
-    /* FSCI=8, TB(1) present, FWI=8 (~77 ms), no CID/NAD. */
+    /* FSCI=8, TB(1) présent, FWI=8 (~77 ms), pas de CID/NAD */
     data->ats_data.tl=3;data->ats_data.t0=0x28;data->ats_data.tb_1=0x80;
     NfcListener* listener=nfc_listener_alloc(nfc,NfcProtocolIso14443_4a,data);
     iso14443_4a_free(data);tx=bit_buffer_alloc(WEAVE_ISODEP_FRAME_MAX);
@@ -144,8 +143,7 @@ WeaveNfcResult weave_nfc_acquire(void* owner) {
     furi_mutex_acquire(mutex,FuriWaitForever);
     WeaveNfcResult result=WeaveNfcBusy;
     if(!worker && !lease_owner) {
-        /* Native NFC allocates an 8 KiB stack plus protocol objects. Reserve
-         * conservative headroom; this is not a deterministic heap reservation. */
+        /* NFC natif alloue pile 8 KiB + objets protocole, marge prudente, pas de heap déterministe */
         if(memmgr_heap_get_max_free_block()<12U*1024U || memmgr_get_free_heap()<25U*1024U)
             result=WeaveNfcUnavailable;
         else {

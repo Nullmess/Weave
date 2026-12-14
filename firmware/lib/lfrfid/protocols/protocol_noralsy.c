@@ -60,7 +60,7 @@ static void protocol_noralsy_decode(ProtocolNoralsy* protocol) {
 
 static bool protocol_noralsy_can_be_decoded(ProtocolNoralsy* protocol) {
     // check 12 bits preamble
-    /* Préambule 32 bits : utiliser 0xBB0214FF si nécessaire */
+    /* Préambule 32 bits, utiliser 0xBB0214FF si besoin */
     /* Bits 13..16 statiques non confirmés */
     if(bit_lib_get_bits_16(protocol->encoded_data, 0, 12) != 0b101110110000) return false;
     uint8_t calc1 = noralsy_chksum(&protocol->encoded_data[4], 40);
@@ -155,10 +155,10 @@ bool protocol_noralsy_write_data(ProtocolNoralsy* protocol, void* data) {
             (LFRFID_T5577_MODULATION_MANCHESTER | LFRFID_T5577_BITRATE_RF_32 |
              (3 << LFRFID_T5577_MAXBLOCK_SHIFT) | LFRFID_T5577_ST_TERMINATOR);
         /* Deux dumps Iceman disponibles */
-        /* Noralsy généralement T5577 avec config 0x00088C6A */
-        /* Nibbles C/A inexpliqués par datasheet, sans effet lecture */
+        /* Noralsy souvent T5577, config 0x00088C6A */
+        /* Nibbles C/A inexpliqués, sans effet lecture */
 
-        /* Comme Proxmark, laisser ces nibbles à zéro */
+        /* Comme Proxmark, nibbles à zéro */
         request->t5577.block[1] = bit_lib_get_bits_32(protocol->encoded_data, 0, 32);
         request->t5577.block[2] = bit_lib_get_bits_32(protocol->encoded_data, 32, 32);
         request->t5577.block[3] = bit_lib_get_bits_32(protocol->encoded_data, 64, 32);

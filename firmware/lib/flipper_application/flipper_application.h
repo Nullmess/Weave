@@ -1,7 +1,4 @@
-/**
- * @file flipper_application.h
- * Flipper application
- */
+/** Header application Flipper */
 #pragma once
 
 #include "application_manifest.h"
@@ -58,8 +55,7 @@ void flipper_application_free(FlipperApplication* app);
 FlipperApplicationPreloadStatus
     flipper_application_preload(FlipperApplication* app, const char* path);
 
-/* Verified plugin preload: expected SHA-256 comes from the trusted caller;
- * max file 512 KiB, no embedded assets. Every subsequent file read is checked. */
+/* Preload plugin vérifié, SHA-256 attendu fourni par appelant, max 512 KiB */
 FlipperApplicationPreloadStatus flipper_application_preload_verified(
     FlipperApplication* app, const char* path, const uint8_t* expected);
 
@@ -68,11 +64,11 @@ FlipperApplicationPreloadStatus
 
 const FlipperApplicationManifest* flipper_application_get_manifest(FlipperApplication* app);
 
-/* Application déjà preload requise avant load/relocation */
+/* Preload requis avant load/relocation */
 
 FlipperApplicationLoadStatus flipper_application_map_to_memory(FlipperApplication* app);
 
-/* Thread créé non démarré ; appel unique par instance, metadata name/stack */
+/* Thread créé non démarré, appel unique, metadata name/stack */
 
 FuriThread* flipper_application_alloc_thread(FlipperApplication* app, const char* args);
 
@@ -82,7 +78,7 @@ bool flipper_application_is_plugin(FlipperApplication* app);
 
 typedef int32_t (*FlipperApplicationEntryPoint)(void*);
 
-/* Descriptor plugin à renvoyer par entry point */
+/* Descriptor plugin renvoyé par entry point */
 
 typedef struct {
     const char* appid;

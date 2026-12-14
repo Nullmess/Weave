@@ -99,5 +99,5 @@ struct dirent *readdir(DIR *d) {
 
 #endif
 
-/* ISO C exige au moins une déclaration par unité */
+/* ISO C exige 1 déclaration par unité */
 typedef int cs_dirent_dummy;

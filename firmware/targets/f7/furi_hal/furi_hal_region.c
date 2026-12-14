@@ -129,8 +129,7 @@ void furi_hal_region_set(FuriHalRegion* region) {
 }
 
 bool furi_hal_region_is_provisioned(void) {
-    /* A user-confirmed bypass permits Sub-GHz operation without region data.
-     * Normal mode still requires official regional provisioning. */
+    /* Bypass confirmé permet Sub-GHz sans région, mode normal exige provisioning */
     return weave_subghz_tx_bypass || furi_hal_region_get() != NULL;
 }
 
@@ -145,7 +144,7 @@ const char* furi_hal_region_get_name(void) {
 }
 
 bool furi_hal_region_is_frequency_allowed(uint32_t frequency) {
-    /* Region bypass never removes the hardware frequency gate. */
+    /* Le bypass région ne retire jamais le verrou fréquence matériel */
     if(weave_subghz_tx_bypass) return furi_hal_subghz_is_frequency_valid(frequency);
     return furi_hal_region_get_band(frequency) != NULL;
 }

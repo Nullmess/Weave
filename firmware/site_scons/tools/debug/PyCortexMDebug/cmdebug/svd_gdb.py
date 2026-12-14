@@ -68,13 +68,13 @@ class LoadSVD(gdb.Command):
         if not text:
             num_args = 1
 
-        # Completion : svd_load <tab> ou svd_load ST<tab>
+        # Completion svd_load <tab> ou svd_load ST<tab>
         if num_args == 1:
             prefix = word.lower()
             return [
                 vendor for vendor in self.vendors if vendor.lower().startswith(prefix)
             ]
-        # Completion : svd_load STMicro<tab> ou STMicro STM32F1<tab>
+        # Completion svd_load STMicro<tab> ou STMicro STM32F1<tab>
         elif num_args == 2 and args[0] in self.vendors:
             prefix = word.lower()
             filenames = self.vendors[args[0]]
@@ -426,7 +426,7 @@ class SVD(gdb.Command):
             if len(s) > 1:
                 s = s[1:]
             else:
-                return []  # Completion après svd/x avant espace final
+                return []  # Completion après svd/x, avant espace final
 
         if len(s) == 1:
             return list(self.svd_file.peripherals.prefix_match_iter(s[0]))

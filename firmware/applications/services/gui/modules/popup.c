@@ -35,7 +35,7 @@ typedef struct {
 static void popup_view_draw_callback(Canvas* canvas, void* _model) {
     PopupModel* model = _model;
 
-    // Prepare canvas
+    // Prépare le canvas
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
 
@@ -43,7 +43,7 @@ static void popup_view_draw_callback(Canvas* canvas, void* _model) {
         canvas_draw_icon(canvas, model->icon.x, model->icon.y, model->icon.icon);
     }
 
-    // Draw header
+    // Dessine header
     if(model->header.text != NULL) {
         canvas_set_font(canvas, FontPrimary);
         elements_multiline_text_aligned(
@@ -55,7 +55,7 @@ static void popup_view_draw_callback(Canvas* canvas, void* _model) {
             model->header.text);
     }
 
-    // Draw text
+    // Dessine texte
     if(model->text.text != NULL) {
         canvas_set_font(canvas, FontSecondary);
         elements_multiline_text_aligned(

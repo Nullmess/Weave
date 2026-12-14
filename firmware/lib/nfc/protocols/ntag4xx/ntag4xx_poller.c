@@ -127,7 +127,7 @@ static NfcCommand ntag4xx_poller_run(NfcGenericEvent event, void* context) {
         command = ntag4xx_poller_read_handler[instance->state](instance);
     } else if(iso14443_4a_event->type == Iso14443_4aPollerEventTypeError) {
         instance->ntag4xx_event.type = Ntag4xxPollerEventTypeReadFailed;
-        /* Propagate the actual transport error, not stale event data. */
+        /* Propage l'erreur transport réelle, pas des données event périmées */
         instance->ntag4xx_event.data->error =
             ntag4xx_process_error(iso14443_4a_event->data->error);
         instance->state = Ntag4xxPollerStateIdle;

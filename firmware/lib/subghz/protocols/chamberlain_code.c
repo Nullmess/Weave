@@ -158,13 +158,13 @@ static bool
     uint8_t upload_hex_data[UPLOAD_HEX_DATA_SIZE] = {0};
     size_t upload_hex_count_bit = 0;
 
-    //insert guard time
+    // Insère guard time
     for(uint8_t i = 0; i < 36; i++) {
         subghz_protocol_blocks_set_bit_array(
             0, upload_hex_data, upload_hex_count_bit++, UPLOAD_HEX_DATA_SIZE);
     }
 
-    //insert data
+    // Insère data
     switch(instance->generic.data_count_bit) {
     case 7:
     case 9:
@@ -312,7 +312,7 @@ static bool subghz_protocol_decoder_chamb_code_check_mask_and_parse(
         instance->decoder.decode_count_bit = 8;
         instance->decoder.decode_data &= ~CHAMBERLAIN_8_CODE_MASK;
         instance->decoder.decode_data = instance->decoder.decode_data >> 4 |
-                                        CHAMBERLAIN_CODE_BIT_0 << 8; //DIP 6 no use
+                                        CHAMBERLAIN_CODE_BIT_0 << 8; // DIP 6 inutilisé
     } else if(
         (instance->decoder.decode_data & CHAMBERLAIN_9_CODE_MASK) ==
         CHAMBERLAIN_9_CODE_MASK_CHECK) {
@@ -333,14 +333,14 @@ void subghz_protocol_decoder_chamb_code_feed(void* context, bool level, uint32_t
     case Chamb_CodeDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_chamb_code_const.te_short * 39) <
                         subghz_protocol_chamb_code_const.te_delta * 20)) {
-            //Found header Chamb_Code
+            // Header Chamb_Code trouvé
             instance->decoder.parser_step = Chamb_CodeDecoderStepFoundStartBit;
         }
         break;
     case Chamb_CodeDecoderStepFoundStartBit:
         if((level) && (DURATION_DIFF(duration, subghz_protocol_chamb_code_const.te_short) <
                        subghz_protocol_chamb_code_const.te_delta)) {
-            //Found start bit Chamb_Code
+            // Start bit Chamb_Code trouvé
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
             instance->decoder.decode_data = instance->decoder.decode_data << 4 |
@@ -376,7 +376,7 @@ void subghz_protocol_decoder_chamb_code_feed(void* context, bool level, uint32_t
         break;
     case Chamb_CodeDecoderStepCheckDuration:
         if(level) {
-            if((DURATION_DIFF( //Found stop bit Chamb_Code
+            if((DURATION_DIFF( // Stop bit Chamb_Code trouvé
                     instance->decoder.te_last,
                     subghz_protocol_chamb_code_const.te_short * 3) <
                 subghz_protocol_chamb_code_const.te_delta) &&

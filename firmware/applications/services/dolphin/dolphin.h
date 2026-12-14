@@ -37,9 +37,7 @@ void dolphin_get_settings(Dolphin* dolphin, DolphinSettings* settings);
 
 void dolphin_set_settings(Dolphin* dolphin, DolphinSettings* settings);
 
-/** Retrieve dolphin stats
- * Thread safe, blocking
- */
+/** Récupère stats dolphin, thread-safe, bloquant */
 DolphinStats dolphin_stats(Dolphin* dolphin);
 
 /* Thread-safe, bloquant ; flush puis sauvegarde */

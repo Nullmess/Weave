@@ -48,13 +48,13 @@ static char* append_hex(char* buf, char* limit, uint8_t c) {
     return buf;
 }
 
-/* Quotes échappées ; taille requise comptée même sans buffer */
+/* Quotes échappées, taille requise comptée même sans buffer */
 
 static int snquote(char* buf, size_t size, const char* s, size_t len) {
     char* limit = buf + size;
     const char* end;
-    /* Escapes ECMA262 : 08/09/0A/0B/0C/0D → b/t/n/v/f/r */
-    /* Référence : http://www.ecma-international.org/ecma-262/6.0/index.html#table-34 */
+    /* Escapes ECMA262, 08/09/0A/0B/0C/0D vers b/t/n/v/f/r */
+    /* Réf http://www.ecma-international.org/ecma-262/6.0/index.html#table-34 */
 
     const char* specials = "btnvfr";
     size_t i = 0;
@@ -87,7 +87,7 @@ static int snquote(char* buf, size_t size, const char* s, size_t len) {
     if(buf < limit) {
         *buf = '\0';
     } else if(size != 0) {
-        /* Buffer plein non vide : NUL dans dernier octet */
+        /* Buffer plein non vide, NUL dans dernier octet */
 
         *(buf - 1) = '\0';
     }
@@ -105,7 +105,7 @@ MJS_PRIVATE mjs_err_t to_json_or_debug(
     char* vp;
     mjs_err_t rcode = MJS_OK;
     size_t len = 0;
-    /* TODO(dfrank): protéger aussi les mjs_val_t suivants */
+    /* TODO(dfrank) protéger aussi les mjs_val_t suivants */
 
     if(size > 0) *buf = '\0';
 
@@ -132,7 +132,7 @@ MJS_PRIVATE mjs_err_t to_json_or_debug(
     case MJS_TYPE_ARRAY_BUF_VIEW:
 
         {
-            /* TODO: éviter allocation systématique dans mjs_to_string */
+            /* TODO éviter alloc systématique dans mjs_to_string */
             char* p = NULL;
             int need_free = 0;
             rcode = mjs_to_string(mjs, &v, &p, &len, &need_free);
@@ -144,7 +144,7 @@ MJS_PRIVATE mjs_err_t to_json_or_debug(
         goto clean;
 
     case MJS_TYPE_STRING: {
-        /* Strings : representation quotée, pas primitive_to_str */
+        /* Strings, représentation quotée, pas primitive_to_str */
 
         size_t n;
         const char* str = mjs_get_string(mjs, &v, &n);
@@ -261,7 +261,7 @@ MJS_PRIVATE mjs_err_t
     }
 
 clean:
-    /* Erreur : buffer libéré ; succès : free par appelant */
+    /* Erreur, buffer libéré, succès, free par appelant */
 
     if(rcode != MJS_OK && p != buf) {
         free(p);
@@ -291,7 +291,7 @@ static struct json_parse_frame* alloc_json_frame(struct json_parse_ctx* ctx, mjs
     return frame;
 }
 
-/* Libère frame et renvoie précédent, éventuellement NULL */
+/* Libère frame, renvoie précédent, éventuellement NULL */
 static struct json_parse_frame*
     free_json_frame(struct json_parse_ctx* ctx, struct json_parse_frame* frame) {
     struct json_parse_frame* up = frame->up;
@@ -325,7 +325,7 @@ static void frozen_cb(
             v = mjs_mk_string(ctx->mjs, dst, len, 1  );
             free(dst);
         } else {
-            /* String vide ou échec malloc ; TODO(lsm): propager OOM */
+            /* String vide ou échec malloc, TODO(lsm) propager OOM */
 
             v = mjs_mk_string(ctx->mjs, "", 0, 1  );
         }
@@ -367,7 +367,7 @@ static void frozen_cb(
             if(mjs_is_object(ctx->frame->val)) {
                 mjs_set(ctx->mjs, ctx->frame->val, name, name_len, v);
             } else if(mjs_is_array(ctx->frame->val)) {
-                /* TODO(dfrank): consulter name_len malgré hypothèses Frozen actuelles */
+                /* TODO(dfrank) consulter name_len malgré hypothèses Frozen */
 
                 int idx = (int)strtod(name, NULL);
                 mjs_array_set(ctx->mjs, ctx->frame->val, idx, v);
@@ -407,7 +407,7 @@ MJS_PRIVATE mjs_err_t mjs_json_parse(struct mjs* mjs, const char* str, size_t le
     mjs_own(mjs, &ctx->result);
 
     {
-        /* Reallouer avant json_walk : callback peut invalider str via nouvelles strings */
+        /* Reallouer avant json_walk, callback peut invalider str */
 
         char* stmp = malloc(len);
         memcpy(stmp, str, len);
@@ -415,7 +415,7 @@ MJS_PRIVATE mjs_err_t mjs_json_parse(struct mjs* mjs, const char* str, size_t le
         free(stmp);
         stmp = NULL;
 
-        /* str potentiellement invalidé ; mettre à NULL */
+        /* str potentiellement invalidé, mettre à NULL */
         str = NULL;
     }
 
@@ -435,7 +435,7 @@ MJS_PRIVATE mjs_err_t mjs_json_parse(struct mjs* mjs, const char* str, size_t le
     }
 
     if(rcode != MJS_OK) {
-        /* JSON malformé : frames résiduels possibles */
+        /* JSON malformé, frames résiduels possibles */
         while(ctx->frame != NULL) {
             ctx->frame = free_json_frame(ctx, ctx->frame);
         }

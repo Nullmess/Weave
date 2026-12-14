@@ -108,7 +108,7 @@ NfcCommand felica_poller_state_handler_activate(FelicaPoller* instance) {
             instance->state = FelicaPollerStateReadLiteBlocks;
             break;
         default:
-            // Unimplemented
+            // Non implémenté
             instance->state = FelicaPollerStateReadSuccess;
             break;
         }
@@ -175,7 +175,7 @@ NfcCommand felica_poller_state_handler_select_system_idx(FelicaPoller* instance)
         instance->data->pmm = polling_resp.pmm;
         instance->state = FelicaPollerStateTraverseStandardSystem;
     } else {
-        /* System inaccessible : laisser vide et continuer */
+        /* System inaccessible laisser vide et continuer */
 
         FURI_LOG_W(TAG, "Polling for System %d failed: %d", instance->systems_read, error);
         FelicaSystem* mut_system =
@@ -205,7 +205,7 @@ NfcCommand felica_poller_state_handler_auth_internal(FelicaPoller* instance) {
         instance->state = FelicaPollerStateReadLiteBlocks;
         break;
     default:
-        // Unimplemented
+        // Non implémenté
         instance->state = FelicaPollerStateReadSuccess;
         break;
     }
@@ -294,7 +294,7 @@ NfcCommand felica_poller_state_handler_auth_external(FelicaPoller* instance) {
         instance->state = FelicaPollerStateReadLiteBlocks;
         break;
     default:
-        // Unimplemented
+        // Non implémenté
         instance->state = FelicaPollerStateReadSuccess;
         break;
     }
@@ -385,7 +385,7 @@ NfcCommand felica_poller_state_handler_traverse_standard_system(FelicaPoller* in
         simple_array_get_count(system->services),
         simple_array_get_count(system->areas));
 
-    // FeliCa spec limits n ≤ 32 per Request Service command; batch if needed.
+    // Spec FeliCa, n ≤ 32 par Request Service, batcher si besoin
     const uint32_t svc_count = simple_array_get_count(system->services);
     const uint32_t area_cnt = simple_array_get_count(system->areas);
     const uint32_t total = 1 + area_cnt + svc_count;

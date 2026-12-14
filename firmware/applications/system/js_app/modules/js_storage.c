@@ -1,7 +1,7 @@
 #include "../js_modules.h" // IWYU pragma: keep
 #include <path.h>
 
-// Common argument signatures
+// Signatures args communs
 
 static const JsValueDeclaration js_storage_1_int_arg_list[] = {
     JS_VALUE_SIMPLE(JsValueTypeInt32),
@@ -19,7 +19,7 @@ static const JsValueDeclaration js_storage_2_str_arg_list[] = {
 };
 static const JsValueArguments js_storage_2_str_args = JS_VALUE_ARGS(js_storage_2_str_arg_list);
 
-// File object operations
+// Ops objet File
 
 static void js_storage_file_close(struct mjs* mjs) {
     File* file = JS_GET_CONTEXT(mjs);
@@ -134,7 +134,7 @@ static void js_storage_file_copy_to(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_boolean(mjs, storage_file_copy_to_file(source, destination, bytes)));
 }
 
-// Top-level file operations
+// Ops fichier top-level
 
 static void js_storage_file_destructor(struct mjs* mjs, mjs_val_t obj) {
     File* file = JS_GET_INST(mjs, obj);
@@ -203,7 +203,7 @@ static void js_storage_file_exists(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_boolean(mjs, storage_file_exists(storage, path)));
 }
 
-// Directory operations
+// Ops dossier
 
 static void js_storage_read_directory(struct mjs* mjs) {
     const char* path;
@@ -258,7 +258,7 @@ static void js_storage_make_directory(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_boolean(mjs, storage_simply_mkdir(storage, path)));
 }
 
-// Common operations
+// Opérations communes
 
 static void js_storage_file_or_dir_exists(struct mjs* mjs) {
     const char* path;
@@ -356,7 +356,7 @@ static void js_storage_next_available_filename(struct mjs* mjs) {
     furi_string_free(next_name);
 }
 
-// Path operations
+// Ops chemin
 
 static void js_storage_are_paths_equal(struct mjs* mjs) {
     const char *path1, *path2;
@@ -372,7 +372,7 @@ static void js_storage_is_subpath_of(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_boolean(mjs, storage_common_is_subdir(storage, parent, child)));
 }
 
-// Module ctor & dtor
+// Ctor et dtor du module
 
 static void* js_storage_create(struct mjs* mjs, mjs_val_t* object, JsModules* modules) {
     UNUSED(modules);
@@ -382,16 +382,16 @@ static void* js_storage_create(struct mjs* mjs, mjs_val_t* object, JsModules* mo
     JS_ASSIGN_MULTI(mjs, *object) {
         JS_FIELD(INST_PROP_NAME, mjs_mk_foreign(mjs, storage));
 
-        // top-level file ops
+        // Ops fichier top-level
         JS_FIELD("openFile", MJS_MK_FN(js_storage_open_file));
         JS_FIELD("fileExists", MJS_MK_FN(js_storage_file_exists));
 
-        // dir ops
+        // Ops dossier
         JS_FIELD("readDirectory", MJS_MK_FN(js_storage_read_directory));
         JS_FIELD("directoryExists", MJS_MK_FN(js_storage_directory_exists));
         JS_FIELD("makeDirectory", MJS_MK_FN(js_storage_make_directory));
 
-        // common ops
+        // Ops communes
         JS_FIELD("fileOrDirExists", MJS_MK_FN(js_storage_file_or_dir_exists));
         JS_FIELD("stat", MJS_MK_FN(js_storage_stat));
         JS_FIELD("remove", MJS_MK_FN(js_storage_remove));
@@ -401,7 +401,7 @@ static void* js_storage_create(struct mjs* mjs, mjs_val_t* object, JsModules* mo
         JS_FIELD("fsInfo", MJS_MK_FN(js_storage_fs_info));
         JS_FIELD("nextAvailableFilename", MJS_MK_FN(js_storage_next_available_filename));
 
-        // path ops
+        // Ops chemin
         JS_FIELD("arePathsEqual", MJS_MK_FN(js_storage_are_paths_equal));
         JS_FIELD("isSubpathOf", MJS_MK_FN(js_storage_is_subpath_of));
     }

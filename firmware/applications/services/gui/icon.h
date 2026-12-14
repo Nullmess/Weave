@@ -1,7 +1,4 @@
-/**
- * @file icon.h
- * GUI: Icon API
- */
+/** API Icon GUI */
 
 #pragma once
 

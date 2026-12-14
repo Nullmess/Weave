@@ -94,7 +94,7 @@ void archive_free(ArchiveApp* archive) {
 int32_t archive_app(void* p) {
     UNUSED(p);
     ArchiveApp* archive = archive_alloc();
-    /* Start in SD Card directly; no internal/SD storage chooser. */
+    /* Démarrer directement sur la SD Card ; pas de sélecteur stockage interne/SD */
     archive_open_storage(archive->browser, STORAGE_EXT_PATH_PREFIX);
     scene_manager_next_scene(archive->scene_manager, ArchiveAppSceneBrowser);
     view_dispatcher_run(archive->view_dispatcher);

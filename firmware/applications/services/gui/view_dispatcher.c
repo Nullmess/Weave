@@ -180,7 +180,7 @@ void view_dispatcher_remove_view(ViewDispatcher* view_dispatcher, uint32_t view_
     if(view_dispatcher->ongoing_input_view == view) {
         view_dispatcher->ongoing_input_view = NULL;
     }
-    // Remove view
+    // Retire vue
     furi_check(ViewDict_erase(view_dispatcher->views, view_id));
 
     view_set_update_callback(view, NULL);
@@ -266,12 +266,12 @@ void view_dispatcher_handle_input(ViewDispatcher* view_dispatcher, InputEvent* e
         return;
     }
 
-    /* Première pression : enregistrer vue input en cours */
+    /* 1re pression, enregistre vue input en cours */
     if(!(view_dispatcher->ongoing_input & ~key_bit) && event->type == InputTypePress) {
         view_dispatcher->ongoing_input_view = view_dispatcher->current_view;
     }
 
-    // Deliver event
+    // Délivre event
     if(view_dispatcher->current_view &&
        view_dispatcher->ongoing_input_view == view_dispatcher->current_view) {
 
@@ -286,7 +286,7 @@ void view_dispatcher_handle_input(ViewDispatcher* view_dispatcher, InputEvent* e
 
                 view_dispatcher_switch_to_view(view_dispatcher, view_id);
             } else if(view_dispatcher->navigation_event_callback) {
-                // Dispatch navigation event
+                // Dispatch event navigation
                 if(!view_dispatcher->navigation_event_callback(view_dispatcher->event_context)) {
                     view_dispatcher_stop(view_dispatcher);
                     return;
@@ -318,7 +318,7 @@ void view_dispatcher_handle_custom_event(ViewDispatcher* view_dispatcher, uint32
     if(view_dispatcher->current_view) {
         is_consumed = view_custom(view_dispatcher->current_view, event);
     }
-    /* Event custom non consommé par vue : appeler callback */
+    /* Event custom non consommé par vue, appelle callback */
     if(!is_consumed && view_dispatcher->custom_event_callback) {
         view_dispatcher->custom_event_callback(view_dispatcher->event_context, event);
     }
@@ -341,13 +341,13 @@ static const ViewPortOrientation view_dispatcher_view_port_orientation_table[] =
 
 void view_dispatcher_set_current_view(ViewDispatcher* view_dispatcher, View* view) {
     furi_check(view_dispatcher);
-    // Dispatch view exit event
+    // Dispatch event sortie vue
     if(view_dispatcher->current_view) {
         view_exit(view_dispatcher->current_view);
     }
 
     view_dispatcher->current_view = view;
-    // Dispatch view enter event
+    // Dispatch event entrée vue
     if(view_dispatcher->current_view) {
         ViewPortOrientation orientation =
             view_dispatcher_view_port_orientation_table[view->orientation];

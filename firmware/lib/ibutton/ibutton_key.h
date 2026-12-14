@@ -1,8 +1,4 @@
-/**
- * @file ibutton_key.h
- * 
- * iButton key data holder
- */
+/** Conteneur données clé iButton */
 
 #pragma once
 
@@ -16,7 +12,7 @@ extern "C" {
 
 typedef struct iButtonKey iButtonKey;
 
-/* data_size : taille maximale données clé */
+/* data_size, taille max données clé */
 
 iButtonKey* ibutton_key_alloc(size_t data_size);
 

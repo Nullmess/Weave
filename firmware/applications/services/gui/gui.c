@@ -4,7 +4,7 @@
 #define TAG "GuiSrv"
 
 ViewPort* gui_view_port_find_enabled(ViewPortArray_t array) {
-    // Iterating backward
+    // Itération à reculons
     ViewPortArray_it_t it;
     ViewPortArray_it_last(it, array);
     while(!ViewPortArray_end_p(it)) {
@@ -80,7 +80,7 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
     canvas_frame_set(
         gui->canvas, GUI_STATUS_BAR_X, GUI_STATUS_BAR_Y, GUI_DISPLAY_WIDTH, GUI_STATUS_BAR_HEIGHT);
 
-    /* Thème noir : zone blanche et icône blanc transparent */
+    /* Thème noir, zone blanche, icône blanc transparent */
 
     canvas_set_color(gui->canvas, ColorWhite);
     canvas_draw_box(gui->canvas, 1, 1, 9, 7);
@@ -92,7 +92,7 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
     canvas_draw_icon(gui->canvas, 0, 0, &I_Background_128x11);
     canvas_set_bitmap_mode(gui->canvas, 0);
 
-    // Right side
+    // Côté droit
     uint8_t x = GUI_DISPLAY_WIDTH - 1;
     ViewPortArray_it(it, gui->layers[GuiLayerStatusBarRight]);
     while(!ViewPortArray_end_p(it) && right_used < GUI_STATUS_BAR_WIDTH) {
@@ -100,10 +100,10 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
         if(view_port_is_enabled(view_port)) {
             width = view_port_get_width(view_port);
             if(!width) width = 8;
-            // Recalculate next position
+            // Recalcule prochaine position
             right_used += (width + 2);
             x -= (width + 2);
-            // Prepare work area background
+            // Prépare fond zone de travail
             canvas_frame_set(
                 gui->canvas,
                 x - 1,
@@ -114,7 +114,7 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
             canvas_draw_box(
                 gui->canvas, 0, 0, canvas_width(gui->canvas), canvas_height(gui->canvas));
             canvas_set_color(gui->canvas, ColorBlack);
-            // ViewPort draw
+            // Dessin ViewPort
             canvas_frame_set(
                 gui->canvas, x, GUI_STATUS_BAR_Y + 2, width, GUI_STATUS_BAR_WORKAREA_HEIGHT);
             view_port_draw(view_port, gui->canvas);
@@ -146,7 +146,7 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
             canvas_height(gui->canvas) - 2);
     }
 
-    // Left side
+    // Côté gauche
     x = 2;
     ViewPortArray_it(it, gui->layers[GuiLayerStatusBarLeft]);
     while(!ViewPortArray_end_p(it) && (right_used + left_used) < GUI_STATUS_BAR_WIDTH) {
@@ -154,7 +154,7 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
         if(view_port_is_enabled(view_port)) {
             width = view_port_get_width(view_port);
             if(!width) width = 8;
-            // Prepare work area background
+            // Prépare fond zone de travail
             canvas_frame_set(
                 gui->canvas,
                 x - 1,
@@ -165,20 +165,20 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
             canvas_draw_box(
                 gui->canvas, 0, 0, canvas_width(gui->canvas), canvas_height(gui->canvas));
             canvas_set_color(gui->canvas, ColorBlack);
-            // ViewPort draw
+            // Dessin ViewPort
             canvas_frame_set(
                 gui->canvas, x, GUI_STATUS_BAR_Y + 2, width, GUI_STATUS_BAR_WORKAREA_HEIGHT);
             view_port_draw(view_port, gui->canvas);
-            // Recalculate next position
+            // Recalcule prochaine position
             left_used += (width + 2);
             x += (width + 2);
         }
         ViewPortArray_next(it);
     }
-    // Extra notification
+    // Notification extra
     if(need_attention) {
         width = icon_get_width(&I_Hidden_window_9x8);
-        // Prepare work area background
+        // Prépare fond zone de travail
         canvas_frame_set(
             gui->canvas,
             x - 1,
@@ -188,11 +188,11 @@ static void gui_redraw_status_bar(Gui* gui, bool need_attention) {
         canvas_set_color(gui->canvas, ColorWhite);
         canvas_draw_box(gui->canvas, 0, 0, canvas_width(gui->canvas), canvas_height(gui->canvas));
         canvas_set_color(gui->canvas, ColorBlack);
-        // Draw Icon
+        // Dessine icône
         canvas_frame_set(
             gui->canvas, x, GUI_STATUS_BAR_Y + 2, width, GUI_STATUS_BAR_WORKAREA_HEIGHT);
         canvas_draw_icon(gui->canvas, 0, 0, &I_Hidden_window_9x8);
-        // Recalculate next position
+        // Recalcule prochaine position
         left_used += (width + 2);
         x += (width + 2);
     }
@@ -257,7 +257,7 @@ static void gui_redraw(Gui* gui) {
         } else {
             if(!gui_redraw_fs(gui)) {
                 if(!gui_redraw_window(gui)) {
-                    /* Home WEAVE: pas de barre de statut Flipper. */
+                    /* Home WEAVE, pas de barre de statut Flipper */
                     gui_redraw_desktop(gui);
                 } else {
                     gui_redraw_status_bar(gui, false);
@@ -409,7 +409,7 @@ void gui_view_port_send_to_front(Gui* gui, ViewPort* view_port) {
     furi_check(view_port);
 
     gui_lock(gui);
-    // Remove
+    // Retire
     GuiLayer layer = GuiLayerMAX;
     ViewPortArray_it_t it;
     for(size_t i = 0; i < GuiLayerMAX; i++) {
@@ -437,7 +437,7 @@ void gui_view_port_send_to_back(Gui* gui, ViewPort* view_port) {
     furi_assert(view_port);
 
     gui_lock(gui);
-    // Remove
+    // Retire
     GuiLayer layer = GuiLayerMAX;
     ViewPortArray_it_t it;
     for(size_t i = 0; i < GuiLayerMAX; i++) {
@@ -520,20 +520,20 @@ void gui_direct_draw_release(Gui* gui) {
 
 Gui* gui_alloc(void) {
     Gui* gui = malloc(sizeof(Gui));
-    // Thread ID
+    // ID thread
     gui->thread_id = furi_thread_get_current_id();
 
     gui->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
 
-    // Layers
+    // Couches
     for(size_t i = 0; i < GuiLayerMAX; i++) {
         ViewPortArray_init(gui->layers[i]);
     }
 
-    // Drawing canvas
+    // Dessine canvas
     gui->canvas = canvas_init();
 
-    // Input
+    // Entrée
     gui->input_queue = furi_message_queue_alloc(8, sizeof(InputEvent));
     gui->input_events = furi_record_open(RECORD_INPUT_EVENTS);
 
@@ -553,7 +553,7 @@ int32_t gui_srv(void* p) {
             furi_thread_flags_wait(GUI_THREAD_FLAG_ALL, FuriFlagWaitAny, FuriWaitForever);
 
         if(flags & GUI_THREAD_FLAG_INPUT) {
-            // Process till queue become empty
+            // Traite jusqu'à queue vide
             InputEvent input_event;
             while(furi_message_queue_get(gui->input_queue, &input_event, 0) == FuriStatusOk) {
                 gui_input(gui, &input_event);

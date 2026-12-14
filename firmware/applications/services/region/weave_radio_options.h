@@ -9,7 +9,7 @@
 #define WEAVE_RADIO_CONFIG_TMP EXT_PATH(".weave/subghz.radio.tmp")
 #define WEAVE_RADIO_CONFIG_BAK EXT_PATH(".weave/subghz.radio.bak")
 
-/* Persistent flags: opt-in, no forced radio transmission. */
+/* Flags persistants, opt-in, pas d'émission radio forcée */
 static inline void weave_radio_options_apply(bool bypass, bool extended) {
     furi_hal_subghz_set_extended_range(bypass && extended);
     furi_hal_region_set_tx_bypass(bypass);
@@ -17,7 +17,7 @@ static inline void weave_radio_options_apply(bool bypass, bool extended) {
 
 static inline void weave_radio_options_load(Storage* storage) {
     weave_radio_options_apply(false, false);
-    /* Recover from a power cut between backing up and replacing the config. */
+    /* Récupère coupure courant entre backup et remplacement cfg */
     if(!storage_common_exists(storage, WEAVE_RADIO_CONFIG) &&
        storage_common_exists(storage, WEAVE_RADIO_CONFIG_BAK))
         storage_common_rename(storage, WEAVE_RADIO_CONFIG_BAK, WEAVE_RADIO_CONFIG);

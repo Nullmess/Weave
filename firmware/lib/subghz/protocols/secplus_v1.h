@@ -30,7 +30,7 @@ void subghz_protocol_decoder_secplus_v1_free(void* context);
 
 void subghz_protocol_decoder_secplus_v1_reset(void* context);
 
-/* Level true=haut ; durée en µs */
+/* Level true=haut ; durée µs */
 void subghz_protocol_decoder_secplus_v1_feed(void* context, bool level, uint32_t duration);
 
 uint8_t subghz_protocol_decoder_secplus_v1_get_hash_data(void* context);

@@ -36,5 +36,5 @@ const NfcProtocolSupportBase* nfc_protocol_support[NfcProtocolNum] = {
     [NfcProtocolSt25tb] = &nfc_protocol_support_st25tb,
     [NfcProtocolNtag4xx] = &nfc_protocol_support_ntag4xx,
     [NfcProtocolType4Tag] = &nfc_protocol_support_type_4_tag,
-    /* Add new protocol support implementations here */
+    /* Ajoute nouvelles implémentations support protocole ici */
 };

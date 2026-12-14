@@ -192,7 +192,7 @@ static Iso15693ParserCommand iso15693_parser_parse_1_out_of_4(Iso15693Parser* in
                 instance->next_byte_part++;
                 if(instance->next_byte_part == 4) {
                     instance->next_byte_part = 0;
-                    /* Frame trop longue : rejeter sans déborder parsed_frame */
+                    /* Frame trop longue, rejet ss overflow parsed_frame */
                     if(bit_buffer_get_size_bytes(instance->parsed_frame) >=
                        bit_buffer_get_capacity_bytes(instance->parsed_frame))
                         return Iso15693ParserCommandFail;
@@ -243,7 +243,7 @@ static Iso15693ParserCommand iso15693_parser_parse_1_out_of_256(Iso15693Parser* 
             if(instance->bitstream_buff[i] != 0x00) {
                 for(size_t j = 0; j < 8; j++) {
                     if(FURI_BIT(instance->bitstream_buff[i], j) == 1) {
-                        /* Frame trop longue : rejeter sans déborder parsed_frame */
+                        /* Frame trop longue, rejet ss overflow parsed_frame */
                         if(bit_buffer_get_size_bytes(instance->parsed_frame) >=
                            bit_buffer_get_capacity_bytes(instance->parsed_frame))
                             return Iso15693ParserCommandFail;

@@ -26,7 +26,7 @@ typedef enum {
 } MetakomBitState;
 
 typedef struct {
-    // high + low period time
+    // Durée période high + low
     uint32_t period_time;
     uint32_t low_time_storage;
     uint8_t period_sample_index;

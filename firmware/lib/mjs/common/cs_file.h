@@ -24,13 +24,13 @@
 extern "C" {
 #endif
 
-/* Contenu alloué, NUL final ; free requis par appelant */
-/* size hors NUL ; NULL si erreur */
+/* Contenu alloué, NUL final, free requis par appelant */
+/* size hors NUL, NULL si erreur */
 
 char *cs_read_file(const char *path, size_t *size);
 
 #ifdef CS_MMAP
-/* Plateformes mmap uniquement ; taille renvoyée via size */
+/* Plateformes mmap seulement, taille via size */
 
 char *cs_mmap_file(const char *path, size_t *size);
 #endif

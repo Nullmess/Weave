@@ -14,27 +14,27 @@
 
 #define U2F_HID_MAX_PAYLOAD_LEN ((HID_U2F_PACKET_LEN - 7) + 128 * (HID_U2F_PACKET_LEN - 5))
 
-#define U2F_HID_TYPE_MASK 0x80 // Frame type mask
-#define U2F_HID_TYPE_INIT 0x80 // Initial frame identifier
-#define U2F_HID_TYPE_CONT 0x00 // Continuation frame identifier
+#define U2F_HID_TYPE_MASK 0x80 // Masque type frame
+#define U2F_HID_TYPE_INIT 0x80 // ID frame initiale
+#define U2F_HID_TYPE_CONT 0x00 // ID frame de continuation
 
 #define U2F_HID_PING  (U2F_HID_TYPE_INIT | 0x01)
 #define U2F_HID_MSG   (U2F_HID_TYPE_INIT | 0x03)
 #define U2F_HID_LOCK  (U2F_HID_TYPE_INIT | 0x04)
-#define U2F_HID_INIT  (U2F_HID_TYPE_INIT | 0x06) // Channel initialization
+#define U2F_HID_INIT  (U2F_HID_TYPE_INIT | 0x06) // Init channel
 #define U2F_HID_WINK  (U2F_HID_TYPE_INIT | 0x08)
 #define U2F_HID_ERROR (U2F_HID_TYPE_INIT | 0x3f)
 
 #define U2F_HID_ERR_NONE          0x00
-#define U2F_HID_ERR_INVALID_CMD   0x01 // Invalid command
-#define U2F_HID_ERR_INVALID_PAR   0x02 // Invalid parameter
-#define U2F_HID_ERR_INVALID_LEN   0x03 // Invalid message length
-#define U2F_HID_ERR_INVALID_SEQ   0x04 // Invalid message sequencing
+#define U2F_HID_ERR_INVALID_CMD   0x01 // Commande invalide
+#define U2F_HID_ERR_INVALID_PAR   0x02 // Paramètre invalide
+#define U2F_HID_ERR_INVALID_LEN   0x03 // Longueur message invalide
+#define U2F_HID_ERR_INVALID_SEQ   0x04 // Séquençage message invalide
 #define U2F_HID_ERR_MSG_TIMEOUT   0x05
-#define U2F_HID_ERR_CHANNEL_BUSY  0x06 // Channel busy
-#define U2F_HID_ERR_LOCK_REQUIRED 0x0a // Command requires channel lock
-#define U2F_HID_ERR_SYNC_FAIL     0x0b // SYNC command failed
-#define U2F_HID_ERR_OTHER         0x7f // Other unspecified error
+#define U2F_HID_ERR_CHANNEL_BUSY  0x06 // Channel occupé
+#define U2F_HID_ERR_LOCK_REQUIRED 0x0a // Commande requiert lock channel
+#define U2F_HID_ERR_SYNC_FAIL     0x0b // Commande SYNC échouée
+#define U2F_HID_ERR_OTHER         0x7f // Autre erreur non spécifiée
 
 #define U2F_HID_BROADCAST_CID 0xFFFFFFFF
 
@@ -104,7 +104,7 @@ static void u2f_hid_send_response(U2fHid* u2f_hid) {
     data_ptr = len_cur;
     len_remain -= len_cur;
 
-    // Continuation packets
+    // Paquets de continuation
     while(len_remain > 0) {
         memset(&packet_buf[4], 0, HID_U2F_PACKET_LEN - 4);
         packet_buf[4] = seq_cnt;
@@ -133,10 +133,10 @@ static bool u2f_hid_parse_request(U2fHid* u2f_hid) {
         u2f_hid->packet.cmd,
         u2f_hid->packet.len);
 
-    if(u2f_hid->packet.cmd == U2F_HID_PING) { // PING - echo request back
+    if(u2f_hid->packet.cmd == U2F_HID_PING) { // PING, écho
         u2f_hid_send_response(u2f_hid);
 
-    } else if(u2f_hid->packet.cmd == U2F_HID_MSG) { // MSG - U2F message
+    } else if(u2f_hid->packet.cmd == U2F_HID_MSG) { // MSG, message U2F
         if((u2f_hid->lock == true) && (u2f_hid->packet.cid != u2f_hid->lock_cid)) return false;
         uint16_t resp_len =
             u2f_msg_parse(u2f_hid->u2f_instance, u2f_hid->packet.payload, u2f_hid->packet.len);
@@ -146,7 +146,7 @@ static bool u2f_hid_parse_request(U2fHid* u2f_hid) {
         } else
             return false;
 
-    } else if(u2f_hid->packet.cmd == U2F_HID_LOCK) { // LOCK - lock all channels except current
+    } else if(u2f_hid->packet.cmd == U2F_HID_LOCK) { // LOCK, lock tous channels sauf courant
         if(u2f_hid->packet.len != 1) return false;
         uint8_t lock_timeout = u2f_hid->packet.payload[0];
         if(lock_timeout == 0) { // Lock off
@@ -158,21 +158,21 @@ static bool u2f_hid_parse_request(U2fHid* u2f_hid) {
             furi_timer_start(u2f_hid->lock_timer, lock_timeout * 1000);
         }
 
-    } else if(u2f_hid->packet.cmd == U2F_HID_INIT) { // INIT - channel initialization request
+    } else if(u2f_hid->packet.cmd == U2F_HID_INIT) { // INIT, requête init channel
         if((u2f_hid->packet.len != 8) || (u2f_hid->packet.cid != U2F_HID_BROADCAST_CID) ||
            (u2f_hid->lock == true))
             return false;
         u2f_hid->packet.len = 17;
         uint32_t random_cid = furi_hal_random_get();
         memcpy(&(u2f_hid->packet.payload[8]), &random_cid, sizeof(uint32_t)); //-V1086
-        u2f_hid->packet.payload[12] = 2; // Protocol version
-        u2f_hid->packet.payload[13] = 1; // Device version major
-        u2f_hid->packet.payload[14] = 0; // Device version minor
-        u2f_hid->packet.payload[15] = 1; // Device build version
-        u2f_hid->packet.payload[16] = 1; // Capabilities: wink
+        u2f_hid->packet.payload[12] = 2; // Version protocole
+        u2f_hid->packet.payload[13] = 1; // Version device majeure
+        u2f_hid->packet.payload[14] = 0; // Version device mineure
+        u2f_hid->packet.payload[15] = 1; // Version build device
+        u2f_hid->packet.payload[16] = 1; // Capabilities, wink
         u2f_hid_send_response(u2f_hid);
 
-    } else if(u2f_hid->packet.cmd == U2F_HID_WINK) { // WINK - notify user
+    } else if(u2f_hid->packet.cmd == U2F_HID_WINK) { // WINK, notifie user
         if(u2f_hid->packet.len != 0) return false;
         u2f_wink(u2f_hid->u2f_instance);
         u2f_hid->packet.len = 0; //-V1048
@@ -220,13 +220,13 @@ static int32_t u2f_hid_worker(void* context) {
                 if((packet_buf[4] & U2F_HID_TYPE_MASK) == U2F_HID_TYPE_INIT) {
                     if(len_cur < 7) {
                         u2f_hid->req_len_left = 0;
-                        break; // Wrong chunk len
+                        break; // Mauvaise longueur chunk
                     }
 
                     u2f_hid->packet.len = (packet_buf[5] << 8) | (packet_buf[6]);
                     if(u2f_hid->packet.len > U2F_HID_MAX_PAYLOAD_LEN) {
                         u2f_hid->req_len_left = 0;
-                        break; // Wrong packet len
+                        break; // Mauvaise longueur paquet
                     }
                     if(u2f_hid->packet.len > (len_cur - 7)) {
                         u2f_hid->req_len_left = u2f_hid->packet.len - (len_cur - 7);
@@ -243,9 +243,9 @@ static int32_t u2f_hid_worker(void* context) {
                 } else {
                     if(len_cur < 5) {
                         u2f_hid->req_len_left = 0;
-                        break; // Wrong chunk len
+                        break; // Mauvaise longueur chunk
                     }
-                    // Continuation packet
+                    // Paquet de continuation
                     if(u2f_hid->req_len_left > 0) {
                         uint32_t cid_temp = 0;
                         memcpy(&cid_temp, packet_buf, 4);

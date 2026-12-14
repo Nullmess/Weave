@@ -6,10 +6,8 @@
 #include <furi_hal_usb.h>
 #include <furi_hal_usb_weave.h>
 
-/* The broker owns the device mode, not any FAP callbacks or protocol secrets.
- * Initialization is done by Weave's STARTUP service, before applications run.
- */
-/* Internal HAL hooks. Do not expose in the FAP SDK. */
+/* Le broker possède le mode device, init par STARTUP Weave avant lancement des apps */
+/* Hooks HAL internes, ne pas exposer dans le SDK FAP */
 extern bool weave_usb_buffers_prepare(void);
 extern void weave_usb_buffers_release(void);
 static FuriMutex* usb_mutex;
@@ -44,7 +42,7 @@ static bool weave_usb_has_channel(WeaveUsbMode mode, WeaveUsbChannel channel) {
             (mode == WeaveUsbModeCcid || mode == WeaveUsbModeHidCcid));
 }
 
-/* Called with usb_mutex held. Pointer tokens alone do not identify an app. */
+/* Appelé mutex USB tenu, des tokens ptr n'identifient pas une app */
 static bool usb_is_owner(void* owner, const char* appid) {
     return !usb_orphaned && usb_owner && usb_owner == owner && appid && !strcmp(usb_appid, appid);
 }
@@ -63,8 +61,7 @@ static WeaveUsbResult usb_release_locked(void) {
     return WeaveUsbOk;
 }
 
-/* The loader calls this after the application's main thread has joined.
- * No callback into FAP code; never release another application's lease. */
+/* Loader appelle après join du thread app, pas de callback FAP, lease d'autre app intact */
 bool weave_usb_release_app(const char* appid) {
     if(!usb_mutex || !appid) return true;
     furi_mutex_acquire(usb_mutex, FuriWaitForever);
@@ -106,7 +103,7 @@ WeaveUsbResult weave_usb_acquire_config(
         return WeaveUsbInvalid;
     const char* appid = weave_caller_appid();
     if(!appid) return WeaveUsbDenied;
-    /* Do not open a consent dialog while holding the USB mutex. */
+    /* Pas de dialog consent sous mutex USB */
     furi_mutex_acquire(usb_mutex, FuriWaitForever);
     if(usb_orphaned) (void)usb_release_locked();
     const bool occupied = usb_owner && !usb_is_owner(owner, appid);
@@ -116,7 +113,7 @@ WeaveUsbResult weave_usb_acquire_config(
     furi_mutex_acquire(usb_mutex, FuriWaitForever);
     WeaveUsbResult result = WeaveUsbBusy;
     if(usb_is_owner(owner, appid)) {
-        /* Idempotent acquisition in the same mode, never silently switch. */
+        /* Acquisition idempotente dans le même mode, jamais de switch silencieux */
         result = usb_mode == mode && usb_pin_support == pin_support ? WeaveUsbOk : WeaveUsbBusy;
     } else if(!usb_owner) {
         FuriHalUsbInterface* previous = furi_hal_usb_get_config();
@@ -127,7 +124,7 @@ WeaveUsbResult weave_usb_acquire_config(
         const bool buffers_ready = descriptor_ok && previous &&
             (cdc || (furi_hal_weave_usb_configure_ccid(pin_support) && weave_usb_buffers_prepare()));
         if(buffers_ready && furi_hal_usb_acquire_config(previous, iface, NULL)) {
-            /* HAL atomically locks the USB interface during mode switching. */
+            /* HAL verrouille l'interface USB atomiquement pendant switch de mode */
             usb_previous = previous;
             usb_mode = mode;
             usb_hid_packet_size = hid_descriptor ? report_size : WEAVE_USB_HID_REPORT_SIZE;

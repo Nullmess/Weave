@@ -3,8 +3,8 @@
 #include <furi.h>
 
 typedef struct {
-    float rssi; /**< Current RSSI */
-    bool is_above; /**< Exceeded threshold level */
+    float rssi; /**< RSSI actuel */
+    bool is_above; /**< Seuil dépassé */
 } SubGhzThresholdRssiData;
 
 typedef struct SubGhzThresholdRssi SubGhzThresholdRssi;

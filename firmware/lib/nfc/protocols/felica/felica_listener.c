@@ -40,10 +40,10 @@ FelicaListener* felica_listener_alloc(Nfc* nfc, FelicaData* data) {
     instance->current_system_idx = 0;
     nfc_config(instance->nfc, NfcModeListener, NfcTechFelica);
 
-    /* PMm octets 2..6 : timeout maximal par commande */
+    /* PMm octets 2..6, timeout max par commande */
     /* Commandes Service/Response/Read/Write/Auth */
 
-    /* Émulation logicielle lente : timeout maximal pour éviter abandon lecteur */
+    /* Émulation logicielle lente, timeout max pour éviter abandon lecteur */
     memset(data->pmm.data + 2, 0xFF, FELICA_PMM_SIZE - 2);
 
     const uint16_t system_code = *(uint16_t*)data->data.fs.sys_c.data;
@@ -209,7 +209,7 @@ static FelicaError felica_listener_command_handler_standard_read(
             blk_num = bptr[1];
             bptr += 2;
         } else {
-            blk_num = bptr[1]; /* Numéro bloc LE : octet haut bptr[2] obligatoirement zéro */
+            blk_num = bptr[1]; /* Numéro bloc LE, octet haut bptr[2] obligatoirement zéro */
             bptr += 3;
         }
 
@@ -372,7 +372,7 @@ static FelicaError felica_listener_command_handler_request_response(
     const FelicaListenerGenericRequest* const generic_request) {
     UNUSED(generic_request);
 
-    // Response: length(1) + RC(1) + IDm(8) + mode(1) = 11 bytes
+    // Response, length(1) + RC(1) + IDm(8) + mode(1) = 11 bytes
     const size_t resp_size = 11;
     uint8_t resp_buf[resp_size];
     resp_buf[0] = (uint8_t)resp_size;
@@ -393,7 +393,7 @@ static FelicaError felica_listener_command_handler_request_service(
     uint8_t n = raw[10];
     FURI_LOG_D(TAG, "Request Service cmd, n=%u", n);
 
-    /* Réponse 11+2n octets, CRC2 inclus ; borner à buffer listener */
+    /* Réponse 11+2n octets, CRC2 inclus, borner à buffer listener */
     const uint8_t n_max = (FELICA_LISTENER_MAX_BUFFER_SIZE - 2 - 11) / 2;
     if(n > n_max) n = n_max;
 
@@ -602,10 +602,10 @@ static bool felica_listener_check_system_code(
         generic_request->polling.system_code == (code | 0xFF00U));
 }
 
-/* Code wire System correspondant ; sinon FELICA_SYSTEM_CODE_CODE */
-/* Entrée réelle systems distincte des codes virtuels NDEF/Lite-S */
-/* Match réel : matched_idx reçoit index pour dériver IDm */
-/* Sans entrée réelle : matched_idx reste zéro */
+/* Code wire System correspondant, sinon FELICA_SYSTEM_CODE_CODE */
+/* Entrée réelle distincte des codes virtuels NDEF/Lite-S */
+/* Match réel, matched_idx reçoit index pour dériver IDm */
+/* Sans entrée réelle, matched_idx reste zéro */
 static uint16_t felica_listener_get_response_system_code(
     FelicaListener* instance,
     const FelicaListenerGenericRequest* const generic_request,
@@ -646,7 +646,7 @@ static FelicaError felica_listener_process_system_code(
         if(resp_system_code == FELICA_SYSTEM_CODE_CODE) break;
 
         /* Changer System avant construction réponse */
-        /* IDm réponse et commandes suivantes doivent refléter System courant */
+        /* IDm réponse et cmd suivantes doivent refléter System courant */
         instance->current_system_idx = matched_idx;
 
         FelicaListenerPollingResponse* resp = malloc(sizeof(FelicaListenerPollingResponse));

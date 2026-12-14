@@ -102,11 +102,11 @@ void cli_command_gpio_mode(PipeSide* pipe, FuriString* args, void* context) {
         }
     }
 
-    if(value == 1) { // output
+    if(value == 1) { // Sortie
         furi_hal_gpio_write(gpio_pins[num].pin, false);
         furi_hal_gpio_init_simple(gpio_pins[num].pin, GpioModeOutputPushPull);
         printf("Pin %s is now an output (low)", gpio_pins[num].name);
-    } else { // input
+    } else { // Entrée
         furi_hal_gpio_init_simple(gpio_pins[num].pin, GpioModeInput);
         printf("Pin %s is now an input", gpio_pins[num].name);
     }

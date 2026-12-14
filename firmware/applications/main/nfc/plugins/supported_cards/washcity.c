@@ -35,22 +35,22 @@ typedef struct {
 } MfClassicKeyPair;
 
 static const MfClassicKeyPair washcity_1k_keys[] = {
-    {.a = 0xA0A1A2A3A4A5, .b = 0x010155010100}, // Sector 00
-    {.a = 0xC78A3D0E1BCD, .b = 0xFFFFFFFFFFFF}, // Sector 01
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 02
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 03
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 04
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 05
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 06
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 07
-    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Sector 08
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 09
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 10
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 11
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 12
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 13
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 14
-    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Sector 15
+    {.a = 0xA0A1A2A3A4A5, .b = 0x010155010100}, // Secteur 00
+    {.a = 0xC78A3D0E1BCD, .b = 0xFFFFFFFFFFFF}, // Secteur 01
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 02
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 03
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 04
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 05
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 06
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 07
+    {.a = 0xC78A3D0E0000, .b = 0xFFFFFFFFFFFF}, // Secteur 08
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 09
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 10
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 11
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 12
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 13
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 14
+    {.a = 0x010155010100, .b = 0xFFFFFFFFFFFF}, // Secteur 15
 };
 
 static bool washcity_verify(Nfc* nfc) {
@@ -191,7 +191,7 @@ static const FlipperAppPluginDescriptor washcity_plugin_descriptor = {
     .entry_point = &washcity_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* washcity_plugin_ep(void) {
     return &washcity_plugin_descriptor;
 }

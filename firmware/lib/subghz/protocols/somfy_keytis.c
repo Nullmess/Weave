@@ -174,7 +174,7 @@ void subghz_protocol_decoder_somfy_keytis_feed(void* context, bool level, uint32
                              subghz_protocol_somfy_keytis_const.te_delta)) {
                 if(instance->decoder.decode_count_bit ==
                    subghz_protocol_somfy_keytis_const.min_count_bit_for_found) {
-                    //check crc
+                    // Check CRC
                     uint64_t data_tmp = instance->generic.data ^ (instance->generic.data >> 8);
                     if(((data_tmp >> 40) & 0xF) == subghz_protocol_somfy_keytis_crc(data_tmp)) {
                         instance->generic.data = instance->decoder.decode_data;
@@ -235,14 +235,14 @@ void subghz_protocol_decoder_somfy_keytis_feed(void* context, bool level, uint32
 /* Décodage des données reçues */
 static void subghz_protocol_somfy_keytis_check_remote_controller(SubGhzBlockGeneric* instance) {
     //https://pushstack.wordpress.com/somfy-rts-protocol/
-    /* Somfy80 : quantum604 µs ; hardware sync2416, software4550 */
+    /* Somfy80 = quantum 604 µs ; hardware sync 2416, software 4550 */
     /* Payload56 bits + PDC24 ; 72 parcelles par maintien */
     /* PDC counter4 1..15 puis15 ; counter8 1..72 */
-    /* PDC : champs constants 11/00/0000 ; CRC XOR nibbles4..23 */
-    /* Encryption key : MSB souvent A, LSB compteur ; MSB variable selon remote */
-    /* Layout bouton4/CRC4/counter16 big endian/serial24 little endian */
-    /* Décryptage uint64 : frame XOR(frame>>8) */
-    /* CRC : XOR octets et leurs nibbles hauts, masque F */
+    /* PDC = champs constants 11/00/0000 ; CRC XOR nibbles 4..23 */
+    /* Encryption key = MSB souvent A, LSB compteur ; MSB variable */
+    /* Layout = bouton4/CRC4/counter16 BE/serial24 LE */
+    /* Décryptage uint64 = frame XOR(frame>>8) */
+    /* CRC = XOR octets et nibbles hauts, masque F */
     /* Exemple A453537C4B9855 C40019→keyA4/btnF/crc7/cnt002F/SN37D3CD */
 
     uint64_t data = instance->data ^ (instance->data >> 8);

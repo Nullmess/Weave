@@ -37,7 +37,7 @@ bool saved_struct_save(
     }
 
     if(result) {
-        // Calculate checksum
+        // Calcule checksum
         uint8_t checksum = 0;
         const uint8_t* source = data;
         for(size_t i = 0; i < size; i++) {

@@ -15,11 +15,11 @@
 #define INFRARED_POLARITY_SHIFT         1
 
 #define INFRARED_TX_CCMR_HIGH \
-    (TIM_CCMR2_OC3PE | LL_TIM_OCMODE_PWM2) /* Mark time - enable PWM2 mode */
+    (TIM_CCMR2_OC3PE | LL_TIM_OCMODE_PWM2) /* Mark, active le mode PWM2 */
 #define INFRARED_TX_CCMR_LOW \
-    (TIM_CCMR2_OC3PE | LL_TIM_OCMODE_FORCED_INACTIVE) /* Space time - force low */
+    (TIM_CCMR2_OC3PE | LL_TIM_OCMODE_FORCED_INACTIVE) /* Space, force à l'état bas */
 
-/* DMA Channels definition */
+/* Définition des canaux DMA */
 #define INFRARED_DMA             DMA2
 #define INFRARED_DMA_CH1_CHANNEL LL_DMA_CHANNEL_1
 #define INFRARED_DMA_CH2_CHANNEL LL_DMA_CHANNEL_2
@@ -28,13 +28,13 @@
 #define INFRARED_DMA_CH1_DEF     INFRARED_DMA, INFRARED_DMA_CH1_CHANNEL
 #define INFRARED_DMA_CH2_DEF     INFRARED_DMA, INFRARED_DMA_CH2_CHANNEL
 
-/* Timers definition */
+/* Définition des timers */
 #define INFRARED_RX_TIMER      TIM2
 #define INFRARED_DMA_TIMER     TIM1
 #define INFRARED_RX_TIMER_BUS  FuriHalBusTIM2
 #define INFRARED_DMA_TIMER_BUS FuriHalBusTIM1
 
-/* Misc */
+/* Divers */
 #define INFRARED_RX_GPIO_ALT GpioAltFn1TIM2
 #define INFRARED_RX_IRQ      FuriHalInterruptIdTIM2
 
@@ -63,18 +63,18 @@ typedef struct {
     InfraredTxBuf buffer[2];
     FuriSemaphore* stop_semaphore;
     uint32_t
-        tx_timing_rest_duration; /* Timing >FFFF : fractionner en plusieurs itérations */
+        tx_timing_rest_duration; /* Timing >FFFF, fractionner en plusieurs itérations */
     bool tx_timing_rest_level;
     FuriHalInfraredTxGetDataState tx_timing_rest_status;
 } InfraredTimTx;
 
 typedef enum {
     InfraredStateIdle, /* HAL infrared prêt pour RX/TX */
-    InfraredStateAsyncRx, /** Async RX started */
-    InfraredStateAsyncTx, /* TX async actif : DMA et timer en marche */
-    InfraredStateAsyncTxStopReq, /** Async TX started, async stop request received */
-    InfraredStateAsyncTxStopInProgress, /* Stop TX demandé : attendre dernières données envoyées */
-    InfraredStateAsyncTxStopped, /** Async TX complete, cleanup needed */
+    InfraredStateAsyncRx, /** RX async démarré */
+    InfraredStateAsyncTx, /* TX async actif, DMA et timer en marche */
+    InfraredStateAsyncTxStopReq, /** Async TX démarré, stop demandé */
+    InfraredStateAsyncTxStopInProgress, /* Stop TX demandé, attendre les dernières données */
+    InfraredStateAsyncTxStopped, /** Async TX terminé, nettoyage requis */
     InfraredStateMAX,
 } InfraredState;
 
@@ -107,8 +107,8 @@ static void furi_hal_infrared_tim_rx_isr(void* context) {
         LL_TIM_ClearFlag_CC3(INFRARED_RX_TIMER);
         furi_check(furi_hal_infrared_state == InfraredStateAsyncRx);
 
-        /* CNT reset channel1 seulement, pas channel2 ; soustraire mesures CCI1 */
-        /* Reset par période, pas sample : faux timeout si signal récent */
+        /* CNT reset sur channel1 seulement, soustraire mesures CCI1 */
+        /* Reset par période, pas par sample, sinon faux timeout */
 
         if(LL_GPIO_IsInputPinSet(gpio_infrared_rx.port, gpio_infrared_rx.pin) != 0) {
             if(infrared_tim_rx.timeout_callback)
@@ -116,13 +116,13 @@ static void furi_hal_infrared_tim_rx_isr(void* context) {
         }
     }
 
-    /* Rising Edge */
+    /* Front montant */
     if(LL_TIM_IsActiveFlag_CC1(INFRARED_RX_TIMER)) {
         LL_TIM_ClearFlag_CC1(INFRARED_RX_TIMER);
         furi_check(furi_hal_infrared_state == InfraredStateAsyncRx);
 
         if(READ_BIT(INFRARED_RX_TIMER->CCMR1, TIM_CCMR1_CC1S)) {
-            /* Pin low=Mark ; inverser niveau pour traitement */
+            /* Pin low = Mark, inverser le niveau pour traitement */
             uint32_t duration = LL_TIM_IC_GetCaptureCH1(INFRARED_RX_TIMER) - previous_captured_ch2;
             if(infrared_tim_rx.capture_callback)
                 infrared_tim_rx.capture_callback(infrared_tim_rx.capture_context, 1, duration);
@@ -131,13 +131,13 @@ static void furi_hal_infrared_tim_rx_isr(void* context) {
         }
     }
 
-    /* Falling Edge */
+    /* Front descendant */
     if(LL_TIM_IsActiveFlag_CC2(INFRARED_RX_TIMER)) {
         LL_TIM_ClearFlag_CC2(INFRARED_RX_TIMER);
         furi_check(furi_hal_infrared_state == InfraredStateAsyncRx);
 
         if(READ_BIT(INFRARED_RX_TIMER->CCMR1, TIM_CCMR1_CC2S)) {
-            /* Pin high=Space ; inverser niveau pour traitement */
+            /* Pin high = Space, inverser le niveau pour traitement */
             uint32_t duration = LL_TIM_IC_GetCaptureCH2(INFRARED_RX_TIMER);
             previous_captured_ch2 = duration;
             if(infrared_tim_rx.capture_callback)
@@ -275,7 +275,7 @@ static void furi_hal_infrared_tx_dma_polarity_isr(void* context) {
             (furi_hal_infrared_state == InfraredStateAsyncTx) ||
             (furi_hal_infrared_state == InfraredStateAsyncTxStopReq) ||
             (furi_hal_infrared_state == InfraredStateAsyncTxStopInProgress));
-        /* TC2 déjà traité ; buffer désigne suivant */
+        /* TC2 déjà traité, buffer désigne le suivant */
         uint8_t next_buf_num = furi_hal_infrared_get_current_dma_tx_buffer();
         furi_hal_infrared_tx_dma_set_polarity(next_buf_num, 0);
     }
@@ -358,7 +358,7 @@ static void furi_hal_infrared_configure_tim_pwm_tx(uint32_t freq, float duty_cyc
             INFRARED_DMA_TIMER,
             ((LL_TIM_GetAutoReload(INFRARED_DMA_TIMER) + 1) * (1.0f - duty_cycle)));
         LL_TIM_OC_EnablePreload(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH3);
-        /* LL_TIM_OCMODE_PWM2 set by DMA */
+        /* LL_TIM_OCMODE_PWM2 réglé par DMA */
         LL_TIM_OC_SetMode(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH3, LL_TIM_OCMODE_FORCED_INACTIVE);
         LL_TIM_OC_SetPolarity(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH3N, LL_TIM_OCPOLARITY_HIGH);
         LL_TIM_OC_DisableFast(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH3);
@@ -369,7 +369,7 @@ static void furi_hal_infrared_configure_tim_pwm_tx(uint32_t freq, float duty_cyc
             INFRARED_DMA_TIMER,
             ((LL_TIM_GetAutoReload(INFRARED_DMA_TIMER) + 1) * (1.0f - duty_cycle)));
         LL_TIM_OC_EnablePreload(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH1);
-        /* LL_TIM_OCMODE_PWM2 set by DMA */
+        /* LL_TIM_OCMODE_PWM2 réglé par DMA */
         LL_TIM_OC_SetMode(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH1, LL_TIM_OCMODE_FORCED_INACTIVE);
         LL_TIM_OC_SetPolarity(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH1N, LL_TIM_OCPOLARITY_HIGH);
         LL_TIM_OC_DisableFast(INFRARED_DMA_TIMER, LL_TIM_CHANNEL_CH1);
@@ -514,12 +514,12 @@ static void furi_hal_infrared_tx_fill_buffer(uint8_t buf_num, uint8_t polarity_s
         const float num_of_impulses_f =
             duration / infrared_tim_tx.cycle_duration + infrared_tim_tx.cycle_remainder;
         const uint32_t num_of_impulses = roundf(num_of_impulses_f);
-        /* Conserver reste en périodes carrier */
+        /* Conserve le reste en périodes carrier */
         infrared_tim_tx.cycle_remainder = num_of_impulses_f - num_of_impulses;
 
         if(num_of_impulses == 0) {
             if((*size == 0) && (status == FuriHalInfraredTxGetDataStateDone)) {
-                /* Un sample restant mais données suivantes présentes : continuer */
+                /* Un sample restant mais données suivantes, continuer */
 
                 status = FuriHalInfraredTxGetDataStateOk;
             }
@@ -572,7 +572,7 @@ static void furi_hal_infrared_tx_dma_set_buffer(uint8_t buf_num) {
     InfraredTxBuf* buffer = &infrared_tim_tx.buffer[buf_num];
     furi_check(buffer->data != NULL);
 
-    /* Mode non circulaire : désactiver canal avant setup */
+    /* Mode non circulaire, désactiver le canal avant setup */
     FURI_CRITICAL_ENTER();
     bool channel_enabled = LL_DMA_IsEnabledChannel(INFRARED_DMA_CH2_DEF);
     if(channel_enabled) {
@@ -661,7 +661,7 @@ void furi_hal_infrared_async_tx_start(uint32_t freq, float duty_cycle) {
         tx_gpio, GpioModeAltFunctionPushPull, GpioPullNo, GpioSpeedHigh, GpioAltFn1TIM1);
 
     FURI_CRITICAL_ENTER();
-    LL_TIM_GenerateEvent_UPDATE(INFRARED_DMA_TIMER); /* TIMx_RCR -> Repetition counter */
+    LL_TIM_GenerateEvent_UPDATE(INFRARED_DMA_TIMER); /* TIMx_RCR vers Repetition counter */
     LL_TIM_EnableCounter(INFRARED_DMA_TIMER);
     FURI_CRITICAL_EXIT();
 }

@@ -40,7 +40,7 @@ typedef enum {
 
 struct CliVcp {
     FuriEventLoop* event_loop;
-    FuriMessageQueue* message_queue; // <! external messages
+    FuriMessageQueue* message_queue; // Messages externes
     FuriMessageQueue* internal_evt_queue;
 
     bool is_enabled, is_connected;
@@ -55,7 +55,7 @@ struct CliVcp {
     CliShell* shell;
 };
 
-// Data copying
+// Copie des données
 
 /* Callback après transfert ou nouvelles données disponibles */
 
@@ -86,7 +86,7 @@ static void cli_vcp_maybe_receive_data(CliVcp* cli_vcp) {
     furi_check(pipe_send(cli_vcp->own_pipe, buf, length) == length);
 }
 
-// CDC callbacks
+// Callbacks CDC
 
 static void cli_vcp_signal_internal_event(CliVcp* cli_vcp, CliVcpInternalEvent event) {
     furi_check(furi_message_queue_put(cli_vcp->internal_evt_queue, &event, 0) == FuriStatusOk);
@@ -108,7 +108,7 @@ static void cli_vcp_cdc_state_callback(void* context, CdcState state) {
     if(state == CdcStateDisconnected) {
         cli_vcp_signal_internal_event(cli_vcp, CliVcpInternalEventDisconnected);
     }
-    /* DTR actif génère Connected */
+    /* DTR actif, génère Connected */
 }
 
 static void cli_vcp_cdc_ctrl_line_callback(void* context, CdcCtrlLine ctrl_lines) {
@@ -128,7 +128,7 @@ static CdcCallbacks cdc_callbacks = {
     .config_callback = NULL,
 };
 
-// Pipe callback handlers
+// Handlers callback pipe
 
 static void cli_vcp_data_from_shell(PipeSide* pipe, void* context) {
     UNUSED(pipe);
@@ -155,7 +155,7 @@ static void cli_vcp_message_received(FuriEventLoopObject* object, void* context)
         FURI_LOG_D(TAG, "Enabling");
         cli_vcp->is_enabled = true;
 
-        // switch usb mode
+        // Switch mode USB
         cli_vcp->previous_interface = furi_hal_usb_get_config();
         furi_hal_usb_set_config(&usb_cdc_single, NULL);
         furi_hal_cdc_set_callbacks(VCP_IF_NUM, &cdc_callbacks, cli_vcp);
@@ -166,7 +166,7 @@ static void cli_vcp_message_received(FuriEventLoopObject* object, void* context)
         FURI_LOG_D(TAG, "Disabling");
         cli_vcp->is_enabled = false;
 
-        // restore usb mode
+        // Restaure mode USB
         furi_hal_cdc_set_callbacks(VCP_IF_NUM, NULL, NULL);
         furi_hal_usb_set_config(cli_vcp->previous_interface, NULL);
         break;
@@ -215,7 +215,7 @@ static void cli_vcp_internal_event_happened(FuriEventLoopObject* object, void* c
         FURI_LOG_D(TAG, "Connected");
         cli_vcp->is_connected = true;
 
-        // start shell thread
+        // Démarre thread shell
         PipeSideBundle bundle = pipe_alloc(VCP_BUF_SIZE, 1);
         cli_vcp->own_pipe = bundle.alices_side;
         cli_vcp->shell_pipe = bundle.bobs_side;
@@ -225,7 +225,7 @@ static void cli_vcp_internal_event_happened(FuriEventLoopObject* object, void* c
             cli_vcp->own_pipe, cli_vcp_data_from_shell, FuriEventLoopEventFlagEdge);
         pipe_set_space_freed_callback(
             cli_vcp->own_pipe, cli_vcp_shell_ready, FuriEventLoopEventFlagEdge);
-        furi_delay_ms(33); /* Attendre readiness minicom */
+        furi_delay_ms(33); /* Attend readiness minicom */
         cli_vcp->shell = cli_shell_alloc(
             cli_main_motd, NULL, cli_vcp->shell_pipe, cli_vcp->main_registry, &cli_main_ext_config);
         cli_shell_start(cli_vcp->shell);
@@ -234,7 +234,7 @@ static void cli_vcp_internal_event_happened(FuriEventLoopObject* object, void* c
     }
 }
 
-// Thread stuff
+// Gestion thread
 
 static CliVcp* cli_vcp_alloc(void) {
     CliVcp* cli_vcp = malloc(sizeof(CliVcp));

@@ -1,7 +1,4 @@
-/**
- * @file button_menu.h
- * GUI: ButtonMenu view module API
- */
+/** API module ButtonMenu GUI */
 
 #pragma once
 
@@ -12,10 +9,10 @@
 extern "C" {
 #endif
 
-/** ButtonMenu anonymous structure */
+/** Struct ButtonMenu anonyme */
 typedef struct ButtonMenu ButtonMenu;
 
-/** ButtonMenuItem anonymous structure */
+/** Struct ButtonMenuItem anonyme */
 typedef struct ButtonMenuItem ButtonMenuItem;
 
 typedef void (*ButtonMenuItemCallback)(void* context, int32_t index, InputType type);
@@ -27,10 +24,7 @@ typedef enum {
 
 View* button_menu_get_view(ButtonMenu* button_menu);
 
-/** Clean button menu
- *
- * @param      button_menu  ButtonMenu instance
- */
+/** Nettoie button menu */
 void button_menu_reset(ButtonMenu* button_menu);
 
 ButtonMenuItem* button_menu_add_item(

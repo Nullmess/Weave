@@ -19,9 +19,7 @@ App(
     provides=["cli"],
 )
 
-# Original hardware capabilities remain official firmware applications. They
-# are built from the existing sources, not third-party plugins. Weave's file
-# manager and home screen are retained; hardware apps are available as FAPs.
+# Applis firmware officielles (sources existantes) ; file manager et Home Weave gardés
 App(
     appid="weave_hardware",
     name="Official hardware applications",

@@ -5,12 +5,12 @@
 
 enum {
     MifareDesfireMoreInfoStateMenu,
-    MifareDesfireMoreInfoStateItem, /* Dernier ; états >=seuil associés aux index submenu */
+    MifareDesfireMoreInfoStateItem, /* Dernier, états >= seuil liés aux idx submenu */
 };
 
 enum SubmenuIndex {
     SubmenuIndexCardInfo,
-    SubmenuIndexDynamic, // dynamic indices start here
+    SubmenuIndexDynamic, // Idx dynamiques commencent ici
 };
 
 void nfc_scene_mf_desfire_more_info_on_enter(void* context) {

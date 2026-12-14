@@ -162,7 +162,7 @@ static const NfcSupportedCardsPlugin* nfc_supported_cards_get_next_plugin(
                suffix_len) != 0) //-V1051
             break;
 
-        /* Suffixe nom retiré pour économiser RAM ; restauré au chargement */
+        /* Suffixe retiré pr économiser RAM, restauré au chargement */
         instance->file_name[suffix_start_pos] = '\0';
 
         plugin = nfc_supported_cards_get_plugin(instance, instance->file_name, api_interface);

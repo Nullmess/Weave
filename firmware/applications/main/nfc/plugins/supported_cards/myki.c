@@ -1,9 +1,4 @@
-/* myki.c - Parser for myki cards (Melbourne, Australia).
- *
- * Based on the code by Emily Trau (https://github.com/emilytrau)
- * Original pull request URL: https://github.com/flipperdevices/flipperzero-firmware/pull/2326
- * Reference: https://github.com/metrodroid/metrodroid/wiki/Myki
- */
+/* Parser myki (Melbourne) basé sur Emily Trau Réf https://github.com/metrodroid/metrodroid/wiki/Myki */
 #include "nfc_supported_card_plugin.h"
 
 #include <flipper_application/flipper_application.h>
@@ -64,13 +59,13 @@ static bool myki_parse(const NfcDevice* device, FuriString* parsed_data) {
 
         const MykiFile* myki_file = simple_array_cget_data(file_data->data);
 
-        /* Préfixe numéro myki : 308425 */
+        /* Préfixe numéro myki, 308425 */
         if(myki_file->top != 308425UL) break;
         /* Numéros carte toujours quinze chiffres */
         if(myki_file->bottom < 10000000UL || myki_file->bottom >= 100000000UL) break;
 
         uint64_t card_number = myki_file->top * 1000000000ULL + myki_file->bottom * 10UL;
-        // Stored card number doesn't include check digit
+        // Numéro stocké sans check digit
         card_number += myki_calculate_luhn(card_number);
 
         furi_string_set(parsed_data, "\e#myki\nNo.: ");
@@ -110,7 +105,7 @@ static const FlipperAppPluginDescriptor myki_plugin_descriptor = {
     .entry_point = &myki_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* myki_plugin_ep(void) {
     return &myki_plugin_descriptor;
 }

@@ -35,7 +35,7 @@ MJS_PRIVATE void embed_string(
     size_t len,
     uint8_t   flags);
 
-/* TODO(lsm): NaN payload portable selon endianness */
+/* TODO(lsm) NaN payload portable selon endianness */
 #define GET_VAL_NAN_PAYLOAD(v) ((char*)&(v))
 
 int mjs_is_string(mjs_val_t v) {
@@ -48,7 +48,7 @@ mjs_val_t mjs_mk_string(struct mjs* mjs, const char* p, size_t len, int copy) {
     struct mbuf* m;
     mjs_val_t offset, tag = MJS_TAG_STRING_F;
     if(len == 0) {
-        /* Longueur étrangère zéro réservée ; string vide toujours owned */
+        /* Longueur étrangère zéro réservée, string vide toujours owned */
 
         copy = 1;
     }
@@ -86,7 +86,7 @@ mjs_val_t mjs_mk_string(struct mjs* mjs, const char* p, size_t len, int copy) {
                 char* prev_buf = m->buf;
                 mbuf_resize(m, m->len + len + MJS_STRING_BUF_RESERVE);
 
-                /* Source dans mbuf : ajuster pointeur après realloc */
+                /* Source dans mbuf, ajuster pointeur après realloc */
 
                 if(p >= prev_buf && p < (prev_buf + m->len)) {
                     p += (m->buf - prev_buf);
@@ -99,10 +99,10 @@ mjs_val_t mjs_mk_string(struct mjs* mjs, const char* p, size_t len, int copy) {
     } else {
 
         if(sizeof(void*) <= 4 && len <= (1 << 15)) {
-            /* Strings étrangères courtes : longueur et pointeur inline */
+            /* Strings étrangères courtes, longueur et pointeur inline */
             offset = (uint64_t)len << 32 | (uint64_t)(uintptr_t)p;
         } else {
-            /* Strings longues : indirection RAM */
+            /* Strings longues indirection RAM */
             size_t pos = m->len;
             size_t llen = cs_varint_llen(len);
 
@@ -114,7 +114,7 @@ mjs_val_t mjs_mk_string(struct mjs* mjs, const char* p, size_t len, int copy) {
         tag = MJS_TAG_STRING_F;
     }
 
-    /* NOTE(lsm): pointer_to_value tronque les pointeurs 32 bits */
+    /* NOTE(lsm) pointer_to_value tronque les pointeurs 32 bits */
     return (offset & ~MJS_TAG_MASK) | tag;
 }
 
@@ -146,8 +146,8 @@ const char* mjs_get_string(struct mjs* mjs, mjs_val_t* v, size_t* sizep) {
             goto clean;
         }
     } else if(tag == MJS_TAG_STRING_F) {
-        /* Machines <=32 bits : strings étrangères courtes inline */
-        /* Strings longues via foreign_strings ; payload haut 16 bits nul */
+        /* Machines <=32 bits, strings étrangères courtes inline */
+        /* Strings longues via foreign_strings, payload haut 16 bits nul */
         /* Même tag pour formats inline et indirect */
 
         uint16_t len = (*v >> 32) & 0xFFFF;
@@ -243,7 +243,7 @@ MJS_PRIVATE mjs_val_t s_concat(struct mjs* mjs, mjs_val_t a, mjs_val_t b) {
 
     res = mjs_mk_string(mjs, NULL, a_len + b_len, 1);
 
-    /* mk_string peut réallouer mbuf ; revalider pointeurs */
+    /* mk_string peut réallouer mbuf, revalider pointeurs */
     a_ptr = mjs_get_string(mjs, &a, &a_len);
     b_ptr = mjs_get_string(mjs, &b, &b_len);
 
@@ -319,7 +319,7 @@ MJS_PRIVATE void mjs_string_slice(struct mjs* mjs) {
         }
         endSlice = mjs_normalize_idx(mjs_get_int(mjs, endSlice_v), size);
     } else {
-        /* endSlice absent : fin de string */
+        /* endSlice absent, fin de string */
         endSlice = size;
     }
 
@@ -571,7 +571,7 @@ MJS_PRIVATE void embed_string(
 
     size_t k = cs_varint_llen(n);
 
-    /* Taille : varint longueur + string + NUL */
+    /* Taille, varint longueur + string + NUL */
     size_t tot_len = k + n + !!(flags & EMBSTR_ZERO_TERM);
 
     mbuf_insert(m, offset, NULL, tot_len);

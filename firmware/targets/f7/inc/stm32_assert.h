@@ -18,7 +18,7 @@
   ******************************************************************************
   */
 
-/* Define to prevent recursive inclusion -------------------------------------*/
+/* Define anti-inclusion multiple */
 #ifndef STM32_ASSERT_H
 #define STM32_ASSERT_H
 
@@ -28,12 +28,12 @@
 extern "C" {
 #endif
 
-/* Exported types ------------------------------------------------------------*/
-/* Exported constants --------------------------------------------------------*/
-/* Includes ------------------------------------------------------------------*/
-/* Exported macro ------------------------------------------------------------*/
+/* Types exportés */
+/* Constantes exportées */
+/* Inclusions */
+/* Macros exportées */
 
-/* Paramètres LL maîtrisés : asserts retirées pour taille debug */
+/* Paramètres LL maîtrisés, asserts retirés (taille debug) */
 
 #ifdef FURI_LL_DEBUG
 #define assert_param furi_assert

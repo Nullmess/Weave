@@ -6,31 +6,29 @@
 #include <nfc/protocols/nfc_protocol.h>
 #include "nfc_cli_command_processor.h"
 
-/* Commandes CLI : fichiers commands/nfc_cli_command_<cmd>.c/h */
-/* Ajouter header dans nfc_cli_commands.c et entrée tableau nfc_cli_commands */
+/* Commandes CLI, fichiers commands/nfc_cli_command_<cmd>.c/h */
+/* Ajoute header dans nfc_cli_commands.c + entrée tableau */
 /* Inclure source dans plugin cli_nfc du manifest */
-/* Descriptor direct : parsing/arguments à gérer manuellement */
-/* ADD_NFC_CLI_COMMAND : processor assure parsing/help/erreurs */
-/* Déclarer <name>_cmd dans header, puis actions et clés */
-/* Enregistrement shell direct déconseillé, sans parsing/help automatiques */
+/* Descriptor direct, parsing/args à gérer manuellement */
+/* ADD_NFC_CLI_COMMAND, processor gère parsing/help/err */
+/* Déclare <name>_cmd dans header, puis actions et clés */
+/* Shell direct déconseillé, sans parsing/help auto */
 
 typedef struct {
-    bool required : 1; /* Argument obligatoire ; absence provoque erreur */
+    bool required : 1; /* Argument obligatoire, absence = erreur */
     bool parameter : 1; /* Argument exige valeur si marqué, sinon switch on/off */
     bool multivalue : 1; /* Argument peut accepter plusieurs valeurs après son nom */
 } FURI_PACKED NfcCliKeyFeatureSupport;
 
 struct NfcCliKeyDescriptor {
-    NfcCliKeyFeatureSupport features; /**< Features supported defining key behaviour */
-    const char* long_name; /* Option longue préfixée -- */
-    const char* short_name; /* Option courte préfixée - */
+    NfcCliKeyFeatureSupport features; /**< Features définissant comportement de la clé */
+    const char* long_name; /* Option longue, préfixe -- */
+    const char* short_name; /* Option courte, préfixe - */
     const char* description;
-    NfcCliArgParseCallback parse; /**< Parsing callback */
+    NfcCliArgParseCallback parse; /**< Callback de parsing */
 };
 
-/**
- * @brief Describes action
- */
+/** Décrit l'action */
 struct NfcCliActionDescriptor {
     const char* name; /* Action obligatoirement premier argument après commande */
     const char* description;
@@ -38,14 +36,12 @@ struct NfcCliActionDescriptor {
     const NfcCliKeyDescriptor* keys;
 
     NfcCliActionHandlerCallback execute; /* Callback action après parsing réussi */
-    NfcCliActionContextAlloc alloc; /**< Allocates action context during command processing */
-    NfcCliActionContextFree free; /**< Frees action context */
-    NfcCliActionContextCanReuse can_reuse; /**< Checks context reuse possibility */
+    NfcCliActionContextAlloc alloc; /**< Alloue contexte action pdt traitement commande */
+    NfcCliActionContextFree free; /**< Libère contexte action */
+    NfcCliActionContextCanReuse can_reuse; /**< Vérifie possibilité de réutiliser contexte */
 };
 
-/**
- * @brief Describes command
- */
+/** Décrit la commande */
 struct NfcCliCommandDescriptor {
     const char* name;
     const char* description;

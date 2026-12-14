@@ -38,7 +38,7 @@ def safe_relative(name: str) -> str:
         raise ValueError(f'Unexpected snapshot volume: {name!r}')
     if any(not part or '"' in part or '\r' in part or '\n' in part for part in path.parts):
         raise ValueError(f'Unsafe Flipper filename: {name!r}')
-    name.encode('ascii') # Flipper USB CDC CLI only supports ASCII paths
+    name.encode('ascii') # CLI USB CDC Flipper, chemins ASCII seulement
     return path.as_posix()
 
 
@@ -67,7 +67,7 @@ def list_directory(storage, path: str):
         raw = raw.strip()
         if not raw or raw == b'Empty':
             continue
-        text = raw.decode('ascii')  # fail rather than silently lose Unicode files
+        text = raw.decode('ascii')  # Échec plutôt que perte silencieuse de fichiers Unicode
         if text.startswith('[D] '):
             directories.append(text[4:])
         elif text.startswith('[F] '):
@@ -130,7 +130,7 @@ def device_metadata(storage):
 def receive_to_disk(storage, source_path: str, dest: Path | None, expected_size: int) -> str:
     """Stream binary CLI chunks and return SHA-256, optionally writing the data."""
     if not hasattr(storage, 'port'):
-        # In-memory fake endpoint in unit tests.
+        # Faux endpoint en mémoire pour les tests unitaires
         data = storage.read_file(source_path)
         if len(data) != expected_size:
             raise RuntimeError(f'Incomplete read: {source_path}')
@@ -282,7 +282,7 @@ def restore(storage, source: Path, *, dry_run: bool = False) -> None:
         print('Firmware version in snapshot:', str(manifest.get('device', {}).get('version', 'unknown')).splitlines()[:2])
         print('Existing Flipper data NOT in the snapshot will be REMOVED from /int and /ext.')
         print('The backup does not restore firmware, hardware OTP, radio calibration or inaccessible secrets.')
-        # Validate the entire snapshot before examining or modifying a connected device.
+        # Valide tout le snapshot avant d'inspecter ou modifier le device
         with tempfile.TemporaryDirectory(prefix='weave-restore-') as temp:
             stage = Path(temp)
             unpack_verified(archive, manifest, stage)
@@ -303,7 +303,7 @@ def restore(storage, source: Path, *, dry_run: bool = False) -> None:
             if answer != 'RESTORE':
                 print('Restore cancelled without modification.')
                 return
-            # Remove extras, then recreate directories and overwrite file contents.
+            # Supprime les extras, recrée les dossiers, écrase les fichiers
             for name in extras:
                 print('Removing /' + name)
                 storage.remove('/' + name)
@@ -321,7 +321,7 @@ def restore(storage, source: Path, *, dry_run: bool = False) -> None:
                 ops.mkpath(posixpath.dirname('/' + name))
                 print('Restoring /' + name, flush=True)
                 storage.send_file(str(local), '/' + name)
-                # Remote MD5 readback is possible but expensive; verify exact bytes.
+                # MD5 distant possible mais coûteux, vérifie les octets exacts
                 if receive_to_disk(storage, '/' + name, None, row['size']) != row['sha256']:
                     raise RuntimeError('Read-back verification FAILED on /' + name)
         print('Restore finished: file contents verified. Reboot the Flipper to reload settings.')
@@ -352,7 +352,7 @@ def main(argv=None):
             if not choice: raise ValueError('Specify --input PATH or select a snapshot interactively')
             target = Path(choice).expanduser().resolve()
             if not target.is_file(): raise FileNotFoundError(target)
-            # Restore requires explicit confirmation, but integrity checking is safe.
+            # Restore demande confirmation, la vérif d'intégrité est sûre
             with zipfile.ZipFile(target) as snapshot:
                 validate_archive(snapshot)
         from flipper.storage import FlipperStorage

@@ -30,17 +30,17 @@ extern "C" {
 #define EXPANSION_PROTOCOL_BAUD_CHANGE_DT_MS (25U)
 
 typedef enum {
-    ExpansionFrameTypeHeartbeat = 1, /**< Heartbeat frame. */
-    ExpansionFrameTypeStatus = 2, /**< Status report frame. */
-    ExpansionFrameTypeBaudRate = 3, /**< Baud rate negotiation frame. */
-    ExpansionFrameTypeControl = 4, /**< Control frame. */
-    ExpansionFrameTypeData = 5, /**< Data frame. */
-    ExpansionFrameTypeReserved, /**< Special value. */
+    ExpansionFrameTypeHeartbeat = 1, /**< Frame heartbeat */
+    ExpansionFrameTypeStatus = 2, /**< Frame status */
+    ExpansionFrameTypeBaudRate = 3, /**< Frame négociation baud rate */
+    ExpansionFrameTypeControl = 4, /**< Frame control */
+    ExpansionFrameTypeData = 5, /**< Frame data */
+    ExpansionFrameTypeReserved, /**< Valeur spéciale */
 } ExpansionFrameType;
 
 typedef enum {
     ExpansionFrameErrorNone = 0x00,
-    ExpansionFrameErrorUnknown = 0x01, /**< An unknown error has occurred (generic response). */
+    ExpansionFrameErrorUnknown = 0x01, /**< Erreur inconnue (réponse générique) */
     ExpansionFrameErrorBaudRate = 0x02, /* Baud rate demandé non supporté */
 } ExpansionFrameError;
 
@@ -51,91 +51,75 @@ typedef enum {
     /* Session RPC doit être active */
 
     ExpansionFrameControlCommandStopRpc = 0x01,
-    /* OTG GPIO hors session RPC seulement ; sinon via RPC */
+    /* OTG GPIO hors session RPC seulement, sinon via RPC */
 
     ExpansionFrameControlCommandEnableOtg = 0x02,
-    /* OTG GPIO hors session RPC seulement ; sinon via RPC */
+    /* OTG GPIO hors session RPC seulement, sinon via RPC */
 
     ExpansionFrameControlCommandDisableOtg = 0x03,
 } ExpansionFrameControlCommand;
 
 #pragma pack(push, 1)
 
-/**
- * @brief Frame header structure.
- */
+/** Struct header frame */
 typedef struct {
     uint8_t type;
 } ExpansionFrameHeader;
 
-/**
- * @brief Heartbeat frame contents.
- */
+/** Contenu frame heartbeat */
 typedef struct {
-    /** Empty. */
+    /** Vide */
 } ExpansionFrameHeartbeat;
 
-/**
- * @brief Status frame contents.
- */
+/** Contenu frame status */
 typedef struct {
-    uint8_t error; /**< Reported error code. @see ExpansionFrameError. */
+    uint8_t error; /**< Code erreur reporté, voir ExpansionFrameError */
 } ExpansionFrameStatus;
 
-/**
- * @brief Baud rate frame contents.
- */
+/** Contenu frame baud rate */
 typedef struct {
-    uint32_t baud; /**< Requested baud rate. */
+    uint32_t baud; /**< Baud rate demandé */
 } ExpansionFrameBaudRate;
 
-/**
- * @brief Control frame contents.
- */
+/** Contenu frame control */
 typedef struct {
-    uint8_t command; /**< Control command number. @see ExpansionFrameControlCommand. */
+    uint8_t command; /**< Numéro commande control, voir ExpansionFrameControlCommand */
 } ExpansionFrameControl;
 
-/**
- * @brief Data frame contents.
- */
+/** Contenu frame data */
 typedef struct {
     /* Taille strictement inférieure à EXPANSION_PROTOCOL_MAX_DATA_SIZE */
     uint8_t size;
-    /* Données valides sur ExpansionFrameData::size octets */
+    /* Données valides sur size octets, ExpansionFrameData */
     uint8_t bytes[EXPANSION_PROTOCOL_MAX_DATA_SIZE];
 } ExpansionFrameData;
 
-/**
- * @brief Expansion protocol frame structure.
- */
+/** Struct frame protocole expansion */
 typedef struct {
     ExpansionFrameHeader header; /* Header obligatoire */
     union {
-        ExpansionFrameHeartbeat heartbeat; /**< Heartbeat frame contents. */
-        ExpansionFrameStatus status; /**< Status frame contents. */
-        ExpansionFrameBaudRate baud_rate; /**< Baud rate frame contents. */
-        ExpansionFrameControl control; /**< Control frame contents. */
-        ExpansionFrameData data; /**< Data frame contents. */
+        ExpansionFrameHeartbeat heartbeat; /**< Contenu frame heartbeat */
+        ExpansionFrameStatus status; /**< Contenu frame status */
+        ExpansionFrameBaudRate baud_rate; /**< Contenu frame baud rate */
+        ExpansionFrameControl control; /**< Contenu frame control */
+        ExpansionFrameData data; /**< Contenu frame data */
     } content;
 } ExpansionFrame;
 
 #pragma pack(pop)
 
-/**
- * @brief Expansion checksum type.
- */
+/** Type checksum expansion */
 typedef uint8_t ExpansionFrameChecksum;
 
-/* Capacité octets ; renvoie nombre octets reçus */
+/* Capacité octets, renvoie nb octets reçus */
 
 typedef size_t (*ExpansionFrameReceiveCallback)(uint8_t* data, size_t data_size, void* context);
 
-/* Taille octets ; renvoie nombre octets envoyés */
+/* Taille octets, renvoie nb octets envoyés */
 
 typedef size_t (*ExpansionFrameSendCallback)(const uint8_t* data, size_t data_size, void* context);
 
-/* Frame complète valide requise ; taille encodée en octets */
+/* Frame complète valide requise, taille encodée en octets */
 
 static inline size_t expansion_frame_get_encoded_size(const ExpansionFrame* frame) {
     switch(frame->header.type) {
@@ -154,7 +138,7 @@ static inline size_t expansion_frame_get_encoded_size(const ExpansionFrame* fram
     }
 }
 
-/* remaining_size=0 si complète ; false si calcul impossible */
+/* remaining_size=0 si complète, false si calcul impossible */
 
 static inline bool expansion_frame_get_remaining_size(
     const ExpansionFrame* frame,
@@ -208,9 +192,9 @@ static inline bool expansion_frame_get_remaining_size(
 
 typedef enum {
     ExpansionProtocolStatusOk,
-    ExpansionProtocolStatusErrorFormat, /**< Invalid frame type. */
-    ExpansionProtocolStatusErrorChecksum, /**< Checksum mismatch. */
-    ExpansionProtocolStatusErrorCommunication, /**< Input/output error. */
+    ExpansionProtocolStatusErrorFormat, /**< Type frame invalide */
+    ExpansionProtocolStatusErrorChecksum, /**< Checksum incorrect */
+    ExpansionProtocolStatusErrorCommunication, /**< Erreur entrée/sortie */
 } ExpansionProtocolStatus;
 
 /* Checksum XOR léger pour détection basique erreur */
@@ -224,7 +208,7 @@ static inline ExpansionFrameChecksum
     return checksum;
 }
 
-/* Callback receive répété jusqu’à frame complète */
+/* Callback receive répété jusqu'à frame complète */
 
 static inline ExpansionProtocolStatus expansion_protocol_decode(
     ExpansionFrame* frame,

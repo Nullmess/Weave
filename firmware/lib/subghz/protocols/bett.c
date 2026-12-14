@@ -6,7 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-// protocol BERNER / ELKA / TEDSEN / TELETASTER
+// Protocole BERNER / ELKA / TEDSEN / TELETASTER
 #define TAG "SubGhzProtocolBett"
 
 #define DIP_P 0b11 //(+)

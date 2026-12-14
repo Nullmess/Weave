@@ -34,7 +34,7 @@ static void nfc_listener_list_alloc(NfcListener* instance) {
     instance->list.head->child = NULL;
     instance->list.tail = instance->list.head;
 
-    // Build linked list
+    // Construit liste chaînée
     do {
         NfcProtocol parent_protocol = nfc_protocol_get_parent(instance->list.head->protocol);
         if(parent_protocol == NfcProtocolInvalid) break;
@@ -144,7 +144,7 @@ const NfcDeviceData* nfc_listener_get_data(const NfcListener* instance, NfcProto
     return tail_element->listener_api->get_data(tail_element->listener);
 }
 
-/* Internal opt-in: other native NFC applications retain the original parser. */
+/* Opt-in interne, autres apps NFC natives gardent le parser original */
 bool nfc_listener_enable_weave_isodep(NfcListener* instance) {
     if(!instance||instance->protocol!=NfcProtocolIso14443_4a) return false;
     iso14443_4a_listener_enable_raw((Iso14443_4aListener*)instance->list.tail->listener);

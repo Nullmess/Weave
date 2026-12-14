@@ -4,7 +4,7 @@
 #include <gui/gui.h>
 #include <input/input.h>
 
-//This arrays contains the font itself. You can use any u8g2 font you want
+// Tableau contenant la police, n'importe quelle police u8g2 OK
 
 /*
   Fontname: -Misc-Fixed-Medium-R-Normal--6-60-75-75-C-40-ISO10646-1

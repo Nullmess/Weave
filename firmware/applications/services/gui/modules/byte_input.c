@@ -4,7 +4,7 @@
 #include <furi.h>
 #include <assets_icons.h>
 
-/** ByteInput type */
+/** Type ByteInput */
 struct ByteInput {
     View* view;
 };
@@ -26,7 +26,7 @@ typedef struct {
 
     bool selected_high_nibble;
     uint8_t selected_byte;
-    int8_t selected_row; // row -2 - mini_editor, -1 - input, row 0 & 1 - keyboard
+    int8_t selected_row; // row -2 mini_editor, -1 input, row 0 et 1 keyboard
     uint8_t selected_column;
     uint8_t first_visible_byte;
 } ByteInputModel;
@@ -355,7 +355,7 @@ static void byte_input_set_nibble(uint8_t* data, uint8_t position, char value, b
     }
 }
 
-/* true clavier sélectionné ; false input sélectionné */
+/* true clavier sélectionné, false input sélectionné */
 
 static bool byte_input_keyboard_selected(ByteInputModel* model) {
     return model->selected_row >= 0;
@@ -558,7 +558,7 @@ static void byte_input_view_draw_callback(Canvas* canvas, void* _model) {
             canvas_draw_str(canvas, 2, 9, model->header);
         }
         canvas_set_font(canvas, FontKeyboard);
-        // Draw keyboard
+        // Dessine clavier
         for(int8_t row = 0; row < keyboard_row_count; row++) {
             const uint8_t column_count = byte_input_get_row_size(row);
             const ByteInputKey* keys = byte_input_get_row(row);

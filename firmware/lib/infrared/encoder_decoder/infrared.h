@@ -11,7 +11,7 @@ extern "C" {
 #define INFRARED_COMMON_CARRIER_FREQUENCY ((uint32_t)38000)
 #define INFRARED_COMMON_DUTY_CYCLE        ((float)0.33)
 
-/* Bruteforce split raw : délai RX inférieur à TX */
+/* Bruteforce split raw, délai RX < TX */
 
 #define INFRARED_RAW_RX_TIMING_DELAY_US 150000
 #define INFRARED_RAW_TX_TIMING_DELAY_US 180000
@@ -35,7 +35,7 @@ typedef enum {
     InfraredProtocolKaseikyo,
     InfraredProtocolRCA,
     InfraredProtocolPioneer,
-    /* Add new protocols here */
+    /* Ajouter nouveaux protocoles ici */
     InfraredProtocolMAX,
 } InfraredProtocol;
 
@@ -55,15 +55,15 @@ typedef enum {
 
 InfraredDecoderHandler* infrared_alloc_decoder(void);
 
-/* Niveaux doivent alterner, sinon reset decoder */
-/* Message owned par handler, NULL si incomplet */
+/* Niveaux alternés requis, sinon reset decoder */
+/* Message possédé par handler, NULL si incomplet */
 /* Pointer invalide après free/reset/decode/check_ready */
 
 const InfraredMessage*
     infrared_decode(InfraredDecoderHandler* handler, bool level, uint32_t duration);
 
-/* Payload variable : appeler check_ready après timeout */
-/* Message owned par handler, NULL si incomplet */
+/* Payload variable, appeler check_ready après timeout */
+/* Message possédé par handler, NULL si incomplet */
 /* Pointer invalide après free/reset/decode/check_ready */
 
 const InfraredMessage* infrared_check_decoder_ready(InfraredDecoderHandler* handler);
@@ -90,12 +90,12 @@ InfraredEncoderHandler* infrared_alloc_encoder(void);
 
 void infrared_free_encoder(InfraredEncoderHandler* handler);
 
-/* Alloc puis reset message, encode renvoie timings successifs */
-/* StatusDone : message complet ; appels suivants produisent repeat */
+/* Alloc puis reset message, encode renvoie timings */
+/* StatusDone, message complet, appels suivants = repeat */
 
 InfraredStatus infrared_encode(InfraredEncoderHandler* handler, uint32_t* duration, bool* level);
 
-/* Sans reset après Done : repeat indéfiniment */
+/* Sans reset après Done, repeat indéfiniment */
 
 void infrared_reset_encoder(InfraredEncoderHandler* handler, const InfraredMessage* message);
 

@@ -30,7 +30,7 @@ typedef enum {
 typedef struct {
     Iso14443_4aData* iso14443_4a_data;
     FuriString* device_name;
-    // Tag specific data
+    // Données spécifiques tag
     bool is_tag_specific;
     Type4TagPlatform platform;
     FuriString* platform_name;

@@ -1,7 +1,4 @@
-/** WN2 binary mailbox carried by the authenticated Flipper Storage RPC.
- * A completed response is published by writing the `.ready` marker last.
- * Binary bodies may be up to 16 MiB; the Flipper reads in 512-byte chunks.
- */
+/** Mailbox WN2 via Storage RPC auth ; marker `.ready` écrit en dernier, corps ≤ 16 Mio */
 export const NET_REQUEST = '/ext/.weave/net.request';
 export const NET_RESPONSE = '/ext/.weave/net.response';
 export const NET_READY = '/ext/.weave/net.response.ready';
@@ -52,7 +49,7 @@ export function networkHeartbeat(transport:'USB'|'BLE',sequence:number):Uint8Arr
     return ascii.encode(`WN1|${transport}|${sequence}\n`);
 }
 
-/** One unsolicited socket event per .ready marker. Sequence suppresses replay. */
+/** 1 événement socket non sollicité par marker .ready ; la séquence bloque le replay */
 export function networkEvent(sequence:number,event:{kind:'TCP'|'UDP'|'WS';session:number;data:Uint8Array}):Uint8Array{
     if(!Number.isInteger(sequence)||sequence<1||sequence>0xffffffff||
         !['TCP','UDP','WS'].includes(event.kind)||!Number.isInteger(event.session)||
@@ -69,7 +66,7 @@ export function networkEventReady(sequence:number):Uint8Array{
 }
 
 export type RemoteInputPrompt={id:string;app:string;prompt:string;secret:boolean;max:number;key:Uint8Array};
-/** INPUT body: 1, kind, max, Flipper X25519 key[32], app length, app, prompt. */
+/** Corps INPUT ; 1, kind, max, clé X25519 Flipper[32], longueur appli, appli, prompt */
 export function parseRemoteInput(request:NetworkRequest):RemoteInputPrompt|null{
     const b=request.data;
     if(request.verb!=='INPUT'||b.length<38||b[0]!==1||b[1]>1)return null;

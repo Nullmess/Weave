@@ -13,14 +13,10 @@ extern "C" {
 
 typedef struct CliRegistry CliRegistry;
 
-/**
- * @brief Allocates a `CliRegistry`.
- */
+/** Alloue un `CliRegistry` */
 CliRegistry* cli_registry_alloc(void);
 
-/**
- * @brief Frees a `CliRegistry`.
- */
+/** Libère un `CliRegistry` */
 void cli_registry_free(CliRegistry* registry);
 
 void cli_registry_add_command(
@@ -30,7 +26,7 @@ void cli_registry_add_command(
     CliCommandExecuteCallback callback,
     void* context);
 
-/* stack_size définit stack thread commande */
+/* stack_size définit stack du thread commande */
 
 void cli_registry_add_command_ex(
     CliRegistry* registry,

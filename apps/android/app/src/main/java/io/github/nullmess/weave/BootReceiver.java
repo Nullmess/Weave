@@ -8,7 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.os.Build;
 
-/** Explicitly opt-in service restart after Android finishes booting. */
+/** Redémarrage du service explicitement opt-in après boot Android */
 public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) return;

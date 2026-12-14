@@ -1,7 +1,4 @@
-/**
- * @file furi_hal_subghz.h
- * SubGhz HAL API
- */
+/** API HAL SubGhz */
 
 #pragma once
 
@@ -17,20 +14,20 @@
 extern "C" {
 #endif
 
-/** Various subghz defines */
+/** Defines subghz divers */
 #define FURI_HAL_SUBGHZ_ASYNC_TX_BUFFER_FULL (256u)
 #define FURI_HAL_SUBGHZ_ASYNC_TX_BUFFER_HALF (FURI_HAL_SUBGHZ_ASYNC_TX_BUFFER_FULL / 2)
 #define FURI_HAL_SUBGHZ_ASYNC_TX_GUARD_TIME  (999u)
 
-/** Switchable Radio Paths */
+/** Chemins RF commutables */
 typedef enum {
     FuriHalSubGhzPathIsolate,
-    FuriHalSubGhzPath433, /**< Center Frequency: 433MHz. Path 1: SW1RF1-SW2RF2, LCLCL */
-    FuriHalSubGhzPath315, /**< Center Frequency: 315MHz. Path 2: SW1RF2-SW2RF1, LCLCLCL */
-    FuriHalSubGhzPath868, /**< Center Frequency: 868MHz. Path 3: SW1RF3-SW2RF3, LCLC */
+    FuriHalSubGhzPath433, /**< Fréq centrale 433 MHz, chemin 1 SW1RF1-SW2RF2, LCLCL */
+    FuriHalSubGhzPath315, /**< Fréq centrale 315 MHz, chemin 2 SW1RF2-SW2RF1, LCLCLCL */
+    FuriHalSubGhzPath868, /**< Fréq centrale 868 MHz, chemin 3 SW1RF3-SW2RF3, LCLC */
 } FuriHalSubGhzPath;
 
-/* Pin en sortie ; jamais reliée directement power/ground */
+/* Pin en sortie, jamais reliée directement power/ground */
 /* NULL désactive mirror async RX/TX */
 
 void furi_hal_subghz_set_async_mirror_pin(const GpioPin* pin);
@@ -49,7 +46,7 @@ void furi_hal_subghz_load_custom_preset(const uint8_t* preset_data);
 
 void furi_hal_subghz_load_registers(const uint8_t* data);
 
-/* PATABLE : huit valeurs uint8_t */
+/* PATABLE, huit valeurs uint8_t */
 
 void furi_hal_subghz_load_patable(const uint8_t data[8]);
 
@@ -61,12 +58,10 @@ bool furi_hal_subghz_is_rx_data_crc_valid(void);
 
 void furi_hal_subghz_read_packet(uint8_t* data, uint8_t* size);
 
-/** Flush rx FIFO buffer
- */
+/** Vide le buffer FIFO RX */
 void furi_hal_subghz_flush_rx(void);
 
-/** Flush tx FIFO buffer
- */
+/** Vide le buffer FIFO TX */
 void furi_hal_subghz_flush_tx(void);
 
 /* SPWD efface contenu registres */
@@ -95,11 +90,11 @@ uint8_t furi_hal_subghz_get_lqi(void);
 
 bool furi_hal_subghz_is_frequency_valid(uint32_t value);
 
-/* Weave optional out-of-default-band tuning; user opt-in only. */
+/* Accord optionnel hors bande par défaut, opt-in user seulement */
 void furi_hal_subghz_set_extended_range(bool enabled);
 bool furi_hal_subghz_get_extended_range(void);
 
-/* Fréquence Hz ; antenne sélectionnée automatiquement ; fréquence réelle renvoyée */
+/* Fréquence en Hz, antenne auto, fréquence réelle renvoyée */
 
 uint32_t furi_hal_subghz_set_frequency_and_path(uint32_t value);
 
@@ -107,20 +102,20 @@ uint32_t furi_hal_subghz_set_frequency(uint32_t value);
 
 void furi_hal_subghz_set_path(FuriHalSubGhzPath path);
 
-/* High Level API */
+/* API haut niveau */
 
-/** Signal Timings Capture callback */
+/** Callback de capture des timings */
 typedef void (*FuriHalSubGhzCaptureCallback)(bool level, uint32_t duration, void* context);
 
-/* Capture timings : initialise GPIO/TIM2 */
+/* Capture timings, init GPIO/TIM2 */
 
 void furi_hal_subghz_start_async_rx(FuriHalSubGhzCaptureCallback callback, void* context);
 
-/* Stop capture : reset GPIO/TIM2 */
+/* Stop capture, reset GPIO/TIM2 */
 
 void furi_hal_subghz_stop_async_rx(void);
 
-/* Callback TX async : LevelDuration */
+/* Callback TX async, LevelDuration */
 
 typedef LevelDuration (*FuriHalSubGhzAsyncTxCallback)(void* context);
 
@@ -132,7 +127,7 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
 
 bool furi_hal_subghz_is_async_tx_complete(void);
 
-/* Stop async : cleanup GPIO/TIM2/DMA1 */
+/* Stop async, cleanup GPIO/TIM2/DMA1 */
 
 void furi_hal_subghz_stop_async_tx(void);
 

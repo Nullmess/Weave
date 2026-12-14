@@ -244,7 +244,7 @@ static bool music_worker_parse_notes(MusicWorker* instance, const char* string) 
             cursor += extract_number(cursor, &octave);
             cursor += extract_dots(cursor, &dots);
 
-            // Post processing
+            // Post-traitement
             note_char = toupper(note_char);
             if(!duration) {
                 duration = instance->duration;
@@ -431,13 +431,13 @@ bool music_worker_load_rtttl_from_string(MusicWorker* instance, const char* stri
 
     const char* cursor = string;
 
-    // Skip name
+    // Skip nom
     cursor += skip_till(cursor, ':');
     if(*cursor != ':') {
         return false;
     }
 
-    // Duration
+    // Durée
     cursor += skip_till(cursor, '=');
     if(*cursor != '=') {
         return false;

@@ -75,17 +75,17 @@ void elements_scrollbar_pos(
     size_t total) {
     furi_check(canvas);
 
-    // prevent overflows
+    // Évite overflows
     canvas_set_color(canvas, ColorWhite);
     canvas_draw_box(canvas, x - 3, y, 3, height);
 
-    // dot line
+    // Ligne en pointillés
     canvas_set_color(canvas, ColorBlack);
     for(int32_t i = y; i < (int32_t)height + y; i += 2) {
         canvas_draw_dot(canvas, x - 2, i);
     }
 
-    // Position block
+    // Bloc position
     if(total) {
         float block_h = ((float)height) / total;
         canvas_draw_box(canvas, x - 3, y + (block_h * pos), 3, MAX(block_h, 1));
@@ -98,17 +98,17 @@ void elements_scrollbar(Canvas* canvas, size_t pos, size_t total) {
     size_t width = canvas_width(canvas);
     size_t height = canvas_height(canvas);
 
-    // prevent overflows
+    // Évite overflows
     canvas_set_color(canvas, ColorWhite);
     canvas_draw_box(canvas, width - 3, 0, 3, height);
 
-    // dot line
+    // Ligne en pointillés
     canvas_set_color(canvas, ColorBlack);
     for(size_t i = 0; i < height; i += 2) {
         canvas_draw_dot(canvas, width - 2, i);
     }
 
-    // Position block
+    // Bloc position
     if(total) {
         float block_h = ((float)height) / total;
         canvas_draw_box(canvas, width - 3, block_h * pos, 3, MAX(block_h, 1));
@@ -313,7 +313,7 @@ static size_t
     if(len_px > px_left) {
         size_t excess_symbols_approximately =
             ceilf((float)(len_px - px_left) / ((float)len_px / (float)text_size));
-        /* Réduire à cinq pour tiret et ligne suivante >=5 caractères */
+        /* Réduit à 5 pour tiret et ligne suivante >= 5 char */
         if(excess_symbols_approximately > 0) {
             excess_symbols_approximately = MAX(excess_symbols_approximately, 5u);
             result = text_size - excess_symbols_approximately - 1;
@@ -408,7 +408,7 @@ void elements_multiline_text_framed(Canvas* canvas, int32_t x, int32_t y, const 
     size_t font_height = canvas_current_font_height(canvas);
     size_t str_width = canvas_string_width(canvas, text);
 
-    // count \n's
+    // Compte les sauts de ligne
     size_t lines = 1;
     const char* t = text;
     while(*t != '\0') {
@@ -507,7 +507,7 @@ void elements_bubble_str(
     size_t font_height = canvas_current_font_height(canvas);
     size_t str_width = canvas_string_width(canvas, text);
 
-    // count \n's
+    // Compte les sauts de ligne
     size_t lines = 1;
     const char* t = text;
     while(*t != '\0') {
@@ -663,7 +663,7 @@ void elements_scrollable_text_line(
             width -= canvas_string_width(canvas, "...");
         }
 
-        // Calculate scroll size
+        // Calcule taille scroll
         size_t scroll_size = furi_string_size(line);
         size_t right_width = 0;
         for(size_t i = scroll_size; i > 0; i--) {
@@ -715,7 +715,7 @@ void elements_text_box(
     Font prev_font = FontSecondary;
     const CanvasFontParameters* font_params = canvas_get_font_params(canvas, current_font);
 
-    // Fill line parameters
+    // Remplit params ligne
     size_t line_leading_min = font_params->leading_min;
     size_t line_leading_default = font_params->leading_default;
     size_t line_height = font_params->height;
@@ -731,11 +731,11 @@ void elements_text_box(
 
     canvas_set_font(canvas, FontSecondary);
 
-    // Fill all lines
+    // Remplit toutes les lignes
     line[0].text = text;
     for(i = 0; !full_text_processed; i++) {
         line_len++;
-        // Identify line height
+        // Identifie hauteur de ligne
         if(prev_font != current_font) {
             font_params = canvas_get_font_params(canvas, current_font);
             line_leading_min = MAX(line_leading_min, font_params->leading_min);
@@ -774,7 +774,7 @@ void elements_text_box(
         if(text[i] != '\n') {
             line_width += canvas_glyph_width(canvas, text[i]);
         }
-        // Process new line
+        // Traite nouvelle ligne
         if(text[i] == '\n' || text[i] == '\0' || line_width > width) {
             if(line_width > width) {
                 line_width -= canvas_glyph_width(canvas, text[i--]);
@@ -843,14 +843,14 @@ void elements_text_box(
         }
     }
 
-    // Draw line by line
+    // Dessine ligne par ligne
     canvas_set_font(canvas, FontSecondary);
     bold = false;
     mono = false;
     inverse = false;
     for(size_t i = 0; i < line_num; i++) {
         for(size_t j = 0; j < line[i].len; j++) {
-            // Process format symbols
+            // Traite symboles de format
             if(line[i].text[j] == '\e' && j < line[i].len - 1) { //-V781
                 ++j;
                 if(line[i].text[j] == ELEMENTS_BOLD_MARKER) {

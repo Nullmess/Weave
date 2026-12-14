@@ -100,7 +100,7 @@ SubGhz* subghz_alloc(void) {
     //Dialog
     subghz->dialogs = furi_record_open(RECORD_DIALOGS);
 
-    // Transmitter
+    // Émission
     subghz->subghz_transmitter = subghz_view_transmitter_alloc();
     view_dispatcher_add_view(
         subghz->view_dispatcher,
@@ -114,7 +114,7 @@ SubGhz* subghz_alloc(void) {
         SubGhzViewIdVariableItemList,
         variable_item_list_get_view(subghz->variable_item_list));
 
-    // Frequency Analyzer
+    // Analyseur de fréquence
     subghz->subghz_frequency_analyzer = subghz_frequency_analyzer_alloc();
     view_dispatcher_add_view(
         subghz->view_dispatcher,
@@ -134,7 +134,7 @@ SubGhz* subghz_alloc(void) {
     subghz->history = subghz_history_alloc();
     subghz->filter = SubGhzProtocolFlag_Decodable;
 
-    //init TxRx & History & KeyBoard
+    // Init TxRx, History et KeyBoard
     subghz->txrx = subghz_txrx_alloc();
     subghz_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
     subghz_txrx_set_need_save_callback(subghz->txrx, subghz_save_to_file, subghz);
@@ -172,7 +172,7 @@ void subghz_free(SubGhz* subghz) {
     //Dialog
     furi_record_close(RECORD_DIALOGS);
 
-    // Transmitter
+    // Émission
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdTransmitter);
     subghz_view_transmitter_free(subghz->subghz_transmitter);
 
@@ -180,7 +180,7 @@ void subghz_free(SubGhz* subghz) {
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdVariableItemList);
     variable_item_list_free(subghz->variable_item_list);
 
-    // Frequency Analyzer
+    // Analyseur de fréquence
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdFrequencyAnalyzer);
     subghz_frequency_analyzer_free(subghz->subghz_frequency_analyzer);
 
@@ -201,13 +201,13 @@ void subghz_free(SubGhz* subghz) {
     furi_record_close(RECORD_GUI);
     subghz->gui = NULL;
 
-    // threshold rssi
+    // Seuil RSSI
     subghz_threshold_rssi_free(subghz->threshold_rssi);
 
-    //Worker & Protocol & History
+    // Worker, Protocol et History
     subghz_history_free(subghz->history);
 
-    //TxRx
+    // TxRx
     subghz_txrx_free(subghz->txrx);
 
     furi_string_free(subghz->error_str);
@@ -216,7 +216,7 @@ void subghz_free(SubGhz* subghz) {
     furi_record_close(RECORD_NOTIFICATION);
     subghz->notifications = NULL;
 
-    // Path strings
+    // Chaînes de chemins
     furi_string_free(subghz->file_path);
     furi_string_free(subghz->file_path_tmp);
 
@@ -256,7 +256,7 @@ int32_t subghz_app(void* p) {
                     scene_manager_next_scene(subghz->scene_manager, SubGhzSceneTransmitter);
                 }
             } else {
-                //exit app
+                // Quitte app
                 scene_manager_stop(subghz->scene_manager);
                 view_dispatcher_stop(subghz->view_dispatcher);
             }

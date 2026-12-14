@@ -65,12 +65,12 @@ static int32_t ducky_fnc_string(BadUsbScript* bad_usb, const char* line, int32_t
     }
 
     if(bad_usb->stringdelay == 0 &&
-       bad_usb->defstringdelay == 0) { /* Sans stringdelay : exécution immédiate */
+       bad_usb->defstringdelay == 0) { /* Sans stringdelay, exécution immédiate */
         bool state = ducky_string(bad_usb, furi_string_get_cstr(bad_usb->string_print));
         if(!state) {
             return ducky_error(bad_usb, "Invalid string %s", line);
         }
-    } else { /* Avec stringdelay : thread séparé pour traiter events externes */
+    } else { /* Avec stringdelay, thread séparé pour events externes */
         return SCRIPT_STATE_STRING_START;
     }
 
@@ -131,7 +131,7 @@ static int32_t ducky_fnc_hold(BadUsbScript* bad_usb, const char* line, int32_t p
         return ducky_error(bad_usb, "Too many keys are held");
     }
 
-    // Handle Mouse Keys here
+    // Gère les touches souris ici
     uint16_t key = ducky_get_mouse_keycode_by_name(line);
     if(key != HID_MOUSE_NONE) {
         bad_usb->key_hold_nb++;
@@ -139,7 +139,7 @@ static int32_t ducky_fnc_hold(BadUsbScript* bad_usb, const char* line, int32_t p
         return 0;
     }
 
-    // Handle Keyboard keys here
+    // Gère les touches clavier ici
     key = ducky_get_keycode(bad_usb, line, true);
     if(key != HID_KEYBOARD_NONE) {
         bad_usb->key_hold_nb++;
@@ -158,7 +158,7 @@ static int32_t ducky_fnc_release(BadUsbScript* bad_usb, const char* line, int32_
         return ducky_error(bad_usb, "No keys are held");
     }
 
-    // Handle Mouse Keys here
+    // Gère les touches souris ici
     uint16_t key = ducky_get_mouse_keycode_by_name(line);
     if(key != HID_MOUSE_NONE) {
         bad_usb->key_hold_nb--;
@@ -166,7 +166,7 @@ static int32_t ducky_fnc_release(BadUsbScript* bad_usb, const char* line, int32_
         return 0;
     }
 
-    //Handle Keyboard Keys here
+    // Gère les touches clavier ici
     key = ducky_get_keycode(bad_usb, line, true);
     if(key != HID_KEYBOARD_NONE) {
         bad_usb->key_hold_nb--;

@@ -66,9 +66,7 @@ static bool update_task_flash_program_page(
 }
 
 #ifdef WEAVE_BOOT_FIRST_STAGE
-/* Commit the table only after a complete authenticated write/readback of the
- * installed image. A torn table or image fails closed at the next reset;
- * the independent first stage can reload the same authorized RAM updater. */
+/* Commit table après write/readback authentifié complet de l'image */
 static bool commit_installed_table(const WeaveBootTable* table) {
     const uintptr_t end = (uintptr_t)furi_hal_flash_get_free_end_address();
     if(end <= WEAVE_BOOT_APP_BASE || !weave_boot_table_authorized(table) ||
@@ -235,7 +233,7 @@ static bool update_task_manage_radiostack(UpdateTask* update_task) {
         bool stack_missing = (c2_state->VersionMajor == 0) && (c2_state->VersionMinor == 0);
 
         if(c2_state->mode == BleGlueC2ModeStack) {
-            /* FUS actif : StackType indisponible */
+            /* FUS actif, StackType indisponible */
             bool total_stack_match = stack_version_match &&
                                      (c2_state->StackType == radio_ver->version.type);
             if(total_stack_match) {
@@ -245,7 +243,7 @@ static bool update_task_manage_radiostack(UpdateTask* update_task) {
                 success = true;
                 break;
             } else {
-                /* Version/type incompatible : boot FUS pour update */
+                /* Version/type incompatible, boot FUS pour update */
                 FURI_LOG_W(TAG, "Restarting to FUS");
                 furi_hal_rtc_set_flag(FuriHalRtcFlagC2Update);
                 update_task_set_progress(update_task, UpdateTaskStageProgress, 20);
@@ -260,15 +258,15 @@ static bool update_task_manage_radiostack(UpdateTask* update_task) {
             update_task_set_progress(update_task, UpdateTaskStageProgress, 30);
             CHECK_RESULT(ble_glue_fus_wait_operation() == BleGlueCommandResultOK);
             if(stack_version_match) {
-                /* FUS : match version partiel sans StackType */
+                /* FUS, match version partiel sans StackType */
                 if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagC2Update)) {
-                    /* Version stack incompatible : effacer flag et abandonner stack */
+                    /* Version stack incompatible, efface flag et abandonne stack */
 
                     furi_hal_rtc_reset_flag(FuriHalRtcFlagC2Update);
                     FURI_LOG_W(TAG, "Forcing stack removal (match)");
                     CHECK_RESULT(update_task_remove_stack(update_task));
                 } else {
-                    /* Stack récemment installée : démarrer pour vérifier version */
+                    /* Stack récemment installée, démarre pour vérifier version */
 
                     FURI_LOG_W(TAG, "Starting stack to check full version");
                     update_task_set_progress(update_task, UpdateTaskStageProgress, 50);
@@ -278,7 +276,7 @@ static bool update_task_manage_radiostack(UpdateTask* update_task) {
                 }
             } else {
                 if(stack_missing) {
-                    /* Install stack. */
+                    /* Install stack */
                     CHECK_RESULT(update_task_write_stack(update_task));
                 } else {
                     CHECK_RESULT(update_task_remove_stack(update_task));
@@ -384,7 +382,7 @@ int32_t update_task_worker_flash_writer(void* context) {
         }
 
         furi_hal_rtc_set_boot_mode(FuriHalRtcBootModePostUpdate);
-        /* Nettoyer int avant restauration backup au prochain boot */
+        /* Nettoie int avant restore backup au prochain boot */
         furi_hal_rtc_set_flag(FuriHalRtcFlagStorageFormatInternal);
 #ifdef FURI_NDEBUG
         // Production

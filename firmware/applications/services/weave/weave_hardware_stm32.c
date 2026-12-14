@@ -1,5 +1,4 @@
-/* Native hardware primitives, intentionally not exposed to FAPs. The existing
- * scheduler is privileged. These routines are not a security capability claim. */
+/* Primitives matérielles natives, non exposées aux FAP, pas une revendication de sécurité */
 #include "weave_otp_anchor.h"
 #include <stm32wbxx.h>
 
@@ -14,10 +13,7 @@ WeaveTrustResult weave_otp_anchor_read_hardware(uint32_t offset, size_t size,
                                 size, scope, root_key, out);
 }
 
-/* All five slots must be reserved by the trusted scheduler. Existing static
- * regions must not grant ANY unprivileged access. Caller owns a disjoint SRAM1
- * arena. Call only from a masked privileged handler, before exception return.
- * Does not change CONTROL or install a task/exception handler. */
+/* 5 slots réservés par le scheduler, régions statiques sans accès user, handler masqué */
 static bool masked_handler(void) {
     return __get_IPSR() != 0U && __get_PRIMASK() != 0U;
 }
@@ -38,7 +34,7 @@ bool weave_mpu_native_install(const WeaveMpuLayout* layout, WeaveMpuRange arena,
        (MPU->CTRL & (MPU_CTRL_ENABLE_Msk | MPU_CTRL_PRIVDEFENA_Msk)) !=
        (MPU_CTRL_ENABLE_Msk | MPU_CTRL_PRIVDEFENA_Msk)) return false;
     const unsigned count=regions();
-    /* Slots 0..2 belong to the existing Furi guards. */
+    /* Slots 0..2 appartiennent aux gardes Furi existantes */
     if(count < 8U || count > 16U || first < 3U || first > count-WEAVE_MPU_TASK_REGION_COUNT) return false;
     const uint32_t saved=MPU->RNR;
     uint32_t occupied=0;
@@ -49,7 +45,7 @@ bool weave_mpu_native_install(const WeaveMpuLayout* layout, WeaveMpuRange arena,
         if(!(r & MPU_RASR_ENABLE_Msk)) continue;
         occupied |= UINT32_C(1)<<i;
         const uint32_t ap=(r & MPU_RASR_AP_Msk)>>MPU_RASR_AP_Pos;
-        /* AP=0 no access; AP=1 privileged RW; AP=5 privileged RO. */
+        /* AP=0 aucun accès, AP=1 privilégié RW, AP=5 privilégié RO */
         if(ap!=0U && ap!=1U && ap!=5U) valid=false;
     }
     WeaveMpuRegionRegisters encoded[WEAVE_MPU_TASK_REGION_COUNT];
@@ -113,9 +109,7 @@ bool weave_mpu_native_matches(const WeaveMpuLayout* layout, WeaveMpuRange arena,
     return valid;
 }
 
-/* No default addresses or keys: require a separately approved provisioning
- * profile supplied by the build owner. A root embedded in replaceable firmware
- * is NOT an immutable root and does not defeat ROM DFU or debug access. */
+/* Pas d'adresses ni clés par défaut, profil de provisioning fourni par le build owner */
 #ifdef WEAVE_OTP_PROVISIONING_ENABLED
 #if !defined(WEAVE_BOOT_OTP_OFFSET) || !defined(WEAVE_BOOT_OTP_SIZE) || \
     !defined(WEAVE_BOOT_OTP_ROOT_KEY) || !defined(WEAVE_BOOT_OTP_SCOPE)
@@ -132,7 +126,7 @@ static const volatile uint8_t* const otp_window =
 #endif
 
 #ifdef WEAVE_OTP_PROVISIONING_ENABLED
-/* Private HAL entry point. Never exported to the FAP symbol table. */
+/* Entrée HAL privée, jamais exportée vers la table de symboles FAP */
 extern bool furi_hal_flash_program_weave_otp_word(size_t address, uint64_t word);
 static bool otp_program_word(void* context, size_t offset, uint64_t word) {
     (void)context;
@@ -141,8 +135,7 @@ static bool otp_program_word(void* context, size_t offset, uint64_t word) {
 }
 WeaveTrustResult weave_otp_anchor_advance_hardware(const WeaveTrustAnchor* expected,
     const uint8_t candidate[WEAVE_OTP_ANCHOR_RECORD_SIZE], WeaveTrustAnchor* out) {
-    /* The trusted provisioning coordinator must serialize calls and ensure the
-     * candidate bytes are durable before committing the irreversible anchor. */
+    /* Coordinateur de provisioning sérialise, candidat durable avant ancre irréversible */
     if(__get_IPSR() || (__get_CONTROL() & CONTROL_nPRIV_Msk)) return WeaveTrustRejected;
     return weave_otp_anchor_advance(otp_window, WEAVE_BOOT_OTP_SIZE, otp_scope,
         otp_root, expected, candidate, otp_program_word, NULL, out);

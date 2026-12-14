@@ -23,10 +23,10 @@ typedef enum {
     PulseReaderUnitMicrosecond,
 } PulseReaderUnit;
 
-/* using an anonymous type */
+/* Type anonyme */
 typedef struct PulseReader PulseReader;
 
-/* GPIO configuré entrée ; size : nombre edges buffered */
+/* GPIO configuré entrée ; size = nb edges buffered */
 
 PulseReader* pulse_reader_alloc(const GpioPin* gpio, uint32_t size);
 
@@ -40,7 +40,7 @@ void pulse_reader_start(PulseReader* signal);
 
 void pulse_reader_stop(PulseReader* signal);
 
-/* Défaut picosecondes ; bittime configuré : nombre bits arrondi ; timeout µs */
+/* Défaut ps ; bittime cfg = nb bits arrondi ; timeout µs */
 
 uint32_t pulse_reader_receive(PulseReader* signal, int timeout_us);
 
@@ -50,7 +50,7 @@ uint32_t pulse_reader_samples(PulseReader* signal);
 
 void pulse_reader_set_timebase(PulseReader* signal, PulseReaderUnit unit);
 
-/* bit_time unités par bit ; 1 rétablit retour durée */
+/* bit_time unités/bit ; 1 rétablit retour durée */
 
 void pulse_reader_set_bittime(PulseReader* signal, uint32_t bit_time);
 

@@ -62,7 +62,7 @@ void cli_command_buzzer_play(
             .data.sound.volume = 1.0,
         };
 
-        // Optional duration
+        // Durée optionnelle
         uint32_t duration_ms = 100;
         if(args_read_string_and_trim(args, duration_string)) {
             if(!args_read_duration(duration_string, &duration_ms, NULL)) {
@@ -77,7 +77,7 @@ void cli_command_buzzer_play(
             NULL,
         };
 
-        // Play sound
+        // Joue son
         notification_message_block(notification, &sound_on_sequence);
 
         cli_sleep(pipe, duration_ms);

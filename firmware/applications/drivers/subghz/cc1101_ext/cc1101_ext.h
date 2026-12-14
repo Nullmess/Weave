@@ -1,7 +1,4 @@
-/**
- * @file cc1101_ext.h
- * @brief External CC1101 transceiver access API.
- */
+/** API d'accès au transceiver CC1101 externe */
 
 #pragma once
 #include <lib/subghz/devices/preset.h>
@@ -15,7 +12,7 @@
 extern "C" {
 #endif
 
-/* Pin en sortie ; jamais reliée directement power/ground */
+/* Pin en sortie, jamais reliée directement power/ground */
 /* NULL désactive mirror async RX/TX */
 
 void subghz_device_cc1101_ext_set_async_mirror_pin(const GpioPin* pin);
@@ -24,8 +21,7 @@ const GpioPin* subghz_device_cc1101_ext_get_data_gpio(void);
 
 bool subghz_device_cc1101_ext_alloc(void);
 
-/** Deinitialize device
- */
+/** Désinit device */
 void subghz_device_cc1101_ext_free(void);
 
 /* Réinitialise device vers état sûr puis sleep */
@@ -40,7 +36,7 @@ void subghz_device_cc1101_ext_load_custom_preset(const uint8_t* preset_data);
 
 void subghz_device_cc1101_ext_load_registers(const uint8_t* data);
 
-/* PATABLE : huit valeurs uint8_t */
+/* PATABLE, huit valeurs uint8_t */
 
 void subghz_device_cc1101_ext_load_patable(const uint8_t data[8]);
 
@@ -52,12 +48,10 @@ bool subghz_device_cc1101_ext_is_rx_data_crc_valid(void);
 
 void subghz_device_cc1101_ext_read_packet(uint8_t* data, uint8_t* size);
 
-/** Flush rx FIFO buffer
- */
+/** Vide le buffer FIFO RX */
 void subghz_device_cc1101_ext_flush_rx(void);
 
-/** Flush tx FIFO buffer
- */
+/** Vide le buffer FIFO TX */
 void subghz_device_cc1101_ext_flush_tx(void);
 
 /* SPWD efface contenu registres */
@@ -88,22 +82,22 @@ bool subghz_device_cc1101_ext_is_frequency_valid(uint32_t value);
 
 uint32_t subghz_device_cc1101_ext_set_frequency(uint32_t value);
 
-/* High Level API */
+/* API haut niveau */
 
-/** Signal Timings Capture callback */
+/** Callback de capture des timings */
 typedef void (*SubGhzDeviceCC1101ExtCaptureCallback)(bool level, uint32_t duration, void* context);
 
-/* Capture timings : initialise GPIO/TIM2 */
+/* Capture timings, init GPIO/TIM2 */
 
 void subghz_device_cc1101_ext_start_async_rx(
     SubGhzDeviceCC1101ExtCaptureCallback callback,
     void* context);
 
-/* Stop capture : reset GPIO/TIM2 */
+/* Stop capture, reset GPIO/TIM2 */
 
 void subghz_device_cc1101_ext_stop_async_rx(void);
 
-/* Callback TX async : LevelDuration */
+/* Callback TX async, LevelDuration */
 
 typedef LevelDuration (*SubGhzDeviceCC1101ExtCallback)(void* context);
 
@@ -115,7 +109,7 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
 
 bool subghz_device_cc1101_ext_is_async_tx_complete(void);
 
-/* Stop async : cleanup GPIO/TIM2/DMA1 */
+/* Stop async, cleanup GPIO/TIM2/DMA1 */
 
 void subghz_device_cc1101_ext_stop_async_tx(void);
 

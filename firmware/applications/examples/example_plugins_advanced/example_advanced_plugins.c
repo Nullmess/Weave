@@ -23,8 +23,8 @@ int32_t example_advanced_plugins_app(void* p) {
         PLUGIN_APP_ID, PLUGIN_API_VERSION, composite_api_resolver_get(resolver));
 
     do {
-        /* FAL embarqué : APP_ASSETS_PATH */
-        /* Sinon : APP_DATA_PATH */
+        /* FAL embarqué, APP_ASSETS_PATH */
+        /* Sinon, APP_DATA_PATH */
         if(plugin_manager_load_all(manager, APP_ASSETS_PATH("plugins")) !=
            PluginManagerErrorNone) {
             FURI_LOG_E(TAG, "Failed to load all libs");

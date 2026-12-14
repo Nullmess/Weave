@@ -5,59 +5,12 @@
  *  SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
  */
 
-/*
- * References:
- *
- * SEC1 https://www.secg.org/sec1-v2.pdf
- * GECC = Guide to Elliptic Curve Cryptography - Hankerson, Menezes, Vanstone
- * FIPS 186-3 http://csrc.nist.gov/publications/fips/fips186-3/fips_186-3.pdf
- * RFC 4492 for the related TLS structures and constants
- * - https://www.rfc-editor.org/rfc/rfc4492
- * RFC 7748 for the Curve448 and Curve25519 curve definitions
- * - https://www.rfc-editor.org/rfc/rfc7748
- *
- * [Curve25519] https://cr.yp.to/ecdh/curve25519-20060209.pdf
- *
- * [2] CORON, Jean-S'ebastien. Resistance against differential power analysis
- *     for elliptic curve cryptosystems. In : Cryptographic Hardware and
- *     Embedded Systems. Springer Berlin Heidelberg, 1999. p. 292-302.
- *     <http://link.springer.com/chapter/10.1007/3-540-48059-5_25>
- *
- * [3] HEDABOU, Mustapha, PINEL, Pierre, et B'EN'ETEAU, Lucien. A comb method to
- *     render ECC resistant against Side Channel Attacks. IACR Cryptology
- *     ePrint Archive, 2004, vol. 2004, p. 342.
- *     <http://eprint.iacr.org/2004/342.pdf>
- */
+/* Réf SEC1 https://www.secg.org/sec1-v2.pdf - GECC - FIPS 186-3 - RFC 7748 */
 
 #include "common.h"
 #include "weave_crypto_cancel.h"
 
-/**
- * \brief Function level alternative implementation.
- *
- * The MBEDTLS_ECP_INTERNAL_ALT macro enables alternative implementations to
- * replace certain functions in this module. The alternative implementations are
- * typically hardware accelerators and need to activate the hardware before the
- * computation starts and deactivate it after it finishes. The
- * mbedtls_internal_ecp_init() and mbedtls_internal_ecp_free() functions serve
- * this purpose.
- *
- * To preserve the correct functionality the following conditions must hold:
- *
- * - The alternative implementation must be activated by
- *   mbedtls_internal_ecp_init() before any of the replaceable functions is
- *   called.
- * - mbedtls_internal_ecp_free() must \b only be called when the alternative
- *   implementation is activated.
- * - mbedtls_internal_ecp_init() must \b not be called when the alternative
- *   implementation is activated.
- * - Public functions must not return while the alternative implementation is
- *   activated.
- * - Replaceable functions are guarded by \c MBEDTLS_ECP_XXX_ALT macros and
- *   before calling them an \code if( mbedtls_internal_ecp_grp_capable( grp ) )
- *   \endcode ensures that the alternative implementation supports the current
- *   group.
- */
+/** Implémentation alternative (ALT) au niveau fonction ; init/free encadrent l'usage */
 #if defined(MBEDTLS_ECP_INTERNAL_ALT)
 #endif
 
@@ -80,10 +33,7 @@
 #include "ecp_internal_alt.h"
 
 #if defined(MBEDTLS_SELF_TEST)
-/*
- * Counts of point addition and doubling, and field multiplications.
- * Used to test resistance of point multiplication to simple timing attacks.
- */
+/* Compteurs add/double/mul de champs (test timing) */
 #if defined(MBEDTLS_ECP_C)
 static unsigned long add_count, dbl_count;
 #endif /* MBEDTLS_ECP_C */
@@ -91,56 +41,39 @@ static unsigned long mul_count;
 #endif
 
 #if defined(MBEDTLS_ECP_RESTARTABLE)
-/*
- * Maximum number of "basic operations" to be done in a row.
- *
- * Default value 0 means that ECC operations will not yield.
- * Note that regardless of the value of ecp_max_ops, always at
- * least one step is performed before yielding.
- *
- * Setting ecp_max_ops=1 can be suitable for testing purposes
- * as it will interrupt computation at all possible points.
- */
+/* Max d'opérations de base d'affilée ; 0 = pas de yield */
 static unsigned ecp_max_ops = 0;
 
-/*
- * Set ecp_max_ops
- */
+/* Définit ecp_max_ops */
 void mbedtls_ecp_set_max_ops(unsigned max_ops)
 {
     ecp_max_ops = max_ops;
 }
 
-/*
- * Check if restart is enabled
- */
+/* Vérifie si restart est activé */
 int mbedtls_ecp_restart_is_enabled(void)
 {
     return ecp_max_ops != 0;
 }
 
-/*
- * Restart sub-context for ecp_mul_comb()
- */
+/* Sous-contexte restart pour ecp_mul_comb() */
 struct mbedtls_ecp_restart_mul {
-    mbedtls_ecp_point R;    /* current intermediate result                  */
-    size_t i;               /* current index in various loops, 0 outside    */
-    mbedtls_ecp_point *T;   /* table for precomputed points                 */
-    unsigned char T_size;   /* number of points in table T                  */
-    enum {                  /* what were we doing last time we returned?    */
-        ecp_rsm_init = 0,       /* nothing so far, dummy initial state      */
-        ecp_rsm_pre_dbl,        /* precompute 2^n multiples                 */
-        ecp_rsm_pre_norm_dbl,   /* normalize precomputed 2^n multiples      */
-        ecp_rsm_pre_add,        /* precompute remaining points by adding    */
-        ecp_rsm_pre_norm_add,   /* normalize all precomputed points         */
+    mbedtls_ecp_point R;    /* Résultat intermédiaire courant */
+    size_t i;               /* Index courant des boucles, 0 hors */
+    mbedtls_ecp_point *T;   /* Table des points précalculés */
+    unsigned char T_size;   /* Nb de points dans la table T */
+    enum {                  /* Étape au dernier retour ? */
+        ecp_rsm_init = 0,       /* Rien encore, état initial factice */
+        ecp_rsm_pre_dbl,        /* Pré-calcule les multiples 2^n */
+        ecp_rsm_pre_norm_dbl,   /* Normalise les multiples 2^n */
+        ecp_rsm_pre_add,        /* Pré-calcule les autres points par addition */
+        ecp_rsm_pre_norm_add,   /* Normalise tous les points précalculés */
         ecp_rsm_comb_core,      /* ecp_mul_comb_core()                      */
-        ecp_rsm_final_norm,     /* do the final normalization               */
+        ecp_rsm_final_norm,     /* Normalisation finale */
     } state;
 };
 
-/*
- * Init restart_mul sub-context
- */
+/* Init sous-contexte restart_mul */
 static void ecp_restart_rsm_init(mbedtls_ecp_restart_mul_ctx *ctx)
 {
     mbedtls_ecp_point_init(&ctx->R);
@@ -150,9 +83,7 @@ static void ecp_restart_rsm_init(mbedtls_ecp_restart_mul_ctx *ctx)
     ctx->state = ecp_rsm_init;
 }
 
-/*
- * Free the components of a restart_mul sub-context
- */
+/* Libère les composants du sous-contexte restart_mul */
 static void ecp_restart_rsm_free(mbedtls_ecp_restart_mul_ctx *ctx)
 {
     unsigned char i;
@@ -173,23 +104,19 @@ static void ecp_restart_rsm_free(mbedtls_ecp_restart_mul_ctx *ctx)
     ecp_restart_rsm_init(ctx);
 }
 
-/*
- * Restart context for ecp_muladd()
- */
+/* Contexte restart pour ecp_muladd() */
 struct mbedtls_ecp_restart_muladd {
-    mbedtls_ecp_point mP;       /* mP value                             */
-    mbedtls_ecp_point R;        /* R intermediate result                */
-    enum {                      /* what should we do next?              */
-        ecp_rsma_mul1 = 0,      /* first multiplication                 */
-        ecp_rsma_mul2,          /* second multiplication                */
-        ecp_rsma_add,           /* addition                             */
-        ecp_rsma_norm,          /* normalization                        */
+    mbedtls_ecp_point mP;       /* Valeur mP */
+    mbedtls_ecp_point R;        /* Résultat intermédiaire R */
+    enum {                      /* Prochaine étape ? */
+        ecp_rsma_mul1 = 0,      /* 1re multiplication */
+        ecp_rsma_mul2,          /* 2e multiplication */
+        ecp_rsma_add,           /* Addition */
+        ecp_rsma_norm,          /* Normalisation */
     } state;
 };
 
-/*
- * Init restart_muladd sub-context
- */
+/* Init sous-contexte restart_muladd */
 static void ecp_restart_ma_init(mbedtls_ecp_restart_muladd_ctx *ctx)
 {
     mbedtls_ecp_point_init(&ctx->mP);
@@ -197,9 +124,7 @@ static void ecp_restart_ma_init(mbedtls_ecp_restart_muladd_ctx *ctx)
     ctx->state = ecp_rsma_mul1;
 }
 
-/*
- * Free the components of a restart_muladd sub-context
- */
+/* Libère les composants du sous-contexte restart_muladd */
 static void ecp_restart_ma_free(mbedtls_ecp_restart_muladd_ctx *ctx)
 {
     if (ctx == NULL) {
@@ -212,9 +137,7 @@ static void ecp_restart_ma_free(mbedtls_ecp_restart_muladd_ctx *ctx)
     ecp_restart_ma_init(ctx);
 }
 
-/*
- * Initialize a restart context
- */
+/* Init d'un contexte restart */
 void mbedtls_ecp_restart_init(mbedtls_ecp_restart_ctx *ctx)
 {
     ctx->ops_done = 0;
@@ -223,9 +146,7 @@ void mbedtls_ecp_restart_init(mbedtls_ecp_restart_ctx *ctx)
     ctx->ma = NULL;
 }
 
-/*
- * Free the components of a restart context
- */
+/* Libère un contexte restart */
 void mbedtls_ecp_restart_free(mbedtls_ecp_restart_ctx *ctx)
 {
     if (ctx == NULL) {
@@ -241,46 +162,40 @@ void mbedtls_ecp_restart_free(mbedtls_ecp_restart_ctx *ctx)
     mbedtls_ecp_restart_init(ctx);
 }
 
-/*
- * Check if we can do the next step
- */
+/* Vérifie si l'étape suivante est possible */
 int mbedtls_ecp_check_budget(const mbedtls_ecp_group *grp,
                              mbedtls_ecp_restart_ctx *rs_ctx,
                              unsigned ops)
 {
     if (rs_ctx != NULL && ecp_max_ops != 0) {
-        /* scale depending on curve size: the chosen reference is 256-bit,
-         * and multiplication is quadratic. Round to the closest integer. */
+        /* Échelle selon taille de courbe (réf 256 bits) */
         if (grp->pbits >= 512) {
             ops *= 4;
         } else if (grp->pbits >= 384) {
             ops *= 2;
         }
 
-        /* Avoid infinite loops: always allow first step.
-         * Because of that, however, it's not generally true
-         * that ops_done <= ecp_max_ops, so the check
-         * ops_done > ecp_max_ops below is mandatory. */
+        /* Évite boucles infinies = 1re étape toujours permise ; check ops_done obligatoire */
         if ((rs_ctx->ops_done != 0) &&
             (rs_ctx->ops_done > ecp_max_ops ||
              ops > ecp_max_ops - rs_ctx->ops_done)) {
             return MBEDTLS_ERR_ECP_IN_PROGRESS;
         }
 
-        /* update running count */
+        /* Met à jour le compteur */
         rs_ctx->ops_done += ops;
     }
 
     return 0;
 }
 
-/* Call this when entering a function that needs its own sub-context */
+/* Appeler à l'entrée d'une fct ayant son sous-contexte */
 #define ECP_RS_ENTER(SUB)   do {                                      \
-        /* reset ops count for this call if top-level */                    \
+        /* Reset compteur ops si top-level */                    \
         if (rs_ctx != NULL && rs_ctx->depth++ == 0)                        \
         rs_ctx->ops_done = 0;                                           \
                                                                         \
-        /* set up our own sub-context if needed */                          \
+        /* Crée le sous-contexte si besoin */                          \
         if (mbedtls_ecp_restart_is_enabled() &&                             \
             rs_ctx != NULL && rs_ctx->SUB == NULL)                         \
         {                                                                   \
@@ -292,9 +207,9 @@ int mbedtls_ecp_check_budget(const mbedtls_ecp_group *grp,
         }                                                                   \
 } while (0)
 
-/* Call this when leaving a function that needs its own sub-context */
+/* Appeler à la sortie d'une fct ayant son sous-contexte */
 #define ECP_RS_LEAVE(SUB)   do {                                      \
-        /* clear our sub-context when not in progress (done or error) */    \
+        /* Vide le sous-contexte si terminé ou erreur */    \
         if (rs_ctx != NULL && rs_ctx->SUB != NULL &&                        \
             ret != MBEDTLS_ERR_ECP_IN_PROGRESS)                            \
         {                                                                   \
@@ -330,18 +245,7 @@ static void mpi_free_many(mbedtls_mpi *arr, size_t size)
 }
 #endif /* MBEDTLS_ECP_C */
 
-/*
- * List of supported curves:
- *  - internal ID
- *  - TLS NamedCurve ID (RFC 4492 sec. 5.1.1, RFC 7071 sec. 2, RFC 8446 sec. 4.2.7)
- *  - size in bits
- *  - readable name
- *
- * Curves are listed in order: largest curves first, and for a given size,
- * fastest curves first.
- *
- * Reminder: update profiles in x509_crt.c and ssl_tls.c when adding a new curve!
- */
+/* Courbes supportées (ID interne, TLS, taille, nom) ; maj profils x509/ssl */
 static const mbedtls_ecp_curve_info ecp_supported_curves[] =
 {
 #if defined(MBEDTLS_ECP_DP_SECP521R1_ENABLED)
@@ -391,17 +295,13 @@ static const mbedtls_ecp_curve_info ecp_supported_curves[] =
 
 static mbedtls_ecp_group_id ecp_supported_grp_id[ECP_NB_CURVES];
 
-/*
- * List of supported curves and associated info
- */
+/* Liste des courbes supportées et infos */
 const mbedtls_ecp_curve_info *mbedtls_ecp_curve_list(void)
 {
     return ecp_supported_curves;
 }
 
-/*
- * List of supported curves, group ID only
- */
+/* Liste des courbes, group ID seulement */
 const mbedtls_ecp_group_id *mbedtls_ecp_grp_id_list(void)
 {
     static int init_done = 0;
@@ -423,9 +323,7 @@ const mbedtls_ecp_group_id *mbedtls_ecp_grp_id_list(void)
     return ecp_supported_grp_id;
 }
 
-/*
- * Get the curve info for the internal identifier
- */
+/* Infos de courbe depuis l'ID interne */
 const mbedtls_ecp_curve_info *mbedtls_ecp_curve_info_from_grp_id(mbedtls_ecp_group_id grp_id)
 {
     const mbedtls_ecp_curve_info *curve_info;
@@ -441,9 +339,7 @@ const mbedtls_ecp_curve_info *mbedtls_ecp_curve_info_from_grp_id(mbedtls_ecp_gro
     return NULL;
 }
 
-/*
- * Get the curve info from the TLS identifier
- */
+/* Infos de courbe depuis l'ID TLS */
 const mbedtls_ecp_curve_info *mbedtls_ecp_curve_info_from_tls_id(uint16_t tls_id)
 {
     const mbedtls_ecp_curve_info *curve_info;
@@ -459,9 +355,7 @@ const mbedtls_ecp_curve_info *mbedtls_ecp_curve_info_from_tls_id(uint16_t tls_id
     return NULL;
 }
 
-/*
- * Get the curve info from the name
- */
+/* Infos de courbe depuis le nom */
 const mbedtls_ecp_curve_info *mbedtls_ecp_curve_info_from_name(const char *name)
 {
     const mbedtls_ecp_curve_info *curve_info;
@@ -481,9 +375,7 @@ const mbedtls_ecp_curve_info *mbedtls_ecp_curve_info_from_name(const char *name)
     return NULL;
 }
 
-/*
- * Get the type of a curve
- */
+/* Type d'une courbe */
 mbedtls_ecp_curve_type mbedtls_ecp_get_type(const mbedtls_ecp_group *grp)
 {
     if (grp->G.X.p == NULL) {
@@ -497,9 +389,7 @@ mbedtls_ecp_curve_type mbedtls_ecp_get_type(const mbedtls_ecp_group *grp)
     }
 }
 
-/*
- * Initialize (the components of) a point
- */
+/* Init d'un point (composants) */
 void mbedtls_ecp_point_init(mbedtls_ecp_point *pt)
 {
     mbedtls_mpi_init(&pt->X);
@@ -507,9 +397,7 @@ void mbedtls_ecp_point_init(mbedtls_ecp_point *pt)
     mbedtls_mpi_init(&pt->Z);
 }
 
-/*
- * Initialize (the components of) a group
- */
+/* Init d'un groupe (composants) */
 void mbedtls_ecp_group_init(mbedtls_ecp_group *grp)
 {
     grp->id = MBEDTLS_ECP_DP_NONE;
@@ -529,9 +417,7 @@ void mbedtls_ecp_group_init(mbedtls_ecp_group *grp)
     grp->T_size = 0;
 }
 
-/*
- * Initialize (the components of) a key pair
- */
+/* Init d'une paire de clés */
 void mbedtls_ecp_keypair_init(mbedtls_ecp_keypair *key)
 {
     mbedtls_ecp_group_init(&key->grp);
@@ -539,9 +425,7 @@ void mbedtls_ecp_keypair_init(mbedtls_ecp_keypair *key)
     mbedtls_ecp_point_init(&key->Q);
 }
 
-/*
- * Unallocate (the components of) a point
- */
+/* Libère un point */
 void mbedtls_ecp_point_free(mbedtls_ecp_point *pt)
 {
     if (pt == NULL) {
@@ -553,9 +437,7 @@ void mbedtls_ecp_point_free(mbedtls_ecp_point *pt)
     mbedtls_mpi_free(&(pt->Z));
 }
 
-/*
- * Check that the comb table (grp->T) is static initialized.
- */
+/* Vérifie que la table comb (grp->T) est statique */
 static int ecp_group_is_static_comb_table(const mbedtls_ecp_group *grp)
 {
 #if MBEDTLS_ECP_FIXED_POINT_OPTIM == 1
@@ -566,9 +448,7 @@ static int ecp_group_is_static_comb_table(const mbedtls_ecp_group *grp)
 #endif
 }
 
-/*
- * Unallocate (the components of) a group
- */
+/* Libère un groupe */
 void mbedtls_ecp_group_free(mbedtls_ecp_group *grp)
 {
     size_t i;
@@ -598,9 +478,7 @@ void mbedtls_ecp_group_free(mbedtls_ecp_group *grp)
     mbedtls_platform_zeroize(grp, sizeof(mbedtls_ecp_group));
 }
 
-/*
- * Unallocate (the components of) a key pair
- */
+/* Libère une paire de clés */
 void mbedtls_ecp_keypair_free(mbedtls_ecp_keypair *key)
 {
     if (key == NULL) {
@@ -612,9 +490,7 @@ void mbedtls_ecp_keypair_free(mbedtls_ecp_keypair *key)
     mbedtls_ecp_point_free(&key->Q);
 }
 
-/*
- * Copy the contents of a point
- */
+/* Copie un point */
 int mbedtls_ecp_copy(mbedtls_ecp_point *P, const mbedtls_ecp_point *Q)
 {
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
@@ -626,17 +502,13 @@ cleanup:
     return ret;
 }
 
-/*
- * Copy the contents of a group object
- */
+/* Copie un groupe */
 int mbedtls_ecp_group_copy(mbedtls_ecp_group *dst, const mbedtls_ecp_group *src)
 {
     return mbedtls_ecp_group_load(dst, src->id);
 }
 
-/*
- * Set point to zero
- */
+/* Met le point à zéro */
 int mbedtls_ecp_set_zero(mbedtls_ecp_point *pt)
 {
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
@@ -648,17 +520,13 @@ cleanup:
     return ret;
 }
 
-/*
- * Tell if a point is zero
- */
+/* Teste si le point est zéro */
 int mbedtls_ecp_is_zero(mbedtls_ecp_point *pt)
 {
     return mbedtls_mpi_cmp_int(&pt->Z, 0) == 0;
 }
 
-/*
- * Compare two points lazily
- */
+/* Compare deux points (lazy) */
 int mbedtls_ecp_point_cmp(const mbedtls_ecp_point *P,
                           const mbedtls_ecp_point *Q)
 {
@@ -671,9 +539,7 @@ int mbedtls_ecp_point_cmp(const mbedtls_ecp_point *P,
     return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
 }
 
-/*
- * Import a non-zero point from ASCII strings
- */
+/* Import d'un point non nul depuis strings ASCII */
 int mbedtls_ecp_point_read_string(mbedtls_ecp_point *P, int radix,
                                   const char *x, const char *y)
 {
@@ -686,9 +552,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Export a point into unsigned binary data (SEC1 2.3.3 and RFC7748)
- */
+/* Export d'un point en binaire (SEC1 2.3.3, RFC7748) */
 int mbedtls_ecp_point_write_binary(const mbedtls_ecp_group *grp,
                                    const mbedtls_ecp_point *P,
                                    int format, size_t *olen,
@@ -704,7 +568,7 @@ int mbedtls_ecp_point_write_binary(const mbedtls_ecp_group *grp,
     plen = mbedtls_mpi_size(&grp->P);
 
 #if defined(MBEDTLS_ECP_MONTGOMERY_ENABLED)
-    (void) format; /* Montgomery curves always use the same point format */
+    (void) format; /* Courbes Montgomery = un seul format de point */
     if (mbedtls_ecp_get_type(grp) == MBEDTLS_ECP_TYPE_MONTGOMERY) {
         *olen = plen;
         if (buflen < *olen) {
@@ -716,9 +580,7 @@ int mbedtls_ecp_point_write_binary(const mbedtls_ecp_group *grp,
 #endif
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
     if (mbedtls_ecp_get_type(grp) == MBEDTLS_ECP_TYPE_SHORT_WEIERSTRASS) {
-        /*
-         * Common case: P == 0
-         */
+        /* Cas courant = P == 0 */
         if (mbedtls_mpi_cmp_int(&P->Z, 0) == 0) {
             if (buflen < 1) {
                 return MBEDTLS_ERR_ECP_BUFFER_TOO_SMALL;
@@ -764,9 +626,7 @@ static int mbedtls_ecp_sw_derive_y(const mbedtls_ecp_group *grp,
                                    int parity_bit);
 #endif /* MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED */
 
-/*
- * Import a point from unsigned binary data (SEC1 2.3.4 and RFC7748)
- */
+/* Import d'un point depuis binaire (SEC1 2.3.4, RFC7748) */
 int mbedtls_ecp_point_read_binary(const mbedtls_ecp_group *grp,
                                   mbedtls_ecp_point *pt,
                                   const unsigned char *buf, size_t ilen)
@@ -789,7 +649,7 @@ int mbedtls_ecp_point_read_binary(const mbedtls_ecp_group *grp,
         mbedtls_mpi_free(&pt->Y);
 
         if (grp->id == MBEDTLS_ECP_DP_CURVE25519) {
-            /* Set most significant bit to 0 as prescribed in RFC7748 §5 */
+            /* MSB mis à 0 (RFC7748 §5) */
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(&pt->X, plen * 8 - 1, 0));
         }
 
@@ -836,21 +696,14 @@ cleanup:
     return ret;
 }
 
-/*
- * Import a point from a TLS ECPoint record (RFC 4492)
- *      struct {
- *          opaque point <1..2^8-1>;
- *      } ECPoint;
- */
+/* Import d'un point depuis un record TLS ECPoint (RFC 4492) */
 int mbedtls_ecp_tls_read_point(const mbedtls_ecp_group *grp,
                                mbedtls_ecp_point *pt,
                                const unsigned char **buf, size_t buf_len)
 {
     unsigned char data_len;
     const unsigned char *buf_start;
-    /*
-     * We must have at least two bytes (1 for length, at least one for data)
-     */
+    /* Au moins 2 octets requis (longueur + données) */
     if (buf_len < 2) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
@@ -860,21 +713,14 @@ int mbedtls_ecp_tls_read_point(const mbedtls_ecp_group *grp,
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /*
-     * Save buffer start for read_binary and update buf
-     */
+    /* Sauve le début du buffer pour read_binary */
     buf_start = *buf;
     *buf += data_len;
 
     return mbedtls_ecp_point_read_binary(grp, pt, buf_start, data_len);
 }
 
-/*
- * Export a point as a TLS ECPoint record (RFC 4492)
- *      struct {
- *          opaque point <1..2^8-1>;
- *      } ECPoint;
- */
+/* Export d'un point en record TLS ECPoint (RFC 4492) */
 int mbedtls_ecp_tls_write_point(const mbedtls_ecp_group *grp, const mbedtls_ecp_point *pt,
                                 int format, size_t *olen,
                                 unsigned char *buf, size_t blen)
@@ -885,9 +731,7 @@ int mbedtls_ecp_tls_write_point(const mbedtls_ecp_group *grp, const mbedtls_ecp_
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /*
-     * buffer length must be at least one, for our length byte
-     */
+    /* Buffer >= 1 octet pour l'octet de longueur */
     if (blen < 1) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
@@ -897,18 +741,14 @@ int mbedtls_ecp_tls_write_point(const mbedtls_ecp_group *grp, const mbedtls_ecp_
         return ret;
     }
 
-    /*
-     * write length to the first byte and update total length
-     */
+    /* Écrit la longueur en 1er octet, maj taille totale */
     buf[0] = (unsigned char) *olen;
     ++*olen;
 
     return 0;
 }
 
-/*
- * Set a group from an ECParameters record (RFC 4492)
- */
+/* Définit un groupe depuis un record ECParameters (RFC 4492) */
 int mbedtls_ecp_tls_read_group(mbedtls_ecp_group *grp,
                                const unsigned char **buf, size_t len)
 {
@@ -921,32 +761,23 @@ int mbedtls_ecp_tls_read_group(mbedtls_ecp_group *grp,
     return mbedtls_ecp_group_load(grp, grp_id);
 }
 
-/*
- * Read a group id from an ECParameters record (RFC 4492) and convert it to
- * mbedtls_ecp_group_id.
- */
+/* Lit l'ID de groupe depuis ECParameters (RFC 4492) */
 int mbedtls_ecp_tls_read_group_id(mbedtls_ecp_group_id *grp,
                                   const unsigned char **buf, size_t len)
 {
     uint16_t tls_id;
     const mbedtls_ecp_curve_info *curve_info;
-    /*
-     * We expect at least three bytes (see below)
-     */
+    /* Au moins 3 octets attendus */
     if (len < 3) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /*
-     * First byte is curve_type; only named_curve is handled
-     */
+    /* 1er octet = curve_type ; seul named_curve géré */
     if (*(*buf)++ != MBEDTLS_ECP_TLS_NAMED_CURVE) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /*
-     * Next two bytes are the namedcurve value
-     */
+    /* 2 octets suivants = valeur namedcurve */
     tls_id = MBEDTLS_GET_UINT16_BE(*buf, 0);
     *buf += 2;
 
@@ -959,9 +790,7 @@ int mbedtls_ecp_tls_read_group_id(mbedtls_ecp_group_id *grp,
     return 0;
 }
 
-/*
- * Write the ECParameters record corresponding to a group (RFC 4492)
- */
+/* Écrit le record ECParameters d'un groupe (RFC 4492) */
 int mbedtls_ecp_tls_write_group(const mbedtls_ecp_group *grp, size_t *olen,
                                 unsigned char *buf, size_t blen)
 {
@@ -970,33 +799,22 @@ int mbedtls_ecp_tls_write_group(const mbedtls_ecp_group *grp, size_t *olen,
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /*
-     * We are going to write 3 bytes (see below)
-     */
+    /* Écriture de 3 octets */
     *olen = 3;
     if (blen < *olen) {
         return MBEDTLS_ERR_ECP_BUFFER_TOO_SMALL;
     }
 
-    /*
-     * First byte is curve_type, always named_curve
-     */
+    /* 1er octet = curve_type, toujours named_curve */
     *buf++ = MBEDTLS_ECP_TLS_NAMED_CURVE;
 
-    /*
-     * Next two bytes are the namedcurve value
-     */
+    /* 2 octets suivants = valeur namedcurve */
     MBEDTLS_PUT_UINT16_BE(curve_info->tls_id, buf, 0);
 
     return 0;
 }
 
-/*
- * Wrapper around fast quasi-modp functions, with fall-back to mbedtls_mpi_mod_mpi.
- * See the documentation of struct mbedtls_ecp_group.
- *
- * This function is in the critial loop for mbedtls_ecp_mul, so pay attention to perf.
- */
+/* Wrapper des fct modp quasi rapides ; sensible en perf (mbedtls_ecp_mul) */
 static int ecp_modp(mbedtls_mpi *N, const mbedtls_ecp_group *grp)
 {
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
@@ -1005,7 +823,7 @@ static int ecp_modp(mbedtls_mpi *N, const mbedtls_ecp_group *grp)
         return mbedtls_mpi_mod_mpi(N, N, &grp->P);
     }
 
-    /* N->s < 0 is a much faster test, which fails only if N is 0 */
+    /* N->s < 0 = test rapide, échoue seulement si N == 0 */
     if ((N->s < 0 && mbedtls_mpi_cmp_int(N, 0) != 0) ||
         mbedtls_mpi_bitlen(N) > 2 * grp->pbits) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
@@ -1013,13 +831,13 @@ static int ecp_modp(mbedtls_mpi *N, const mbedtls_ecp_group *grp)
 
     MBEDTLS_MPI_CHK(grp->modp(N));
 
-    /* N->s < 0 is a much faster test, which fails only if N is 0 */
+    /* N->s < 0 = test rapide, échoue seulement si N == 0 */
     while (N->s < 0 && mbedtls_mpi_cmp_int(N, 0) != 0) {
         MBEDTLS_MPI_CHK(mbedtls_mpi_add_mpi(N, N, &grp->P));
     }
 
     while (mbedtls_mpi_cmp_mpi(N, &grp->P) >= 0) {
-        /* we known P, N and the result are positive */
+        /* P, N et résultat positifs */
         MBEDTLS_MPI_CHK(mbedtls_mpi_sub_abs(N, N, &grp->P));
     }
 
@@ -1027,19 +845,9 @@ cleanup:
     return ret;
 }
 
-/*
- * Fast mod-p functions expect their argument to be in the 0..p^2 range.
- *
- * In order to guarantee that, we need to ensure that operands of
- * mbedtls_mpi_mul_mpi are in the 0..p range. So, after each operation we will
- * bring the result back to this range.
- *
- * The following macros are shortcuts for doing that.
- */
+/* Fct modp rapides attendent 0..p^2 ; ramène dans 0..p après chaque op */
 
-/*
- * Reduce a mbedtls_mpi mod p in-place, general case, to use after mbedtls_mpi_mul_mpi
- */
+/* Réduction mod p in-place, cas général, après mul_mpi */
 #if defined(MBEDTLS_SELF_TEST)
 #define INC_MUL_COUNT   mul_count++;
 #else
@@ -1065,10 +873,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Reduce a mbedtls_mpi mod p in-place, to use after mbedtls_mpi_sub_mpi
- * N->s < 0 is a very fast test, which fails only if N is 0
- */
+/* Réduction mod p in-place, après sub_mpi */
 #define MOD_SUB(N)                                                          \
     do {                                                                      \
         while ((N)->s < 0 && mbedtls_mpi_cmp_int((N), 0) != 0)             \
@@ -1088,11 +893,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Reduce a mbedtls_mpi mod p in-place, to use after mbedtls_mpi_add_mpi and mbedtls_mpi_mul_int.
- * We known P, N and the result are positive, so sub_abs is correct, and
- * a bit faster.
- */
+/* Réduction mod p in-place, après add_mpi et mul_int */
 #define MOD_ADD(N)                                                   \
     while (mbedtls_mpi_cmp_mpi((N), &grp->P) >= 0)                  \
     MBEDTLS_MPI_CHK(mbedtls_mpi_sub_abs((N), (N), &grp->P))
@@ -1152,11 +953,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Macro wrappers around ECP modular arithmetic
- *
- * Currently, these wrappers are defined via the bignum module.
- */
+/* Macros wrapper de l'arithmétique modulaire ECP (via bignum) */
 
 #define MPI_ECP_ADD(X, A, B)                                                  \
     MBEDTLS_MPI_CHK(mbedtls_mpi_add_mod(grp, X, A, B))
@@ -1191,12 +988,11 @@ cleanup:
 #define MPI_ECP_CMP(X, Y)                                                     \
     mbedtls_mpi_cmp_mpi(X, Y)
 
-/* Needs f_rng, p_rng to be defined. */
+/* Nécessite f_rng et p_rng définis */
 #define MPI_ECP_RAND(X)                                                       \
     MBEDTLS_MPI_CHK(mbedtls_mpi_random((X), 2, &grp->P, f_rng, p_rng))
 
-/* Conditional negation
- * Needs grp and a temporary MPI tmp to be defined. */
+/* Négation conditionnelle ; nécessite grp et tmp */
 #define MPI_ECP_COND_NEG(X, cond)                                        \
     do                                                                     \
     {                                                                      \
@@ -1219,20 +1015,17 @@ cleanup:
 
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
 
-/*
- * Computes the right-hand side of the Short Weierstrass equation
- * RHS = X^3 + A X + B
- */
+/* Calcule le membre droit de Weierstrass = X^3 + A X + B */
 static int ecp_sw_rhs(const mbedtls_ecp_group *grp,
                       mbedtls_mpi *rhs,
                       const mbedtls_mpi *X)
 {
     int ret;
 
-    /* Compute X^3 + A X + B as X (X^2 + A) + B */
+    /* Calcule X^3 + A X + B = X (X^2 + A) + B */
     MPI_ECP_SQR(rhs, X);
 
-    /* Special case for A = -3 */
+    /* Cas spécial A = -3 */
     if (mbedtls_ecp_group_a_is_minus_3(grp)) {
         MPI_ECP_SUB_INT(rhs, rhs, 3);
     } else {
@@ -1246,23 +1039,15 @@ cleanup:
     return ret;
 }
 
-/*
- * Derive Y from X and a parity bit
- */
+/* Dérive Y depuis X et un bit de parité */
 static int mbedtls_ecp_sw_derive_y(const mbedtls_ecp_group *grp,
                                    const mbedtls_mpi *X,
                                    mbedtls_mpi *Y,
                                    int parity_bit)
 {
-    /* w = y^2 = x^3 + ax + b
-     * y = sqrt(w) = w^((p+1)/4) mod p   (for prime p where p = 3 mod 4)
-     *
-     * Note: this method for extracting square root does not validate that w
-     * was indeed a square so this function will return garbage in Y if X
-     * does not correspond to a point on the curve.
-     */
+    /* Racine carrée (p = 3 mod 4) ; ne valide pas que w est un carré */
 
-    /* Check prerequisite p = 3 mod 4 */
+    /* Vérifie prérequis p = 3 mod 4 */
     if (mbedtls_mpi_get_bit(&grp->P, 0) != 1 ||
         mbedtls_mpi_get_bit(&grp->P, 1) != 1) {
         return MBEDTLS_ERR_ECP_FEATURE_UNAVAILABLE;
@@ -1272,21 +1057,18 @@ static int mbedtls_ecp_sw_derive_y(const mbedtls_ecp_group *grp,
     mbedtls_mpi exp;
     mbedtls_mpi_init(&exp);
 
-    /* use Y to store intermediate result, actually w above */
+    /* Y sert de résultat intermédiaire (w) */
     MBEDTLS_MPI_CHK(ecp_sw_rhs(grp, Y, X));
 
-    /* w = y^2 */ /* Y contains y^2 intermediate result */
+    /* w = y^2 */ /* Y contient y^2 intermédiaire */
     /* exp = ((p+1)/4) */
     MBEDTLS_MPI_CHK(mbedtls_mpi_add_int(&exp, &grp->P, 1));
     MBEDTLS_MPI_CHK(mbedtls_mpi_shift_r(&exp, 2));
-    /* sqrt(w) = w^((p+1)/4) mod p   (for prime p where p = 3 mod 4) */
+    /* sqrt(w) = w^((p+1)/4) mod p (p = 3 mod 4) */
     MBEDTLS_MPI_CHK(mbedtls_mpi_exp_mod(Y, Y /*y^2*/, &exp, &grp->P, NULL));
 
-    /* check parity bit match or else invert Y */
-    /* This quick inversion implementation is valid because Y != 0 for all
-     * Short Weierstrass curves supported by mbedtls, as each supported curve
-     * has an order that is a large prime, so each supported curve does not
-     * have any point of order 2, and a point with Y == 0 would be of order 2 */
+    /* Vérifie parité, sinon inverse Y */
+    /* Inversion rapide valide = Y != 0 pour les courbes supportées */
     if (mbedtls_mpi_get_bit(Y, 0) != parity_bit) {
         MBEDTLS_MPI_CHK(mbedtls_mpi_sub_mpi(Y, &grp->P, Y));
     }
@@ -1300,18 +1082,9 @@ cleanup:
 
 #if defined(MBEDTLS_ECP_C)
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
-/*
- * For curves in short Weierstrass form, we do all the internal operations in
- * Jacobian coordinates.
- *
- * For multiplication, we'll use a comb method with countermeasures against
- * SPA, hence timing attacks.
- */
+/* Weierstrass courtes = opérations en coordonnées jacobiennes ; comb avec contre-mesures SPA */
 
-/*
- * Normalize jacobian coordinates so that Z == 0 || Z == 1  (GECC 3.2.1)
- * Cost: 1N := 1I + 3M + 1S
- */
+/* Normalise jacobien Z == 0 ou 1 (GECC 3.2.1) */
 static int ecp_normalize_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *pt)
 {
     if (MPI_ECP_CMP_INT(&pt->Z, 0) == 0) {
@@ -1347,17 +1120,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_NORMALIZE_JAC_ALT) */
 }
 
-/*
- * Normalize jacobian coordinates of an array of (pointers to) points,
- * using Montgomery's trick to perform only one inversion mod P.
- * (See for example Cohen's "A Course in Computational Algebraic Number
- * Theory", Algorithm 10.3.4.)
- *
- * Warning: fails (returning an error) if one of the points is zero!
- * This should never happen, see choice of w in ecp_mul_comb().
- *
- * Cost: 1N(t) := 1I + (6t - 3)M + 1S
- */
+/* Normalise un tableau de points jacobiens (1 inversion) ; échoue si point nul */
 static int ecp_normalize_jac_many(const mbedtls_ecp_group *grp,
                                   mbedtls_ecp_point *T[], size_t T_size)
 {
@@ -1385,52 +1148,33 @@ static int ecp_normalize_jac_many(const mbedtls_ecp_group *grp,
     mbedtls_mpi_init(&t);
 
     mpi_init_many(c, T_size);
-    /*
-     * c[i] = Z_0 * ... * Z_i,   i = 0,..,n := T_size-1
-     */
+    /* c[i] = Z_0 * ... * Z_i pour i = 0..n (T_size-1) */
     MPI_ECP_MOV(&c[0], &T[0]->Z);
     for (i = 1; i < T_size; i++) {
         MPI_ECP_MUL(&c[i], &c[i-1], &T[i]->Z);
     }
 
-    /*
-     * c[n] = 1 / (Z_0 * ... * Z_n) mod P
-     */
+    /* c[n] = 1 / (Z_0 * ... * Z_n) mod P */
     MPI_ECP_INV(&c[T_size-1], &c[T_size-1]);
 
     for (i = T_size - 1;; i--) {
-        /* At the start of iteration i (note that i decrements), we have
-         * - c[j] = Z_0 * .... * Z_j        for j  < i,
-         * - c[j] = 1 / (Z_0 * .... * Z_j)  for j == i,
-         *
-         * This is maintained via
-         * - c[i-1] <- c[i] * Z_i
-         *
-         * We also derive 1/Z_i = c[i] * c[i-1] for i>0 and use that
-         * to do the actual normalization. For i==0, we already have
-         * c[0] = 1 / Z_0.
-         */
+        /* Invariant = c[j] = produits préfixes ; c[i-1] <- c[i] * Z_i */
 
         if (i > 0) {
-            /* Compute 1/Z_i and establish invariant for the next iteration. */
+            /* Calcule 1/Z_i et établit l'invariant suivant */
             MPI_ECP_MUL(&t,      &c[i], &c[i-1]);
             MPI_ECP_MUL(&c[i-1], &c[i], &T[i]->Z);
         } else {
             MPI_ECP_MOV(&t, &c[0]);
         }
 
-        /* Now t holds 1 / Z_i; normalize as in ecp_normalize_jac() */
+        /* t = 1/Z_i ; normalise comme ecp_normalize_jac() */
         MPI_ECP_MUL(&T[i]->Y, &T[i]->Y, &t);
         MPI_ECP_SQR(&t,       &t);
         MPI_ECP_MUL(&T[i]->X, &T[i]->X, &t);
         MPI_ECP_MUL(&T[i]->Y, &T[i]->Y, &t);
 
-        /*
-         * Post-precessing: reclaim some memory by shrinking coordinates
-         * - not storing Z (always 1)
-         * - shrinking other coordinates, but still keeping the same number of
-         *   limbs as P, as otherwise it will too likely be regrown too fast.
-         */
+        /* Post-traitement = réduit la mémoire sans rétrécir sous les limbs de P */
         MBEDTLS_MPI_CHK(mbedtls_mpi_shrink(&T[i]->X, grp->P.n));
         MBEDTLS_MPI_CHK(mbedtls_mpi_shrink(&T[i]->Y, grp->P.n));
 
@@ -1451,10 +1195,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_NORMALIZE_JAC_MANY_ALT) */
 }
 
-/*
- * Conditional point inversion: Q -> -Q = (Q.X, -Q.Y, Q.Z) without leak.
- * "inv" must be 0 (don't invert) or 1 (invert) or the result will be invalid
- */
+/* Inversion conditionnelle Q -> -Q sans fuite (inv = 0 ou 1) */
 static int ecp_safe_invert_jac(const mbedtls_ecp_group *grp,
                                mbedtls_ecp_point *Q,
                                unsigned char inv)
@@ -1470,20 +1211,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Point doubling R = 2 P, Jacobian coordinates
- *
- * Based on http://www.hyperelliptic.org/EFD/g1p/auto-shortw-jacobian.html#doubling-dbl-1998-cmo-2 .
- *
- * We follow the variable naming fairly closely. The formula variations that trade a MUL for a SQR
- * (plus a few ADDs) aren't useful as our bignum implementation doesn't distinguish squaring.
- *
- * Standard optimizations are applied when curve parameter A is one of { 0, -3 }.
- *
- * Cost: 1D := 3M + 4S          (A ==  0)
- *             4M + 4S          (A == -3)
- *             3M + 6S + 1a     otherwise
- */
+/* Doublement R = 2P en jacobien ; optimisations pour A = 0 et A = -3 */
 static int ecp_double_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                           const mbedtls_ecp_point *P,
                           mbedtls_mpi tmp[4])
@@ -1503,7 +1231,7 @@ static int ecp_double_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
 #else
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
 
-    /* Special case for A = -3 */
+    /* Cas spécial A = -3 */
     if (mbedtls_ecp_group_a_is_minus_3(grp)) {
         /* tmp[0] <- M = 3(X + Z^2)(X - Z^2) */
         MPI_ECP_SQR(&tmp[1],  &P->Z);
@@ -1516,7 +1244,7 @@ static int ecp_double_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         MPI_ECP_SQR(&tmp[1],  &P->X);
         MPI_ECP_MUL_INT(&tmp[0],  &tmp[1],  3);
 
-        /* Optimize away for "koblitz" curves with A = 0 */
+        /* Optimisation si A = 0 */
         if (MPI_ECP_CMP_INT(&grp->A, 0) != 0) {
             /* M += A.Z^4 */
             MPI_ECP_SQR(&tmp[1],  &P->Z);
@@ -1550,7 +1278,7 @@ static int ecp_double_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     MPI_ECP_MUL(&tmp[3],  &P->Y,  &P->Z);
     MPI_ECP_SHIFT_L(&tmp[3],  1);
 
-    /* Store results */
+    /* Stocke les résultats */
     MPI_ECP_MOV(&R->X, &tmp[2]);
     MPI_ECP_MOV(&R->Y, &tmp[1]);
     MPI_ECP_MOV(&R->Z, &tmp[3]);
@@ -1561,26 +1289,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_DOUBLE_JAC_ALT) */
 }
 
-/*
- * Addition: R = P + Q, mixed affine-Jacobian coordinates (GECC 3.22)
- *
- * The coordinates of Q must be normalized (= affine),
- * but those of P don't need to. R is not normalized.
- *
- * P,Q,R may alias, but only at the level of EC points: they must be either
- * equal as pointers, or disjoint (including the coordinate data buffers).
- * Fine-grained aliasing at the level of coordinates is not supported.
- *
- * Special cases: (1) P or Q is zero, (2) R is zero, (3) P == Q.
- * None of these cases can happen as intermediate step in ecp_mul_comb():
- * - at each step, P, Q and R are multiples of the base point, the factor
- *   being less than its order, so none of them is zero;
- * - Q is an odd multiple of the base point, P an even multiple,
- *   due to the choice of precomputed points in the modified comb method.
- * So branches for these cases do not leak secret information.
- *
- * Cost: 1A := 8M + 3S
- */
+/* Addition mixte R = P + Q (GECC 3.22) ; Q normalisé ; cas spéciaux documentés */
 static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                          const mbedtls_ecp_point *P, const mbedtls_ecp_point *Q,
                          mbedtls_mpi tmp[4])
@@ -1600,9 +1309,7 @@ static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
 #else
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
 
-    /* NOTE: Aliasing between input and output is allowed, so one has to make
-     *       sure that at the point X,Y,Z are written, {P,Q}->{X,Y,Z} are no
-     *       longer read from. */
+    /* Alias entrée/sortie permis ; ne plus lire P/Q après écriture de X,Y,Z */
     mbedtls_mpi * const X = &R->X;
     mbedtls_mpi * const Y = &R->Y;
     mbedtls_mpi * const Z = &R->Z;
@@ -1611,9 +1318,7 @@ static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /*
-     * Trivial cases: P == 0 or Q == 0 (case 1)
-     */
+    /* Cas triviaux = P == 0 ou Q == 0 */
     if (MPI_ECP_CMP_INT(&P->Z, 0) == 0) {
         return mbedtls_ecp_copy(R, Q);
     }
@@ -1622,9 +1327,7 @@ static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         return mbedtls_ecp_copy(R, P);
     }
 
-    /*
-     * Make sure Q coordinates are normalized
-     */
+    /* Q doit être normalisé */
     if (MPI_ECP_CMP_INT(&Q->Z, 1) != 0) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
@@ -1636,7 +1339,7 @@ static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     MPI_ECP_SUB(&tmp[0], &tmp[0], &P->X);
     MPI_ECP_SUB(&tmp[1], &tmp[1], &P->Y);
 
-    /* Special cases (2) and (3) */
+    /* Cas spéciaux (2) et (3) */
     if (MPI_ECP_CMP_INT(&tmp[0], 0) == 0) {
         if (MPI_ECP_CMP_INT(&tmp[1], 0) == 0) {
             ret = ecp_double_jac(grp, R, P, tmp);
@@ -1647,7 +1350,7 @@ static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         }
     }
 
-    /* {P,Q}->Z no longer used, so OK to write to Z even if there's aliasing. */
+    /* Z de P/Q plus utilisé, écriture OK */
     MPI_ECP_MUL(Z,        &P->Z,    &tmp[0]);
     MPI_ECP_SQR(&tmp[2],  &tmp[0]);
     MPI_ECP_MUL(&tmp[3],  &tmp[2],  &tmp[0]);
@@ -1656,14 +1359,14 @@ static int ecp_add_mixed(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     MPI_ECP_MOV(&tmp[0], &tmp[2]);
     MPI_ECP_SHIFT_L(&tmp[0], 1);
 
-    /* {P,Q}->X no longer used, so OK to write to X even if there's aliasing. */
+    /* X de P/Q plus utilisé, écriture OK */
     MPI_ECP_SQR(X,        &tmp[1]);
     MPI_ECP_SUB(X,        X,        &tmp[0]);
     MPI_ECP_SUB(X,        X,        &tmp[3]);
     MPI_ECP_SUB(&tmp[2],  &tmp[2],  X);
     MPI_ECP_MUL(&tmp[2],  &tmp[2],  &tmp[1]);
     MPI_ECP_MUL(&tmp[3],  &tmp[3],  &P->Y);
-    /* {P,Q}->Y no longer used, so OK to write to Y even if there's aliasing. */
+    /* Y de P/Q plus utilisé, écriture OK */
     MPI_ECP_SUB(Y,     &tmp[2],     &tmp[3]);
 
 cleanup:
@@ -1672,13 +1375,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_ADD_MIXED_ALT) */
 }
 
-/*
- * Randomize jacobian coordinates:
- * (X, Y, Z) -> (l^2 X, l^3 Y, l Z) for random l
- * This is sort of the reverse operation of ecp_normalize_jac().
- *
- * This countermeasure was first suggested in [2].
- */
+/* Randomisation jacobienne (X,Y,Z) -> (l^2 X, l^3 Y, l Z) */
 static int ecp_randomize_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *pt,
                              int (*f_rng)(void *, unsigned char *, size_t), void *p_rng)
 {
@@ -1696,7 +1393,7 @@ static int ecp_randomize_jac(const mbedtls_ecp_group *grp, mbedtls_ecp_point *pt
 
     mbedtls_mpi_init(&l);
 
-    /* Generate l such that 1 < l < p */
+    /* Génère l tel que 1 < l < p */
     MPI_ECP_RAND(&l);
 
     /* Z' = l * Z */
@@ -1722,9 +1419,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_RANDOMIZE_JAC_ALT) */
 }
 
-/*
- * Check and define parameters used by the comb method (see below for details)
- */
+/* Vérifie et définit les paramètres de la méthode comb */
 #if MBEDTLS_ECP_WINDOW_SIZE < 2 || MBEDTLS_ECP_WINDOW_SIZE > 7
 #error "MBEDTLS_ECP_WINDOW_SIZE out of bounds"
 #endif
@@ -1732,56 +1427,10 @@ cleanup:
 /* d = ceil( n / w ) */
 #define COMB_MAX_D      (MBEDTLS_ECP_MAX_BITS + 1) / 2
 
-/* number of precomputed points */
+/* Nb de points précalculés */
 #define COMB_MAX_PRE    (1 << (MBEDTLS_ECP_WINDOW_SIZE - 1))
 
-/*
- * Compute the representation of m that will be used with our comb method.
- *
- * The basic comb method is described in GECC 3.44 for example. We use a
- * modified version that provides resistance to SPA by avoiding zero
- * digits in the representation as in [3]. We modify the method further by
- * requiring that all K_i be odd, which has the small cost that our
- * representation uses one more K_i, due to carries, but saves on the size of
- * the precomputed table.
- *
- * Summary of the comb method and its modifications:
- *
- * - The goal is to compute m*P for some w*d-bit integer m.
- *
- * - The basic comb method splits m into the w-bit integers
- *   x[0] .. x[d-1] where x[i] consists of the bits in m whose
- *   index has residue i modulo d, and computes m * P as
- *   S[x[0]] + 2 * S[x[1]] + .. + 2^(d-1) S[x[d-1]], where
- *   S[i_{w-1} .. i_0] := i_{w-1} 2^{(w-1)d} P + ... + i_1 2^d P + i_0 P.
- *
- * - If it happens that, say, x[i+1]=0 (=> S[x[i+1]]=0), one can replace the sum by
- *    .. + 2^{i-1} S[x[i-1]] - 2^i S[x[i]] + 2^{i+1} S[x[i]] + 2^{i+2} S[x[i+2]] ..,
- *   thereby successively converting it into a form where all summands
- *   are nonzero, at the cost of negative summands. This is the basic idea of [3].
- *
- * - More generally, even if x[i+1] != 0, we can first transform the sum as
- *   .. - 2^i S[x[i]] + 2^{i+1} ( S[x[i]] + S[x[i+1]] ) + 2^{i+2} S[x[i+2]] ..,
- *   and then replace S[x[i]] + S[x[i+1]] = S[x[i] ^ x[i+1]] + 2 S[x[i] & x[i+1]].
- *   Performing and iterating this procedure for those x[i] that are even
- *   (keeping track of carry), we can transform the original sum into one of the form
- *   S[x'[0]] +- 2 S[x'[1]] +- .. +- 2^{d-1} S[x'[d-1]] + 2^d S[x'[d]]
- *   with all x'[i] odd. It is therefore only necessary to know S at odd indices,
- *   which is why we are only computing half of it in the first place in
- *   ecp_precompute_comb and accessing it with index abs(i) / 2 in ecp_select_comb.
- *
- * - For the sake of compactness, only the seven low-order bits of x[i]
- *   are used to represent its absolute value (K_i in the paper), and the msb
- *   of x[i] encodes the sign (s_i in the paper): it is set if and only if
- *   if s_i == -1;
- *
- * Calling conventions:
- * - x is an array of size d + 1
- * - w is the size, ie number of teeth, of the comb, and must be between
- *   2 and 7 (in practice, between 2 and MBEDTLS_ECP_WINDOW_SIZE)
- * - m is the MPI, expected to be odd and such that bitlength(m) <= w * d
- *   (the result will be incorrect if these assumptions are not satisfied)
- */
+/* Représentation de m pour la méthode comb (SPA-resistant, Ki impairs) */
 static void ecp_comb_recode_core(unsigned char x[], size_t d,
                                  unsigned char w, const mbedtls_mpi *m)
 {
@@ -1790,22 +1439,22 @@ static void ecp_comb_recode_core(unsigned char x[], size_t d,
 
     memset(x, 0, d+1);
 
-    /* First get the classical comb values (except for x_d = 0) */
+    /* Valeurs comb classiques (sauf x_d = 0) */
     for (i = 0; i < d; i++) {
         for (j = 0; j < w; j++) {
             x[i] |= mbedtls_mpi_get_bit(m, i + d * j) << j;
         }
     }
 
-    /* Now make sure x_1 .. x_d are odd */
+    /* Force x_1 .. x_d impairs */
     c = 0;
     for (i = 1; i <= d; i++) {
-        /* Add carry and update it */
+        /* Ajoute la retenue et la met à jour */
         cc   = x[i] & c;
         x[i] = x[i] ^ c;
         c = cc;
 
-        /* Adjust if needed, avoiding branches */
+        /* Ajuste si besoin, sans branches */
         adjust = 1 - (x[i] & 0x01);
         c   |= x[i] & (x[i-1] * adjust);
         x[i] = x[i] ^ (x[i-1] * adjust);
@@ -1813,40 +1462,7 @@ static void ecp_comb_recode_core(unsigned char x[], size_t d,
     }
 }
 
-/*
- * Precompute points for the adapted comb method
- *
- * Assumption: T must be able to hold 2^{w - 1} elements.
- *
- * Operation: If i = i_{w-1} ... i_1 is the binary representation of i,
- *            sets T[i] = i_{w-1} 2^{(w-1)d} P + ... + i_1 2^d P + P.
- *
- * Cost: d(w-1) D + (2^{w-1} - 1) A + 1 N(w-1) + 1 N(2^{w-1} - 1)
- *
- * Note: Even comb values (those where P would be omitted from the
- *       sum defining T[i] above) are not needed in our adaption
- *       the comb method. See ecp_comb_recode_core().
- *
- * This function currently works in four steps:
- * (1) [dbl]      Computation of intermediate T[i] for 2-power values of i
- * (2) [norm_dbl] Normalization of coordinates of these T[i]
- * (3) [add]      Computation of all T[i]
- * (4) [norm_add] Normalization of all T[i]
- *
- * Step 1 can be interrupted but not the others; together with the final
- * coordinate normalization they are the largest steps done at once, depending
- * on the window size. Here are operation counts for P-256:
- *
- * step     (2)     (3)     (4)
- * w = 5    142     165     208
- * w = 4    136      77     160
- * w = 3    130      33     136
- * w = 2    124      11     124
- *
- * So if ECC operations are blocking for too long even with a low max_ops
- * value, it's useful to set MBEDTLS_ECP_WINDOW_SIZE to a lower value in order
- * to minimize maximum blocking time.
- */
+/* Précalcul des points comb (T sur 2^{w-1} éléments), voir ecp_comb_recode_core() */
 static int ecp_precompute_comb(const mbedtls_ecp_group *grp,
                                mbedtls_ecp_point T[], const mbedtls_ecp_point *P,
                                unsigned char w, size_t d,
@@ -1885,16 +1501,13 @@ static int ecp_precompute_comb(const mbedtls_ecp_group *grp,
     if (rs_ctx != NULL && rs_ctx->rsm != NULL) {
         rs_ctx->rsm->state = ecp_rsm_pre_dbl;
 
-        /* initial state for the loop */
+        /* État initial de la boucle */
         rs_ctx->rsm->i = 0;
     }
 
 dbl:
 #endif
-    /*
-     * Set T[0] = P and
-     * T[2^{l-1}] = 2^{dl} P for l = 1 .. w-1 (this is not the final value)
-     */
+    /* T[0] = P et T[2^{l-1}] = 2^{dl} P (valeur non finale) */
     MBEDTLS_MPI_CHK(mbedtls_ecp_copy(&T[0], P));
 
 #if defined(MBEDTLS_ECP_RESTARTABLE)
@@ -1927,13 +1540,7 @@ dbl:
 
 norm_dbl:
 #endif
-    /*
-     * Normalize current elements in T to allow them to be used in
-     * ecp_add_mixed() below, which requires one normalized input.
-     *
-     * As T has holes, use an auxiliary array of pointers to elements in T.
-     *
-     */
+    /* Normalise T pour ecp_add_mixed(), tableau auxiliaire de ptr (T a des trous) */
     j = 0;
     for (i = 1; i < T_size; i <<= 1) {
         TT[j++] = T + i;
@@ -1950,10 +1557,7 @@ norm_dbl:
 
 add:
 #endif
-    /*
-     * Compute the remaining ones using the minimal number of additions
-     * Be careful to update T[2^l] only after using it!
-     */
+    /* Calcule le reste avec un minimum d'additions, maj T[2^l] après usage */
     MBEDTLS_ECP_BUDGET((T_size - 1) * MBEDTLS_ECP_OPS_ADD);
 
     for (i = 1; i < T_size; i <<= 1) {
@@ -1970,11 +1574,7 @@ add:
 
 norm_add:
 #endif
-    /*
-     * Normalize final elements in T. Even though there are no holes now, we
-     * still need the auxiliary array for homogeneity with the previous
-     * call. Also, skip T[0] which is already normalised, being a copy of P.
-     */
+    /* Normalise T final, T[0] déjà normalisé (copie de P) */
     for (j = 0; j + 1 < T_size; j++) {
         TT[j] = T + j + 1;
     }
@@ -1983,11 +1583,7 @@ norm_add:
 
     MBEDTLS_MPI_CHK(ecp_normalize_jac_many(grp, TT, j));
 
-    /* Free Z coordinate (=1 after normalization) to save RAM.
-     * This makes T[i] invalid as mbedtls_ecp_points, but this is OK
-     * since from this point onwards, they are only accessed indirectly
-     * via the getter function ecp_select_comb() which does set the
-     * target's Z coordinate to 1. */
+    /* Libère Z (=1 après normalisation) pour économiser la RAM */
     for (i = 0; i < T_size; i++) {
         mbedtls_mpi_free(&T[i].Z);
     }
@@ -2008,11 +1604,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Select precomputed point: R = sign(i) * T[ abs(i) / 2 ]
- *
- * See ecp_comb_recode_core() for background
- */
+/* Sélectionne R = sign(i) * T[ abs(i) / 2 ], voir ecp_comb_recode_core() */
 static int ecp_select_comb(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                            const mbedtls_ecp_point T[], unsigned char T_size,
                            unsigned char i)
@@ -2020,16 +1612,16 @@ static int ecp_select_comb(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
     unsigned char ii, j;
 
-    /* Ignore the "sign" bit and scale down */
+    /* Ignore le bit de signe et réduit l'index */
     ii =  (i & 0x7Fu) >> 1;
 
-    /* Read the whole table to thwart cache-based timing attacks */
+    /* Lit toute la table contre attaques timing par cache */
     for (j = 0; j < T_size; j++) {
         MPI_ECP_COND_ASSIGN(&R->X, &T[j].X, j == ii);
         MPI_ECP_COND_ASSIGN(&R->Y, &T[j].Y, j == ii);
     }
 
-    /* Safely invert result if i is "negative" */
+    /* Inverse le résultat si i est négatif */
     MBEDTLS_MPI_CHK(ecp_safe_invert_jac(grp, R, i >> 7));
 
     MPI_ECP_LSET(&R->Z, 1);
@@ -2038,12 +1630,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Core multiplication algorithm for the (modified) comb method.
- * This part is actually common with the basic comb method (GECC 3.44)
- *
- * Cost: d A + d D + 1 R
- */
+/* Multiplication comb de base (GECC 3.44), coût d A + d D + 1 R */
 static int ecp_mul_comb_core(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                              const mbedtls_ecp_point T[], unsigned char T_size,
                              const unsigned char x[], size_t d,
@@ -2070,14 +1657,14 @@ static int ecp_mul_comb_core(const mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         rs_ctx->rsm->state = ecp_rsm_comb_core;
     }
 
-    /* new 'if' instead of nested for the sake of the 'else' branch */
+    /* Nouveau if plutôt que for imbriqué pour le else */
     if (rs_ctx != NULL && rs_ctx->rsm != NULL && rs_ctx->rsm->i != 0) {
-        /* restore current index (R already pointing to rs_ctx->rsm->R) */
+        /* Restaure l'index courant (R pointe déjà sur rs_ctx->rsm->R) */
         i = rs_ctx->rsm->i;
     } else
 #endif
     {
-        /* Start with a non-zero point and randomize its coordinates */
+        /* Part d'un point non nul, coordonnées randomisées */
         i = d;
         MBEDTLS_MPI_CHK(ecp_select_comb(grp, R, T, T_size, x[i]));
         if (f_rng != 0) {
@@ -2106,25 +1693,14 @@ cleanup:
     if (rs_ctx != NULL && rs_ctx->rsm != NULL &&
         ret == MBEDTLS_ERR_ECP_IN_PROGRESS) {
         rs_ctx->rsm->i = i;
-        /* no need to save R, already pointing to rs_ctx->rsm->R */
+        /* Pas de save R, pointe déjà sur rs_ctx->rsm->R */
     }
 #endif
 
     return ret;
 }
 
-/*
- * Recode the scalar to get constant-time comb multiplication
- *
- * As the actual scalar recoding needs an odd scalar as a starting point,
- * this wrapper ensures that by replacing m by N - m if necessary, and
- * informs the caller that the result of multiplication will be negated.
- *
- * This works because we only support large prime order for Short Weierstrass
- * curves, so N is always odd hence either m or N - m is.
- *
- * See ecp_comb_recode_core() for background.
- */
+/* Recodage du scalaire en temps constant, N impair donc m ou N-m impair */
 static int ecp_comb_recode_scalar(const mbedtls_ecp_group *grp,
                                   const mbedtls_mpi *m,
                                   unsigned char k[COMB_MAX_D + 1],
@@ -2138,20 +1714,20 @@ static int ecp_comb_recode_scalar(const mbedtls_ecp_group *grp,
     mbedtls_mpi_init(&M);
     mbedtls_mpi_init(&mm);
 
-    /* N is always odd (see above), just make extra sure */
+    /* N toujours impair (vérif de sécurité) */
     if (mbedtls_mpi_get_bit(&grp->N, 0) != 1) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /* do we need the parity trick? */
+    /* Besoin de l'astuce de parité ? */
     *parity_trick = (mbedtls_mpi_get_bit(m, 0) == 0);
 
-    /* execute parity fix in constant time */
+    /* Correction de parité en temps constant */
     MBEDTLS_MPI_CHK(mbedtls_mpi_copy(&M, m));
     MBEDTLS_MPI_CHK(mbedtls_mpi_sub_mpi(&mm, &grp->N, m));
     MBEDTLS_MPI_CHK(mbedtls_mpi_safe_cond_assign(&M, &mm, *parity_trick));
 
-    /* actual scalar recoding */
+    /* Recodage effectif du scalaire */
     ecp_comb_recode_core(k, d, w, &M);
 
 cleanup:
@@ -2161,13 +1737,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Perform comb multiplication (for short Weierstrass curves)
- * once the auxiliary table has been pre-computed.
- *
- * Scalar recoding may use a parity trick that makes us compute -m * P,
- * if that is the case we'll need to recover m * P at the end.
- */
+/* Multiplication comb une fois T précalculée, parité calcule -m*P */
 static int ecp_mul_comb_after_precomp(const mbedtls_ecp_group *grp,
                                       mbedtls_ecp_point *R,
                                       const mbedtls_mpi *m,
@@ -2208,17 +1778,7 @@ static int ecp_mul_comb_after_precomp(const mbedtls_ecp_group *grp,
 final_norm:
     MBEDTLS_ECP_BUDGET(MBEDTLS_ECP_OPS_INV);
 #endif
-    /*
-     * Knowledge of the jacobian coordinates may leak the last few bits of the
-     * scalar [1], and since our MPI implementation isn't constant-flow,
-     * inversion (used for coordinate normalization) may leak the full value
-     * of its input via side-channels [2].
-     *
-     * [1] https://eprint.iacr.org/2003/191
-     * [2] https://eprint.iacr.org/2020/055
-     *
-     * Avoid the leak by randomizing coordinates before we normalize them.
-     */
+    /* Randomise coords avant normalisation (anti side-channel, ePrint 2003/191, 2020/055) */
     if (f_rng != 0) {
         MBEDTLS_MPI_CHK(ecp_randomize_jac(grp, RR, f_rng, p_rng));
     }
@@ -2235,39 +1795,21 @@ cleanup:
     return ret;
 }
 
-/*
- * Pick window size based on curve size and whether we optimize for base point
- */
+/* Choix taille fenêtre selon courbe et point de base */
 static unsigned char ecp_pick_window_size(const mbedtls_ecp_group *grp,
                                           unsigned char p_eq_g)
 {
     unsigned char w;
 
-    /*
-     * Minimize the number of multiplications, that is minimize
-     * 10 * d * w + 18 * 2^(w-1) + 11 * d + 7 * w, with d = ceil( nbits / w )
-     * (see costs of the various parts, with 1S = 1M)
-     */
+    /* Minimise le nb de multiplications (coûts 1S = 1M) */
     w = grp->nbits >= 384 ? 5 : 4;
 
-    /*
-     * If P == G, pre-compute a bit more, since this may be re-used later.
-     * Just adding one avoids upping the cost of the first mul too much,
-     * and the memory cost too.
-     */
+    /* Si P == G, précalcul plus large (réutilisable) */
     if (p_eq_g) {
         w++;
     }
 
-    /*
-     * If static comb table may not be used (!p_eq_g) or static comb table does
-     * not exists, make sure w is within bounds.
-     * (The last test is useful only for very small curves in the test suite.)
-     *
-     * The user reduces MBEDTLS_ECP_WINDOW_SIZE does not changes the size of
-     * static comb table, because the size of static comb table is fixed when
-     * it is generated.
-     */
+    /* Borne w si table statique non utilisable (P != G ou absente) */
 #if (MBEDTLS_ECP_WINDOW_SIZE < 6)
     if ((!p_eq_g || !ecp_group_is_static_comb_table(grp)) && w > MBEDTLS_ECP_WINDOW_SIZE) {
         w = MBEDTLS_ECP_WINDOW_SIZE;
@@ -2280,19 +1822,7 @@ static unsigned char ecp_pick_window_size(const mbedtls_ecp_group *grp,
     return w;
 }
 
-/*
- * Multiplication using the comb method - for curves in short Weierstrass form
- *
- * This function is mainly responsible for administrative work:
- * - managing the restart context if enabled
- * - managing the table of precomputed points (passed between the below two
- *   functions): allocation, computation, ownership transfer, freeing.
- *
- * It delegates the actual arithmetic work to:
- *      ecp_precompute_comb() and ecp_mul_comb_with_precomp()
- *
- * See comments on ecp_comb_recode_core() regarding the computation strategy.
- */
+/* Multiplication comb (Weierstrass court), gère restart, table et délégation */
 static int ecp_mul_comb(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                         const mbedtls_mpi *m, const mbedtls_ecp_point *P,
                         int (*f_rng)(void *, unsigned char *, size_t),
@@ -2307,7 +1837,7 @@ static int ecp_mul_comb(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
 
     ECP_RS_ENTER(rsm);
 
-    /* Is P the base point ? */
+    /* P est-il le point de base ? */
 #if MBEDTLS_ECP_FIXED_POINT_OPTIM == 1
     p_eq_g = (MPI_ECP_CMP(&P->Y, &grp->G.Y) == 0 &&
               MPI_ECP_CMP(&P->X, &grp->G.X) == 0);
@@ -2315,30 +1845,30 @@ static int ecp_mul_comb(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     p_eq_g = 0;
 #endif
 
-    /* Pick window size and deduce related sizes */
+    /* Choix fenêtre et tailles associées */
     w = ecp_pick_window_size(grp, p_eq_g);
     T_size = 1U << (w - 1);
     d = (grp->nbits + w - 1) / w;
 
-    /* Pre-computed table: do we have it already for the base point? */
+    /* Table précalculée déjà présente pour le point de base ? */
     if (p_eq_g && grp->T != NULL) {
-        /* second pointer to the same table, will be deleted on exit */
+        /* 2e ptr vers la même table, libérée en sortie */
         T = grp->T;
         T_ok = 1;
     } else
 #if defined(MBEDTLS_ECP_RESTARTABLE)
-    /* Pre-computed table: do we have one in progress? complete? */
+    /* Table précalculée en cours ou complète ? */
     if (rs_ctx != NULL && rs_ctx->rsm != NULL && rs_ctx->rsm->T != NULL) {
-        /* transfer ownership of T from rsm to local function */
+        /* Transfère la propriété de T du rsm vers la fonction locale */
         T = rs_ctx->rsm->T;
         rs_ctx->rsm->T = NULL;
         rs_ctx->rsm->T_size = 0;
 
-        /* This effectively jumps to the call to mul_comb_after_precomp() */
+        /* Saute directement à mul_comb_after_precomp() */
         T_ok = rs_ctx->rsm->state >= ecp_rsm_comb_core;
     } else
 #endif
-    /* Allocate table if we didn't have any */
+    /* Alloue la table si absente */
     {
         T = mbedtls_calloc(T_size, sizeof(mbedtls_ecp_point));
         if (T == NULL) {
@@ -2353,41 +1883,40 @@ static int ecp_mul_comb(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         T_ok = 0;
     }
 
-    /* Compute table (or finish computing it) if not done already */
+    /* Calcule (ou finit) la table si pas fait */
     if (!T_ok) {
         MBEDTLS_MPI_CHK(ecp_precompute_comb(grp, T, P, w, d, rs_ctx));
 
         if (p_eq_g) {
-            /* almost transfer ownership of T to the group, but keep a copy of
-             * the pointer to use for calling the next function more easily */
+            /* Transfère T au groupe, garde un ptr pour l'appel suivant */
             grp->T = T;
             grp->T_size = T_size;
         }
     }
 
-    /* Actual comb multiplication using precomputed points */
+    /* Multiplication comb avec points précalculés */
     MBEDTLS_MPI_CHK(ecp_mul_comb_after_precomp(grp, R, m,
                                                T, T_size, w, d,
                                                f_rng, p_rng, rs_ctx));
 
 cleanup:
 
-    /* does T belong to the group? */
+    /* T appartient-il au groupe ? */
     if (T == grp->T) {
         T = NULL;
     }
 
-    /* does T belong to the restart context? */
+    /* T appartient-il au contexte restart ? */
 #if defined(MBEDTLS_ECP_RESTARTABLE)
     if (rs_ctx != NULL && rs_ctx->rsm != NULL && ret == MBEDTLS_ERR_ECP_IN_PROGRESS && T != NULL) {
-        /* transfer ownership of T from local function to rsm */
+        /* Transfère la propriété de T vers rsm */
         rs_ctx->rsm->T_size = T_size;
         rs_ctx->rsm->T = T;
         T = NULL;
     }
 #endif
 
-    /* did T belong to us? then let's destroy it! */
+    /* T nous appartenait ? alors on le libère */
     if (T != NULL) {
         for (i = 0; i < T_size; i++) {
             mbedtls_ecp_point_free(&T[i]);
@@ -2395,10 +1924,10 @@ cleanup:
         mbedtls_free(T);
     }
 
-    /* prevent caller from using invalid value */
+    /* Empêche l'appelant d'utiliser une valeur invalide */
     int should_free_R = (ret != 0);
 #if defined(MBEDTLS_ECP_RESTARTABLE)
-    /* don't free R while in progress in case R == P */
+    /* Ne libère pas R en cours si R == P */
     if (ret == MBEDTLS_ERR_ECP_IN_PROGRESS) {
         should_free_R = 0;
     }
@@ -2415,18 +1944,9 @@ cleanup:
 #endif /* MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED */
 
 #if defined(MBEDTLS_ECP_MONTGOMERY_ENABLED)
-/*
- * For Montgomery curves, we do all the internal arithmetic in projective
- * coordinates. Import/export of points uses only the x coordinates, which is
- * internally represented as X / Z.
- *
- * For scalar multiplication, we'll use a Montgomery ladder.
- */
+/* Courbes Montgomery en coords projectives (x = X/Z), ladder Montgomery */
 
-/*
- * Normalize Montgomery x/z coordinates: X = X/Z, Z = 1
- * Cost: 1M + 1I
- */
+/* Normalise x/z Montgomery (X = X/Z, Z = 1), coût 1M + 1I */
 static int ecp_normalize_mxz(const mbedtls_ecp_group *grp, mbedtls_ecp_point *P)
 {
 #if defined(MBEDTLS_ECP_NORMALIZE_MXZ_ALT)
@@ -2448,14 +1968,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_NORMALIZE_MXZ_ALT) */
 }
 
-/*
- * Randomize projective x/z coordinates:
- * (X, Z) -> (l X, l Z) for random l
- * This is sort of the reverse operation of ecp_normalize_mxz().
- *
- * This countermeasure was first suggested in [2].
- * Cost: 2M
- */
+/* Randomise X, Z par l aléatoire (inverse de ecp_normalize_mxz), coût 2M */
 static int ecp_randomize_mxz(const mbedtls_ecp_group *grp, mbedtls_ecp_point *P,
                              int (*f_rng)(void *, unsigned char *, size_t), void *p_rng)
 {
@@ -2472,7 +1985,7 @@ static int ecp_randomize_mxz(const mbedtls_ecp_group *grp, mbedtls_ecp_point *P,
     mbedtls_mpi l;
     mbedtls_mpi_init(&l);
 
-    /* Generate l such that 1 < l < p */
+    /* Génère l tel que 1 < l < p */
     MPI_ECP_RAND(&l);
 
     MPI_ECP_MUL(&P->X, &P->X, &l);
@@ -2488,21 +2001,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_RANDOMIZE_MXZ_ALT) */
 }
 
-/*
- * Double-and-add: R = 2P, S = P + Q, with d = X(P - Q),
- * for Montgomery curves in x/z coordinates.
- *
- * http://www.hyperelliptic.org/EFD/g1p/auto-code/montgom/xz/ladder/mladd-1987-m.op3
- * with
- * d =  X1
- * P = (X2, Z2)
- * Q = (X3, Z3)
- * R = (X4, Z4)
- * S = (X5, Z5)
- * and eliminating temporary variables tO, ..., t4.
- *
- * Cost: 5M + 4S
- */
+/* Double-and-add x/z (R = 2P, S = P + Q), coût 5M + 4S */
 static int ecp_double_add_mxz(const mbedtls_ecp_group *grp,
                               mbedtls_ecp_point *R, mbedtls_ecp_point *S,
                               const mbedtls_ecp_point *P, const mbedtls_ecp_point *Q,
@@ -2520,10 +2019,10 @@ static int ecp_double_add_mxz(const mbedtls_ecp_group *grp,
 #else
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
 
-    MPI_ECP_ADD(&T[0], &P->X,   &P->Z);   /* Pp := PX + PZ                    */
-    MPI_ECP_SUB(&T[1], &P->X,   &P->Z);   /* Pm := PX - PZ                    */
-    MPI_ECP_ADD(&T[2], &Q->X,   &Q->Z);   /* Qp := QX + XZ                    */
-    MPI_ECP_SUB(&T[3], &Q->X,   &Q->Z);   /* Qm := QX - QZ                    */
+    MPI_ECP_ADD(&T[0], &P->X,   &P->Z);   /* Pp = PX + PZ */
+    MPI_ECP_SUB(&T[1], &P->X,   &P->Z);   /* Pm = PX - PZ */
+    MPI_ECP_ADD(&T[2], &Q->X,   &Q->Z);   /* Qp = QX + XZ */
+    MPI_ECP_SUB(&T[3], &Q->X,   &Q->Z);   /* Qm = QX - QZ */
     MPI_ECP_MUL(&T[3], &T[3],   &T[0]);   /* Qm * Pp                          */
     MPI_ECP_MUL(&T[2], &T[2],   &T[1]);   /* Qp * Pm                          */
     MPI_ECP_SQR(&T[0], &T[0]);            /* Pp^2                             */
@@ -2545,10 +2044,7 @@ cleanup:
 #endif /* !defined(MBEDTLS_ECP_NO_FALLBACK) || !defined(MBEDTLS_ECP_DOUBLE_ADD_MXZ_ALT) */
 }
 
-/*
- * Multiplication with Montgomery ladder in x/z coordinates,
- * for curves in Montgomery form
- */
+/* Multiplication par ladder Montgomery en x/z (courbes Montgomery) */
 static int ecp_mul_mxz(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                        const mbedtls_mpi *m, const mbedtls_ecp_point *P,
                        int (*f_rng)(void *, unsigned char *, size_t),
@@ -2568,35 +2064,29 @@ static int ecp_mul_mxz(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
 
-    /* Save PX and read from P before writing to R, in case P == R */
+    /* Sauve PX et lit P avant écriture de R (si P == R) */
     MPI_ECP_MOV(&PX, &P->X);
     MBEDTLS_MPI_CHK(mbedtls_ecp_copy(&RP, P));
 
-    /* Set R to zero in modified x/z coordinates */
+    /* Met R à zéro en coords x/z */
     MPI_ECP_LSET(&R->X, 1);
     MPI_ECP_LSET(&R->Z, 0);
     mbedtls_mpi_free(&R->Y);
 
-    /* RP.X might be slightly larger than P, so reduce it */
+    /* RP.X peut dépasser P, on réduit */
     MOD_ADD(&RP.X);
 
-    /* Randomize coordinates of the starting point */
+    /* Randomise les coords du point de départ */
     MBEDTLS_MPI_CHK(ecp_randomize_mxz(grp, &RP, f_rng, p_rng));
 
-    /* Loop invariant: R = result so far, RP = R + P */
-    i = grp->nbits + 1; /* one past the (zero-based) required msb for private keys */
+    /* Invariant boucle, R = résultat, RP = R + P */
+    i = grp->nbits + 1; /* Un après le msb requis (base 0) pour clés privées */
     while (i-- > 0) {
         if((i % 16U)==0U && !weave_deferred_crypto_checkpoint()) {
             ret=MBEDTLS_ERR_ECP_BAD_INPUT_DATA; goto cleanup;
         }
         b = mbedtls_mpi_get_bit(m, i);
-        /*
-         *  if (b) R = 2R + P else R = 2R,
-         * which is:
-         *  if (b) double_add( RP, R, RP, R )
-         *  else   double_add( R, RP, R, RP )
-         * but using safe conditional swaps to avoid leaks
-         */
+        /* Si b, R = 2R + P sinon 2R, swaps conditionnels sans fuite */
         MPI_ECP_COND_SWAP(&R->X, &RP.X, b);
         MPI_ECP_COND_SWAP(&R->Z, &RP.Z, b);
         MBEDTLS_MPI_CHK(ecp_double_add_mxz(grp, R, &RP, R, &RP, &PX, tmp));
@@ -2604,17 +2094,7 @@ static int ecp_mul_mxz(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
         MPI_ECP_COND_SWAP(&R->Z, &RP.Z, b);
     }
 
-    /*
-     * Knowledge of the projective coordinates may leak the last few bits of the
-     * scalar [1], and since our MPI implementation isn't constant-flow,
-     * inversion (used for coordinate normalization) may leak the full value
-     * of its input via side-channels [2].
-     *
-     * [1] https://eprint.iacr.org/2003/191
-     * [2] https://eprint.iacr.org/2020/055
-     *
-     * Avoid the leak by randomizing coordinates before we normalize them.
-     */
+    /* Randomise coords avant normalisation (anti side-channel, ePrint 2003/191, 2020/055) */
     MBEDTLS_MPI_CHK(ecp_randomize_mxz(grp, R, f_rng, p_rng));
     MBEDTLS_MPI_CHK(ecp_normalize_mxz(grp, R));
 
@@ -2627,12 +2107,7 @@ cleanup:
 
 #endif /* MBEDTLS_ECP_MONTGOMERY_ENABLED */
 
-/*
- * Restartable multiplication R = m * P
- *
- * This internal function can be called without an RNG in case where we know
- * the inputs are not sensitive.
- */
+/* Multiplication restartable R = m * P, sans RNG si entrées non sensibles */
 static int ecp_mul_restartable_internal(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                                         const mbedtls_mpi *m, const mbedtls_ecp_point *P,
                                         int (*f_rng)(void *, unsigned char *, size_t), void *p_rng,
@@ -2644,7 +2119,7 @@ static int ecp_mul_restartable_internal(mbedtls_ecp_group *grp, mbedtls_ecp_poin
 #endif
 
 #if defined(MBEDTLS_ECP_RESTARTABLE)
-    /* reset ops count for this call if top-level */
+    /* Reset compteur ops si top-level */
     if (rs_ctx != NULL && rs_ctx->depth++ == 0) {
         rs_ctx->ops_done = 0;
     }
@@ -2662,12 +2137,12 @@ static int ecp_mul_restartable_internal(mbedtls_ecp_group *grp, mbedtls_ecp_poin
 #if defined(MBEDTLS_ECP_RESTARTABLE)
     restarting = (rs_ctx != NULL && rs_ctx->rsm != NULL);
 #endif
-    /* skip argument check when restarting */
+    /* Saute la vérif d'args au restart */
     if (!restarting) {
-        /* check_privkey is free */
+        /* check_privkey est libre */
         MBEDTLS_ECP_BUDGET(MBEDTLS_ECP_OPS_CHK);
 
-        /* Common sanity checks */
+        /* Vérifs communes */
         MBEDTLS_MPI_CHK(mbedtls_ecp_check_privkey(grp, m));
         MBEDTLS_MPI_CHK(mbedtls_ecp_check_pubkey(grp, P));
     }
@@ -2701,9 +2176,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Restartable multiplication R = m * P
- */
+/* Multiplication restartable R = m * P */
 int mbedtls_ecp_mul_restartable(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                                 const mbedtls_mpi *m, const mbedtls_ecp_point *P,
                                 int (*f_rng)(void *, unsigned char *, size_t), void *p_rng,
@@ -2716,9 +2189,7 @@ int mbedtls_ecp_mul_restartable(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     return ecp_mul_restartable_internal(grp, R, m, P, f_rng, p_rng, rs_ctx);
 }
 
-/*
- * Multiplication R = m * P
- */
+/* Multiplication R = m * P */
 int mbedtls_ecp_mul(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                     const mbedtls_mpi *m, const mbedtls_ecp_point *P,
                     int (*f_rng)(void *, unsigned char *, size_t), void *p_rng)
@@ -2728,16 +2199,13 @@ int mbedtls_ecp_mul(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
 #endif /* MBEDTLS_ECP_C */
 
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
-/*
- * Check that an affine point is valid as a public key,
- * short weierstrass curves (SEC1 3.2.3.1)
- */
+/* Valide un point affine comme clé publique, Weierstrass court (SEC1 3.2.3.1) */
 static int ecp_check_pubkey_sw(const mbedtls_ecp_group *grp, const mbedtls_ecp_point *pt)
 {
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
     mbedtls_mpi YY, RHS;
 
-    /* pt coordinates must be normalized for our checks */
+    /* Coords pt normalisées requises pour les checks */
     if (mbedtls_mpi_cmp_int(&pt->X, 0) < 0 ||
         mbedtls_mpi_cmp_int(&pt->Y, 0) < 0 ||
         mbedtls_mpi_cmp_mpi(&pt->X, &grp->P) >= 0 ||
@@ -2747,10 +2215,7 @@ static int ecp_check_pubkey_sw(const mbedtls_ecp_group *grp, const mbedtls_ecp_p
 
     mbedtls_mpi_init(&YY); mbedtls_mpi_init(&RHS);
 
-    /*
-     * YY = Y^2
-     * RHS = X^3 + A X + B
-     */
+    /* YY = Y^2 RHS = X^3 + A X + B */
     MPI_ECP_SQR(&YY,  &pt->Y);
     MBEDTLS_MPI_CHK(ecp_sw_rhs(grp, &RHS, &pt->X));
 
@@ -2768,10 +2233,7 @@ cleanup:
 
 #if defined(MBEDTLS_ECP_C)
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
-/*
- * R = m * P with shortcuts for m == 0, m == 1 and m == -1
- * NOT constant-time - ONLY for short Weierstrass!
- */
+/* R = m * P, raccourcis m = 0, 1, -1, PAS temps constant (Weierstrass court) */
 static int mbedtls_ecp_mul_shortcuts(mbedtls_ecp_group *grp,
                                      mbedtls_ecp_point *R,
                                      const mbedtls_mpi *m,
@@ -2803,10 +2265,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Restartable linear combination
- * NOT constant-time
- */
+/* Combinaison linéaire restartable, PAS temps constant */
 int mbedtls_ecp_muladd_restartable(
     mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
     const mbedtls_mpi *m, const mbedtls_ecp_point *P,
@@ -2832,11 +2291,11 @@ int mbedtls_ecp_muladd_restartable(
 
 #if defined(MBEDTLS_ECP_RESTARTABLE)
     if (rs_ctx != NULL && rs_ctx->ma != NULL) {
-        /* redirect intermediate results to restart context */
+        /* Redirige les résultats intermédiaires vers le contexte restart */
         pmP = &rs_ctx->ma->mP;
         pR  = &rs_ctx->ma->R;
 
-        /* jump to next operation */
+        /* Saute à l'opération suivante */
         if (rs_ctx->ma->state == ecp_rsma_mul2) {
             goto mul2;
         }
@@ -2907,10 +2366,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Linear combination
- * NOT constant-time
- */
+/* Combinaison linéaire, PAS temps constant */
 int mbedtls_ecp_muladd(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
                        const mbedtls_mpi *m, const mbedtls_ecp_point *P,
                        const mbedtls_mpi *n, const mbedtls_ecp_point *Q)
@@ -2925,11 +2381,7 @@ int mbedtls_ecp_muladd(mbedtls_ecp_group *grp, mbedtls_ecp_point *R,
 #define ECP_MPI_INIT(_p, _n) { .p = (mbedtls_mpi_uint *) (_p), .s = 1, .n = (_n) }
 #define ECP_MPI_INIT_ARRAY(x)   \
     ECP_MPI_INIT(x, sizeof(x) / sizeof(mbedtls_mpi_uint))
-/*
- * Constants for the two points other than 0, 1, -1 (mod p) in
- * https://cr.yp.to/ecdh.html#validate
- * See ecp_check_pubkey_x25519().
- */
+/* Constantes des deux points hors 0, 1, -1 (mod p), voir ecp_check_pubkey_x25519() */
 static const mbedtls_mpi_uint x25519_bad_point_1[] = {
     MBEDTLS_BYTES_TO_T_UINT_8(0xe0, 0xeb, 0x7a, 0x7c, 0x3b, 0x41, 0xb8, 0xae),
     MBEDTLS_BYTES_TO_T_UINT_8(0x16, 0x56, 0xe3, 0xfa, 0xf1, 0x9f, 0xc4, 0x6a),
@@ -2948,12 +2400,7 @@ static const mbedtls_mpi ecp_x25519_bad_point_2 = ECP_MPI_INIT_ARRAY(
     x25519_bad_point_2);
 #endif /* MBEDTLS_ECP_DP_CURVE25519_ENABLED */
 
-/*
- * Check that the input point is not one of the low-order points.
- * This is recommended by the "May the Fourth" paper:
- * https://eprint.iacr.org/2017/806.pdf
- * Those points are never sent by an honest peer.
- */
+/* Rejette les points d'ordre faible (ePrint 2017/806), jamais envoyés par un pair honnête */
 static int ecp_check_bad_points_mx(const mbedtls_mpi *X, const mbedtls_mpi *P,
                                    const mbedtls_ecp_group_id grp_id)
 {
@@ -2962,17 +2409,14 @@ static int ecp_check_bad_points_mx(const mbedtls_mpi *X, const mbedtls_mpi *P,
 
     mbedtls_mpi_init(&XmP);
 
-    /* Reduce X mod P so that we only need to check values less than P.
-     * We know X < 2^256 so we can proceed by subtraction. */
+    /* Réduit X mod P (X < 2^256, par soustraction) */
     MBEDTLS_MPI_CHK(mbedtls_mpi_copy(&XmP, X));
     while (mbedtls_mpi_cmp_mpi(&XmP, P) >= 0) {
         MBEDTLS_MPI_CHK(mbedtls_mpi_sub_mpi(&XmP, &XmP, P));
     }
 
-    /* Check against the known bad values that are less than P. For Curve448
-     * these are 0, 1 and -1. For Curve25519 we check the values less than P
-     * from the following list: https://cr.yp.to/ecdh.html#validate */
-    if (mbedtls_mpi_cmp_int(&XmP, 1) <= 0) {  /* takes care of 0 and 1 */
+    /* Compare aux valeurs faibles connues (0, 1, -1 pour Curve448) */
+    if (mbedtls_mpi_cmp_int(&XmP, 1) <= 0) {  /* Couvre 0 et 1 */
         ret = MBEDTLS_ERR_ECP_INVALID_KEY;
         goto cleanup;
     }
@@ -2993,7 +2437,7 @@ static int ecp_check_bad_points_mx(const mbedtls_mpi *X, const mbedtls_mpi *P,
     (void) grp_id;
 #endif
 
-    /* Final check: check if XmP + 1 is P (final because it changes XmP!) */
+    /* Vérif finale XmP + 1 == P (modifie XmP, donc en dernier) */
     MBEDTLS_MPI_CHK(mbedtls_mpi_add_int(&XmP, &XmP, 1));
     if (mbedtls_mpi_cmp_mpi(&XmP, P) == 0) {
         ret = MBEDTLS_ERR_ECP_INVALID_KEY;
@@ -3008,21 +2452,16 @@ cleanup:
     return ret;
 }
 
-/*
- * Check validity of a public key for Montgomery curves with x-only schemes
- */
+/* Valide une clé publique Montgomery en schéma x-only */
 static int ecp_check_pubkey_mx(const mbedtls_ecp_group *grp, const mbedtls_ecp_point *pt)
 {
-    /* [Curve25519 p. 5] Just check X is the correct number of bytes */
-    /* Allow any public value, if it's too big then we'll just reduce it mod p
-     * (RFC 7748 sec. 5 para. 3). */
+    /* [Curve25519 p. 5] Vérifie juste la taille de X en octets */
+    /* Accepte toute valeur, réduite mod p si trop grande (RFC 7748 sec. 5) */
     if (mbedtls_mpi_size(&pt->X) > (grp->nbits + 7) / 8) {
         return MBEDTLS_ERR_ECP_INVALID_KEY;
     }
 
-    /* Implicit in all standards (as they don't consider negative numbers):
-     * X must be non-negative. This is normally ensured by the way it's
-     * encoded for transmission, but let's be extra sure. */
+    /* X doit être non négatif (implicite dans les normes) */
     if (mbedtls_mpi_cmp_int(&pt->X, 0) < 0) {
         return MBEDTLS_ERR_ECP_INVALID_KEY;
     }
@@ -3031,13 +2470,11 @@ static int ecp_check_pubkey_mx(const mbedtls_ecp_group *grp, const mbedtls_ecp_p
 }
 #endif /* MBEDTLS_ECP_MONTGOMERY_ENABLED */
 
-/*
- * Check that a point is valid as a public key
- */
+/* Valide un point comme clé publique */
 int mbedtls_ecp_check_pubkey(const mbedtls_ecp_group *grp,
                              const mbedtls_ecp_point *pt)
 {
-    /* Must use affine coordinates */
+    /* Coords affines requises */
     if (mbedtls_mpi_cmp_int(&pt->Z, 1) != 0) {
         return MBEDTLS_ERR_ECP_INVALID_KEY;
     }
@@ -3055,22 +2492,20 @@ int mbedtls_ecp_check_pubkey(const mbedtls_ecp_group *grp,
     return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
 }
 
-/*
- * Check that an mbedtls_mpi is valid as a private key
- */
+/* Valide un mbedtls_mpi comme clé privée */
 int mbedtls_ecp_check_privkey(const mbedtls_ecp_group *grp,
                               const mbedtls_mpi *d)
 {
 #if defined(MBEDTLS_ECP_MONTGOMERY_ENABLED)
     if (mbedtls_ecp_get_type(grp) == MBEDTLS_ECP_TYPE_MONTGOMERY) {
-        /* see RFC 7748 sec. 5 para. 5 */
+        /* Voir RFC 7748 sec. 5 para. 5 */
         if (mbedtls_mpi_get_bit(d, 0) != 0 ||
             mbedtls_mpi_get_bit(d, 1) != 0 ||
-            mbedtls_mpi_bitlen(d) - 1 != grp->nbits) {  /* mbedtls_mpi_bitlen is one-based! */
+            mbedtls_mpi_bitlen(d) - 1 != grp->nbits) {  /* mbedtls_mpi_bitlen est base 1 ! */
             return MBEDTLS_ERR_ECP_INVALID_KEY;
         }
 
-        /* see [Curve25519] page 5 */
+        /* Voir [Curve25519] p. 5 */
         if (grp->nbits == 254 && mbedtls_mpi_get_bit(d, 2) != 0) {
             return MBEDTLS_ERR_ECP_INVALID_KEY;
         }
@@ -3080,7 +2515,7 @@ int mbedtls_ecp_check_privkey(const mbedtls_ecp_group *grp,
 #endif /* MBEDTLS_ECP_MONTGOMERY_ENABLED */
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
     if (mbedtls_ecp_get_type(grp) == MBEDTLS_ECP_TYPE_SHORT_WEIERSTRASS) {
-        /* see SEC1 3.2 */
+        /* Voir SEC1 3.2 */
         if (mbedtls_mpi_cmp_int(d, 1) < 0 ||
             mbedtls_mpi_cmp_mpi(d, &grp->N) >= 0) {
             return MBEDTLS_ERR_ECP_INVALID_KEY;
@@ -3103,18 +2538,15 @@ int mbedtls_ecp_gen_privkey_mx(size_t high_bit,
     int ret = MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     size_t n_random_bytes = high_bit / 8 + 1;
 
-    /* [Curve25519] page 5 */
-    /* Generate a (high_bit+1)-bit random number by generating just enough
-     * random bytes, then shifting out extra bits from the top (necessary
-     * when (high_bit+1) is not a multiple of 8). */
+    /* [Curve25519] p. 5 */
+    /* Génère (high_bit+1) bits aléatoires, décale les bits de tête si besoin */
     MBEDTLS_MPI_CHK(mbedtls_mpi_fill_random(d, n_random_bytes,
                                             f_rng, p_rng));
     MBEDTLS_MPI_CHK(mbedtls_mpi_shift_r(d, 8 * n_random_bytes - high_bit - 1));
 
     MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(d, high_bit, 1));
 
-    /* Make sure the last two bits are unset for Curve448, three bits for
-       Curve25519 */
+    /* Bits bas à 0, 2 pour Curve448, 3 pour Curve25519 */
     MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(d, 0, 0));
     MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(d, 1, 0));
     if (high_bit == 254) {
@@ -3141,9 +2573,7 @@ static int mbedtls_ecp_gen_privkey_sw(
 }
 #endif /* MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED */
 
-/*
- * Generate a private key
- */
+/* Génère une clé privée */
 int mbedtls_ecp_gen_privkey(const mbedtls_ecp_group *grp,
                             mbedtls_mpi *d,
                             int (*f_rng)(void *, unsigned char *, size_t),
@@ -3165,9 +2595,7 @@ int mbedtls_ecp_gen_privkey(const mbedtls_ecp_group *grp,
 }
 
 #if defined(MBEDTLS_ECP_C)
-/*
- * Generate a keypair with configurable base point
- */
+/* Génère une paire de clés, point de base configurable */
 int mbedtls_ecp_gen_keypair_base(mbedtls_ecp_group *grp,
                                  const mbedtls_ecp_point *G,
                                  mbedtls_mpi *d, mbedtls_ecp_point *Q,
@@ -3182,9 +2610,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Generate key pair, wrapper for conventional base point
- */
+/* Génère une paire de clés, point de base standard */
 int mbedtls_ecp_gen_keypair(mbedtls_ecp_group *grp,
                             mbedtls_mpi *d, mbedtls_ecp_point *Q,
                             int (*f_rng)(void *, unsigned char *, size_t),
@@ -3215,12 +2641,12 @@ int mbedtls_ecp_set_public_key(mbedtls_ecp_group_id grp_id,
     int ret = MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
 
     if (key->grp.id == MBEDTLS_ECP_DP_NONE) {
-        /* Group not set yet */
+        /* Groupe pas encore défini */
         if ((ret = mbedtls_ecp_group_load(&key->grp, grp_id)) != 0) {
             return ret;
         }
     } else if (key->grp.id != grp_id) {
-        /* Group mismatch */
+        /* Groupe incohérent */
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
     return mbedtls_ecp_copy(&key->Q, Q);
@@ -3229,9 +2655,7 @@ int mbedtls_ecp_set_public_key(mbedtls_ecp_group_id grp_id,
 
 #define ECP_CURVE25519_KEY_SIZE 32
 #define ECP_CURVE448_KEY_SIZE   56
-/*
- * Read a private key.
- */
+/* Lit une clé privée */
 int mbedtls_ecp_read_key(mbedtls_ecp_group_id grp_id, mbedtls_ecp_keypair *key,
                          const unsigned char *buf, size_t buflen)
 {
@@ -3245,9 +2669,7 @@ int mbedtls_ecp_read_key(mbedtls_ecp_group_id grp_id, mbedtls_ecp_keypair *key,
 
 #if defined(MBEDTLS_ECP_MONTGOMERY_ENABLED)
     if (mbedtls_ecp_get_type(&key->grp) == MBEDTLS_ECP_TYPE_MONTGOMERY) {
-        /*
-         * Mask the key as mandated by RFC7748 for Curve25519 and Curve448.
-         */
+        /* Masque la clé (RFC 7748, Curve25519 et Curve448) */
         if (grp_id == MBEDTLS_ECP_DP_CURVE25519) {
             if (buflen != ECP_CURVE25519_KEY_SIZE) {
                 return MBEDTLS_ERR_ECP_INVALID_KEY;
@@ -3255,18 +2677,18 @@ int mbedtls_ecp_read_key(mbedtls_ecp_group_id grp_id, mbedtls_ecp_keypair *key,
 
             MBEDTLS_MPI_CHK(mbedtls_mpi_read_binary_le(&key->d, buf, buflen));
 
-            /* Set the three least significant bits to 0 */
+            /* Met les 3 bits faibles à 0 */
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(&key->d, 0, 0));
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(&key->d, 1, 0));
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(&key->d, 2, 0));
 
-            /* Set the most significant bit to 0 */
+            /* Met le bit de poids fort à 0 */
             MBEDTLS_MPI_CHK(
                 mbedtls_mpi_set_bit(&key->d,
                                     ECP_CURVE25519_KEY_SIZE * 8 - 1, 0)
                 );
 
-            /* Set the second most significant bit to 1 */
+            /* Met le 2e bit de poids fort à 1 */
             MBEDTLS_MPI_CHK(
                 mbedtls_mpi_set_bit(&key->d,
                                     ECP_CURVE25519_KEY_SIZE * 8 - 2, 1)
@@ -3278,11 +2700,11 @@ int mbedtls_ecp_read_key(mbedtls_ecp_group_id grp_id, mbedtls_ecp_keypair *key,
 
             MBEDTLS_MPI_CHK(mbedtls_mpi_read_binary_le(&key->d, buf, buflen));
 
-            /* Set the two least significant bits to 0 */
+            /* Met les 2 bits faibles à 0 */
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(&key->d, 0, 0));
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(&key->d, 1, 0));
 
-            /* Set the most significant bit to 1 */
+            /* Met le bit de poids fort à 1 */
             MBEDTLS_MPI_CHK(
                 mbedtls_mpi_set_bit(&key->d,
                                     ECP_CURVE448_KEY_SIZE * 8 - 1, 1)
@@ -3309,9 +2731,7 @@ cleanup:
     return ret;
 }
 
-/*
- * Write a private key.
- */
+/* Écrit une clé privée */
 #if !defined MBEDTLS_DEPRECATED_REMOVED
 int mbedtls_ecp_write_key(mbedtls_ecp_keypair *key,
                           unsigned char *buf, size_t buflen)
@@ -3350,13 +2770,13 @@ int mbedtls_ecp_write_key_ext(const mbedtls_ecp_keypair *key,
 {
     size_t len = (key->grp.nbits + 7) / 8;
     if (len > buflen) {
-        /* For robustness, ensure *olen <= buflen even on error. */
+        /* Robustesse, *olen <= buflen même en erreur */
         *olen = 0;
         return MBEDTLS_ERR_ECP_BUFFER_TOO_SMALL;
     }
     *olen = len;
 
-    /* Private key not set */
+    /* Clé privée non définie */
     if (key->d.n == 0) {
         return MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
     }
@@ -3373,13 +2793,11 @@ int mbedtls_ecp_write_key_ext(const mbedtls_ecp_keypair *key,
     }
 #endif
 
-    /* Private key set but no recognized curve type? This shouldn't happen. */
+    /* Clé privée sans courbe reconnue, ne devrait pas arriver */
     return MBEDTLS_ERR_ERROR_CORRUPTION_DETECTED;
 }
 
-/*
- * Write a public key.
- */
+/* Écrit une clé publique */
 int mbedtls_ecp_write_public_key(const mbedtls_ecp_keypair *key,
                                  int format, size_t *olen,
                                  unsigned char *buf, size_t buflen)
@@ -3390,9 +2808,7 @@ int mbedtls_ecp_write_public_key(const mbedtls_ecp_keypair *key,
 
 
 #if defined(MBEDTLS_ECP_C)
-/*
- * Check a public-private key pair
- */
+/* Vérifie une paire de clés */
 int mbedtls_ecp_check_pub_priv(
     const mbedtls_ecp_keypair *pub, const mbedtls_ecp_keypair *prv,
     int (*f_rng)(void *, unsigned char *, size_t), void *p_rng)
@@ -3411,10 +2827,10 @@ int mbedtls_ecp_check_pub_priv(
     mbedtls_ecp_point_init(&Q);
     mbedtls_ecp_group_init(&grp);
 
-    /* mbedtls_ecp_mul() needs a non-const group... */
+    /* mbedtls_ecp_mul() requiert un group non const */
     mbedtls_ecp_group_copy(&grp, &prv->grp);
 
-    /* Also checks d is valid */
+    /* Vérifie aussi d */
     MBEDTLS_MPI_CHK(mbedtls_ecp_mul(&grp, &Q, &prv->d, &prv->grp.G, f_rng, p_rng));
 
     if (mbedtls_mpi_cmp_mpi(&Q.X, &prv->Q.X) ||
@@ -3446,9 +2862,7 @@ mbedtls_ecp_group_id mbedtls_ecp_keypair_get_group_id(
     return key->grp.id;
 }
 
-/*
- * Export generic key-pair parameters.
- */
+/* Exporte les paramètres génériques de la paire */
 int mbedtls_ecp_export(const mbedtls_ecp_keypair *key, mbedtls_ecp_group *grp,
                        mbedtls_mpi *d, mbedtls_ecp_point *Q)
 {
@@ -3472,13 +2886,7 @@ int mbedtls_ecp_export(const mbedtls_ecp_keypair *key, mbedtls_ecp_group *grp,
 #if defined(MBEDTLS_SELF_TEST)
 
 #if defined(MBEDTLS_ECP_C)
-/*
- * PRNG for test - !!!INSECURE NEVER USE IN PRODUCTION!!!
- *
- * This is the linear congruential generator from numerical recipes,
- * except we only use the low byte as the output. See
- * https://en.wikipedia.org/wiki/Linear_congruential_generator#Parameters_in_common_use
- */
+/* PRNG de test, INSECURE, jamais en prod (LCG Numerical Recipes, octet faible) */
 static int self_test_rng(void *ctx, unsigned char *out, size_t len)
 {
     static uint32_t state = 42;
@@ -3493,25 +2901,20 @@ static int self_test_rng(void *ctx, unsigned char *out, size_t len)
     return 0;
 }
 
-/* Adjust the exponent to be a valid private point for the specified curve.
- * This is sometimes necessary because we use a single set of exponents
- * for all curves but the validity of values depends on the curve. */
+/* Ajuste l'exposant en point privé valide pour la courbe */
 static int self_test_adjust_exponent(const mbedtls_ecp_group *grp,
                                      mbedtls_mpi *m)
 {
     int ret = 0;
     switch (grp->id) {
-    /* If Curve25519 is available, then that's what we use for the
-     * Montgomery test, so we don't need the adjustment code. */
+    /* Curve25519 dispo, pas besoin d'ajustement */
 #if !defined(MBEDTLS_ECP_DP_CURVE25519_ENABLED)
 #if defined(MBEDTLS_ECP_DP_CURVE448_ENABLED)
         case MBEDTLS_ECP_DP_CURVE448:
-            /* Move highest bit from 254 to N-1. Setting bit N-1 is
-             * necessary to enforce the highest-bit-set constraint. */
+            /* Bit 254 vers N-1, requis pour le bit de tête */
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(m, 254, 0));
             MBEDTLS_MPI_CHK(mbedtls_mpi_set_bit(m, grp->nbits, 1));
-            /* Copy second-highest bit from 253 to N-2. This is not
-             * necessary but improves the test variety a bit. */
+            /* Copie le bit 253 vers N-2, variété de tests */
             MBEDTLS_MPI_CHK(
                 mbedtls_mpi_set_bit(m, grp->nbits - 1,
                                     mbedtls_mpi_get_bit(m, 253)));
@@ -3519,7 +2922,7 @@ static int self_test_adjust_exponent(const mbedtls_ecp_group *grp,
 #endif
 #endif /* ! defined(MBEDTLS_ECP_DP_CURVE25519_ENABLED) */
         default:
-            /* Non-Montgomery curves and Curve25519 need no adjustment. */
+            /* Courbes non Montgomery et Curve25519, pas d'ajustement */
             (void) grp;
             (void) m;
             goto cleanup;
@@ -3528,8 +2931,7 @@ cleanup:
     return ret;
 }
 
-/* Calculate R = m.P for each m in exponents. Check that the number of
- * basic operations doesn't depend on the value of m. */
+/* Calcule R = m.P pour chaque m, nb d'opérations indépendant de m */
 static int self_test_point(int verbose,
                            mbedtls_ecp_group *grp,
                            mbedtls_ecp_point *R,
@@ -3581,9 +2983,7 @@ cleanup:
 }
 #endif /* MBEDTLS_ECP_C */
 
-/*
- * Checkup routine
- */
+/* Routine de check */
 int mbedtls_ecp_self_test(int verbose)
 {
 #if defined(MBEDTLS_ECP_C)
@@ -3593,25 +2993,21 @@ int mbedtls_ecp_self_test(int verbose)
     mbedtls_mpi m;
 
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
-    /* Exponents especially adapted for secp192k1, which has the lowest
-     * order n of all supported curves (secp192r1 is in a slightly larger
-     * field but the order of its base point is slightly smaller). */
+    /* Exposants adaptés à secp192k1 (ordre n le plus faible) */
     const char *sw_exponents[] =
     {
-        "000000000000000000000000000000000000000000000001", /* one */
+        "000000000000000000000000000000000000000000000001", /* 1 */
         "FFFFFFFFFFFFFFFFFFFFFFFE26F2FC170F69466A74DEFD8C", /* n - 1 */
-        "5EA6F389A38B8BC81E767753B15AA5569E1782E30ABE7D25", /* random */
-        "400000000000000000000000000000000000000000000000", /* one and zeros */
-        "7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF", /* all ones */
+        "5EA6F389A38B8BC81E767753B15AA5569E1782E30ABE7D25", /* aléatoire */
+        "400000000000000000000000000000000000000000000000", /* 1 puis zéros */
+        "7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF", /* tous à 1 */
         "555555555555555555555555555555555555555555555555", /* 101010... */
     };
 #endif /* MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED */
 #if defined(MBEDTLS_ECP_MONTGOMERY_ENABLED)
     const char *m_exponents[] =
     {
-        /* Valid private values for Curve25519. In a build with Curve448
-         * but not Curve25519, they will be adjusted in
-         * self_test_adjust_exponent(). */
+        /* Valeurs privées valides Curve25519, ajustées si Curve448 seul */
         "4000000000000000000000000000000000000000000000000000000000000000",
         "5C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C30",
         "5715ECCE24583F7A7023C24164390586842E816D7280A49EF6DF4EAE6B280BF8",
@@ -3627,7 +3023,7 @@ int mbedtls_ecp_self_test(int verbose)
     mbedtls_mpi_init(&m);
 
 #if defined(MBEDTLS_ECP_SHORT_WEIERSTRASS_ENABLED)
-    /* Use secp192r1 if available, or any available curve */
+    /* Utilise secp192r1 si dispo, sinon une autre courbe */
 #if defined(MBEDTLS_ECP_DP_SECP192R1_ENABLED)
     MBEDTLS_MPI_CHK(mbedtls_ecp_group_load(&grp, MBEDTLS_ECP_DP_SECP192R1));
 #else
@@ -3637,7 +3033,7 @@ int mbedtls_ecp_self_test(int verbose)
     if (verbose != 0) {
         mbedtls_printf("  ECP SW test #1 (constant op_count, base point G): ");
     }
-    /* Do a dummy multiplication first to trigger precomputation */
+    /* Multiplication factice pour déclencher le précalcul */
     MBEDTLS_MPI_CHK(mbedtls_mpi_lset(&m, 2));
     MBEDTLS_MPI_CHK(mbedtls_ecp_mul(&grp, &P, &m, &grp.G, self_test_rng, NULL));
     ret = self_test_point(verbose,
@@ -3651,7 +3047,7 @@ int mbedtls_ecp_self_test(int verbose)
     if (verbose != 0) {
         mbedtls_printf("  ECP SW test #2 (constant op_count, other point): ");
     }
-    /* We computed P = 2G last time, use it */
+    /* P = 2G calculé la fois précédente, on le réutilise */
     ret = self_test_point(verbose,
                           &grp, &R, &m, &P,
                           sw_exponents,

@@ -34,11 +34,11 @@ extern "C" {
 /* Nombre d’octets requis pour num */
 size_t cs_varint_llen(uint64_t num);
 
-/* Taille requise renvoyée, même supérieure au buffer ; écriture bornée */
+/* Taille requise renvoyée, même > buffer, écriture bornée */
 
 size_t cs_varint_encode(uint64_t num, uint8_t *buf, size_t buf_size);
 
-/* llen reçoit taille consommée ; false si données insuffisantes */
+/* llen reçoit taille consommée, false si données insuffisantes */
 
 bool cs_varint_decode(const uint8_t *buf, size_t buf_size, uint64_t *num,
                       size_t *llen);

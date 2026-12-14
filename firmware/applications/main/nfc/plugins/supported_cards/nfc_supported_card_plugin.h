@@ -1,5 +1,5 @@
-/* Plugin : fichier C unique dans supported_cards */
-/* parse obligatoire ; verify/read selon besoins */
+/* Plugin, fichier C unique dans supported_cards */
+/* parse obligatoire, verify/read selon besoins */
 /* Enregistrer dans application.fam NFC pour déploiement automatique */
 /* APPID obligatoirement suffixé _parser */
 
@@ -12,16 +12,14 @@
 
 #define NFC_SUPPORTED_CARD_PLUGIN_APP_ID "NfcSupportedCardPlugin"
 
-/**
- * @brief Currently supported plugin API version.
- */
+/** Version API plugin supportée */
 #define NFC_SUPPORTED_CARD_PLUGIN_API_VERSION 1
 
 /* Vérification rapide optionnelle du type carte */
 
 typedef bool (*NfcSupportedCardPluginVerify)(Nfc* nfc);
 
-/* read custom si clés/ordre opérations hors poller standard */
+/* read custom si clés/ordre hors poller standard */
 
 typedef bool (*NfcSupportedCardPluginRead)(Nfc* nfc, NfcDevice* device);
 

@@ -10,7 +10,7 @@ SubGhzProtocolStatus subghz_txrx_gen_data_protocol(
     uint64_t key,
     uint32_t bit);
 
-/* Génération données protocole et TE ; fréquence Hz */
+/* Génère données protocole et TE, fréquence Hz */
 
 SubGhzProtocolStatus subghz_txrx_gen_data_protocol_and_te(
     SubGhzTxRx* instance,

@@ -15,9 +15,7 @@ typedef bool (*NfcProtocolSupportCommonOnEvent)(NfcApp* instance, SceneManagerEv
 
 typedef void (*NfcProtocolSupportCommonOnExit)(NfcApp* instance);
 
-/**
- * @brief Structure containing common scene handler pointers.
- */
+/** Struct ptr handlers scènes communs */
 typedef struct {
     NfcProtocolSupportCommonOnEnter on_enter;
     NfcProtocolSupportCommonOnEvent on_event;
@@ -26,7 +24,7 @@ typedef struct {
 
 static const NfcProtocolSupportCommonSceneBase nfc_protocol_support_scenes[];
 
-// Interface functions
+// Fonctions interface
 void nfc_protocol_support_on_enter(NfcProtocolSupportScene scene, void* context) {
     furi_assert(scene < NfcProtocolSupportSceneCount);
     furi_assert(context);
@@ -58,8 +56,7 @@ bool nfc_protocol_support_has_feature(NfcProtocol protocol, NfcProtocolFeature f
     return nfc_protocol_support[protocol]->features & feature;
 }
 
-// Common scene handlers
-// SceneInfo
+// Handlers communs SceneInfo
 static void nfc_protocol_support_scene_info_on_enter(NfcApp* instance) {
     const NfcProtocol protocol = nfc_device_get_protocol(instance->nfc_device);
     nfc_protocol_support[protocol]->scene_info.on_enter(instance);
@@ -85,7 +82,7 @@ static bool nfc_protocol_support_scene_info_on_event(NfcApp* instance, SceneMana
             consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {
-        /* Parsing échoué : retour au menu correspondant */
+        /* Parsing échoué, retour au menu correspondant */
         if(!scene_manager_get_scene_state(instance->scene_manager, NfcSceneSupportedCard)) {
             const uint32_t scenes[] = {NfcSceneSavedMenu, NfcSceneReadMenu};
             scene_manager_search_and_switch_to_previous_scene_one_of(
@@ -360,7 +357,7 @@ static void nfc_protocol_support_scene_saved_menu_on_enter(NfcApp* instance) {
 
     Submenu* submenu = instance->submenu;
 
-    // Header submenu items
+    // Items submenu header
     if(nfc_protocol_support_has_feature(protocol, NfcProtocolFeatureEmulateUid)) {
         submenu_add_item(
             submenu,
@@ -396,10 +393,10 @@ static void nfc_protocol_support_scene_saved_menu_on_enter(NfcApp* instance) {
             instance);
     }
 
-    // Protocol-dependent menu items
+    // Items menu dépendant du protocole
     nfc_protocol_support[protocol]->scene_saved_menu.on_enter(instance);
 
-    // Trailer submenu items
+    // Items submenu trailer
     if(nfc_has_shadow_file(instance)) {
         submenu_add_item(
             submenu,
@@ -629,7 +626,7 @@ static bool
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == NfcCustomEventListenerUpdate) {
-            /* Premier paquet : ajouter bouton données au widget */
+            /* 1er paquet, ajoute bouton données au widget */
             if(furi_string_size(instance->text_box_store)) {
                 widget_add_button_element(
                     instance->widget,
@@ -640,7 +637,7 @@ static bool
                 scene_manager_set_scene_state(
                     instance->scene_manager, NfcSceneEmulate, NfcSceneEmulateStateWidgetLog);
             }
-            // Update TextBox data
+            // Update data TextBox
             text_box_set_text(instance->text_box, furi_string_get_cstr(instance->text_box_store));
             consumed = true;
         } else if(event.event == GuiButtonTypeCenter) {
@@ -691,14 +688,14 @@ static void nfc_protocol_support_scene_emulate_on_exit(NfcApp* instance) {
 }
 
 // SceneWrite
-/* Transition write : remplir text_box_store avant event dispatcher si caption requise */
+/* Transition write, remplit text_box_store avant dispatcher si caption */
 
 enum {
     NfcSceneWriteStateSearching, /* Demander carte sur on_enter/CardLost avec caption */
-    NfcSceneWriteStateWriting, /* CardDetected : demander immobilité, sans caption */
-    NfcSceneWriteStateSuccess, /* PollerSuccess : carte écrite, sans légende */
-    NfcSceneWriteStateFailure, /* PollerFailure : erreur avec caption */
-    NfcSceneWriteStateWrongCard, /* WrongCard : légende requise */
+    NfcSceneWriteStateWriting, /* CardDetected, demande immobilité, sans caption */
+    NfcSceneWriteStateSuccess, /* PollerSuccess, carte écrite, sans légende */
+    NfcSceneWriteStateFailure, /* PollerFailure, erreur avec caption */
+    NfcSceneWriteStateWrongCard, /* WrongCard, légende requise */
 };
 
 static void nfc_protocol_support_scene_write_popup_callback(void* context) {

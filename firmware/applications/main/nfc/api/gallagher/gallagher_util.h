@@ -1,8 +1,4 @@
-/* gallagher_util.h - Utilities for parsing Gallagher cards (New Zealand).
- * Author: Nick Mooney (nick@mooney.nz)
- * 
- * Reference: https://github.com/megabug/gallagher-research
-*/
+/* Parsing cartes Gallagher NZ - Nick Mooney - Réf https://github.com/megabug/gallagher-research */
 
 #pragma once
 

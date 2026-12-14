@@ -32,7 +32,7 @@ void subghz_worker_stop(SubGhzWorker* instance);
 
 bool subghz_worker_is_running(SubGhzWorker* instance);
 
-/* Filtre pulses courts : 30 µs ; 0 désactive */
+/* Filtre pulses courts = 30 µs ; 0 désactive */
 void subghz_worker_set_filter(SubGhzWorker* instance, uint16_t timeout);
 
 #ifdef __cplusplus

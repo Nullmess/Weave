@@ -1,7 +1,4 @@
-/* Weave HID (FIDO report transport), CCID and HID+CCID composite device mode.
- * Only the USB transports live here; CTAP2, ISO 7816, APDUs and key handling
- * belong to FAPs, not to the firmware. No callbacks reference unloadable FAPs.
- */
+/* HID Weave (FIDO), CCID, composite HID+CCID, CTAP2/ISO 7816 côté FAP */
 #include <furi.h>
 #include <string.h>
 #include <furi_hal_usb_i.h>
@@ -20,7 +17,7 @@
 #define HID_RX_QUEUE 16U
 #define USB_PACKET_SIZE 64U
 
-/* CTAP HID report (64-byte input and output; no report ID). */
+/* Report CTAP HID, 64 octets en entrée/sortie, sans report ID */
 static const uint8_t hid_default_report[] = {
     0x06, 0xd0, 0xf1, 0x09, 0x01, 0xa1, 0x01,
     0x09, 0x20, 0x15, 0x00, 0x26, 0xff, 0x00,
@@ -40,10 +37,7 @@ struct WeaveHidDescriptor {
     struct usb_endpoint_descriptor out;
 } FURI_PACKED;
 
-/* USB CCID 1.1 class descriptor, short APDU exchange.
- * Not a credential store: the application must supply ATR/status and handle
- * all CCID command/response frames including slot/power/abort/error states.
- */
+/* Descriptor classe USB CCID 1.1, échange APDU court, l'app gère ATR et frames CCID */
 struct WeaveCcidClassDescriptor {
     uint8_t length;
     uint8_t type;
@@ -143,7 +137,7 @@ static const struct usb_string_descriptor hid_prod_desc = USB_STRING_DESC("Weave
 static const struct usb_string_descriptor ccid_prod_desc = USB_STRING_DESC("Weave CCID");
 static const struct usb_string_descriptor composite_prod_desc = USB_STRING_DESC("Weave HID CCID");
 
-/* Dedicated experimental PIDs; never spoof an existing Flipper product mode. */
+/* PIDs expérimentaux dédiés, ne jamais usurper un mode Flipper existant */
 #define WEAVE_DEVICE_DESCRIPTOR(pid) { \
     .bLength = sizeof(struct usb_device_descriptor), .bDescriptorType = USB_DTYPE_DEVICE, \
     .bcdUSB = VERSION_BCD(2,0,0), .bDeviceClass = 0, .bDeviceSubClass = 0, \
@@ -156,7 +150,7 @@ static const struct usb_device_descriptor hid_dev_desc = WEAVE_DEVICE_DESCRIPTOR
 static const struct usb_device_descriptor ccid_dev_desc = WEAVE_DEVICE_DESCRIPTOR(0x5752);
 static const struct usb_device_descriptor composite_dev_desc = WEAVE_DEVICE_DESCRIPTOR(0x5753);
 
-/* At most one outstanding frame per class. USB ISR never calls FAP code. */
+/* Une frame max en attente par classe, l'ISR USB n'appelle jamais du code FAP */
 typedef struct {
     uint8_t rx[CCID_RX_BUFFER];
     uint16_t rx_length;
@@ -175,8 +169,7 @@ static uint8_t ccid_notification[2];
 static bool hid_enabled;
 static bool ccid_enabled;
 static uint8_t ccid_if_num;
-/* Owned by the broker for the complete USB lease, including mode reinit.
- * No buffer storage in .bss when the device is in its normal CDC mode. */
+/* Propriété du broker pour tout le lease USB, pas de buffer en .bss en mode CDC normal */
 typedef struct {
     WeaveUsbPipe hid_pipe;
     WeaveUsbPipe ccid_pipe;
@@ -185,7 +178,7 @@ typedef struct {
 } WeaveUsbBuffers;
 static WeaveUsbBuffers* usb_buffers;
 
-/* Private broker hooks; not declared in SDK headers. */
+/* Hooks broker privés, non déclarés dans les headers SDK */
 bool weave_usb_buffers_prepare(void);
 void weave_usb_buffers_release(void);
 
@@ -199,7 +192,7 @@ bool weave_usb_buffers_prepare(void) {
 }
 
 void weave_usb_buffers_release(void) {
-    /* The synchronous mode switch has detached all our callbacks. */
+    /* Le switch de mode synchrone a détaché tous nos callbacks */
     furi_check(!usb_device);
     WeaveUsbBuffers* buffers = usb_buffers;
     usb_buffers = NULL;
@@ -226,7 +219,7 @@ bool furi_hal_weave_usb_configure_hid(
     }
     if(!size || size > sizeof(hid_report) || !packet_size ||
        packet_size > USB_PACKET_SIZE) return false;
-    /* The broker calls this only while a different USB mode is active. */
+    /* Le broker n'appelle ceci que si un autre mode USB est actif */
     memcpy(hid_report, descriptor, size);
     hid_report_size = size;
     hid_packet_size = packet_size;
@@ -289,7 +282,7 @@ static void weave_usb_init(usbd_device* dev, FuriHalUsbInterface* intf, void* ct
 
 static void weave_usb_deinit(usbd_device* dev) {
     usb_connected = false;
-    /* Remove endpoint callbacks before the broker can release the buffers. */
+    /* Retire les callbacks endpoint avant que le broker libère les buffers */
     (void)weave_usb_config(dev, 0);
     usbd_reg_config(dev, NULL);
     usbd_reg_control(dev, NULL);
@@ -362,7 +355,7 @@ static void weave_usb_tx_next(usbd_device* dev, WeaveUsbPipe* pipe, uint8_t endp
         uint16_t remain = pipe->tx_length - pipe->tx_offset;
         uint16_t size = remain > USB_PACKET_SIZE ? USB_PACKET_SIZE : remain;
         uint16_t offset = pipe->tx_offset;
-        pipe->tx_offset += size; /* advance before enabling the endpoint IRQ */
+        pipe->tx_offset += size; /* Avance avant d'activer l'IRQ endpoint */
         usbd_ep_write(dev, endpoint, pipe->tx + offset, size);
     } else {
         memset(pipe->tx, 0, sizeof(pipe->tx));
@@ -382,8 +375,7 @@ static void weave_usb_ccid_tx(usbd_device* dev, uint8_t event, uint8_t ep) {
     weave_usb_tx_next(dev, &ccid_pipe, CCID_IN);
 }
 
-/* The STM32 USB stack indexes endpoint callbacks by endpoint number, not
- * direction. IN and OUT on EP1/EP2 MUST share one combined handler. */
+/* Stack STM32 indexe par numéro d'endpoint, IN et OUT sur EP1/EP2 partagent un handler */
 static void weave_usb_hid_txrx(usbd_device* dev, uint8_t event, uint8_t ep) {
     if(event == usbd_evt_eptx) weave_usb_hid_tx(dev, event, ep);
     else weave_usb_hid_rx(dev, event, ep);
@@ -468,12 +460,12 @@ static usbd_respond weave_usb_control(
     }
     if(ccid_enabled && req->wIndex == ccid_if_num &&
        req_type == (USB_REQ_INTERFACE | USB_REQ_CLASS) &&
-       req->bRequest == 0x01) { /* CCID ABORT control stage */
+       req->bRequest == 0x01) { /* Stage contrôle CCID ABORT */
         ccid_pipe.rx_accumulated = 0;
-        /* The FAP receives the corresponding bulk CCID ABORT command. */
+        /* Le FAP reçoit la commande bulk CCID ABORT correspondante */
         return usbd_ack;
     }
-    /* Other unsupported CCID class control requests must not be ACKed. */
+    /* Autres requêtes CCID non supportées ne doivent pas être ACK */
     return usbd_fail;
 }
 
@@ -483,7 +475,7 @@ bool furi_hal_weave_usb_notify_card(bool present) {
     FURI_CRITICAL_ENTER();
     if(!ccid_notification_busy) {
         ccid_notification[0] = 0x50; /* RDR_to_PC_NotifySlotChange */
-        ccid_notification[1] = present ? 0x03 : 0x02; /* slot 0 changed */
+        ccid_notification[1] = present ? 0x03 : 0x02; /* Slot 0 changé */
         ccid_notification_busy = true;
         ok = true;
     }

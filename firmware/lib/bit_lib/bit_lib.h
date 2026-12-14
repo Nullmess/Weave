@@ -99,7 +99,7 @@ uint16_t bit_lib_reverse_16_fast(uint16_t data);
 
 uint8_t bit_lib_reverse_8_fast(uint8_t byte);
 
-/* CRC8 : ref_in LSB ancien, ref_out inverse, XOR final */
+/* CRC8, ref_in LSB ancien, ref_out inverse, XOR final */
 
 uint16_t bit_lib_crc8(
     uint8_t const* data,
@@ -110,7 +110,7 @@ uint16_t bit_lib_crc8(
     bool ref_out,
     uint8_t xor_out);
 
-/* CRC16 : ref_in LSB ancien, ref_out inverse, XOR final */
+/* CRC16, ref_in LSB ancien, ref_out inverse, XOR final */
 
 uint16_t bit_lib_crc16(
     uint8_t const* data,
@@ -137,7 +137,7 @@ uint64_t bit_lib_bytes_to_num_be(const uint8_t* src, uint8_t len);
 
 uint64_t bit_lib_bytes_to_num_le(const uint8_t* src, uint8_t len);
 
-/* BCD valide si tous nibbles 0..9 ; résultat dans is_bcd */
+/* BCD valide si nibbles 0..9, résultat dans is_bcd */
 
 uint64_t bit_lib_bytes_to_num_bcd(const uint8_t* src, uint8_t len, bool* is_bcd);
 

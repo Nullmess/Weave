@@ -97,7 +97,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Locale;
 
-/** Native Weave companion. Bluetooth link status is separate from WV1 gateway readiness. */
+/** Companion Weave natif ; statut BT séparé de la dispo gateway WV1 */
 public final class MainActivity extends Activity {
     private static final int HOME = 0, APPS = 1, CONSOLE = 2, FILES = 3, SETTINGS = 4, TABS = 5;
     private static final int BACKGROUND = 0xff050505, SURFACE = 0xff0a0a0a;
@@ -113,7 +113,7 @@ public final class MainActivity extends Activity {
     private final List<Runnable> releaseGamepadOnPause = new ArrayList<>();
     private final View[] pages = new View[TABS];
     private final TextView[] tabs = new TextView[TABS];
-    // A single orange pill travels UNDER the tabs. Never recreate it when switching pages.
+    // Une seule pilule orange passe SOUS les onglets ; jamais recréée au changement de page
     private FrameLayout navigationFrame;
     private LinearLayout navigationTabRow;
     private View navigationPill;
@@ -140,7 +140,7 @@ public final class MainActivity extends Activity {
 
     private FrameLayout terminalPanel;
     private TextView terminalCliTab, terminalLogsTab;
-    private int terminalMode = 0; // 0 = Flipper CLI (BLE or USB), 1 = LOGS
+    private int terminalMode = 0; // 0 = CLI Flipper (BLE ou USB), 1 = LOGS
     private final StringBuilder cliTranscript = new StringBuilder();
     private ScaleGestureDetector terminalPinch;
     private final class PinchScrollView extends ScrollView {
@@ -181,34 +181,32 @@ public final class MainActivity extends Activity {
     private ImageView flipperScreenImage;
 
     private Bitmap lastScreenBitmap;
-    // Alternate framebuffer objects. Updating pixels in-place on an attached
-    // BitmapDrawable is not reliably invalidated by hardware-accelerated views.
+    // Framebuffers alternés ; pixels modifiés en place non invalidés (vue accélérée)
     private final Bitmap[] screenBitmaps = new Bitmap[2];
     private int nextScreenBitmap;
     private long lastRealScreenFrameAt;
-    // Home refresh is complete only after an actual new device framebuffer.
+    // Refresh Home terminé seulement après un vrai nouveau framebuffer device
     private long homeScreenRefreshRequestedAt;
     private boolean screenRecoveryFailed;
-    // Declare gesture state before instance-initialized callbacks that capture it.
+    // Déclarer l'état gesture avant les callbacks d'init d'instance qui le capturent
     private boolean gestureRefreshActive;
     private int gestureRefreshPage = -1;
     private final Runnable homeScreenRefreshRetry = () -> {
         if (!gestureRefreshActive || gestureRefreshPage != HOME ||
                 homeScreenRefreshRequestedAt == 0 || !flipperIsConnected() ||
                 activeBadgeJob() != null || !screenAwaitingFreshFrame) return;
-        // A second soft GUI RPC restart is safe; never reboot or disconnect a
-        // Flipper merely because a framebuffer is late or a page is static.
+        // 2e restart soft RPC GUI OK ; jamais reboot/déconnexion pour framebuffer en retard
         command(WeaveService.ACTION_RECOVER_SCREEN);
     };
     private final int[] screenPixelBuffer = new int[128 * 64];
     private FrameLayout contentHost;
 
-    // One vector/animated refresh affordance shared by all five pages.
+    // Un seul bouton refresh vectoriel animé partagé par les 5 pages
     private FrameLayout gestureRefreshIndicator;
     private ImageView gestureRefreshGlyph;
     private ObjectAnimator gestureRefreshAnimator;
     private String gestureFilesExpectedPath;
-    // A detail swipe belongs to one FAP, never to the entire Apps catalog.
+    // Un swipe de détail appartient à un seul FAP, jamais au catalogue entier
     private String gestureRefreshAppId;
     private int gestureSettingsChecksPending;
     private boolean gestureSettingsFirmwarePending;
@@ -218,7 +216,7 @@ public final class MainActivity extends Activity {
                 homeScreenRefreshRequestedAt != 0 && screenAwaitingFreshFrame &&
                 flipperIsConnected() && activeBadgeJob() == null) {
             screenRecoveryFailed = true;
-            refresh(); // Show a real failure instead of silently claiming success.
+            refresh(); // Afficher un vrai échec plutôt que prétendre un succès
         }
         finishGestureRefresh();
     };
@@ -251,9 +249,8 @@ public final class MainActivity extends Activity {
             gestureStartX = event.getRawX();
             gestureStartY = event.getRawY();
             View touched = findTouchedLeaf(pages[selectedPage], gestureStartX, gestureStartY);
-            if (touched == null) return; // Never intercept tabs, navigation or the header.
-            // Search fields, input controls, image gestures and the remote pad
-            // must keep their own touch sequence.
+            if (touched == null) return; // Ne jamais intercepter onglets, navigation ni en-tête
+            // Champs recherche, contrôles, gestes image et pad distant gardent leur séquence tactile
             for (View v = touched; v != null && v != pages[selectedPage];) {
                 if (v instanceof EditText || v instanceof Switch || v instanceof HorizontalScrollView)
                     return;
@@ -278,7 +275,7 @@ public final class MainActivity extends Activity {
                 if (!gestureRefreshActive) hideGestureRefreshPreview();
                 return;
             }
-            // Expose the same SVG-derived Android vector during the pull.
+            // Exposer le même vecteur Android (dérivé SVG) pendant le pull
             if (Math.abs(dy) >= dp(14)) {
                 showGestureRefreshPreview(Math.min(1f, Math.abs(dy) / dp(90)));
             }
@@ -306,7 +303,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        // Observe without consuming: taps, scrolling, keyboard and gamepad stay native.
+        // Observer sans consommer ; taps, scroll, clavier et gamepad restent natifs
         watchRefreshGesture(event);
         boolean consumed = super.dispatchTouchEvent(event);
         releaseRefreshGesture(event);
@@ -332,7 +329,7 @@ public final class MainActivity extends Activity {
 
     private void beginGestureRefresh() {
         if (gestureRefreshActive) return;
-        // Refresh is coalesced with the toolbar's existing request, not a second job.
+        // Refresh fusionné avec la requête existante de la toolbar, pas un 2e job
         if (selectedPage == APPS && appDetailEntry == null &&
                 (appsRefreshInProgress || catalogRequestInFlight)) {
             hideGestureRefreshPreview();
@@ -368,18 +365,18 @@ public final class MainActivity extends Activity {
                 break;
             case FILES:
                 if (!filesSearchTerm.isEmpty()) {
-                    startFilesGlobalSearch(); // Search again, without changing folders.
+                    startFilesGlobalSearch(); // Relancer la recherche, sans changer de dossier
                     finishGestureRefresh();
                 } else {
                     gestureFilesExpectedPath = filesState.path;
                     requestedFilesPath = null;
                     filesState.invalidateListing();
-                    updateFilesPanel(); // Requests one fresh directory listing.
+                    updateFilesPanel(); // Demande 1 listing dossier frais
                 }
                 sendDeviceCommand(WeaveService.ACTION_STORAGE_INFO, "path", FilesBrowserState.SD);
                 break;
             case CONSOLE:
-                renderTerminalPanel(false); // Keep CLI output and focused prompt.
+                renderTerminalPanel(false); // Garder sortie CLI et prompt focus
                 if (activeBadgeJob() == null &&
                         prefs.getBoolean(WeaveService.KEY_ENABLED, false))
                     command(WeaveService.ACTION_SCAN);
@@ -387,9 +384,7 @@ public final class MainActivity extends Activity {
                 handler.postDelayed(() -> { if (gestureRefreshPage == page) finishGestureRefresh(); }, 850);
                 break;
             case HOME:
-                // Refresh the *framebuffer session*, not only BLE device metadata.
-                // Do not interrupt native FAP transfers or pretend a stale image
-                // is live. A fresh EVENT_SCREEN is the completion acknowledgment.
+                // Refresh session framebuffer ; EVENT_SCREEN frais = ACK de fin, image périmée pas live
                 if (flipperIsConnected() && activeBadgeJob() == null) {
                     homeScreenRefreshRequestedAt = android.os.SystemClock.uptimeMillis();
                     screenRecoveryFailed = false;
@@ -414,14 +409,13 @@ public final class MainActivity extends Activity {
                 refresh();
                 break;
             case SETTINGS:
-                // SCAN refreshes real device information when connected and
-                // discovers devices when disconnected (same service path as Home).
+                // SCAN rafraîchit infos device si connecté, découvre sinon (même service que Home)
                 if (activeBadgeJob() == null &&
                         prefs.getBoolean(WeaveService.KEY_ENABLED, false) && !flipperIsConnected())
                     command(WeaveService.ACTION_SCAN);
                 refresh();
                 if (settingsInfoOpen) {
-                    // Info is a separate page: don't check unrelated update cards.
+                    // Info = page séparée ; ne pas vérifier les cartes update sans rapport
                     handler.postDelayed(() -> {
                         if (gestureRefreshActive && gestureRefreshPage == SETTINGS &&
                                 gestureRefreshToken == refreshToken) finishGestureRefresh();
@@ -430,9 +424,7 @@ public final class MainActivity extends Activity {
                     boolean needsFirmwareVersion = flipperIsConnected();
                     gestureSettingsFirmwarePending = needsFirmwareVersion;
                     gestureSettingsChecksPending = needsFirmwareVersion ? 3 : 2;
-                    // Refresh both GitHub assets, even if an automatic check is
-                    // already running, plus ask the Flipper for its installed
-                    // version over the currently active USB/BLE RPC transport.
+                    // Refresh des 2 assets GitHub même si check auto actif + version Flipper via RPC
                     android.util.Log.d("WeaveUpdates", "Manual Settings refresh: App + Firmware");
                     if (needsFirmwareVersion) requestInstalledFirmwareVersion();
                     checkUpdate(UPDATE_APP, () -> completeSettingsGestureCheck(refreshToken), true);
@@ -492,8 +484,7 @@ public final class MainActivity extends Activity {
         if (original == null) { finishGestureRefresh(); return; }
         if (appCatalogClient == null) appCatalogClient = new AppCatalogClient(this);
         final String id = normalizedAppId(original.id);
-        // Refresh just this app's published metadata/description, not the
-        // catalogue, active search, app inventory or other app cards.
+        // Refresh metadata de cette seule appli, pas catalogue ni recherche
         detailRefreshEpochs.put(id, detailRefreshEpochs.getOrDefault(id, 0) + 1);
         detailMetadataRequests.remove(id);
         detailMetadataDone.remove(id);
@@ -507,7 +498,7 @@ public final class MainActivity extends Activity {
                     !id.equals(gestureRefreshAppId)) return;
             if (appDetailEntry != null && id.equals(normalizedAppId(appDetailEntry.id))) {
                 if (updated != null && id.equals(normalizedAppId(updated.id))) {
-                    // The refreshed entry is also visible when leaving this detail.
+                    // L'entrée rafraîchie reste visible en quittant la fiche
                     for (int i = 0; i < catalogApps.size(); i++) {
                         if (id.equals(normalizedAppId(catalogApps.get(i).id))) {
                             catalogApps.set(i, updated); break;
@@ -557,7 +548,7 @@ public final class MainActivity extends Activity {
     private InstallRingView installRing;
     private String ringAppId;
 
-    // Le badge suit les jobs RPC persistants, meme apres changement de tab.
+    // Le badge suit les jobs RPC persistants, même après changement d'onglet
     private final class InstallRingView extends View {
         private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF arc = new RectF();
@@ -603,7 +594,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    // Mini ring local : chaque carte suit son propre job sans navigation obligatoire.
+    // Mini ring local, chaque carte suit son job sans navigation obligatoire
     private final class CardInstallRingView extends View {
         private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF arc = new RectF();
@@ -649,8 +640,7 @@ public final class MainActivity extends Activity {
             if (ring.getParent() != null) ring.update();
     }
 
-    // Shared refresh entry point: toolbar and overscroll must behave identically.
-    // Never launch overlapping inventory / catalog requests.
+    // Refresh commun toolbar + overscroll ; jamais inventaire/catalogue en chevauchement
     private void requestFullAppsRefresh() {
         if (appsRefreshInProgress || catalogRequestInFlight) return;
         ++catalogSearchGeneration;
@@ -697,14 +687,13 @@ public final class MainActivity extends Activity {
     private void checkAppsRefreshCompletion() {
         if (appsRefreshInProgress && appsRefreshCatalogDone && appsRefreshInventoryDone) {
             stopAppsRefreshAnimation();
-            // A simultaneous search must never compete with a full catalog refresh.
+            // Une recherche simultanée ne doit jamais rivaliser avec un refresh catalogue complet
             if (selectedPage == APPS && appsMode == 0 &&
                     catalogSearchTerm.length() >= 2) {
                 handler.removeCallbacks(delayedCatalogSearch);
                 handler.postDelayed(delayedCatalogSearch, 350);
             }
-            // Native catalog synchronization is intentionally AFTER foreground
-            // refresh and cannot steal RPC bandwidth from an installation.
+            // Sync catalogue natif APRÈS refresh 1er plan, ne vole pas la bande RPC
             if (activeBadgeJob() == null) handler.postDelayed(delayedShopIconSync, 600);
         }
     }
@@ -749,26 +738,18 @@ public final class MainActivity extends Activity {
         return null;
     }
 
-    /** Prevent remote key presses while an app install occupies the Flipper screen.
-     *  Reuse the job detection used by the mirrored installation display so
-     *  its lock is released as soon as that installation completes.
-     */
+    /** Bloquer touches distantes pendant install sur écran Flipper, levée à la fin */
     private boolean remotePadLocked() {
         return activeBadgeJob() != null;
     }
 
-    /* The Home screen always represents REAL device framebuffer data.
-     * Previous versions painted a local imitation of the native install view:
-     * it could show progress while the physical Flipper still showed its home
-     * screen and it concealed RPC stream stalls. Never synthesize that image. */
+    /* Home = framebuffer RÉEL du device seulement ; jamais d'image synthétisée */
     private void updateRemoteDisplayTransferState() {
         if (flipperScreenStatus == null || flipperScreenImage == null) return;
         InstallBadgeJob job = activeBadgeJob();
         if (job != null) {
             screenWasLockedByInstall = true;
-            // The BLE RPC stream is intentionally suspended during large
-            // storage uploads. Keep its last confirmed device frame visibly
-            // stale instead of claiming a phone-rendered image is live.
+            // Flux BLE suspendu pendant gros uploads ; dernière trame confirmée marquée périmée
             long age = android.os.SystemClock.uptimeMillis() - lastRealScreenFrameAt;
             if (lastScreenBitmap == null || lastRealScreenFrameAt == 0 || age > 2500) {
                 flipperScreenStatus.setText("Live screen paused during transfer");
@@ -826,7 +807,7 @@ public final class MainActivity extends Activity {
     private boolean pendingUninstall;
     private byte[] exportedFile;
     private String exportedFileName;
-    // Home controls and display scale as a group to fit typical phone heights.
+    // Contrôles Home et échelle d'écran groupés pour tenir sur les téléphones courants
     private int homePadDp = 60;
     private int homeDisplayMaxWidthDp = 410;
     private boolean compactHome;
@@ -855,7 +836,7 @@ public final class MainActivity extends Activity {
     private ImageView appsRefreshIcon;
     private ObjectAnimator appsRefreshAnimator;
     private boolean appsRefreshInProgress, appsRefreshCatalogDone, appsRefreshInventoryDone;
-    // Reconcile missed Service broadcasts without rebuilding app cards every second.
+    // Réconcilier les broadcasts Service manqués sans reconstruire les cartes chaque seconde
     private String lastDetailInstallSnapshot = "";
     private final Map<String, CardInstallRingView> visibleAppInstallRings = new HashMap<>();
     private final Runnable refreshFailsafe = this::stopAppsRefreshAnimation;
@@ -918,7 +899,7 @@ public final class MainActivity extends Activity {
     private long lastInventoryUiRequestAt;
     private final Set<String> detailMetadataRequests = new HashSet<>();
     private final Set<String> detailMetadataDone = new HashSet<>();
-    // Ignore an older metadata/README callback after an explicit single-app refresh.
+    // Ignorer un callback metadata/README ancien après un refresh explicite d'une appli
     private final Map<String, Integer> detailRefreshEpochs = new HashMap<>();
     private final Set<String> detailDescriptionPending = new HashSet<>();
     private final Set<String> detailDescriptionDone = new HashSet<>();
@@ -930,14 +911,13 @@ public final class MainActivity extends Activity {
     private String flipperKeyboardToken;
     private Runnable flipperKeyboardPreviewTask;
     private String flipperKeyboardIgnoredToken;
-    // Only show the finder over Weave's own foreground UI. Android background
-    // activity-launch restrictions require a notification tap to bring us back.
+    // Finder seulement sur l'UI Weave au 1er plan (restrictions Android en fond)
     private boolean appForeground;
     private boolean settingsInfoOpen;
     private boolean settingsLastConnected;
     private String settingsLastTransport = "";
     private String settingsLastFirmware = "";
-    // Update buttons are the sole status indicator; the orange surface doubles as progress.
+    // Boutons update = seul indicateur d'état ; la surface orange sert aussi de progress
     private static final int UPDATE_APP = 0, UPDATE_FIRMWARE = 1;
     private static final class UpdateControl {
         String state = "unknown", error = "", pendingVersion = "";
@@ -994,14 +974,11 @@ public final class MainActivity extends Activity {
                     if (selectedPage == APPS) renderAppsList();
                     break;
                 case WeaveService.EVENT_SCREEN:
-                    // A STOP can race with a frame already broadcast over BLE.
-                    // No offscreen decoding, allocation or stale Home updates.
+                    // STOP peut croiser une trame BLE déjà diffusée ; pas de décodage hors écran
                     if (!appForeground || selectedPage != HOME) break;
                     byte[] pixels = intent.getByteArrayExtra("pixels");
                     if (pixels == null || pixels.length != 1024) return;
-                    // Only render actual PB_Gui.ScreenFrame bytes received from
-                    // the Flipper. Alternating bitmaps also forces ImageView to
-                    // replace its hardware display list on each new frame.
+                    // Rendre seulement les PB_Gui.ScreenFrame reçus ; bitmaps alternés = display list recréée
                     for (int y = 0; y < 64; y++) for (int x = 0; x < 128; x++) {
                         int page = (y / 8) * 128 + x;
                         screenPixelBuffer[y * 128 + x] =
@@ -1021,7 +998,7 @@ public final class MainActivity extends Activity {
                     if (gestureRefreshActive && gestureRefreshPage == HOME &&
                             homeScreenRefreshRequestedAt > 0 &&
                             lastRealScreenFrameAt >= homeScreenRefreshRequestedAt) {
-                        // Only a device frame (never the cached Bitmap) ends refresh.
+                        // Seule une trame device (jamais le Bitmap en cache) termine le refresh
                         finishGestureRefresh();
                     }
                     if (flipperScreenImage != null) {
@@ -1048,10 +1025,9 @@ public final class MainActivity extends Activity {
                         break;
                     }
                     if (receiveFilesSearchListing(intent, path, ok)) break;
-                    // A stale directory listing never rebuilds a hidden Files page.
-                    // File export/paste and search responses are handled above.
+                    // Listing périmé ne reconstruit jamais une page Fichiers cachée
                     if (selectedPage != FILES) break;
-                    // A previous browse response must not interrupt an active search.
+                    // Une réponse de navigation précédente ne doit pas interrompre une recherche active
                     if (!filesSearchTerm.isEmpty()) break;
                     requestedFilesPath = null;
                     if (path == null || !path.equals(filesState.path)) return;
@@ -1100,8 +1076,7 @@ public final class MainActivity extends Activity {
                     break;
                 case WeaveService.EVENT_FIND_DEVICE:
                     if(intent.getBooleanExtra("ringing", false)) {
-                        // This event is delivered regardless of which Weave page is open.
-                        // Do not launch an Activity over other apps in the background.
+                        // Événement livré quelle que soit la page ; pas d'Activity par-dessus d'autres apps
                         if(appForeground) showFindDeviceDialogIfRinging();
                     } else if(findDeviceDialog != null && findDeviceDialog.isShowing()) {
                         findDeviceDialog.dismiss();
@@ -1184,7 +1159,7 @@ public final class MainActivity extends Activity {
                         break;
                     }
                     if ("Install".equals(operation) && activeInstallId != null) {
-                        // Do not infer installation from a queued file transfer. Re-read SD after RPC acknowledgement.
+                        // Ne pas déduire une install d'un transfert en file ; relire la SD après ACK RPC
                         String installedId = activeInstallId;
                         appProgress.remove(installedId);
                         activeInstallId = null;
@@ -1198,8 +1173,7 @@ public final class MainActivity extends Activity {
                         pendingUninstallId = null;
                         if (success) {
                             appStates.remove(removedId);
-                            // A removed .fap must not inherit a stale published-version record
-                            // if another copy later occupies the same path.
+                            // Un .fap supprimé ne doit pas hériter d'une version publiée périmée
                             try {
                                 org.json.JSONObject recorded = new org.json.JSONObject(prefs.getString(
                                         WeaveService.KEY_CATALOG_INSTALLED_VERSIONS, "{}"));
@@ -1275,8 +1249,7 @@ public final class MainActivity extends Activity {
                     if (segment.contains("BLE CLI disconnected")) cliBleConnected = false;
                     cliTranscript.append(segment);
                     if (cliTranscript.length() > 24000) cliTranscript.delete(0, cliTranscript.length() - 16000);
-                    // Do not rebuild the entire terminal (and discard the focused prompt)
-                    // for every incoming BLE chunk or CLI percentage/status update.
+                    // Ne pas reconstruire le terminal (ni perdre le prompt) à chaque chunk BLE
                     if (selectedPage == CONSOLE && terminalMode == 0 && cliOutput != null)
                         cliOutput.setText(cliTranscript.toString());
                     if (selectedPage == CONSOLE && terminalMode == 0 &&
@@ -1343,8 +1316,7 @@ public final class MainActivity extends Activity {
                     int progress = intent.getIntExtra("percent", 0);
                     progress = Math.max(0, Math.min(100, progress));
                     appProgress.put(activeInstallId, progress);
-                    // Keep the detail view (including its Repository/GitHub footer) mounted.
-                    // Rebuilding it on every progress event caused layout shaking and image reloads.
+                    // Garder la fiche montée ; la reconstruire à chaque progress secoue et recharge
                     if (selectedPage == APPS && activeInstallId.equals(detailInstallId)) {
                         if (detailInstallBar != null) detailInstallBar.setProgress(progress);
                         if (detailInstallPercent != null) detailInstallPercent.setText(progress + "%");
@@ -1522,8 +1494,7 @@ public final class MainActivity extends Activity {
         screenParams.gravity = Gravity.CENTER_HORIZONTAL;
         content.addView(screen, screenParams);
 
-        // Center the *whole* controller, including Back and Screen. Centering only
-        // the D-pad made the group visually off-axis on every phone size.
+        // Centrer tout le contrôleur, Back et Screen inclus, pas seulement le D-pad
         LinearLayout controlRow = new LinearLayout(this);
         controlRow.setOrientation(LinearLayout.HORIZONTAL);
         controlRow.setGravity(Gravity.CENTER);
@@ -1593,7 +1564,7 @@ public final class MainActivity extends Activity {
         batteryDetailHome.setPadding(0, dp(3), 0, 0);
         batteryLabels.addView(batteryDetailHome);
         batteryCard.addView(batteryLabels, new LinearLayout.LayoutParams(0, -2, 1));
-        // The percentage is displayed once under the Battery label.
+        // Pourcentage affiché une seule fois sous le libellé Batterie
         content.addView(batteryCard, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout statuses = new LinearLayout(this);
@@ -1607,10 +1578,7 @@ public final class MainActivity extends Activity {
         return scroll(root);
     }
 
-    // Light mode never mirrors the live screen. The frame and the
-    // D-pad/Back/Capture row stay visible either way; the frame just shows
-    // this status line instead of a live frame, the same frame that already
-    // shows "Flipper disconnected".
+    // Light mode ; pas de miroir ; cadre et rangée de boutons restent visibles
     private void applyLightHomeVisibility() {
         if (flipperScreenStatus == null) return;
         boolean light = prefs.getBoolean(WeaveService.KEY_LIGHT, true);
@@ -1621,7 +1589,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    // Prevent giant elements on tablets while respecting the available width on phones.
+    // Éviter les éléments géants sur tablette, en respectant la largeur dispo sur téléphone
     private final class BoundedColumn extends LinearLayout {
         BoundedColumn(Context context) { super(context); }
         @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1634,7 +1602,7 @@ public final class MainActivity extends Activity {
         FlipperDisplay(Context context) { super(context); }
         @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             int width = Math.min(View.MeasureSpec.getSize(widthMeasureSpec), dp(homeDisplayMaxWidthDp));
-            // Original Flipper Zero LCD is 128 × 64. Keep the panel at a 2:1 ratio.
+            // LCD Flipper Zero d'origine = 128 × 64 ; garder le ratio 2 ; 1
             int height = width / 2;
             super.onMeasure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
@@ -1689,7 +1657,7 @@ public final class MainActivity extends Activity {
                 rounded(0xff171719, 0xff33363b, 13), null);
     }
 
-    // Les inputs virtuels suivent PRESS / LONG / REPEAT / SHORT / RELEASE.
+    // Les inputs virtuels suivent PRESS, LONG, REPEAT, SHORT, RELEASE
     private void bindFlipperKeyTouch(View view, String action) {
         int key = flipperKey(action);
         if (key < 0) return;
@@ -1978,10 +1946,9 @@ public final class MainActivity extends Activity {
         });
     }
 
-    /** Share real public catalog metadata with the native Flipper Shop over storage RPC. */
+    /** Partager la vraie metadata catalogue publique avec le Shop natif Flipper via RPC stockage */
     private void syncShopCatalogToFlipper() {
-        // A 16 KiB background index upload is not worth delaying a native
-        // completion marker or saturating RPC while searching/refreshing.
+        // Upload index 16 Kio de fond ne doit pas retarder marker ni saturer RPC
         if (!flipperIsConnected() || catalogApps.isEmpty() || activeInstallId != null ||
                 activeBadgeJob() != null || appsRefreshInProgress) return;
         List<AppCatalogClient.Entry> selected = new ArrayList<>(catalogApps);
@@ -2009,7 +1976,7 @@ public final class MainActivity extends Activity {
             data.append('\t').append(icon == null ? "-" : icon);
             String version = catalogAscii(e.version, 32);
             data.append('\t').append(version.isEmpty() ? "-" : version).append('\n');
-            // A bounded snapshot avoids saturating the BLE serial link.
+            // Snapshot borné pour éviter de saturer le lien série BLE
             if (data.length() > 16000) break;
         }
         if (data.length() == 0) return;
@@ -2031,8 +1998,7 @@ public final class MainActivity extends Activity {
     private void requestCatalogSearch() {
         if (appsSearchInput == null || appsSearchInput.getText() == null) return;
         if (appsRefreshInProgress && !appsRefreshCatalogDone) {
-            // Defer official online search until the costly full refresh is done;
-            // local matches are still rendered immediately as the user types.
+            // Recherche en ligne différée après refresh complet ; matches locaux immédiats
             handler.removeCallbacks(delayedCatalogSearch);
             handler.postDelayed(delayedCatalogSearch, 700);
             return;
@@ -2051,8 +2017,7 @@ public final class MainActivity extends Activity {
             catalogSearchError = error;
             catalogSearchResults.clear();
             catalogSearchResults.addAll(result);
-            // Keep official ranked search results, including matches via metadata not
-            // visible in the app title. The local catalog remains as an offline fallback.
+            // Garder résultats officiels classés (metadata incluse) ; local = repli hors ligne
             if (selectedPage == APPS && appDetailEntry == null) renderAppsList();
         });
     }
@@ -2151,9 +2116,7 @@ public final class MainActivity extends Activity {
         return extras;
     }
 
-    /** Service owns installation state; an Activity broadcast can be missed.
-     *  Poll the persisted phase once per second while the Apps page is visible.
-     *  Only phase transitions rebuild the detail; progress simply updates its bar. */
+    /** Service possède l'état ; poll phase 1/s sur page Apps, transitions seules rebâtissent */
     private void reconcileInstallDetail() {
         if (selectedPage != APPS || appDetailEntry == null) {
             lastDetailInstallSnapshot = "";
@@ -2179,8 +2142,7 @@ public final class MainActivity extends Activity {
         int percentage = nativeBusy ? ("downloading".equals(nativePhase) ?
                 nativeJob.optInt("percent", -1) : -1) :
                 (queue == null ? -1 : queue.optInt("percent", -1));
-        // Once HTTP has reached 100%, the Flipper still needs to upload,
-        // verify, animate and close. Do not show a stuck determinate 100% bar.
+        // HTTP à 100 % ; Flipper encore à uploader/vérifier ; pas de barre 100 % figée
         boolean indeterminate = !downloading || percentage < 0 || percentage >= 100;
         detailInstallBar.setIndeterminate(indeterminate);
         if (!indeterminate) detailInstallBar.setProgress(percentage);
@@ -2239,7 +2201,7 @@ public final class MainActivity extends Activity {
         boolean officialSearch = appsMode == 0 && query.length() >= 2
                 && query.equalsIgnoreCase(catalogSearchTerm)
                 && !catalogSearchResults.isEmpty();
-        // Eviter le dedup/regex global pendant une recherche Shop locale.
+        // Éviter dedup/regex global pendant une recherche Shop locale
         List<AppCatalogClient.Entry> candidates;
         Set<String> officialIds = new HashSet<>();
         Set<String> installed = appsMode == 0 ? Collections.emptySet() : installedIds();
@@ -2285,7 +2247,7 @@ public final class MainActivity extends Activity {
                 if (verifiedPath != null && !shownVerifiedPaths.add(verifiedPath)) continue;
                 org.json.JSONObject nativeInfo = nativeFapInfo(item.id);
                 String identity = nativeInfo == null ? item.title : nativeInfo.optString("title", item.title);
-                // Plusieurs noms de catalogue peuvent pointer vers la même FAP native.
+                // Plusieurs noms de catalogue peuvent pointer vers la même FAP native
                 if (!shownInstalledNames.add(normalizedAppId(identity))) continue;
             }
             if (appsMode == 2 && !hasVerifiedUpdate(item.id, item.version)) continue;
@@ -2295,7 +2257,7 @@ public final class MainActivity extends Activity {
             if (appsSortMode == 1) return b.title.compareToIgnoreCase(a.title);
             if (appsSortMode == 2 && (a.updated > 0 || b.updated > 0)) return Long.compare(b.updated, a.updated);
             if (appsSortMode == 3 && (a.views > 0 || b.views > 0)) return Long.compare(b.views, a.views);
-            if (officialSearch && appsSortMode == 0) return 0; // Keep Flipper Lab's relevance order.
+            if (officialSearch && appsSortMode == 0) return 0; // Garder l'ordre de pertinence Flipper Lab
             return a.title.compareToIgnoreCase(b.title);
         });
         if (visible.isEmpty()) {
@@ -2313,9 +2275,7 @@ public final class MainActivity extends Activity {
             return;
         }
         boolean connected = flipperIsConnected();
-        // Keep the full catalog searchable while only mounting one page of cards.
-        // Thousands of inflated image views otherwise freeze Android during scrolling.
-        // Limit card inflation while searching; Load more remains available.
+        // Catalogue entier cherchable, 1 page de cartes montée (sinon gel Android)
         int pageLimit = appsVisibleLimit;
         int displayCount = Math.min(visible.size(), pageLimit);
         for (int i = 0; i < displayCount; i++) {
@@ -2573,7 +2533,7 @@ public final class MainActivity extends Activity {
         } catch (org.json.JSONException ignored) { return null; }
     }
 
-    // Catalog versions can use 5.190 as well as 1.2.3; ambiguous tags are not updates.
+    // Versions catalogue ; 5.190 ou 1.2.3 ; tags ambigus ≠ mises à jour
     private boolean hasVerifiedUpdate(String appId, String published) {
         String installed = knownInstalledVersion(appId);
         if (installed == null || published == null) return false;
@@ -2664,7 +2624,7 @@ public final class MainActivity extends Activity {
         return local != null && local == APP_INSTALLED ? APP_INSTALLED : APP_NOT_INSTALLED;
     }
 
-    // Utilise le manifeste et la taille lus par le firmware, pas les métadonnées Lab.
+    // Utilise manifeste et taille lus par le firmware, pas les metadata Lab
     private org.json.JSONObject nativeFapInfo(String id) {
         String path = verifiedInstalledPath(id);
         if (path == null) return null;
@@ -2690,7 +2650,7 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < bits.length; i++)
             pixels[i] = bits[i] ? ORANGE : Color.TRANSPARENT;
         Bitmap raw = Bitmap.createBitmap(pixels, 10, 10, Bitmap.Config.ARGB_8888);
-        // Agrandissement sans filtrage pour respecter les pixels 1-bit du Flipper.
+        // Agrandissement sans filtrage pour respecter les pixels 1 bit du Flipper
         Bitmap result = Bitmap.createScaledBitmap(raw, 80, 80, false);
         raw.recycle();
         nativeFapIcons.put(key, result);
@@ -2777,15 +2737,14 @@ public final class MainActivity extends Activity {
     }
     private int appProgressOf(String appId) {
         org.json.JSONObject active = catalogQueueInfo(appId);
-        // Once the HTTP FAP download reaches 100%, the horizontal bar loops
-        // until the native Flipper GUI confirms its exit to desktop.
+        // DL HTTP à 100 % ; barre en boucle jusqu'à confirmation GUI native
         if (active != null) return "downloading".equals(active.optString("phase")) ?
                 active.optInt("percent", -1) : -1;
         Integer progress = appProgress.get(appId);
         return progress == null ? 0 : progress;
     }
 
-    /** Uninstall only a path that the Flipper itself reported in its verified inventory. */
+    /** Désinstaller seulement un chemin que le Flipper a rapporté dans son inventaire vérifié */
     private void confirmUninstallApp(AppCatalogClient.Entry entry) {
         if (!flipperIsConnected()) { toast("Flipper disconnected"); return; }
         if (pendingUninstall || activeInstallId != null ||
@@ -2822,7 +2781,7 @@ public final class MainActivity extends Activity {
                 }).show();
     }
 
-    /** All catalog installations and reinstalls are queued in WeaveService. */
+    /** Toutes les installs/réinstalls catalogue passent en file dans WeaveService */
     private void startMockDownload(AppCatalogClient.Entry entry) {
         if (!flipperIsConnected()) { toast("Flipper disconnected"); return; }
         if (entry == null || entry.id == null || !entry.id.matches("[A-Za-z0-9_-]{2,100}")) {
@@ -2952,8 +2911,7 @@ public final class MainActivity extends Activity {
                 toast(error == null ? "Published .fap download unavailable" : error);
                 return;
             }
-            // The build may be for a different SDK. Do not interrupt each download
-            // with speculative API-status notifications; firmware checks at launch.
+            // Build peut viser un autre SDK ; pas de notif API spéculative, le firmware vérifie
             String folder = entry.category == null ? "Tools" : entry.category.replaceAll("[^A-Za-z0-9_-]", "");
             if (folder.isEmpty()) folder = "Tools";
             String baseName = entry.id.replaceAll("[^A-Za-z0-9_-]", "_");
@@ -3102,12 +3060,10 @@ public final class MainActivity extends Activity {
         LinearLayout actionWrap = new LinearLayout(this);
         actionWrap.setOrientation(LinearLayout.VERTICAL);
         actionWrap.setGravity(Gravity.CENTER);
-        // A fixed action area prevents Repository/Manifest/Flipper Lab links from
-        // jumping when the install button changes into a progress indicator.
+        // Zone d'actions fixe ; les liens ne sautent pas quand le bouton devient progress
         actionWrap.setMinimumHeight(dp(88));
         body.addView(actionWrap, actionWrapParams);
-        // Historical RPC errors belong in Diagnostics, not the app detail.
-        // Showing them permanently makes a fresh install look failed before it starts.
+        // Erreurs RPC historiques → Diagnostics, pas la fiche (install neuve paraîtrait ratée)
         org.json.JSONObject nativeJob = nativeShopInfo(entry.id);
 
         if (!flipperIsConnected()) {
@@ -3193,8 +3149,7 @@ public final class MainActivity extends Activity {
             } else if (state == APP_INSTALLED || state == APP_UPDATE) {
                 LinearLayout actions = new LinearLayout(this);
                 actions.setGravity(Gravity.CENTER);
-                // Only display Update when an earlier Weave install was verified on
-                // this exact path and the official catalog publishes a newer version.
+                // Update seulement si install Weave vérifiée sur ce chemin et version catalogue plus récente
                 if (hasVerifiedUpdate(entry.id, entry.version)) {
                     ImageButton update = detailActionButton(android.R.drawable.ic_popup_sync,
                             "Update to " + entry.version, v -> startMockDownload(entry));
@@ -3285,7 +3240,7 @@ public final class MainActivity extends Activity {
                 detailDescriptionPending.remove(detailKey);
                 detailDescriptionDone.add(detailKey);
                 if (desc != null && !desc.trim().isEmpty()) detailDescriptions.put(detailKey, desc);
-                // Met à jour la fiche active, même si les métadonnées ont remplacé la vue.
+                // Met à jour la fiche active, même si les métadonnées ont remplacé la vue
                 if (appDetailEntry != null && normalizedAppId(appDetailEntry.id).equals(detailKey) &&
                         !isFinishing() && !isDestroyed()) renderAppDetail(appDetailEntry);
             });
@@ -3339,7 +3294,7 @@ public final class MainActivity extends Activity {
                                     TextView counter, List<String> urls, int index, int direction) {
         String url = urls.get(index);
         counter.setText((index + 1) + " / " + urls.size());
-        // One visible image only: asynchronous callbacks from older swipes are ignored.
+        // 1 seule image visible ; callbacks asynchrones des anciens swipes ignorés
         preview.setTag(url);
         preview.animate().cancel();
         preview.setImageDrawable(null);
@@ -3358,7 +3313,7 @@ public final class MainActivity extends Activity {
                 preview.setImageResource(android.R.drawable.ic_menu_gallery);
                 return;
             }
-            // Size the image surface to the actual screenshot aspect ratio.
+            // Dimensionner la surface image au ratio réel de la capture
             android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
             int maxWidth = Math.max(dp(100), metrics.widthPixels - dp(26));
             int maxHeight = Math.max(dp(120), metrics.heightPixels - dp(150));
@@ -3382,7 +3337,7 @@ public final class MainActivity extends Activity {
         overlay.setOnClickListener(v -> dialog.dismiss());
 
         FrameLayout imageFrame = new FrameLayout(this);
-        imageFrame.setClickable(true); // Tapping the image must not close the gallery.
+        imageFrame.setClickable(true); // Taper l'image ne doit pas fermer la galerie
         FrameLayout.LayoutParams frameLp = new FrameLayout.LayoutParams(
                 dp(240), dp(150), Gravity.CENTER);
         overlay.addView(imageFrame, frameLp);
@@ -3391,7 +3346,7 @@ public final class MainActivity extends Activity {
         preview.setBackgroundColor(Color.TRANSPARENT);
         imageFrame.addView(preview, new FrameLayout.LayoutParams(-1, -1));
 
-        // Navigation arrows flank the screenshot, independent of its dimensions.
+        // Flèches de navigation autour de la capture, indép. de ses dimensions
         TextView previous = text("‹", 38, WHITE);
         previous.setGravity(Gravity.CENTER);
         previous.setContentDescription("Previous screenshot");
@@ -3439,7 +3394,7 @@ public final class MainActivity extends Activity {
                 float dx = event.getX() - touchStart[0];
                 float dy = event.getY() - touchStart[1];
                 if (Math.abs(dx) > dp(45) && Math.abs(dx) > Math.abs(dy) * 1.3f)
-                    navigate.accept(dx < 0 ? 1 : -1); // Exactly one image per gesture.
+                    navigate.accept(dx < 0 ? 1 : -1); // Exactement 1 image par geste
                 return true;
             }
             return true;
@@ -3511,7 +3466,7 @@ public final class MainActivity extends Activity {
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(16), dp(6), dp(16), 0);
 
-        // Search and tabs stay OUTSIDE the scrolling list, fixed below the app title.
+        // Recherche et onglets HORS de la liste défilante, fixes sous le titre
         LinearLayout top = new BoundedColumn(this);
         appsStickyBar = top;
         top.setOrientation(LinearLayout.VERTICAL);
@@ -3539,14 +3494,14 @@ public final class MainActivity extends Activity {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
             @Override public void afterTextChanged(Editable s) {
                 handler.removeCallbacks(delayedCatalogSearch);
-                ++catalogSearchGeneration; // Cancel stale remote replies.
+                ++catalogSearchGeneration; // Annuler les réponses distantes périmées
                 if (appCatalogClient != null) appCatalogClient.cancelSearch();
                 catalogSearchResults.clear();
                 catalogSearchTerm = s == null ? "" : s.toString().trim();
                 appsVisibleLimit = catalogSearchTerm.isEmpty() ? 40 : 24;
                 catalogSearchLoading = appsMode == 0 && catalogSearchTerm.length() >= 2;
                 catalogSearchError = null;
-                // Keep IME input immediate; build cards only once typing settles.
+                // Saisie IME immédiate ; construire les cartes seulement quand la frappe se stabilise
                 handler.removeCallbacks(delayedAppsFilter);
                 handler.postDelayed(delayedAppsFilter, 240);
                 if (catalogSearchLoading) handler.postDelayed(delayedCatalogSearch, 850);
@@ -3554,7 +3509,7 @@ public final class MainActivity extends Activity {
         });
         searchBox.addView(appsSearchInput, new LinearLayout.LayoutParams(0, dp(44), 1));
 
-        // Filter is part of the search bar, never a separate side card.
+        // Filtre fait partie de la barre de recherche, jamais une carte latérale séparée
         LinearLayout filter = new LinearLayout(this);
         filter.setOrientation(LinearLayout.VERTICAL);
         filter.setGravity(Gravity.CENTER);
@@ -3606,8 +3561,7 @@ public final class MainActivity extends Activity {
                         requestInstalledApps();
                     }
                 }
-                // Switching tabs should use the existing catalog, not start a
-                // full network refresh on every return to Shop.
+                // Changer d'onglet = catalogue existant, pas de refresh réseau complet
                 if (index == 0 && catalogApps.isEmpty() && !catalogLoading)
                     requestCatalog(false);
                 renderAppsList();
@@ -3627,7 +3581,7 @@ public final class MainActivity extends Activity {
                 v -> showFapImport());
         options.addView(importTab, toolParams2);
 
-        // Only this area moves; header remains visible while browsing applications.
+        // Seule cette zone bouge ; l'en-tête reste visible en parcourant les applis
         ScrollView listScroller = new ScrollView(this);
         appsScrollView = listScroller;
         listScroller.setFillViewport(true);
@@ -3658,7 +3612,7 @@ public final class MainActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        // Native buttons and bundled Lucide vector icons, matching the Terminal mockups.
+        // Boutons natifs et icônes vectorielles Lucide embarquées, comme les maquettes Terminal
         LinearLayout toolbar = new LinearLayout(this);
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
@@ -3814,7 +3768,7 @@ public final class MainActivity extends Activity {
         if (requestCode == REQUEST_UPDATE_APK_INSTALL) {
             apkUpdateRequest = 0;
             if (resultCode == RESULT_OK) {
-                clearApkUpdate(); // Android usually restarts the updated process.
+                clearApkUpdate(); // Android redémarre en général le process mis à jour
                 toast("Installer completed");
             } else offerApkRecovery("Installation cancelled or refused by Android.");
             return;
@@ -4166,8 +4120,7 @@ public final class MainActivity extends Activity {
                     }
                 });
         divider(settings);
-        // Opt-in only. Android notification access is required for incoming
-        // calls and message events; no message body or contact is forwarded.
+        // Opt-in ; accès notifs requis ; ni corps de message ni contact transmis
         Switch alertSwitch = settingsToggle(settings, R.drawable.ic_settings_alert_bell,
                 "Calls & SMS alerts", "Mirror call and SMS alerts to Flipper", (button, on) -> {
                     if (syncing) return;
@@ -4206,9 +4159,9 @@ public final class MainActivity extends Activity {
         syncing = true;
         lightSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT, true));
         syncing = false;
-        // Comme Find my Device : grisé sans liaison active avec le Flipper.
+        // Comme Find my Device ; grisé sans liaison active au Flipper
         boolean lightAvailable = flipperIsConnected();
-        // Ouverture de Settings : relit tout de suite l'état du Flipper.
+        // Ouverture de Réglages ; relit tout de suite l'état du Flipper
         if (lightAvailable) startService(new Intent(this, WeaveService.class)
                 .setAction(WeaveService.ACTION_LIGHT_MODE_REFRESH));
         lightSwitch.setEnabled(lightAvailable);
@@ -4306,7 +4259,7 @@ public final class MainActivity extends Activity {
         serviceSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_ENABLED, false));
         if (bootSwitch != null) bootSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_BOOT, false));
         syncing = false;
-        // Refresh GitHub status on entry. Failed checks are throttled until a manual tap.
+        // Refresh statut GitHub à l'entrée ; checks ratés bridés jusqu'à un tap manuel
         for (int kind = 0; kind < 2; kind++) {
             UpdateControl control = updateControls[kind];
             if (!control.busy && (control.lastCheck == 0 ||
@@ -4358,8 +4311,7 @@ public final class MainActivity extends Activity {
     private static String installedFirmwareVersion(String raw) {
         if (raw == null || raw.trim().isEmpty()) return null;
         String value = raw.trim();
-        // Never substitute the Android app version for a missing Flipper
-        // version: both components can be updated independently.
+        // Jamais la version appli Android à la place de la version Flipper manquante
         java.util.regex.Matcher version = java.util.regex.Pattern.compile(
                 "(?i)(?:^|\\b)v?(\\d+\\.\\d+\\.\\d+)(?:$|\\b)").matcher(value);
         return version.find() ? version.group(1) : null;
@@ -4413,15 +4365,12 @@ public final class MainActivity extends Activity {
         boolean canCompare = current != null && control.release != null &&
                 (!firmware || connected);
         String status = control.checkingRelease ? "checking" : control.state;
-        // The firmware version can arrive *after* GitHub responds. Reconcile
-        // a successful release check with the latest verified device version;
-        // never retain the initial unknown/waiting status indefinitely.
+        // Version firmware peut arriver après GitHub ; réconcilier, pas d'état figé
         if (canCompare && !control.busy && control.lastCheck > 0 &&
                 (control.error == null || control.error.isEmpty())) {
             status = WeaveUpdates.compare(current, control.release.version) < 0
                     ? "available" : "current";
-            // Make the click handler agree with the icon without another
-            // network request when the device version arrived after GitHub.
+            // Clic aligné sur l'icône, sans requête réseau si version device arrive après
             control.state = status;
             control.error = "";
         }
@@ -4456,7 +4405,7 @@ public final class MainActivity extends Activity {
                      !hasInternetAccess() ? "Offline · check connection" :
                             "Check failed · tap to retry");
         if (control.versionView != null) control.versionView.setText(label);
-        // The busy state shows progress, not an outdated check/update icon.
+        // L'état occupé affiche la progression, pas une icône check/update périmée
         boolean verifiedCurrent = !control.busy && "current".equals(status);
         boolean available = !control.busy && "available".equals(status);
         boolean unknownOffline = !verifiedCurrent && !available && !hasInternetAccess() && !connected;
@@ -4503,7 +4452,7 @@ public final class MainActivity extends Activity {
         control.busy = false;
         control.checkingRelease = false;
         drawUpdateControl(kind);
-        // Settings swipe can attach to a check already started on page entry.
+        // Swipe Réglages peut se greffer sur un check déjà lancé à l'entrée
         List<Runnable> listeners = new ArrayList<>(control.pendingCheckListeners);
         control.pendingCheckListeners.clear();
         for (Runnable listener : listeners) listener.run();
@@ -4515,13 +4464,11 @@ public final class MainActivity extends Activity {
         if (control.busy && (!force || !control.checkingRelease)) {
             if (afterCheck != null) {
                 if (control.checkingRelease) control.pendingCheckListeners.add(afterCheck);
-                else afterCheck.run(); // A download is not a release check.
+                else afterCheck.run(); // Un téléchargement n'est pas un check de release
             }
             return;
         }
-        // A Settings refresh always checks BOTH GitHub assets. Reading the
-        // installed firmware version over RPC is independent and may finish
-        // after this HTTPS request (or after a Flipper reconnect).
+        // Refresh Réglages ; 2 assets GitHub toujours ; version RPC indép., peut finir après
         control.busy = true;
         control.checkingRelease = true;
         final int epoch = ++control.releaseCheckEpoch;
@@ -4532,11 +4479,10 @@ public final class MainActivity extends Activity {
             try {
                 WeaveUpdates.Release release = WeaveUpdates.latest(kind == UPDATE_FIRMWARE);
                 handler.post(() -> {
-                    if (epoch != control.releaseCheckEpoch) return; // Superseded by a manual refresh.
+                    if (epoch != control.releaseCheckEpoch) return; // Remplacé par un refresh manuel
                     control.release = release;
                     control.pendingVersion = "";
-                    // Never compare against a stale device version captured
-                    // before the network request, nor claim current on null.
+                    // Jamais comparer à une version device périmée, ni déclarer à jour sur null
                     String installed = updateCurrentVersion(kind);
                     control.state = installed == null ?
                             kind == UPDATE_FIRMWARE && firmwareVersionReadFailed ?
@@ -4566,7 +4512,7 @@ public final class MainActivity extends Activity {
                     control.state = "unknown"; control.error = e.getMessage();
                     control.pendingVersion = "";
                     android.util.Log.w("WeaveUpdates", "GitHub update check failed", e);
-                    control.release = null; // Do not reuse stale release metadata after an error.
+                    control.release = null; // Ne pas réutiliser une metadata de release périmée après une erreur
                     control.lastCheck = System.currentTimeMillis();
                     finishUpdateCheck(kind);
                 });
@@ -4605,7 +4551,7 @@ public final class MainActivity extends Activity {
         }
         drawUpdateControl(kind);
         if (kind == UPDATE_FIRMWARE) {
-            // Keep downloading and flashing alive while Settings is backgrounded.
+            // Garder download et flash actifs quand Réglages passe en fond
             startService(new Intent(this, WeaveService.class)
                     .setAction(WeaveService.ACTION_DOWNLOAD_FIRMWARE)
                     .putExtra("version", control.release.version));
@@ -4675,8 +4621,7 @@ public final class MainActivity extends Activity {
                         Uri.parse("package:" + getPackageName())), apkUpdateRequest);
                 return;
             }
-            // Installateur système du profil courant, aucune opération cross-user.
-            // Android contrôle la signature et exige le consentement de l'utilisateur.
+            // Installateur système du profil courant ; Android contrôle signature + consent
             Uri uri = Uri.parse("content://" + getPackageName() + ".updates/weave-app.apk");
             Intent install = new Intent(Intent.ACTION_INSTALL_PACKAGE);
             install.setDataAndType(uri, "application/vnd.android.package-archive");
@@ -4893,14 +4838,13 @@ public final class MainActivity extends Activity {
         return button;
     }
 
-    /** File UI is only a browser of verified device entries; it never invents file contents. */
+    /** UI Fichiers = simple navigateur d'entrées device vérifiées ; n'invente jamais de contenu */
     private View filesPage() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(14), dp(6), dp(14), dp(12));
 
-        // Two aligned rows: unboxed Flipper Zero storage and SD search on the
-        // LEFT, four aligned file actions on the RIGHT of each row.
+        // 2 rangées alignées ; stockage + recherche à gauche, 4 actions à droite
         filesToolbar = new LinearLayout(this);
         filesToolbar.setOrientation(LinearLayout.VERTICAL);
         root.addView(filesToolbar, new LinearLayout.LayoutParams(-1, dp(120)));
@@ -4918,8 +4862,7 @@ public final class MainActivity extends Activity {
 
             LinearLayout actions = new LinearLayout(this);
             actions.setGravity(Gravity.CENTER_VERTICAL);
-            // Attach actions after the leading storage/search component, so
-            // both rows have the same left-first order and aligned buttons.
+            // Actions après stockage/recherche ; même ordre et boutons alignés
             for (int colIndex = 0; colIndex < 4; colIndex++) {
                 final int action = rowIndex * 4 + colIndex;
                 LinearLayout button = new LinearLayout(this);
@@ -4945,7 +4888,7 @@ public final class MainActivity extends Activity {
                 storage.setOrientation(LinearLayout.VERTICAL);
                 storage.setGravity(Gravity.CENTER_VERTICAL);
                 storage.setPadding(dp(2), dp(5), dp(8), dp(5));
-                // Not a selectable drive and not a card: simple inline label.
+                // Ni disque sélectionnable ni carte ; simple libellé en ligne
                 LinearLayout.LayoutParams storageParams = new LinearLayout.LayoutParams(0, dp(54), 1f);
                 storageParams.rightMargin = dp(6);
                 bar.addView(storage, storageParams);
@@ -4974,7 +4917,7 @@ public final class MainActivity extends Activity {
                 filesStorageBar.setProgressTintList(ColorStateList.valueOf(ORANGE));
                 filesStorageBar.setProgressBackgroundTintList(ColorStateList.valueOf(0xff343434));
                 storage.addView(filesStorageBar, new LinearLayout.LayoutParams(-1, dp(3)));
-                // This is an indicator for /ext, not a drive selector.
+                // Indicateur pour /ext, pas un sélecteur de disque
             } else {
                 LinearLayout searchBox = new LinearLayout(this);
                 searchBox.setGravity(Gravity.CENTER_VERTICAL);
@@ -5007,8 +4950,7 @@ public final class MainActivity extends Activity {
                     @Override public void onTextChanged(CharSequence text, int start, int before, int count) { }
                     @Override public void afterTextChanged(Editable text) {
                         filesSearchTerm = text.toString().trim();
-                        // An older browse request may have been superseded by the search.
-                        // Permit a fresh listing when the query is cleared.
+                        // Ancienne navigation remplacée par la recherche ; listing frais au vidage
                         requestedFilesPath = null;
                         filesSearchClear.setVisibility(filesSearchTerm.isEmpty() ? View.GONE : View.VISIBLE);
                         handler.removeCallbacks(delayedFilesSearch);
@@ -5092,7 +5034,7 @@ public final class MainActivity extends Activity {
     private boolean receiveFilesSearchListing(Intent intent, String path, boolean ok) {
         FilesGlobalSearch search = filesGlobalSearch;
         if (search == null || !search.isWaitingFor(path)) return false;
-        // BLE may abort the previous request when a new search replaces it.
+        // BLE peut abandonner la requête précédente quand une nouvelle recherche la remplace
         if (!ok && "New directory selected".equals(intent.getStringExtra("message"))) return true;
         handler.removeCallbacks(filesSearchFolderTimeout);
         search.accept(path, ok, intent.getStringArrayExtra("names"),
@@ -5148,14 +5090,13 @@ public final class MainActivity extends Activity {
     }
 
     private void revealFilesSearchResult(FilesGlobalSearch.Result result) {
-        // Navigate inside the verified /ext tree; ordinary file actions still
-        // operate only on fresh directory listings, never on search snippets.
+        // Navigation ds /ext vérifié ; actions sur listings frais seulement, jamais extraits
         String destination = result.directory ? result.path : result.parent;
         if (!filesState.goToDirectory(destination)) return;
         filesSearchRevealName = result.directory ? null : result.name;
         requestedFilesPath = null;
         lastFilesError = null;
-        filesSearchInput.setText(""); // Also cancels the active RPC search.
+        filesSearchInput.setText(""); // Annule aussi la recherche RPC active
         updateFilesPanel();
     }
 
@@ -5202,7 +5143,7 @@ public final class MainActivity extends Activity {
     private void updateFilesPanel() {
         if (!filesPanelReady || filesList == null) return;
         boolean connected = flipperIsConnected();
-        filesStorageName.setText("Flipper Zero"); // Only the microSD (/ext) is browsable.
+        filesStorageName.setText("Flipper Zero"); // Seule la microSD (/ext) est navigable
         updateFilesStorageUsage();
         filesList.removeAllViews();
         if (connected && filesSearchTerm.isEmpty() && !filesState.hasListing() &&
@@ -5368,7 +5309,7 @@ public final class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Delete " + chosen.size() + " item(s)?")
                     .setMessage("This will delete files on your Flipper. This cannot be undone.")
                     .setNegativeButton("Cancel", null).setPositiveButton("Delete", (dialog, which) -> {
-                        // Queue destructive actions; never interleave RPC writes for different files.
+                        // File des actions destructives ; jamais d'écritures RPC entrelacées entre fichiers
                         String[] paths = new String[chosen.size()];
                         for (int i = 0; i < chosen.size(); i++)
                             paths[i] = filesState.path + "/" + chosen.get(i);
@@ -5410,7 +5351,7 @@ public final class MainActivity extends Activity {
         try {
             startActivityForResult(save, REQUEST_FILE_EXPORT_ARCHIVE);
             archiveExportSession = new ArchiveExportSession(null);
-            // Queue is filled only after the user has chosen the destination.
+            // File remplie seulement après choix de la destination par l'user
             archiveExportSession.queue.clear();
             for (FilesBrowserState.Entry entry : selectedEntries) {
                 String fullPath = filesState.path + "/" + entry.name;
@@ -5597,8 +5538,7 @@ public final class MainActivity extends Activity {
     }
 
     private FrameLayout navigation() {
-        // This FrameLayout contains one moving highlight and a fixed row of buttons.
-        // The highlight is behind the buttons, so clicks and accessibility still work.
+        // 1 surbrillance mobile derrière une rangée fixe de boutons (clics OK)
         navigationFrame = new FrameLayout(this);
         navigationFrame.setBackgroundColor(SURFACE);
         navigationPill = new View(this);
@@ -5629,7 +5569,7 @@ public final class MainActivity extends Activity {
             bar.addView(tab, lp);
         }
         navigationFrame.addView(bar, new FrameLayout.LayoutParams(-1, -1));
-        // Also realign without animation after rotation or other size changes.
+        // Réaligner aussi sans animation après rotation ou changement de taille
         navigationFrame.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, oright, ob) -> {
             if (r - l != oright - ol || b - t != ob - ot) positionNavigationPill(false);
         });
@@ -5643,7 +5583,7 @@ public final class MainActivity extends Activity {
         if (navigationPillAnimator != null) {
             ValueAnimator previousAnimator = navigationPillAnimator;
             navigationPillAnimator = null;
-            previousAnimator.cancel(); // Keep the in-flight position for a rapid second tap.
+            previousAnimator.cancel(); // Garder la position en cours pour un 2e tap rapide
         }
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams)navigationPill.getLayoutParams();
         int targetWidth = destination.getWidth();
@@ -5665,7 +5605,7 @@ public final class MainActivity extends Activity {
         }
         float initialX = navigationPill.getTranslationX();
         if (Math.abs(targetX - initialX) < 0.5f) return;
-        // Smooth ease-out, no bounce or overshoot outside the navigation bar.
+        // Ease-out fluide, pas de rebond ni dépassement hors de la barre de nav
         ValueAnimator animator = ValueAnimator.ofFloat(initialX, targetX);
         navigationPillAnimator = animator;
         float distanceInTabs = Math.abs(targetX - initialX) / Math.max(1f, targetWidth);
@@ -5673,7 +5613,7 @@ public final class MainActivity extends Activity {
         animator.setInterpolator(new PathInterpolator(0.22f, 1f, 0.36f, 1f));
         animator.addUpdateListener(animation -> {
             navigationPill.setTranslationX((float) animation.getAnimatedValue());
-            // A subtle stretch gives the moving highlight a soft, fluid feel.
+            // Léger étirement pour une surbrillance mobile souple et fluide
             float stretch = (float)Math.sin(Math.PI * animation.getAnimatedFraction());
             navigationPill.setScaleX(1f + 0.06f * stretch);
             navigationPill.setScaleY(1f - 0.015f * stretch);
@@ -5697,8 +5637,7 @@ public final class MainActivity extends Activity {
         selectedPage = selected < 0 || selected >= TABS ? HOME : selected;
         if (previousPage != selectedPage) {
             if (selectedPage == HOME) {
-                // A cached frame is never evidence that the newly visible
-                // Home shows the current physical Flipper display.
+                // Trame en cache ≠ preuve que Home montre l'écran physique actuel
                 screenAwaitingFreshFrame = true;
                 screenRecoveryFailed = false;
                 homeScreenRefreshRequestedAt = 0;
@@ -5717,9 +5656,8 @@ public final class MainActivity extends Activity {
             handler.removeCallbacks(delayedFilesSearch);
             handler.removeCallbacks(nextFilesSearchStep);
             handler.removeCallbacks(filesSearchFolderTimeout);
-            filesGlobalSearch = null; // Do not monopolize BLE in another tab.
-            // Its in-flight directory reply may be ignored offscreen; allow a
-            // fresh request if the same directory is reopened.
+            filesGlobalSearch = null; // Ne pas monopoliser le BLE depuis un autre onglet
+            // Réponse en vol ignorée hors écran ; requête fraîche à la réouverture
             requestedFilesPath = null;
         }
         if (previousPage == APPS && selectedPage != APPS) {
@@ -5728,7 +5666,7 @@ public final class MainActivity extends Activity {
             ++catalogSearchGeneration;
             if (appCatalogClient != null) appCatalogClient.cancelSearch();
             catalogSearchLoading = false;
-            // Pause the animation, not the actual catalog/inventory operation.
+            // Pauser l'animation, pas l'opé catalogue/inventaire réelle
             if (appsRefreshAnimator != null) {
                 appsRefreshAnimator.cancel();
                 appsRefreshAnimator = null;
@@ -5760,8 +5698,8 @@ public final class MainActivity extends Activity {
             if (appsMode != 0) ensureInstalledApps();
             if (appsRefreshInProgress && appsRefreshAnimator == null)
                 startAppsRefreshIconOnly();
-            resolveInstalledMetadata(); // Defer Apps-only lookups until visible.
-            // The public catalog may have changed while another page was visible.
+            resolveInstalledMetadata(); // Différer les lookups Apps tant que non visible
+            // Catalogue public peut avoir changé pendant qu'une autre page était visible
             renderAppsList();
             if (appsMode == 0 && catalogSearchTerm.length() >= 2 &&
                     catalogSearchResults.isEmpty()) {
@@ -5775,7 +5713,7 @@ public final class MainActivity extends Activity {
             tabs[i].setTextColor(color);
             tabs[i].setSelected(i == selectedPage);
             tabs[i].setCompoundDrawableTintList(ColorStateList.valueOf(color));
-            // Selected background is provided by the shared animated navigationPill.
+            // Fond sélectionné fourni par la navigationPill animée partagée
         }
         if (previousPage != selectedPage || !navigationPillPlaced)
             positionNavigationPill(previousPage != selectedPage);
@@ -5792,8 +5730,7 @@ public final class MainActivity extends Activity {
         updateInstallRing();
         if (appForeground && previousPage != selectedPage) {
             updateScreenSubscription();
-            // Rehydrate only the newly visible page from the shared state.
-            // Home waits for a real fresh framebuffer instead of an old cached one.
+            // Réhydrater seulement la page visible ; Home attend un vrai framebuffer frais
             refresh();
             handler.removeCallbacks(refresher);
             handler.postDelayed(refresher, PageWorkPolicy.refreshDelayMillis(
@@ -5952,8 +5889,7 @@ public final class MainActivity extends Activity {
         if (syncing) return;
         prefs.edit().putBoolean(WeaveService.KEY_ENABLED, enabled).apply();
         if (enabled) {
-            // On Android 12+, connectedDevice FGS needs granted Bluetooth permission.
-            // Never start it prematurely then silently disable the user's service.
+            // Android 12+ ; FGS connectedDevice exige permission BT accordée
             if (!hasBlePermission()) {
                 prefs.edit().putString(WeaveService.KEY_STATUS,
                         "Grant Nearby devices permission to start Bluetooth service").apply();
@@ -6013,8 +5949,7 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT < 23) return;
         PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
         if (power == null || power.isIgnoringBatteryOptimizations(getPackageName())) return;
-        // Only show the explanation once, when the user opts in. Android must
-        // make the battery policy decision; the app never bypasses the system.
+        // Explication 1 fois à l'opt-in ; Android décide batterie, jamais de contournement
         if (prefs.getBoolean("battery_guidance_shown", false)) return;
         prefs.edit().putBoolean("battery_guidance_shown", true).apply();
         new AlertDialog.Builder(this)
@@ -6185,8 +6120,7 @@ public final class MainActivity extends Activity {
                 flipperScreenStatus.setText(lastScreenBitmap == null
                         ? "Flipper\ndisconnected" : "Flipper disconnected\nReconnecting…");
                 flipperScreenStatus.setVisibility(View.VISIBLE);
-                // Preserve the last REAL frame underneath the reconnecting message,
-                // clearly dimmed so it is not mistaken for a live feed.
+                // Dernière vraie trame gardée sous le message de reconnexion, estompée
                 if (flipperScreenImage != null && lastScreenBitmap != null)
                     flipperScreenImage.setAlpha(0.28f);
             } else {
@@ -6300,12 +6234,10 @@ public final class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    /** A single keyboard modal for every stock Flipper TextInput, on any page
-     * within Weave. The original Flipper input remains the source of truth. */
+    /** Modal clavier unique pour tout TextInput Flipper ; l'input d'origine fait foi */
     private AlertDialog remoteInputDialog;
     private String remoteInputId;
-    /** A Flipper app asked for text. The answer is encrypted for the Flipper
-     * in WeaveService; this dialog only collects it (keyboard or Paste). */
+    /** Appli Flipper demande du texte ; chiffré dans WeaveService, dialogue collecte seul */
     private void showRemoteInputIfPending() {
         WeaveService service = WeaveService.current;
         RemoteInput.Prompt prompt = service == null ? null : service.pendingInput();
@@ -6371,8 +6303,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showFlipperKeyboardIfActive() {
-        // The bridge is always driven by a verified BLE request. A simultaneous
-        // USB link must not suppress its modal just because USB has UI priority.
+        // Pont piloté par requête BLE vérifiée ; lien USB simultané ne supprime pas la modal
         if(!appForeground || !flipperIsConnected()) return;
         String token = prefs.getString(WeaveService.KEY_TEXT_TOKEN, "");
         if(token.isEmpty() || token.equals(flipperKeyboardIgnoredToken)) return;
@@ -6393,7 +6324,7 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(20), dp(5), dp(20), dp(5));
         content.addView(input, new LinearLayout.LayoutParams(-1, -2));
         flipperKeyboardToken = token;
-        // 550ms debounce: responsive editing without one BLE/SD write per key.
+        // Debounce 550 ms ; édition réactive sans 1 écriture BLE/SD par touche
         input.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -6466,7 +6397,7 @@ public final class MainActivity extends Activity {
         findDeviceDialog = new AlertDialog.Builder(this)
                 .setTitle("Find my Device")
                 .setMessage("Your device is ringing and vibrating.")
-                // Any dismissal (button, BACK, or outside) stops the alert exactly once.
+                // Toute fermeture (bouton, BACK ou extérieur) arrête l'alerte une seule fois
                 .setPositiveButton("Stop ringing", null)
                 .create();
         findDeviceDialog.setOnDismissListener(dialog -> {
@@ -6497,18 +6428,14 @@ public final class MainActivity extends Activity {
         appForeground = true;
         if (apkReadyToInstall) handler.post(this::openApkInstaller);
         consumeFindDeviceIntent();
-        // If the alert began while Weave was behind another app, opening Weave
-        // (normally from either notification action) must show the same modal.
-        // This also covers any missed broadcasts and Activity recreation.
+        // Alerte née hors Weave ; l'ouverture affiche la même modal, même après broadcast manqué
         showFindDeviceDialogIfRinging();
         showFlipperKeyboardIfActive();
         showRemoteInputIfPending();
-        // Existing installs may have Weave enabled without the new Nearby devices
-        // grant; ask once per visible Activity instance, never in a loop.
+        // Demander la permission Nearby devices 1 fois par Activity visible, jamais en boucle
         if (prefs.getBoolean(WeaveService.KEY_ENABLED, false) && !hasBlePermission()
                 && !blePermissionPromptedThisSession) requestBlePermission();
-        // Foreground services can be stopped by the OS/vendor. Re-establish on
-        // foreground return only when the user explicitly enabled Weave.
+        // FGS stoppés par OS/constructeur ; rétablir au retour seulement si user a activé
         if (prefs.getBoolean(WeaveService.KEY_ENABLED, false) && hasBlePermission()
                 && !prefs.getBoolean(WeaveService.KEY_ACTIVE, false)
                 && System.currentTimeMillis() - lastServiceRestart > 10000) {
@@ -6528,7 +6455,7 @@ public final class MainActivity extends Activity {
             handler.removeCallbacks(delayedFilesSearch);
             handler.postDelayed(delayedFilesSearch, 200);
         }
-        // Every visible tab receives one immediate state reconciliation on return.
+        // Chaque onglet visible reçoit une réconciliation d'état immédiate au retour
         refresh();
         handler.removeCallbacks(refresher);
         handler.postDelayed(refresher, PageWorkPolicy.refreshDelayMillis(
@@ -6539,10 +6466,9 @@ public final class MainActivity extends Activity {
         screenAwaitingFreshFrame = true;
         homeScreenRefreshRequestedAt = 0;
         for (Runnable release : releaseGamepadOnPause) release.run();
-        updateScreenSubscription(); // Stop only if Home was actually streaming.
+        updateScreenSubscription(); // Stopper seulement si Home streamait vraiment
         handler.removeCallbacks(refresher);
-        // Background activity must not keep animated views or ad-hoc searches
-        // active. Never cancel the foreground service's ongoing transfers.
+        // En fond ; pas de vues animées ni recherches actives ; transferts FGS intacts
         handler.removeCallbacks(delayedAppsFilter);
         handler.removeCallbacks(delayedCatalogSearch);
         ++catalogSearchGeneration;

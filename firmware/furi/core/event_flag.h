@@ -13,7 +13,7 @@ FuriEventFlag* furi_event_flag_alloc(void);
 void furi_event_flag_free(FuriEventFlag* instance);
 
 /* Les flags retournés peuvent être effacés par un autre waiter */
-/* Consulter xEventGroupSetBits ; retour flags ou erreur FuriStatus */
+/* Voir xEventGroupSetBits, retour flags ou erreur FuriStatus */
 uint32_t furi_event_flag_set(FuriEventFlag* instance, uint32_t flags);
 
 /* Retour flags ou erreur FuriStatus */

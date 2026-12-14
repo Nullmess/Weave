@@ -50,7 +50,7 @@ bool pulse_joiner_push_pulse(PulseJoiner* pulse_joiner, bool polarity, size_t pe
 
     if(pulse_joiner->pulse_index >= 4) {
         /* Premier pulse toujours high supposé */
-        /* Attendre deux edges high→low puis low→high */
+        /* Attendre 2 edges high->low puis low->high */
 
         uint8_t edges_count = 0;
         bool last_polarity = pulse_joiner->pulses[0].polarity;
@@ -80,7 +80,7 @@ void pulse_joiner_pop_pulse(PulseJoiner* pulse_joiner, size_t* period, size_t* p
     uint8_t next_fist_pulse = 0;
 
     for(uint8_t i = 0; i < PULSE_MAX_COUNT; i++) {
-        // count edges
+        // Compte les edges
         if(pulse_joiner->pulses[i].polarity != last_polarity) {
             edges_count++;
             last_polarity = pulse_joiner->pulses[i].polarity;
@@ -92,7 +92,7 @@ void pulse_joiner_pop_pulse(PulseJoiner* pulse_joiner, size_t* period, size_t* p
             break;
         }
 
-        // sum pulse time
+        // Somme durée pulses
         if(pulse_joiner->pulses[i].polarity) {
             tmp_period += pulse_joiner->pulses[i].time;
             tmp_pulse += pulse_joiner->pulses[i].time;

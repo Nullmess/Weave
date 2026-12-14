@@ -95,7 +95,7 @@ static void hid_mouse_clicker_draw_callback(Canvas* canvas, void* context) {
     }
     canvas_set_color(canvas, ColorBlack);
 
-    // Clicks/s
+    // Clics/s
     char label[20];
     if(model->rate) {
         snprintf(label, sizeof(label), "%d clicks/s", model->rate);
@@ -107,7 +107,7 @@ static void hid_mouse_clicker_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_icon(canvas, 25, 20, &I_ButtonUp_7x4);
     canvas_draw_icon(canvas, 25, 44, &I_ButtonDown_7x4);
 
-    // Back
+    // Retour
     canvas_draw_icon(canvas, 0, 54, &I_Pin_back_arrow_10x8);
     elements_multiline_text_aligned(canvas, 13, 62, AlignLeft, AlignBottom, "Exit");
 }

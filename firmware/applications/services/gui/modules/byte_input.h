@@ -1,7 +1,4 @@
-/**
- * @file byte_input.h
- * GUI: ByteInput keyboard view module API
- */
+/** API module ByteInput GUI */
 
 #pragma once
 
@@ -11,10 +8,10 @@
 extern "C" {
 #endif
 
-/** Byte input anonymous structure  */
+/** Struct ByteInput anonyme */
 typedef struct ByteInput ByteInput;
 
-/* Callback press Save */
+/* Callback appui Save */
 typedef void (*ByteInputCallback)(void* context);
 
 typedef void (*ByteChangedCallback)(void* context);

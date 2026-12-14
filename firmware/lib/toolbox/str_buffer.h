@@ -1,4 +1,4 @@
-/* Copies strings owned, append-only ; libération groupée */
+/* Copie strings owned, append-only ; free groupé */
 
 #pragma once
 

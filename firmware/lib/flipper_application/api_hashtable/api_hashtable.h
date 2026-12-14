@@ -8,9 +8,7 @@
 extern "C" {
 #endif
 
-/**
- * @brief Symbol table entry
- */
+/** Entrée table de symboles */
 struct sym_entry {
     uint32_t hash;
     uint32_t address;

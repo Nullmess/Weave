@@ -6,7 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-// protocol MASTERCODE Clemsa MV1/MV12
+// Protocole MASTERCODE Clemsa MV1/MV12
 #define TAG "SubGhzProtocolMastercode"
 
 #define DIP_P 0b11 //(+)

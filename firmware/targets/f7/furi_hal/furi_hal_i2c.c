@@ -24,28 +24,28 @@ void furi_hal_i2c_init(void) {
 
 void furi_hal_i2c_acquire(const FuriHalI2cBusHandle* handle) {
     furi_hal_power_insomnia_enter();
-    // Lock bus access
+    // Verrouille l'accès au bus
     handle->bus->callback(handle->bus, FuriHalI2cBusEventLock);
 
     furi_check(handle->bus->current_handle == NULL);
 
     handle->bus->current_handle = handle;
-    // Activate bus
+    // Active le bus
     handle->bus->callback(handle->bus, FuriHalI2cBusEventActivate);
-    // Activate handle
+    // Active le handle
     handle->callback(handle, FuriHalI2cBusHandleEventActivate);
 }
 
 void furi_hal_i2c_release(const FuriHalI2cBusHandle* handle) {
 
     furi_check(handle->bus->current_handle == handle);
-    // Deactivate handle
+    // Désactive le handle
     handle->callback(handle, FuriHalI2cBusHandleEventDeactivate);
-    // Deactivate bus
+    // Désactive le bus
     handle->bus->callback(handle->bus, FuriHalI2cBusEventDeactivate);
 
     handle->bus->current_handle = NULL;
-    // Unlock bus
+    // Déverrouille le bus
     handle->bus->callback(handle->bus, FuriHalI2cBusEventUnlock);
     furi_hal_power_insomnia_exit();
 }
@@ -57,14 +57,14 @@ static bool
             return false;
         }
     } while(begin == FuriHalI2cBeginStart && LL_I2C_IsActiveFlag_BUSY(i2c));
-    /* Vérifier busy uniquement nouvelle transaction ; sinon bus déjà acquis */
+    /* Vérif busy seulement pour nouvelle transaction, sinon bus déjà acquis */
 
     return true;
 }
 
 static bool
     furi_hal_i2c_wait_for_end(I2C_TypeDef* i2c, FuriHalI2cEnd end, FuriHalCortexTimer timer) {
-    /* Fin avec STOP : attendre détection ; sinon transfer complete */
+    /* Fin avec STOP, attendre détection, sinon transfer complete */
     bool wait_for_stop = end == FuriHalI2cEndStop;
     uint32_t end_mask = (wait_for_stop) ? I2C_ISR_STOPF : (I2C_ISR_TC | I2C_ISR_TCR);
 
@@ -139,7 +139,7 @@ static bool furi_hal_i2c_transfer(
 
         /* Sortie sur timeout ou stop prématuré, possiblement NACK */
         if(should_stop) {
-            ret = size == 0; /* Transfer terminé : succès conservé */
+            ret = size == 0; /* Transfer terminé, succès conservé */
             break;
         }
     }

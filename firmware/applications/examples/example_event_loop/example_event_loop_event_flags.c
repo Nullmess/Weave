@@ -1,4 +1,4 @@
-/* Input service vers event flags traités par event loop */
+/* Input service vers event flags traités par la event loop */
 
 #include <furi.h>
 #include <gui/gui.h>

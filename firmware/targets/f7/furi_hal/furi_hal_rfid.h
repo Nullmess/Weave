@@ -1,7 +1,4 @@
-/**
- * @file furi_hal_rfid.h
- * RFID HAL API
- */
+/** API HAL RFID */
 
 #pragma once
 
@@ -17,24 +14,21 @@ void furi_hal_rfid_init(void);
 
 void furi_hal_rfid_pins_reset(void);
 
-/** Release rfid pull pin
- */
+/** Relâche la pin pull RFID */
 void furi_hal_rfid_pin_pull_release(void);
 
-/** Pulldown rfid pull pin
- */
+/** Pulldown de la pin pull RFID */
 void furi_hal_rfid_pin_pull_pulldown(void);
 
-/* freq : fréquence timer ; duty_cycle entre 0 et 1 */
+/* freq = fréquence timer, duty_cycle entre 0 et 1 */
 
 void furi_hal_rfid_tim_read_start(float freq, float duty_cycle);
 
-/* Pause timer lecture avec reprise possible */
+/* Pause du timer de lecture, reprise possible */
 
 void furi_hal_rfid_tim_read_pause(void);
 
-/** Continue read timer
- */
+/** Reprend le timer de lecture */
 void furi_hal_rfid_tim_read_continue(void);
 
 void furi_hal_rfid_tim_read_stop(void);
@@ -56,11 +50,11 @@ void furi_hal_rfid_tim_emulate_dma_start(
 
 void furi_hal_rfid_tim_emulate_dma_stop(void);
 
-/* Period : durée totale */
+/* Period, durée totale */
 
 void furi_hal_rfid_set_read_period(uint32_t period);
 
-/* Pulse : durée niveau haut */
+/* Pulse, durée niveau haut */
 
 void furi_hal_rfid_set_read_pulse(uint32_t pulse);
 
@@ -76,7 +70,7 @@ void furi_hal_rfid_field_detect_start(void);
 
 void furi_hal_rfid_field_detect_stop(void);
 
-/* true si field présent ; frequency renseignée si détecté */
+/* true si champ présent, frequency renseignée si détecté */
 
 bool furi_hal_rfid_field_is_present(uint32_t* frequency);
 

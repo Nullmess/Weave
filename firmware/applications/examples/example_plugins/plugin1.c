@@ -25,7 +25,7 @@ static const FlipperAppPluginDescriptor example_plugin1_descriptor = {
     .entry_point = &example_plugin1,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* example_plugin1_ep(void) {
     return &example_plugin1_descriptor;
 }

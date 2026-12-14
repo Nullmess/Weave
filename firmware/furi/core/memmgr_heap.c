@@ -26,14 +26,7 @@
  *
  */
 
-/*
- * A sample implementation of pvPortMalloc() and vPortFree() that combines
- * (coalescences) adjacent memory blocks as they are freed, and in so doing
- * limits memory fragmentation.
- *
- * See heap_1.c, heap_2.c and heap_3.c for alternative implementations, and the
- * memory management pages of https://www.FreeRTOS.org for more information.
- */
+/* Heap FreeRTOS, fusion des blocs libres adjacents, limite fragmentation */
 
 #include "memmgr_heap.h"
 #include "check.h"
@@ -45,8 +38,7 @@
 #include <core/log.h>
 #include <core/common_defines.h>
 
-// -V::562
-// -V::650
+// Directive PVS-Studio -V562 -V650
 
 /* MPU_WRAPPERS_INCLUDED_FROM_API_FILE empêche les wrappers task.h */
 #define MPU_WRAPPERS_INCLUDED_FROM_API_FILE
@@ -67,7 +59,7 @@
 /* Taille minimale des blocs requise */
 #define heapMINIMUM_BLOCK_SIZE ((size_t)(xHeapStructSize << 1))
 
-/* Hypothèse : bytes de 8 bits */
+/* Hypothèse bytes de 8 bits */
 #define heapBITS_PER_BYTE ((size_t)8)
 
 #define heapSIZE_MAX (~((size_t)0))
@@ -78,7 +70,7 @@
 
 #define heapSUBTRACT_WILL_UNDERFLOW(a, b) ((a) < (b))
 
-/* MSB de xBlockSize : 1 application, 0 heap libre */
+/* MSB de xBlockSize, 1 application, 0 heap libre */
 #define heapBLOCK_ALLOCATED_BITMASK         (((size_t)1) << ((sizeof(size_t) * heapBITS_PER_BYTE) - 1))
 #define heapBLOCK_SIZE_IS_VALID(xBlockSize) (((xBlockSize) & heapBLOCK_ALLOCATED_BITMASK) == 0)
 #define heapBLOCK_IS_ALLOCATED(pxBlock) \
@@ -95,7 +87,7 @@ typedef struct A_BLOCK_LINK {
     size_t xBlockSize;
 } BlockLink_t;
 
-/* configENABLE_HEAP_PROTECTOR=1 : protection pointers par canary */
+/* configENABLE_HEAP_PROTECTOR=1, protection pointers par canary */
 #if(configENABLE_HEAP_PROTECTOR == 1)
 
 /* Canary aléatoire fourni par l’application */
@@ -104,7 +96,7 @@ extern void vApplicationGetRandomHeapCanary(portPOINTER_SIZE_TYPE* pxHeapCanary)
 /* Canary de protection des pointers heap */
 PRIVILEGED_DATA static portPOINTER_SIZE_TYPE xHeapCanary;
 
-/* XOR canary : corruption détectée par validation des pointers */
+/* XOR canary, corruption détectée par validation pointers */
 #define heapPROTECT_BLOCK_POINTER(pxBlock) \
     ((BlockLink_t*)(((portPOINTER_SIZE_TYPE)(pxBlock)) ^ xHeapCanary))
 #else
@@ -132,7 +124,7 @@ static const size_t xHeapStructSize = (sizeof(BlockLink_t) + ((size_t)(portBYTE_
 PRIVILEGED_DATA static BlockLink_t xStart;
 PRIVILEGED_DATA static BlockLink_t* pxEnd = NULL;
 
-/* Statistiques allocations/bytes libres ; fragmentation non mesurée */
+/* Stats allocs/bytes libres, fragmentation non mesurée */
 PRIVILEGED_DATA static size_t xFreeBytesRemaining = (size_t)0U;
 PRIVILEGED_DATA static size_t xMinimumEverFreeBytesRemaining = (size_t)0U;
 PRIVILEGED_DATA static size_t xNumberOfSuccessfulAllocations = (size_t)0U;
@@ -313,7 +305,7 @@ static void* heap_malloc(size_t xWantedSize, bool fatal, size_t reserve) {
             mtCOVERAGE_TEST_MARKER();
         }
 
-        /* MSB de taille réservé à l’ownership, jamais à la taille */
+        /* MSB de taille réservé à l'ownership, jamais à la taille */
         if(heapBLOCK_SIZE_IS_VALID(xWantedSize) != 0) {
             if((xWantedSize > 0) && (xWantedSize <= xFreeBytesRemaining)) {
                 pxPreviousBlock = &xStart;
@@ -327,8 +319,7 @@ static void* heap_malloc(size_t xWantedSize, bool fatal, size_t reserve) {
                     heapVALIDATE_BLOCK_POINTER(pxBlock);
                 }
 
-                /* FAP sections: prefer the smallest adequate block to preserve
-                 * larger contiguous ranges for later code/stack allocations. */
+                /* Sections FAP, préfère le plus petit bloc adéquat */
                 if(!fatal && pxBlock != pxEnd) {
                     BlockLink_t* best = pxEnd;
                     BlockLink_t* best_prev = pxPreviousBlock;
@@ -337,7 +328,7 @@ static void* heap_malloc(size_t xWantedSize, bool fatal, size_t reserve) {
                         prev = next, next = heapPROTECT_BLOCK_POINTER(next->pxNextFreeBlock)) {
                         heapVALIDATE_BLOCK_POINTER(next);
                         if(next->xBlockSize < xWantedSize) continue;
-                        /* Include the entire block when the remainder cannot be split. */
+                        /* Prend tout le bloc si le reste ne peut être splitté */
                         const size_t consumed = next->xBlockSize - xWantedSize > heapMINIMUM_BLOCK_SIZE ?
                                                     xWantedSize : next->xBlockSize;
                         if(consumed > xFreeBytesRemaining || reserve > xFreeBytesRemaining - consumed)
@@ -388,7 +379,7 @@ static void* heap_malloc(size_t xWantedSize, bool fatal, size_t reserve) {
 
                     xAllocatedBlockSize = pxBlock->xBlockSize;
 
-                    /* Bloc alloué : propriété application, aucun next libre */
+                    /* Bloc alloué, propriété app, aucun next libre */
                     heapALLOCATE_BLOCK(pxBlock);
                     pxBlock->pxNextFreeBlock = heapPROTECT_BLOCK_POINTER(NULL);
                     xNumberOfSuccessfulAllocations++;
@@ -431,7 +422,7 @@ void* pvPortMalloc(size_t size) {
     return heap_malloc(size, true, 0);
 }
 
-/* Internal loader path, not an SDK export. */
+/* Chemin loader interne, pas export SDK */
 void* pvPortTryMalloc(size_t size, size_t reserve) {
     return heap_malloc(size, false, reserve);
 }
@@ -550,7 +541,7 @@ static void prvHeapInit(void)
     pxEnd->xBlockSize = 0;
     pxEnd->pxNextFreeBlock = heapPROTECT_BLOCK_POINTER(NULL);
 
-    /* Bloc initial : heap moins l’espace de pxEnd */
+    /* Bloc initial, heap moins l'espace de pxEnd */
     pxFirstFreeBlock = (BlockLink_t*)uxStartAddress;
     pxFirstFreeBlock->xBlockSize =
         (size_t)(uxEndAddress - (portPOINTER_SIZE_TYPE)pxFirstFreeBlock);
@@ -601,7 +592,7 @@ static void prvInsertBlockIntoFreeList(BlockLink_t* pxBlockToInsert)
         pxBlockToInsert->pxNextFreeBlock = pxIterator->pxNextFreeBlock;
     }
 
-    /* Bloc fusionné des deux côtés : conserver next pour éviter auto-lien */
+    /* Bloc fusionné des 2 côtés, garder next pour éviter auto-lien */
     if(pxIterator != pxBlockToInsert) {
         pxIterator->pxNextFreeBlock = heapPROTECT_BLOCK_POINTER(pxBlockToInsert);
     } else {

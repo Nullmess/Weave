@@ -17,7 +17,7 @@
 
 #define TAG "DigitalSequence"
 
-/* Sentinel fin DMA ring buffer */
+/* Sentinel fin de DMA ring buffer */
 #define DIGITAL_SEQUENCE_TIMER_MAX 0xFFFFFFFFUL
 
 /* Délai boucles avant retour */
@@ -194,7 +194,7 @@ static inline void digital_sequence_finish(DigitalSequence* sequence) {
         const uint32_t prev_timer = DWT->CYCCNT;
 
         do {
-            /* Sentinel timer : fin transmission */
+            /* Sentinel timer, fin transmission */
             if(TIM2->ARR == DIGITAL_SEQUENCE_TIMER_MAX) {
                 break;
             }
@@ -309,23 +309,23 @@ void digital_sequence_transmit(DigitalSequence* sequence) {
 
             if(is_last_value) {
                 if(signal_next != NULL) {
-                    /* Frontière signals : fusionner périodes si niveaux adjacents identiques */
+                    /* Frontière signals, fusion périodes si niveaux adjacents identiques */
 
                     const bool end_level = signal_current->start_level ^
                                            ((signal_current->size % 2) == 0);
 
-                    /* Même niveau : reporter durée dans signal suivant */
+                    /* Même niveau, reporte durée dans signal suivant */
                     if(end_level == signal_next->start_level) {
                         reload_value_carry = reload_value;
                     }
                 } else {
-                    /* Dernière période tient niveau indéfiniment ; carry non nul exclut entrée DMA */
+                    /* Dernière période tient niveau, carry non nul exclut entrée DMA */
 
                     reload_value_carry = 1;
                 }
             }
 
-            /* carry non nul : deux périodes adjacentes fusionnées */
+            /* Carry non nul, deux périodes adjacentes fusionnées */
 
             if(reload_value_carry == 0) {
                 digital_sequence_enqueue_period(sequence, reload_value);

@@ -3,7 +3,7 @@
 
 static bool weave_packages_back(void* context) {
     WeavePackageApp* app = context;
-    /* Ne pas quitter le flux Install tant que le companion travaille. */
+    /* Ne pas quitter Install tant que companion travaille */
     if(app->catalog_install_request[0] &&
        app->catalog_install_state != WeaveInstallFailed) {
         if(app->page != WeavePackagePageCatalogInstall) {
@@ -67,14 +67,13 @@ static void weave_packages_tick(void* context) {
         app->pending_list_refresh = false;
         if(app->page == WeavePackagePageList) weave_packages_list(app);
     }
-    /* Detect remote requests even if Weave Apps was already open on Flipper. */
+    /* Détecte requêtes distantes même si Weave Apps déjà ouverte */
     if(++app->catalog_remote_watch_ticks >= 5) {
         app->catalog_remote_watch_ticks = 0;
         weave_packages_catalog_remote_install_watch(app, true);
     }
     weave_packages_catalog_install_tick(app);
-    /* Acknowledge ONLY inside the running GUI event loop, after the first
-     * native tick. An App.Start RPC response alone does not prove visibility. */
+    /* Ack seulement dans event loop GUI après 1er tick natif */
     if(app->catalog_install_remote && !app->catalog_remote_ready_sent &&
        app->catalog_install_request[0])
         weave_packages_catalog_remote_ready(app);
@@ -83,7 +82,7 @@ static void weave_packages_tick(void* context) {
         notification_message(app->notification, &sequence_display_backlight_enforce_auto);
         app->catalog_install_backlight_locked = false;
     }
-    /* La page de progression reste la seule page accessible pendant l'install. */
+    /* Page progression seule accessible pendant l'install */
     if(app->catalog_install_request[0] &&
        app->catalog_install_state != WeaveInstallDone &&
        app->catalog_install_state != WeaveInstallFailed &&
@@ -157,7 +156,7 @@ int32_t weave_packages_app(void* context) {
     if(remote_install) {
         weave_packages_catalog_remote_install_init(app);
     } else {
-        /* Ignore any stale request present before a local app launch. */
+        /* Ignore requête périmée avant lancement local */
         weave_packages_catalog_remote_install_watch(app, false);
     }
     view_dispatcher_run(app->dispatcher);
@@ -182,8 +181,7 @@ int32_t weave_packages_app(void* context) {
     menu_free(app->categories);
     submenu_free(app->menu);
     furi_string_free(app->path);
-    /* All native installation views have been removed. Confirm completion
-     * separately from the RPC verification and the animated 100% frame. */
+    /* Vues natives retirées, confirme fin séparément du RPC et frame 100% */
     weave_packages_catalog_remote_complete(app);
     furi_record_close(RECORD_DIALOGS);
     furi_record_close(RECORD_STORAGE);

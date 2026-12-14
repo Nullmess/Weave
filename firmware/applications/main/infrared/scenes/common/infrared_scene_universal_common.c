@@ -62,7 +62,7 @@ void infrared_scene_universal_common_on_enter(void* context) {
     view_set_orientation(view_stack_get_view(infrared->view_stack), ViewOrientationVertical);
     view_stack_add_view(infrared->view_stack, button_panel_get_view(infrared->button_panel));
 
-    /* Chargement universal remote en background */
+    /* Charge universal remote en background */
     infrared_blocking_task_start(infrared, infrared_scene_universal_common_task_callback);
 }
 
@@ -86,7 +86,7 @@ static void infrared_scene_universal_common_handle_popup_input(
             .packed_value = scene_manager_get_scene_state(scene_manager, scene_id)};
         scene_state.is_paused = true;
         if(scene_state.signal_index)
-            scene_state.signal_index--; /* Pendant exécution, state contient prochain index */
+            scene_state.signal_index--; /* Pdt exécution, state contient prochain idx */
         scene_manager_set_scene_state(scene_manager, scene_id, scene_state.packed_value);
         break;
     }

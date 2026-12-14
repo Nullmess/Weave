@@ -32,9 +32,9 @@ void updater_scene_main_on_enter(void* context) {
         furi_pubsub_subscribe(storage_get_pubsub(updater->storage), &sd_mount_callback, updater);
     updater_main_set_storage_pubsub(main_view, sub);
 
-    /* FIXME: charge storage retarde event SD ; garder traitement différé */
+    /* FIXME, charge storage retarde event SD, garder traitement différé */
 
-    /* SD déjà montée au démarrage : update immédiate */
+    /* SD déjà montée au démarrage, update immédiate */
     if(storage_sd_status(updater->storage) == FSE_OK) {
         view_dispatcher_send_custom_event(updater->view_dispatcher, UpdaterCustomEventStartUpdate);
     }
@@ -78,7 +78,7 @@ bool updater_scene_main_on_event(void* context, SceneManagerEvent event) {
             break;
 
         case UpdaterCustomEventSdUnmounted:
-            /* TODO FL-3499: erreur et arrêt worker */
+            /* TODO FL-3499, erreur et arrêt worker */
             break;
         default:
             break;

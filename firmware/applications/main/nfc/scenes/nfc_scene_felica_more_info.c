@@ -5,11 +5,11 @@
 
 enum {
     FelicaMoreInfoStateMenu,
-    FelicaMoreInfoStateItem, /* Dernier ; états >=seuil associés aux index submenu */
+    FelicaMoreInfoStateItem, /* Dernier, états >= seuil liés aux idx submenu */
 };
 
 enum SubmenuIndex {
-    SubmenuIndexDynamic, // dynamic indices start here
+    SubmenuIndexDynamic, // Idx dynamiques commencent ici
 };
 
 void nfc_scene_felica_more_info_on_enter(void* context) {

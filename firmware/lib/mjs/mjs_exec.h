@@ -8,7 +8,7 @@
 
 #include "mjs_exec_public.h"
 
-/* Offset spécial provoquant sortie immédiate execute depuis apply */
+/* Offset spécial, sortie immédiate execute depuis apply */
 
 #define MJS_BCODE_OFFSET_EXIT ((size_t)0x7fffffff)
 

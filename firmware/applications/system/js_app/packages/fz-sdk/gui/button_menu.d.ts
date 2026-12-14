@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→sous-module ; SDK0.4
+// Ordre imports event_loop→gui→sous-module, SDK0.4
 
 
 

@@ -45,7 +45,7 @@ void cli_registry_add_command_ex(
     furi_check(name);
     furi_check(callback);
 
-    /* Pipe attaché à stdio : flags mutuellement exclusifs */
+    /* Pipe attaché à stdio ; flags exclusifs */
     if(flags & CliCommandFlagUseShellThread) furi_check(!(flags & CliCommandFlagDontAttachStdio));
 
     FuriString* name_str;

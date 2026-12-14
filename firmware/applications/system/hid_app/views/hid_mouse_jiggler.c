@@ -51,7 +51,7 @@ static void hid_mouse_jiggler_draw_callback(Canvas* canvas, void* context) {
     }
     canvas_set_color(canvas, ColorBlack);
 
-    // Back
+    // Retour
     canvas_draw_icon(canvas, 0, 54, &I_Pin_back_arrow_10x8);
     elements_multiline_text_aligned(canvas, 13, 62, AlignLeft, AlignBottom, "Exit");
 }

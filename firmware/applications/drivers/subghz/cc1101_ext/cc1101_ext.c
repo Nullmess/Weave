@@ -21,7 +21,7 @@
 
 #define SUBGHZ_DEVICE_CC1101_EXT_TX_GPIO (&gpio_ext_pb2)
 
-/* DMA Channels definition */
+/* Définition des canaux DMA */
 #define SUBGHZ_DEVICE_CC1101_EXT_DMA             (DMA2)
 #define SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_CHANNEL (LL_DMA_CHANNEL_3)
 #define SUBGHZ_DEVICE_CC1101_EXT_DMA_CH4_CHANNEL (LL_DMA_CHANNEL_4)
@@ -39,19 +39,19 @@
     (SUBGHZ_DEVICE_CC1101_EXT_ASYNC_TX_BUFFER_FULL / 2)
 #define SUBGHZ_DEVICE_CC1101_EXT_ASYNC_TX_GUARD_TIME (999u >> 1)
 
-/** SubGhz state */
+/** État SubGhz */
 typedef enum {
     SubGhzDeviceCC1101ExtStateInit, /* Init en attente */
-    SubGhzDeviceCC1101ExtStateIdle, /**< Idle, energy save mode */
-    SubGhzDeviceCC1101ExtStateAsyncRx, /**< Async RX started */
-    SubGhzDeviceCC1101ExtStateAsyncTx, /* TX async actif : DMA et timer en marche */
+    SubGhzDeviceCC1101ExtStateIdle, /**< Idle, mode économie d'énergie */
+    SubGhzDeviceCC1101ExtStateAsyncRx, /**< RX async démarré */
+    SubGhzDeviceCC1101ExtStateAsyncTx, /* TX async actif, DMA et timer en marche */
 } SubGhzDeviceCC1101ExtState;
 
 /* Réglementation SubGhz selon fréquence et région */
 
 typedef enum {
     SubGhzDeviceCC1101ExtRegulationOnlyRx,
-    SubGhzDeviceCC1101ExtRegulationTxRx, /**TxRx*/
+    SubGhzDeviceCC1101ExtRegulationTxRx, /** TxRx */
 } SubGhzDeviceCC1101ExtRegulation;
 
 typedef enum {
@@ -127,7 +127,7 @@ static bool subghz_device_cc1101_ext_check_init(void) {
         furi_hal_gpio_init(
             subghz_device_cc1101_ext->g0_pin, GpioModeInput, GpioPullUp, GpioSpeedLow);
 
-        // GD0 low
+        // GD0 bas
         cc1101_status = cc1101_write_reg(
             subghz_device_cc1101_ext->spi_bus_handle, CC1101_IOCFG0, CC1101IocfgHW);
         if(cc1101_status.CHIP_RDYn != 0) {
@@ -136,16 +136,16 @@ static bool subghz_device_cc1101_ext_check_init(void) {
         }
         while(furi_hal_gpio_read(subghz_device_cc1101_ext->g0_pin) != false) {
             if(furi_hal_cortex_timer_is_expired(timer)) {
-                //timeout
+                // timeout
                 break;
             }
         }
         if(furi_hal_cortex_timer_is_expired(timer)) {
-            //timeout
+            // timeout
             break;
         }
 
-        // GD0 high
+        // GD0 haut
         furi_hal_gpio_init(
             subghz_device_cc1101_ext->g0_pin, GpioModeInput, GpioPullDown, GpioSpeedLow);
         cc1101_status = cc1101_write_reg(
@@ -158,12 +158,12 @@ static bool subghz_device_cc1101_ext_check_init(void) {
         }
         while(furi_hal_gpio_read(subghz_device_cc1101_ext->g0_pin) != true) {
             if(furi_hal_cortex_timer_is_expired(timer)) {
-                //timeout
+                // timeout
                 break;
             }
         }
         if(furi_hal_cortex_timer_is_expired(timer)) {
-            //timeout
+            // timeout
             break;
         }
 
@@ -241,7 +241,7 @@ bool subghz_device_cc1101_ext_is_connect(void) {
     if(subghz_device_cc1101_ext == NULL) {
         ret = subghz_device_cc1101_ext_alloc();
         subghz_device_cc1101_ext_free();
-    } else { // initialized
+    } else { // Initialisé
         furi_hal_spi_acquire(subghz_device_cc1101_ext->spi_bus_handle);
         uint8_t partnumber = cc1101_get_partnumber(subghz_device_cc1101_ext->spi_bus_handle);
         furi_hal_spi_release(subghz_device_cc1101_ext->spi_bus_handle);
@@ -276,7 +276,7 @@ void subghz_device_cc1101_ext_dump_state(void) {
 }
 
 void subghz_device_cc1101_ext_load_custom_preset(const uint8_t* preset_data) {
-    //load config
+    // Charge la config
     subghz_device_cc1101_ext_reset();
     furi_hal_spi_acquire(subghz_device_cc1101_ext->spi_bus_handle);
     uint32_t i = 0;
@@ -288,11 +288,11 @@ void subghz_device_cc1101_ext_load_custom_preset(const uint8_t* preset_data) {
     }
     furi_hal_spi_release(subghz_device_cc1101_ext->spi_bus_handle);
 
-    //load pa table
+    // Charge la table PA
     memcpy(&pa[0], &preset_data[i + 2], 8);
     subghz_device_cc1101_ext_load_patable(pa);
 
-    //show debug
+    // Affiche debug
     if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug)) {
         i = 0;
         FURI_LOG_D(TAG, "Loading custom preset");
@@ -389,7 +389,7 @@ void subghz_device_cc1101_ext_reset(void) {
     furi_hal_gpio_init(subghz_device_cc1101_ext->g0_pin, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
     cc1101_switch_to_idle(subghz_device_cc1101_ext->spi_bus_handle);
     cc1101_reset(subghz_device_cc1101_ext->spi_bus_handle);
-    /* Attention : sortie clock CC1101 push-pull sur GDO0 */
+    /* Attention, sortie clock CC1101 push-pull sur GDO0 */
     cc1101_write_reg(
         subghz_device_cc1101_ext->spi_bus_handle, CC1101_IOCFG0, CC1101IocfgHighImpedance);
     /* GDO2 TX/RX remis en entrée flottante */
@@ -416,7 +416,7 @@ void subghz_device_cc1101_ext_rx(void) {
     /* Attente chip en RX */
     furi_check(
         cc1101_wait_status_state(subghz_device_cc1101_ext->spi_bus_handle, CC1101StateRX, 10000));
-    /* GDO2 haut : RX */
+    /* GDO2 haut = RX */
     cc1101_write_reg(
         subghz_device_cc1101_ext->spi_bus_handle, CC1101_IOCFG2, CC1101IocfgHW | CC1101_IOCFG_INV);
 
@@ -430,7 +430,7 @@ bool subghz_device_cc1101_ext_tx(void) {
     /* Attente chip en TX */
     furi_check(
         cc1101_wait_status_state(subghz_device_cc1101_ext->spi_bus_handle, CC1101StateTX, 10000));
-    /* GDO2 bas : TX */
+    /* GDO2 bas = TX */
     cc1101_write_reg(subghz_device_cc1101_ext->spi_bus_handle, CC1101_IOCFG2, CC1101IocfgHW);
     furi_hal_spi_release(subghz_device_cc1101_ext->spi_bus_handle);
     return true;
@@ -537,7 +537,7 @@ static void subghz_device_cc1101_ext_capture_ISR(void* context) {
                 (void*)subghz_device_cc1101_ext->async_rx.capture_callback_context);
         }
     }
-    LL_TIM_SetCounter(TIM17, 4); //8>>1
+    LL_TIM_SetCounter(TIM17, 4); // 8>>1
 }
 
 void subghz_device_cc1101_ext_start_async_rx(
@@ -560,7 +560,7 @@ void subghz_device_cc1101_ext_start_async_rx(
     TIM_InitStruct.ClockDivision = LL_TIM_CLOCKDIVISION_DIV1;
     LL_TIM_Init(TIM17, &TIM_InitStruct);
 
-    // Timer: advanced
+    // Timer avancé
     LL_TIM_SetClockSource(TIM17, LL_TIM_CLOCKSOURCE_INTERNAL);
     LL_TIM_DisableARRPreload(TIM17);
     LL_TIM_DisableDMAReq_TRIG(TIM17);
@@ -681,10 +681,10 @@ static void subghz_device_cc1101_ext_async_tx_refill(uint32_t* buffer, size_t sa
             }
             break;
         } else {
-            /* Minimum possible : 4 µs */
+            /* Minimum possible, 4 µs */
             if(duration < 4) duration = 4;
-            /* Division par deux : timer résolution 2 µs */
-            /* Moins un : index depuis zéro */
+            /* Division par deux, timer résolution 2 µs */
+            /* Moins un, index depuis zéro */
             *buffer = (duration >> 1) - 1;
             buffer++;
             samples--;
@@ -735,7 +735,7 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
     furi_hal_gpio_init(
         subghz_device_cc1101_ext->g0_pin, GpioModeOutputPushPull, GpioPullNo, GpioSpeedVeryHigh);
 
-    // Configure DMA  update timer
+    // Configure DMA update timer
     LL_DMA_SetMemoryAddress(
         SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF, (uint32_t)subghz_device_cc1101_ext->async_tx.buffer);
     LL_DMA_SetPeriphAddress(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF, (uint32_t) & (TIM17->ARR));
@@ -771,7 +771,7 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
     subghz_device_cc1101_ext_async_tx_refill(
         subghz_device_cc1101_ext->async_tx.buffer, SUBGHZ_DEVICE_CC1101_EXT_ASYNC_TX_BUFFER_FULL);
 
-    // Configure tx gpio dma
+    // Configure GPIO TX DMA
     const GpioPin* gpio = subghz_device_cc1101_ext->g0_pin;
 
     subghz_device_cc1101_ext->async_tx.gpio_tx_buff[0] = (uint32_t)gpio->pin << GPIO_NUMBER;
@@ -831,15 +831,15 @@ void subghz_device_cc1101_ext_stop_async_tx(void) {
     /* Arrêt radio */
     subghz_device_cc1101_ext_idle();
 
-    // Deinitialize GPIO
+    // Désinit GPIO
     furi_hal_gpio_write(subghz_device_cc1101_ext->g0_pin, false);
     furi_hal_gpio_init(subghz_device_cc1101_ext->g0_pin, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
 
-    // Deinitialize Timer
+    // Désinit Timer
     furi_hal_bus_disable(FuriHalBusTIM17);
     furi_hal_interrupt_set_isr(FuriHalInterruptIdTim1TrgComTim17, NULL, NULL);
 
-    // Deinitialize DMA
+    // Désinit DMA
     LL_DMA_DeInit(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_DEF);
     LL_DMA_DisableChannel(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH4_DEF);
     furi_hal_interrupt_set_isr(SUBGHZ_DEVICE_CC1101_EXT_DMA_CH3_IRQ, NULL, NULL);

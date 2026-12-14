@@ -1,7 +1,4 @@
-// Event loop à exécuter explicitement via run, arrêt via stop
-// mJS sans closures : passer état externe comme arguments subscribe
-// Callback reçoit subscription puis item, undefined pour timer
-// Array retour même longueur : remplace arguments externes au prochain appel
+// Event loop, run explicite, stop, pas de closures mJS, état via args
 
 
 
@@ -94,9 +91,7 @@
 
 
 
-/**
- * @ignore
- */
+/** @ignore */
 type Lit = undefined | null | {};
 
 
@@ -104,7 +99,7 @@ type Lit = undefined | null | {};
 
 
 export interface Subscription {
-    // Cancel empêche tout event ultérieur de cet abonnement
+    // Cancel empêche les events suivants de cet abonnement
 
 
 
@@ -117,9 +112,9 @@ export interface Subscription {
 
 
 export type Contract<Item = undefined> = symbol & { "__tag__": "contract" };
-// Type nominal : propriété __tag__ inexistante au runtime
+// Type nominal, __tag__ inexistant au runtime
 
-// Callback reçoit subscription/item ; array retour réassigne état externe
+// Callback reçoit subscription/item, array retour réassigne état
 
 
 
@@ -137,7 +132,7 @@ export type Callback<Item, Args extends Lit[]> = (subscription: Subscription, it
 
 
 export function subscribe<Item, Args extends Lit[]>(contract: Contract<Item>, callback: Callback<Item, Args>, ...args: Args): Subscription;
-// Run bloque jusqu’à stop, potentiellement indéfiniment
+// Run bloque jusqu'à stop, potentiellement indéfiniment
 
 
 
@@ -148,7 +143,7 @@ export function run(): void | never;
 
 export function stop(): void;
 
-// Mode oneshot/periodic ; intervalle en ms
+// Mode oneshot/periodic, intervalle en ms
 
 
 

@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 
-/** Optional SMS_RECEIVED fallback. Never accesses PDUs, phone numbers or text. */
+/** Repli SMS_RECEIVED optionnel ; n'accède jamais aux PDU, numéros ni texte */
 public final class SmsAlertRelay extends BroadcastReceiver {
     private static final String LAST_SMS = "last_sms_alert_event_ms";
     static synchronized boolean shouldRelay(SharedPreferences prefs) {

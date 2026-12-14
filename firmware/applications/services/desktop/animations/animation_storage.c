@@ -17,8 +17,7 @@
 #define ANIMATION_DIR           EXT_PATH("dolphin")
 #define ANIMATION_MANIFEST_FILE ANIMATION_DIR "/manifest.txt"
 
-/* Preserve application heap when optional SD animations are cached. The
- * allocator checks the reserve atomically; built-in animations are the fallback. */
+/* Préserve heap app quand anim SD en cache, allocator vérifie réserve, fallback intégré */
 #define WEAVE_ANIMATION_HEAP_RESERVE (120U * 1024U)
 extern void* pvPortTryMalloc(size_t size, size_t reserve);
 
@@ -53,7 +52,7 @@ static bool animation_storage_load_single_manifest_info(
 
         manifest_info->name = NULL;
 
-        /* skip other animation names */
+        /* Skip autres noms d'animation */
         flipper_format_set_strict_mode(file, false);
         while(flipper_format_read_string(file, "Name", read_string) &&
               furi_string_cmp_str(read_string, name))
@@ -94,7 +93,7 @@ void animation_storage_fill_animation_list(StorageAnimationList_t* animation_lis
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* file = flipper_format_file_alloc(storage);
-    /* Forbid skipping fields */
+    /* Interdit de sauter des champs */
     flipper_format_set_strict_mode(file, true);
     FuriString* read_string;
     read_string = furi_string_alloc();
@@ -136,7 +135,7 @@ void animation_storage_fill_animation_list(StorageAnimationList_t* animation_lis
     furi_string_free(read_string);
     flipper_format_free(file);
 
-    // add hard-coded animations
+    // Ajoute animations en dur
     for(size_t i = 0; i < dolphin_internal_size; ++i) {
         StorageAnimationList_push_back(*animation_list, (StorageAnimation*)&dolphin_internal[i]);
     }
@@ -165,7 +164,7 @@ StorageAnimation* animation_storage_find_animation(const char* name) {
         }
     }
 
-    /* look through external animations */
+    /* Parcourt animations externes */
     if(!storage_animation) {
         storage_animation = malloc(sizeof(StorageAnimation));
         storage_animation->external = true;
@@ -287,7 +286,7 @@ static bool animation_storage_load_frames(
         max_frame_count = MAX(max_frame_count, frame_order[i]);
     }
 
-    if((max_frame_count >= frame_order_count) || (max_frame_count >= 255 /* count fits uint8_t */)) {
+    if((max_frame_count >= frame_order_count) || (max_frame_count >= 255 /* Count tient dans uint8_t */)) {
         return false;
     }
 
@@ -404,7 +403,7 @@ static bool animation_storage_load_bubbles(BubbleAnimation* animation, FlipperFo
                 if(index >= animation->frame_bubble_sequences_count) goto bubbles_done;
                 bubble = animation->frame_bubble_sequences[index];
             } else {
-                /* Slots depuis zéro, triés, nombre exact selon Bubble slots */
+                /* Slots depuis 0, triés, nb exact selon Bubble slots */
 
                 break;
             }
@@ -461,7 +460,7 @@ static BubbleAnimation* animation_storage_load_animation(const char* name) {
     uint32_t* u32array = NULL;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* ff = flipper_format_file_alloc(storage);
-    /* Forbid skipping fields */
+    /* Interdit de sauter des champs */
     flipper_format_set_strict_mode(ff, true);
     FuriString* str;
     str = furi_string_alloc();

@@ -43,7 +43,7 @@ static bool crypto_continue(void) {
     TickType_t now=xTaskGetTickCount();
     if((TickType_t)(now-crypto_start)>=crypto_timeout) crypto_deadline_expired=true;
     if(crypto_deadline_expired || weave_port_mpu_faulted(active_task) || !crypto_context || crypto_context->completion!=WEAVE_FAP_ISO_PENDING) return false;
-    /* Yield at most once per tick, rather than once per MPI or RNG operation. */
+    /* Yield max une fois par tick, pas par opération MPI ou RNG */
     if(now!=crypto_last_yield) {
         vTaskDelay(1U);
         crypto_last_yield=xTaskGetTickCount();
@@ -76,8 +76,7 @@ bool weave_fap_iso_load(WeaveFapIso* app, ELFFile* elf, uint32_t stack_size) {
         weave_fap_iso_free(app);
         return false;
     }
-    /* The signed payload is not changed: append a firmware-owned B . stub
-     * inside the RX allocation, never in writable application data. */
+    /* Payload signé inchangé, stub B . firmware dans alloc RX */
     *(uint16_t*)(uintptr_t)(app->arena.layout.code.base+h.code_size)=UINT16_C(0xe7fe);
     app->header=h;
     app->capabilities=capabilities;
@@ -87,7 +86,7 @@ bool weave_fap_iso_load(WeaveFapIso* app, ELFFile* elf, uint32_t stack_size) {
 static bool install(bool quarantined) {
     if(!active || !weave_dma_guard_valid(active->arena.range.base,active->arena.range.size) || !weave_mpu_native_install(&active->arena.layout,active->arena.range,ISO_FIRST_MPU_SLOT))
         return false;
-    if(quarantined) return true; /* No SVC callback after an application fault. */
+    if(quarantined) return true; /* Pas de callback SVC après faute applicative */
     if(weave_mpu_svc_bind_current(&active->arena.layout,active->arena.range,ISO_FIRST_MPU_SLOT,active->capabilities))
         return true;
     (void)weave_mpu_native_remove(ISO_FIRST_MPU_SLOT);
@@ -122,8 +121,7 @@ int32_t weave_fap_iso_run(WeaveFapIso* app, const char* args) {
     c->args=l->data.base+sizeof(*c);
     c->data=c->args+WEAVE_FAP_ISO_MAX_ARGS; c->data_size=app->header.data_size;
     if(n) memcpy((void*)(uintptr_t)c->args,args,n);
-    /* Only the copied arena addresses reach the application. No kernel object,
-     * caller pointer, firmware import or privileged ELF callback is exposed. */
+    /* Seules adresses arena copiées exposées, aucun objet kernel ni import */
     __DSB(); __ISB();
     TaskHandle_t task=xTaskCreateStatic((TaskFunction_t)(uintptr_t)
         ((l->code.base+app->header.entry_offset)|1U),"IsoFap",l->stack.size/sizeof(StackType_t),
@@ -160,7 +158,7 @@ int32_t weave_fap_iso_run(WeaveFapIso* app, const char* args) {
     active_task=NULL;
     if(!weave_port_mpu_unregister(task)) furi_crash("Restricted FAP teardown");
     vTaskDelete(task);
-    (void)xTaskResumeAll(); /* native context release can block */
+    (void)xTaskResumeAll(); /* Libération du contexte natif peut bloquer */
     const bool drained=!(app->capabilities & WEAVE_MPU_CAP_NETWORK_IO) ||
         weave_deferred_network_finish(weave_deferred_network_release);
     const bool local_drained=!(app->capabilities & WEAVE_MPU_CAP_LOCAL) || weave_deferred_local_finish();

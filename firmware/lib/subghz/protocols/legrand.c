@@ -119,7 +119,7 @@ static bool subghz_protocol_encoder_legrand_get_upload(SubGhzProtocolEncoderLegr
                     instance->encoder.upload[index++] =
                         level_duration_make(true, (uint32_t)instance->te * 3);
                 } else {
-                    // send bit 1 regular
+                    // Envoi bit 1 regular
                     instance->encoder.upload[index++] =
                         level_duration_make(false, (uint32_t)instance->te);
                     instance->encoder.upload[index++] =
@@ -132,7 +132,7 @@ static bool subghz_protocol_encoder_legrand_get_upload(SubGhzProtocolEncoderLegr
                     instance->encoder.upload[index++] =
                         level_duration_make(true, (uint32_t)instance->te);
                 } else {
-                    // send bit 0 regular
+                    // Envoi bit 0 regular
                     instance->encoder.upload[index++] =
                         level_duration_make(false, (uint32_t)instance->te * 3);
                     instance->encoder.upload[index++] =
@@ -169,7 +169,7 @@ SubGhzProtocolStatus
             ret = SubGhzProtocolStatusErrorParserTe;
             break;
         }
-        // optional parameter
+        // Paramètre optionnel
         flipper_format_read_uint32(
             flipper_format, "Repeat", (uint32_t*)&instance->encoder.repeat, 1);
 
@@ -303,7 +303,7 @@ void subghz_protocol_decoder_legrand_feed(void* context, bool level, uint32_t du
                     break;
                 }
 
-                /* Packet complet : sauvegarder si packet précédent présent */
+                /* Packet complet = sauvegarde si packet précédent présent */
 
                 if(instance->last_data && (instance->last_data == instance->decoder.decode_data)) {
                     instance->te /= instance->decoder.decode_count_bit * 4;

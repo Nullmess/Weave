@@ -17,8 +17,7 @@ def should_gen_cdb_and_link_dir(env, requested_targets):
             explicitly_building_updater = True
 
     is_updater = not env["IS_BASE_FIRMWARE"]
-    # Updater explicite : lien vers la dernière version
-    # Sinon lien vers firmware
+    # Updater explicite = lien dernière version, sinon lien firmware
     return (is_updater and explicitly_building_updater) or (
         not is_updater and not explicitly_building_updater
     )

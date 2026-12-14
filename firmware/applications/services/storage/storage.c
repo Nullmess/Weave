@@ -43,7 +43,7 @@ Storage* storage_app_alloc(void) {
 
     storage_ext_init(&app->storage[ST_EXT]);
 
-    // sd icon gui
+    // Icône SD GUI
     app->sd_gui.enabled = (app->storage[ST_EXT].status != StorageStatusNotReady);
     app->sd_gui.view_port = view_port_alloc();
     view_port_set_width(app->sd_gui.view_port, icon_get_width(ICON_SD_MOUNTED));
@@ -65,7 +65,7 @@ void storage_tick(Storage* app) {
         }
     }
 
-    /* Storage précédemment actif : SD démontée */
+    /* Storage précédemment actif SD démontée */
     if(app->storage[ST_EXT].status == StorageStatusNotReady && app->sd_gui.enabled == true) {
         app->sd_gui.enabled = false;
         view_port_enabled_set(app->sd_gui.view_port, false);

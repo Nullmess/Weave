@@ -197,7 +197,7 @@ void u8g2_DrawDisc(u8g2_t* u8g2, u8g2_uint_t x0, u8g2_uint_t y0, u8g2_uint_t rad
     u8g2_draw_disc(u8g2, x0, y0, rad, option);
 }
 
-/* Source : Foley, Computer Graphics, p. 90 */
+/* Source Foley, Computer Graphics, p. 90 */
 
 static void u8g2_draw_ellipse_section(
     u8g2_t* u8g2,

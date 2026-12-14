@@ -95,7 +95,7 @@ void animation_manager_set_interact_callback(
 
 void animation_manager_set_dummy_mode_state(AnimationManager* animation_manager, bool enabled) {
     furi_assert(animation_manager);
-    /* Mode identique : conserver animation */
+    /* Mode identique conserver animation */
     if(animation_manager->dummy_mode != enabled) {
         animation_manager->dummy_mode = enabled;
         animation_manager_start_new_idle(animation_manager);
@@ -270,7 +270,7 @@ static bool animation_manager_check_blocking(AnimationManager* animation_manager
     if(blocking_animation) {
         furi_timer_stop(animation_manager->idle_animation_timer);
         animation_manager_replace_current_animation(animation_manager, blocking_animation);
-        /* Animation bloquante : aucun timer */
+        /* Animation bloquante aucun timer */
         animation_manager->state = AnimationManagerStateBlocked;
     }
 
@@ -424,7 +424,7 @@ static StorageAnimation*
 
     StorageAnimationList_clear(animation_list);
 
-    /* cache animation, if failed - choose reliable animation */
+    /* Cache animation, si échec choisit animation fiable */
     if(!animation_storage_get_bubble_animation(selected)) {
         const char* name = animation_storage_get_meta(selected)->name;
         FURI_LOG_E(TAG, "Can't upload animation described in manifest: \'%s\'", name);
@@ -471,7 +471,7 @@ void animation_manager_unload_and_stall_animation(AnimationManager* animation_ma
 
     StorageAnimationManifestInfo* meta =
         animation_storage_get_meta(animation_manager->current_animation);
-    /* Copier string, pas move : animation interne possible */
+    /* Copier string pas move animation interne possible */
     furi_string_set(animation_manager->freezed_animation_name, meta->name);
 
     bubble_animation_freeze(animation_manager->animation_view);
@@ -498,7 +498,7 @@ void animation_manager_load_and_continue_animation(AnimationManager* animation_m
 
         bool blocked = animation_manager_check_blocking(animation_manager);
         if(!blocked) {
-            /* if no blocking - try restore last one idle */
+            /* Si pas de blocking, tente restaurer dernière idle */
             StorageAnimation* restore_animation = animation_storage_find_animation(
                 furi_string_get_cstr(animation_manager->freezed_animation_name));
             if(restore_animation) {
@@ -536,7 +536,7 @@ void animation_manager_load_and_continue_animation(AnimationManager* animation_m
         furi_crash();
     }
 
-    /* Animation précédente indisponible : en sélectionner nouvelle */
+    /* Animation précédente indispo, en sélectionne une nouvelle */
     if(!animation_manager->current_animation) {
         animation_manager_start_new_idle(animation_manager);
     }

@@ -15,12 +15,12 @@ static uint32_t furi_hal_random_read_rng(void) {
           !LL_RNG_IsActiveFlag_DRDY(RNG)) {
         /* Gestion erreurs selon RM0434, pages 582-583 */
         if(LL_RNG_IsActiveFlag_CECS(RNG)) {
-            /* Clock error occurred */
+            /* Erreur d'horloge */
             LL_RNG_ClearFlag_CEIS(RNG);
         }
 
         if(LL_RNG_IsActiveFlag_SECS(RNG)) {
-            /* Noise source error occurred */
+            /* Erreur de source de bruit */
             LL_RNG_ClearFlag_SEIS(RNG);
 
             for(uint32_t i = 0; i < 12; ++i) {

@@ -12,7 +12,7 @@ import io.noties.markwon.ext.tasklist.TaskListPlugin;
 import io.noties.markwon.html.HtmlPlugin;
 import io.noties.markwon.image.ImagesPlugin;
 
-/** Render official app descriptions as GitHub-flavored Markdown in the native UI. */
+/** Rendu des descriptions officielles en GitHub-flavored Markdown natif */
 final class CatalogMarkdown {
     private final Markwon markwon;
     private static final Pattern LINK = Pattern.compile("(!?\\[[^]\\n]*\\])\\(([^)\\n]+)\\)");
@@ -28,11 +28,11 @@ final class CatalogMarkdown {
     void render(TextView view, String raw, AppCatalogClient.Entry entry) {
         String markdown = raw == null || raw.trim().isEmpty()
                 ? "No description available." : raw;
-        // Bound exceptionally large third-party READMEs before UI parsing.
+        // Borner les READMEs tiers énormes avant parsing UI
         if (markdown.length() > 60_000) markdown = markdown.substring(0, 60_000) + "\n\n…";
         markwon.setMarkdown(view, resolveRelativeLinks(markdown, entry));
     }
-    /** Resolve common repository-relative README images and links for Markwon. */
+    /** Résoudre images et liens relatifs au repo pour Markwon */
     static String resolveRelativeLinks(String markdown, AppCatalogClient.Entry entry) {
         if (markdown == null || entry == null) return markdown;
         String origin = entry.descriptionFileUrl != null ? entry.descriptionFileUrl
@@ -44,7 +44,7 @@ final class CatalogMarkdown {
         while (matcher.find()) {
             String dest = matcher.group(2);
             String target = dest;
-            // URLs, anchor references, and data: URIs must never be rewritten.
+            // URLs, ancres et URIs data jamais réécrites
             if (dest.matches("[A-Za-z0-9_./%+~#-]+") && !dest.startsWith("#")
                     && !dest.startsWith("/") && !dest.contains("\\")) {
                 try {

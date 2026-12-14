@@ -15,23 +15,18 @@ typedef enum {
     PluginManagerErrorAPIVersionMismatch,
 } PluginManagerError;
 
-/* Filtres application ID/version ; CompoundApiInterface pour API privées */
+/* Filtres app ID/version, CompoundApiInterface pour API privées */
 
 PluginManager* plugin_manager_alloc(
     const char* application_id,
     uint32_t api_version,
     const ElfApiInterface* api_interface);
 
-/**
- * @brief Frees PluginManager
- * @param manager PluginManager instance
- */
+/** Libère PluginManager */
 void plugin_manager_free(PluginManager* manager);
 
 PluginManagerError plugin_manager_load_single(PluginManager* manager, const char* path);
-/* Verify expected 32-byte SHA-256 before executing any plugin code, including
- * constructors. No fallback. Files up to 512 KiB, without embedded assets.
- * Integrity relative to caller's digest; not signature verification or sandbox. */
+/* Vérifie SHA-256 attendu avant exec plugin, pas de fallback */
 PluginManagerError plugin_manager_load_single_verified(
     PluginManager* manager, const char* path, const uint8_t* expected);
 

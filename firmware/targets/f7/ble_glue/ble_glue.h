@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Interface bas niveau Core2 : démarrage, arrêt, modes, commandes FUS */
+/* Interface bas niveau Core2, démarrage, arrêt, modes, cmds FUS */
 
 typedef enum {
     BleGlueC2ModeUnknown = 0,
@@ -18,9 +18,7 @@ typedef enum {
 #define BLE_MAX_VERSION_STRING_LEN (20)
 typedef struct {
     BleGlueC2Mode mode;
-    /**
-     * Wireless Info
-     */
+    /** Wireless Info */
     uint8_t VersionMajor;
     uint8_t VersionMinor;
     uint8_t VersionSub;
@@ -32,9 +30,7 @@ typedef struct {
     uint8_t MemorySizeFlash; /* Multiple de 4 K */
     uint8_t StackType;
     char StackTypeString[BLE_MAX_VERSION_STRING_LEN];
-    /**
-     * Fus Info
-     */
+    /** Fus Info */
     uint8_t FusVersionMajor;
     uint8_t FusVersionMinor;
     uint8_t FusVersionSub;
@@ -44,11 +40,11 @@ typedef struct {
 } BleGlueC2Info;
 
 typedef enum {
-    /* Stage1 : startup CPU2/FUS */
+    /* Stage1, startup CPU2/FUS */
     BleGlueStatusStartup,
     BleGlueStatusBroken,
     BleGlueStatusC2Started,
-    // Stage 2: radio stack
+    // Stage 2, radio stack
     BleGlueStatusRadioStackRunning,
     BleGlueStatusRadioStackMissing
 } BleGlueStatus;

@@ -140,7 +140,7 @@ LevelDuration protocol_hid_ex_generic_encoder_yield(ProtocolHIDEx* protocol) {
     bool level = 0;
     uint32_t duration = 0;
 
-    /* Pulse nul : niveau haut, sinon bas */
+    /* Pulse nul, niveau haut sinon bas */
     if(protocol->encoder.pulse == 0) {
 
         uint8_t bit = bit_lib_get_bit(protocol->encoded_data, protocol->encoder.encoded_index);
@@ -152,7 +152,7 @@ LevelDuration protocol_hid_ex_generic_encoder_yield(ProtocolHIDEx* protocol) {
             bit_lib_increment_index(protocol->encoder.encoded_index, HID_ENCODED_BIT_SIZE);
         }
 
-        /* Durée divisée par deux pour sortie haut/bas */
+        /* Durée divisée par 2 pour sortie haut/bas */
         duration = duration / 2;
         protocol->encoder.pulse = duration;
         level = true;
@@ -194,7 +194,7 @@ bool protocol_hid_ex_generic_write_data(ProtocolHIDEx* protocol, void* data) {
 void protocol_hid_ex_generic_render_data(ProtocolHIDEx* protocol, FuriString* result) {
     UNUSED(protocol);
 
-    /* TODO FL-3518: parser et rendu */
+    /* TODO FL-3518 parser et rendu */
     furi_string_set(
         result,
         "Type: Generic HID Extended\n"

@@ -16,7 +16,7 @@ void fsk_osc_reset(FSKOsc* osc);
 
 bool fsk_osc_next(FSKOsc* osc, bool bit, uint32_t* period);
 
-/* Demi-sample pour encoder séparément niveaux haut/bas */
+/* Demi-sample pour encoder niveaux haut/bas */
 
 bool fsk_osc_next_half(FSKOsc* osc, bool bit, bool* level, uint32_t* duration);
 

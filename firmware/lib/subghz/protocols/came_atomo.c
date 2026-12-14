@@ -110,7 +110,7 @@ void subghz_protocol_decoder_came_atomo_feed(void* context, bool level, uint32_t
     case CameAtomoDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_came_atomo_const.te_long * 60) <
                         subghz_protocol_came_atomo_const.te_delta * 40)) {
-            //Found header CAME
+            // Header CAME trouvé
             instance->decoder.parser_step = CameAtomoDecoderStepDecoderData;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 1;
@@ -186,7 +186,7 @@ void subghz_protocol_decoder_came_atomo_feed(void* context, bool level, uint32_t
     }
 }
 
-/* Rainbow table : index et chemin fichier complet */
+/* Rainbow table = index et chemin complet */
 static uint64_t subghz_protocol_came_atomo_get_magic_xor_in_file(
     const char* file_name,
     uint8_t number_atomo_magic_xor) {
@@ -206,18 +206,18 @@ static uint64_t subghz_protocol_came_atomo_get_magic_xor_in_file(
     return atomo_magic_xor;
 }
 
-/* Décodage via rainbow table au chemin complet */
+/* Décodage rainbow table, chemin complet */
 static void subghz_protocol_came_atomo_remote_controller(
     SubGhzBlockGeneric* instance,
     const char* file_name) {
-    /* Maintien bouton : 99 parcelles à compteur croissant */
-    /* Nouvelle press : compteur chiffré incrémenté */
+    /* Maintien bouton = 99 parcelles, compteur croissant */
+    /* Nouvelle press = compteur chiffré incrémenté */
     /* 0x1FAF compteur parcelle ; F0A press ; ED0F7D9E serial ; F bouton */
-    /* Index table : ((counter XOR 0x185F)>>4)+1 modulo32 */
-    /* Nibble compteur inférieur incrémenté tous les huit samples */
+    /* Index table = ((counter XOR 0x185F)>>4)+1 modulo32 */
+    /* Nibble compteur bas incrémenté tous les 8 samples */
     /* Exemple 1CF6 XOR185F=04A9 ; index=(74+1)%32=11 */
     /* Payload 931DFB16C0B1 XOR atomo_magic_xor[11]=EF3ED0F7D9EF */
-    /* Résultat : EF3 compteur, ED0F7D9E serial, F bouton */
+    /* Résultat = EF3 compteur, ED0F7D9E serial, F bouton */
 
     uint16_t parcel_counter = instance->data >> 48;
     parcel_counter = parcel_counter ^ 0x185F;

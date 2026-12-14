@@ -4,9 +4,9 @@ export type BuiltinIcon = "DolphinWait_59x54" | "js_script_10px"
     | "Settings_14";
 
 export type IconData = symbol & { "__tag__": "icon" };
-// Type nominal : propriété __tag__ inexistante au runtime
+// Type nominal, __tag__ inexistant au runtime
 
-// Icône firmware ; SDK0.2 gui-widget, baseline1.0
+// Icône firmware, SDK0.2 gui-widget, baseline1.0
 
 
 
@@ -14,7 +14,7 @@ export type IconData = symbol & { "__tag__": "icon" };
 
 export declare function getBuiltin(icon: BuiltinIcon): IconData;
 
-// Icône fxbm flipperzero-game-engine ; SDK0.3 gui-widget-extras, baseline1.0
+// Icône fxbm flipperzero-game-engine, SDK0.3 gui-widget-extras, baseline1.0
 
 
 

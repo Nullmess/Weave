@@ -63,7 +63,7 @@ export interface Pin {
 
 
     read(): boolean;
-    // Pin in/analog : voltage en mV
+    // Pin in/analog, voltage en mV
 
 
 
@@ -75,7 +75,7 @@ export interface Pin {
 
 
     interrupt(): Contract;
-    // PWM PA4/PA7 seulement ; SDK0.2 gpio-pwm, baseline1.0
+    // PWM PA4/PA7 seulement, SDK0.2 gpio-pwm, baseline1.0
 
 
 
@@ -83,7 +83,7 @@ export interface Pin {
 
 
     isPwmSupported(): boolean;
-    // PWM out push_pull ; fréquence Hz, duty % ; erreur pin incompatible
+    // PWM out push_pull, freq Hz, duty %, err pin incompatible
 
 
 
@@ -100,7 +100,7 @@ export interface Pin {
 
 
     isPwmRunning(): boolean;
-    // Stop PWM sans restauration config précédente ; erreur pin incompatible
+    // Stop PWM sans restore config, err pin incompatible
 
 
 
@@ -109,7 +109,7 @@ export interface Pin {
     pwmStop(): void;
 }
 
-// Pin par nom ou numéro ; docs.flipper.net/zero/gpio-and-modules
+// Pin par nom ou numéro, docs.flipper.net/zero/gpio-and-modules
 
 
 

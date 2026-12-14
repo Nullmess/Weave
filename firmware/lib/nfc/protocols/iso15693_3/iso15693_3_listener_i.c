@@ -63,7 +63,7 @@ static Iso15693_3Error iso15693_3_listener_inventory_handler(
 
         if(afi_flag) {
             const uint8_t afi = *data++;
-            /* Flag AFI : ignorer requêtes incompatibles */
+            /* Flag AFI, ignorer requêtes incompatibles */
             if(afi != 0) {
                 if(afi != instance->data->system_info.afi) break;
             }
@@ -78,7 +78,7 @@ static Iso15693_3Error iso15693_3_listener_inventory_handler(
         }
 
         if(mask_len != 0) {
-            /* TODO FL-3633: considérer mask_len/mask_value si présents */
+            /* TODO FL-3633 considérer mask_len/mask_value si présents */
         }
 
         error = iso15693_3_listener_extension_handler(instance, ISO15693_3_CMD_INVENTORY);
@@ -138,7 +138,7 @@ static Iso15693_3Error iso15693_3_listener_read_block_handler(
 
         if(flags & ISO15693_3_REQ_FLAG_T4_OPTION) {
             iso15693_3_append_block_security(
-                instance->data, block_index, instance->tx_buffer); // Block security (optional)
+                instance->data, block_index, instance->tx_buffer); // Block security (optionnel)
         }
 
         iso15693_3_append_block(instance->data, block_index, instance->tx_buffer); // Block data
@@ -281,7 +281,7 @@ static Iso15693_3Error iso15693_3_listener_read_multi_blocks_handler(
             bit_buffer_get_capacity_bytes(instance->tx_buffer) - 1 - 2; /* Flags et CRC */
         const uint32_t response_blocks_max = response_data_max / bytes_per_block;
         if(block_count > response_blocks_max) {
-            /* SLIX2 : aucune réponse si trop de blocs demandés */
+            /* SLIX2, aucune réponse si trop de blocs demandés */
 
             error = Iso15693_3ErrorIgnore;
             break;
@@ -290,7 +290,7 @@ static Iso15693_3Error iso15693_3_listener_read_multi_blocks_handler(
         for(uint32_t i = block_index_start; i <= block_index_end; ++i) {
             if(include_block_security) {
                 iso15693_3_append_block_security(
-                    instance->data, i, instance->tx_buffer); // Block security (optional)
+                    instance->data, i, instance->tx_buffer); // Block security (optionnel)
             }
             iso15693_3_append_block(instance->data, i, instance->tx_buffer); // Block data
         }
@@ -538,7 +538,7 @@ static Iso15693_3Error iso15693_3_listener_get_system_info_handler(
 
     do {
         const uint8_t system_flags = instance->data->system_info.flags;
-        bit_buffer_append_byte(instance->tx_buffer, system_flags); // System info flags
+        bit_buffer_append_byte(instance->tx_buffer, system_flags); // Flags system info
 
         iso15693_3_append_uid(instance->data, instance->tx_buffer); // UID
 
@@ -790,20 +790,20 @@ Iso15693_3Error
                 error = Iso15693_3ErrorUnknown;
                 break;
             } else if(instance->state == Iso15693_3ListenerStateQuiet) {
-                /* Carte quiet : ignorer commandes non adressées */
+                /* Carte quiet ignorer commandes non adressées */
                 if(session_state->addressed) {
                     error = Iso15693_3ErrorIgnore;
                     break;
                 }
             } else if(instance->state != Iso15693_3ListenerStateSelected) {
-                /* Carte non sélectionnée : ignorer commandes selected */
+                /* Carte non sélectionnée, ignorer commandes selected */
                 if(session_state->selected) {
                     error = Iso15693_3ErrorIgnore;
                     break;
                 }
             }
         } else {
-            /* Carte quiet : ignorer inventory */
+            /* Carte quiet, ignorer inventory */
             if(instance->state == Iso15693_3ListenerStateQuiet) {
                 error = Iso15693_3ErrorIgnore;
                 break;
@@ -824,7 +824,7 @@ Iso15693_3Error
         size_t data_size;
 
         if(session_state->addressed) {
-            /* Mode adressé : UID requis dans chaque commande */
+            /* Mode adressé, UID requis dans chaque commande */
             const size_t buf_size_min_addr = buf_size_min + ISO15693_3_UID_SIZE;
 
             if(buf_size < buf_size_min_addr) {

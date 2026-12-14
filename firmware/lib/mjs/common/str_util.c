@@ -93,9 +93,9 @@ int c_vsnprintf(char* buf, size_t buf_size, const char* fmt, va_list ap) {
         if(ch != '%') {
             C_SNPRINTF_APPEND_CHAR(ch);
         } else {
-            /* Format : flags #/0/-/espace/+/apostrophe */
-            /* Largeur optionnelle ; précision .digits ou .* */
-            /* Longueur hh/h/l/ll/L/q/j/z/t ; conversion standard */
+            /* Format, flags #/0/-/espace/+/apostrophe */
+            /* Largeur optionnelle, précision .digits ou .* */
+            /* Longueur hh/h/l/ll/L/q/j/z/t, conversion standard */
 
             flags = field_width = precision = len_mod = 0;
 
@@ -208,7 +208,7 @@ int c_vsnprintf(char* buf, size_t buf_size, const char* fmt, va_list ap) {
                 i += c_itoa(buf + i, buf_size - i, num, 16, flags, 0);
             } else {
 #ifndef NO_LIBC
-                /* TODO(lsm): retirer abort, aussi absent du SDK ESP8266 */
+                /* TODO(lsm) retirer abort, absent du SDK ESP8266 */
 
                 abort();
 #endif
@@ -242,14 +242,14 @@ int to_wchar(const char* path, wchar_t* wbuf, size_t wbuf_len) {
     strncpy(buf, path, sizeof(buf));
     buf[sizeof(buf) - 1] = '\0';
 
-    /* Retirer slashs finaux ; conserver backslash de X:\ */
+    /* Retirer slashs finaux, garder backslash (lecteur Windows) */
     p = buf + strlen(buf) - 1;
     while(p > buf && p[-1] != ':' && (p[0] == '\\' || p[0] == '/')) *p-- = '\0';
 
     memset(wbuf, 0, wbuf_len * sizeof(wchar_t));
     ret = MultiByteToWideChar(CP_UTF8, 0, buf, -1, wbuf, (int)wbuf_len);
 
-    /* Double conversion Unicode non identique : rejet */
+    /* Double conversion Unicode non identique, rejet */
 
     WideCharToMultiByte(CP_UTF8, 0, wbuf, (int)wbuf_len, buf2, sizeof(buf2), NULL, NULL);
     if(strcmp(buf, buf2) != 0) {
@@ -261,7 +261,7 @@ int to_wchar(const char* path, wchar_t* wbuf, size_t wbuf_len) {
 }
 #endif
 
-/* O(mn) ; alternatives optimisées sous GPL */
+/* O(mn), alternatives optimisées sous GPL */
 const char* c_strnstr(const char* s, const char* find, size_t slen) WEAK;
 const char* c_strnstr(const char* s, const char* find, size_t slen) {
     size_t find_length = strlen(find);
@@ -383,7 +383,7 @@ int mg_avprintf(char** buf, size_t size, const char* fmt, va_list ap) {
     va_end(ap_copy);
 
     if(len < 0) {
-        /* eCos/Windows : retour -1 ; agrandir buffer jusqu’au succès ou OOM */
+        /* eCos/Windows, retour -1, agrandir buffer jusqu'au succès ou OOM */
 
         *buf = NULL; /* LCOV_EXCL_START */
         while(len < 0) {
@@ -401,7 +401,7 @@ int mg_avprintf(char** buf, size_t size, const char* fmt, va_list ap) {
             va_end(ap_copy);
         }
 
-        /* VS vsnprintf sans NUL garanti ; terminaison manuelle */
+        /* VS vsnprintf sans NUL garanti, terminaison manuelle */
 
         (*buf)[len] = 0;
         /* LCOV_EXCL_STOP */
@@ -448,8 +448,8 @@ struct mg_str
         }
 
         if(eq_val != NULL) {
-            /* x=y : ajuster pointeurs et longueurs */
-            /* val désigne x ; eq_val désigne y */
+            /* x=y, ajuster pointeurs et longueurs */
+            /* val désigne x, eq_val désigne y */
             eq_val->len = 0;
             eq_val->p = (const char*)memchr(val->p, '=', val->len);
             if(eq_val->p != NULL) {

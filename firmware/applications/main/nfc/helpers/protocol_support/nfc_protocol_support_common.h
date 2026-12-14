@@ -1,7 +1,4 @@
-/**
- * @file nfc_protocol_support_common.h
- * @brief Common application-level protocol support definitions.
- */
+/** Définitions communes support protocole app */
 #pragma once
 
 typedef enum {
@@ -14,8 +11,8 @@ typedef enum {
 } NfcProtocolFeature;
 
 typedef enum {
-    NfcProtocolSupportSceneInfo, /**< Display general card information. */
-    NfcProtocolSupportSceneMoreInfo, /**< Display more card information. */
+    NfcProtocolSupportSceneInfo, /**< Affiche infos générales carte */
+    NfcProtocolSupportSceneMoreInfo, /**< Affiche infos carte détaillées */
     NfcProtocolSupportSceneRead,
     NfcProtocolSupportSceneReadMenu,
     NfcProtocolSupportSceneReadSuccess,
@@ -25,5 +22,5 @@ typedef enum {
     NfcProtocolSupportSceneWrite,
     NfcProtocolSupportSceneRpc, /* Affiché en mode RPC */
 
-    NfcProtocolSupportSceneCount, /* Nombre total de scenes ; usage interne */
+    NfcProtocolSupportSceneCount, /* Nb total de scènes, usage interne */
 } NfcProtocolSupportScene;

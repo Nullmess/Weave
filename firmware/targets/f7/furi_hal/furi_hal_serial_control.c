@@ -40,13 +40,13 @@ typedef struct {
     FuriMessageQueue* queue;
     FuriThread* thread;
 
-    // Logging
+    // Logs
     FuriHalSerialId log_config_serial_id;
     uint32_t log_config_serial_baud_rate;
     FuriLogHandler log_handler;
     FuriHalSerialHandle* log_serial;
 
-    // Expansion detection
+    // Détection d'expansion
     FuriHalSerialHandle* expansion_serial;
     FuriHalSerialControlExpansionCallback expansion_cb;
     void* expansion_ctx;
@@ -105,7 +105,7 @@ static void furi_hal_serial_control_log_set_handle(FuriHalSerialHandle* handle) 
         furi_log_add_handler(furi_hal_serial_control->log_handler);
     }
 
-    // Re-enable expansion module detection (if applicable)
+    // Réactive la détection du module d'expansion
     if(furi_hal_serial_control->expansion_serial) {
         furi_hal_serial_control_enable_expansion_irq(
             furi_hal_serial_control->expansion_serial, true);
@@ -125,7 +125,7 @@ static bool furi_hal_serial_control_handler_acquire(void* input, void* output) {
     if(handle->in_use) {
         *(FuriHalSerialHandle**)output = NULL;
     } else {
-        // Logging
+        // Logs
         if(furi_hal_serial_control->log_config_serial_id == serial_id) {
             furi_hal_serial_control_log_set_handle(NULL);
             // Expansion
@@ -152,7 +152,7 @@ static bool furi_hal_serial_control_handler_release(void* input, void* output) {
 
         furi_hal_serial_control_log_set_handle(handle);
     } else if(furi_hal_serial_control->expansion_serial == handle) {
-        // Re-enable expansion
+        // Réactive l'expansion
         furi_hal_serial_control_enable_expansion_irq(handle, true);
     }
 
@@ -172,7 +172,7 @@ static bool furi_hal_serial_control_handler_logging(void* input, void* output) {
     FuriHalSerialControlMessageInputLogging* message_input = input;
     furi_hal_serial_control->log_config_serial_id = message_input->id;
     furi_hal_serial_control->log_config_serial_baud_rate = message_input->baud_rate;
-    // Apply new configuration
+    // Applique la nouvelle config
     FuriHalSerialHandle* handle = NULL;
     if(furi_hal_serial_control->log_config_serial_id < FuriHalSerialIdMax) {
         if(!furi_hal_serial_control->handles[furi_hal_serial_control->log_config_serial_id].in_use) {
@@ -283,7 +283,7 @@ void furi_hal_serial_control_deinit(void) {
     message.api_lock = NULL;
     furi_message_queue_put(furi_hal_serial_control->queue, &message, FuriWaitForever);
     furi_thread_join(furi_hal_serial_control->thread);
-    // Release resources
+    // Libère les ressources
     furi_thread_free(furi_hal_serial_control->thread);
     furi_message_queue_free(furi_hal_serial_control->queue);
     free(furi_hal_serial_control);
@@ -354,7 +354,7 @@ void furi_hal_serial_control_set_logging_config(FuriHalSerialId serial_id, uint3
     furi_check(serial_id <= FuriHalSerialIdMax);
     furi_check(baud_rate >= 9600 && baud_rate <= 4000000);
 
-    /* Updater : RTC initialisé avant démarrage kernel */
+    /* Updater, RTC initialisé avant démarrage kernel */
     if(!furi_hal_serial_control) return;
 
     furi_check(furi_hal_serial_is_baud_rate_supported(

@@ -50,7 +50,7 @@ static void render_item_menu(Canvas* canvas, ArchiveBrowserViewModel* model) {
     const char* basic[] = {"Rename", "Move", "Delete"};
     const char* extended[] = {"Execute", "Rename", "Move", "Delete"};
     size_t count = executable ? 4 : 3;
-    /* Context actions only: no file sizes or placeholder dates. */
+    /* Actions contextuelles seules ; pas de tailles ni de dates factices */
     canvas_set_font(canvas, FontSecondary);
     for(size_t i = 0; i < count; i++) {
         canvas_draw_str(canvas, 82, 27 + i * 11,
@@ -129,7 +129,7 @@ static void draw_list(Canvas* canvas, ArchiveBrowserViewModel* model) {
 static void archive_view_render(Canvas* canvas, void* mdl) {
     ArchiveBrowserViewModel* model = mdl;
     canvas_clear(canvas);
-    /* Search is global across the SD card, not limited to the open directory. */
+    /* Recherche globale sur la SD, pas limitée au dossier ouvert */
     if(model->search_focus) {
         canvas_draw_rbox(canvas, 0, 0, 128, 14, 2);
         canvas_set_color(canvas, ColorWhite);
@@ -153,7 +153,7 @@ static void archive_view_render(Canvas* canvas, void* mdl) {
         canvas_set_color(canvas, ColorBlack);
     }
     if(model->folder_loading) {
-        /* Keep the global search visible during directory loading. */
+        /* Garder la recherche globale visible pendant le chargement du dossier */
         archive_draw_loading(canvas, model);
     } else if(model->item_cnt > 0) {
         draw_list(canvas, model);
@@ -162,7 +162,7 @@ static void archive_view_render(Canvas* canvas, void* mdl) {
         canvas_draw_str_aligned(canvas, 64, 35, AlignCenter, AlignCenter, "Empty SD Card");
     }
 
-    /* The full display is reserved for the fixed search bar and file rows. */
+    /* Tout l'écran réservé à la barre de recherche fixe et aux lignes de fichiers */
     if(model->menu) render_item_menu(canvas, model);
 }
 
@@ -260,8 +260,7 @@ static bool archive_view_input(InputEvent* event, void* context) {
     }
 
     if((event->key == InputKeyLeft || event->key == InputKeyRight) && short_press) {
-        /* Left focuses global search; right returns to the file list.
-         * No hidden/undiscoverable type-filter control. */
+        /* Gauche focus recherche, droite retour liste ; pas de filtre de type caché */
         with_view_model(browser->view, ArchiveBrowserViewModel * model, {
             model->search_focus = event->key == InputKeyLeft;
             model->filter_focus = false;

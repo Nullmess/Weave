@@ -20,7 +20,7 @@ def _set_browser_action(target, source, env):
 def _emit_pvsreport(target, source, env):
     target_dir = env["REPORT_DIR"]
     if env["PLATFORM"] == "win32":
-        # Windows : rapport dans un sous-répertoire
+        # Windows, rapport dans un sous-répertoire
         target_dir = target_dir.Dir("fullhtml")
     return [target_dir.File("index.html")], source
 

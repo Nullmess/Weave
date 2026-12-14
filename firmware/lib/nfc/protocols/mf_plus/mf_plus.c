@@ -150,7 +150,7 @@ const char* mf_plus_get_device_name(const MfPlusData* data, NfcDeviceNameType na
         furi_string_printf(
             data->device_name,
             "Mifare %s %s %s",
-            mf_plus_type_strings[data->type], /* Inclut Plus pour cartes Mifare Plus ordinaires */
+            mf_plus_type_strings[data->type], /* Inclut Plus pour cartes Mifare Plus standard */
             mf_plus_size_strings[data->size],
             mf_plus_security_level_strings[data->security_level]);
     } else if(name_type == NfcDeviceNameTypeShort) {

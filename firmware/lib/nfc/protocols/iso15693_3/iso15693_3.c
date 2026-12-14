@@ -98,11 +98,11 @@ static inline bool iso15693_3_load_security_legacy(Iso15693_3Data* data, Flipper
         if(!flipper_format_read_hex(ff, ISO15693_3_SECURITY_STATUS_KEY, legacy_data, value_count))
             break;
 
-        /* Premier octet legacy : lock bits */
+        /* Premier octet legacy, lock bits */
         data->settings.lock_bits.dsfid = legacy_data[0] & ISO15693_3_LOCK_DSFID_LEGACY;
         data->settings.lock_bits.afi = legacy_data[0] & ISO15693_3_LOCK_AFI_LEGACY;
 
-        /* Reste : block security */
+        /* Reste, block security */
         memcpy(
             &legacy_data[1],
             simple_array_get_data(data->block_security),

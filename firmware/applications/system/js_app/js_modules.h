@@ -18,10 +18,10 @@ extern "C" {
 #define JS_SDK_MAJOR  1
 #define JS_SDK_MINOR  0
 
-/* Pointeur foreign dans obj["_"] */
+/* Pointeur foreign ds obj[_] */
 
 #define JS_GET_INST(mjs, obj) mjs_get_ptr(mjs, mjs_get(mjs, obj, INST_PROP_NAME, ~0))
-/* Pointeur foreign dans this["_"] */
+/* Pointeur foreign ds this[_] */
 
 #define JS_GET_CONTEXT(mjs)   JS_GET_INST(mjs, mjs_get_this(mjs))
 
@@ -37,7 +37,7 @@ extern "C" {
         _ass_multi.i++)
 #define JS_FIELD(name, value) mjs_set(_ass_multi.mjs, _ass_multi.val, name, ~0, value)
 
-/* Magic obligatoirement premier word pour validation struct pointer */
+/* Magic en premier word, validation struct pointer */
 
 typedef enum {
     JsForeignMagicStart = 0x15BAD000,
@@ -84,29 +84,19 @@ mjs_val_t js_module_require(JsModules* modules, const char* name, size_t name_le
 
 void* js_module_get(JsModules* modules, const char* name);
 
-/**
- * @brief `sdkCompatibilityStatus` function
- */
+/** Statut compatibilité SDK */
 void js_sdk_compatibility_status(struct mjs* mjs);
 
-/**
- * @brief `isSdkCompatible` function
- */
+/** Teste compatibilité SDK */
 void js_is_sdk_compatible(struct mjs* mjs);
 
-/**
- * @brief `checkSdkCompatibility` function
- */
+/** Vérifie compatibilité SDK */
 void js_check_sdk_compatibility(struct mjs* mjs);
 
-/**
- * @brief `doesSdkSupport` function
- */
+/** Teste si SDK supporte une feature */
 void js_does_sdk_support(struct mjs* mjs);
 
-/**
- * @brief `checkSdkFeatures` function
- */
+/** Vérifie features SDK */
 void js_check_sdk_features(struct mjs* mjs);
 
 #ifdef __cplusplus

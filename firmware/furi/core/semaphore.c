@@ -17,7 +17,7 @@ struct FuriSemaphore {
     FuriEventLoopLink event_loop_link;
 };
 
-/* Container obligatoirement premier membre */
+/* Container en premier membre obligatoire */
 static_assert(offsetof(FuriSemaphore, container) == 0);
 
 FuriSemaphore* furi_semaphore_alloc(uint32_t max_count, uint32_t initial_count) {

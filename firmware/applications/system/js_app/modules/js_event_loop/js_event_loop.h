@@ -3,7 +3,7 @@
 #include <furi/core/event_loop_timer.h>
 
 /* Modules intégrés via contracts JS ou FuriEventLoop directement */
-/* Module responsable de créer, désabonner puis libérer objets */
+/* Crée, désabonne puis libère les objets */
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,14 +33,14 @@ typedef struct {
     uint32_t interval_ticks;
 } JsEventLoopTimerContract;
 
-/* Contract timer : champ timer valide ; sinon non_timer valide */
+/* Contract timer, champ timer valide, sinon non_timer valide */
 /* non_timer.event transmis à event_loop_subscribe */
 /* Transformer traduit objet en item JS */
-/* Sans transformer : loop acquire sémaphores/mutex */
-/* Producteur libère contract et objet à destruction interpréteur */
+/* Sans transformer, loop acquire sémaphores/mutex */
+/* Producteur libère contract et objet à la destruction */
 
 typedef struct {
-    JsForeignMagic magic; // <! `JsForeignMagic_JsEventLoopContract`
+    JsForeignMagic magic; // JsForeignMagic_JsEventLoopContract
     JsEventLoopObjectType object_type;
     FuriEventLoopObject* object;
     union {
@@ -51,7 +51,7 @@ typedef struct {
 
 static_assert(offsetof(JsEventLoopContract, magic) == 0);
 
-/* Importer event_loop avant module ; obtenir instance via js_module_get */
+/* Importer event_loop avant module, instance via js_module_get */
 
 FuriEventLoop* js_event_loop_get_loop(JsEventLoop* loop);
 

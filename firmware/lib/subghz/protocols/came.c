@@ -6,11 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://phreakerclub.com/447
- *
- */
+/* Réf https://phreakerclub.com/447 */
 
 #define TAG "SubGhzProtocolCame"
 
@@ -125,7 +121,7 @@ static bool subghz_protocol_encoder_came_get_upload(SubGhzProtocolEncoderCame* i
         break;
     case CAME_12_COUNT_BIT:
     case AIRFORCE_COUNT_BIT:
-        /* CAME12 original/Airforce seulement : 15040 µs */
+        /* CAME12 original Airforce seulement 15040 µs */
         header_te = 47;
         break;
     case PRASTEL_25_COUNT_BIT:
@@ -133,7 +129,7 @@ static bool subghz_protocol_encoder_came_get_upload(SubGhzProtocolEncoderCame* i
         header_te = 36;
         break;
     default:
-        // Some wrong detected protocols, 5120 us
+        // Quelques protocoles mal détectés, 5120 us
         header_te = 16;
         break;
     }
@@ -240,10 +236,8 @@ void subghz_protocol_decoder_came_feed(void* context, bool level, uint32_t durat
     case CameDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_came_const.te_short * 56) <
                         subghz_protocol_came_const.te_delta * 63)) {
-            // 17920 us + 7050 us = 24970 us max possible value old one
-            // delta = 150 us x 63 = 9450 us + 17920 us = 27370 us max possible value
-            //Found header CAME
-            /* Maximum possible : 26700 ou 24000 µs */
+            // Max 24970 us (27370 us avant correction)
+            /* Maximum possible = 26700 ou 24000 µs */
             instance->decoder.parser_step = CameDecoderStepFoundStartBit;
         }
         break;
@@ -253,7 +247,7 @@ void subghz_protocol_decoder_came_feed(void* context, bool level, uint32_t durat
         } else if(
             DURATION_DIFF(duration, subghz_protocol_came_const.te_short) <
             subghz_protocol_came_const.te_delta) {
-            //Found start bit CAME
+            // Start bit CAME trouvé
             instance->decoder.parser_step = CameDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

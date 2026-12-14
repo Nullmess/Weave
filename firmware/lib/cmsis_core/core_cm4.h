@@ -1,9 +1,4 @@
-/**************************************************************************//**
- * @file     core_cm4.h
- * @brief    CMSIS Cortex-M4 Core Peripheral Access Layer Header File
- * @version  V5.2.0
- * @date     04. April 2023
- ******************************************************************************/
+/** Header CMSIS Cortex-M4 Core Peripheral Access Layer */
 /*
  * Copyright (c) 2009-2023 Arm Limited. All rights reserved.
  *
@@ -37,12 +32,12 @@
  extern "C" {
 #endif
 
-/* Écarts MISRA-C:2004 : 8.5 inline, 18.4 unions, 19.7 macros */
+/* Écarts MISRA-C 2004, 8.5 inline, 18.4 unions, 19.7 macros */
 
 #include "cmsis_version.h"
 
-#define __CM4_CMSIS_VERSION_MAIN  (__CM_CMSIS_VERSION_MAIN)              /* Obsolète : version majeure [31:16] */
-#define __CM4_CMSIS_VERSION_SUB   (__CM_CMSIS_VERSION_SUB)               /* Obsolète : version mineure [15:0] */
+#define __CM4_CMSIS_VERSION_MAIN  (__CM_CMSIS_VERSION_MAIN)              /* Obsolète, version majeure [31..16] */
+#define __CM4_CMSIS_VERSION_SUB   (__CM_CMSIS_VERSION_SUB)               /* Obsolète, version mineure [15..0] */
 #define __CM4_CMSIS_VERSION       ((__CM4_CMSIS_VERSION_MAIN << 16U) | \
                                     __CM4_CMSIS_VERSION_SUB           )  /* Version CMSIS HAL obsolète */
 
@@ -164,7 +159,7 @@
  extern "C" {
 #endif
 
-/* Defines device manquants : valeurs par défaut */
+/* Defines device manquants, valeurs par défaut */
 #if defined __CHECK_DEVICE_DEFINES
   #ifndef __CM4_REV
     #define __CM4_REV               0x0000U
@@ -197,7 +192,7 @@
   #endif
 #endif
 
-/* Qualifiers IO : restrictions d’accès aux registres */
+/* Qualifiers IO, restrictions d'accès aux registres */
 #ifdef __cplusplus
   #define   __I     volatile             /* Lecture seule */
 #else
@@ -214,14 +209,14 @@ typedef union
 {
   struct
   {
-    uint32_t _reserved0:16;              /* Bits 0..15 : Réservé */
-    uint32_t GE:4;                       /* Bits 16..19 : Flags supérieur ou égal */
-    uint32_t _reserved1:7;               /* Bits 20..26 : Réservé */
-    uint32_t Q:1;                        /* Bits 27 : Flag saturation */
-    uint32_t V:1;                        /* Bits 28 : Flag overflow */
-    uint32_t C:1;                        /* Bits 29 : Flag carry */
-    uint32_t Z:1;                        /* Bits 30 : Flag zéro */
-    uint32_t N:1;                        /* Bits 31 : Flag négatif */
+    uint32_t _reserved0:16;              /* Bits 0..15, réservé */
+    uint32_t GE:4;                       /* Bits 16..19, flags supérieur ou égal */
+    uint32_t _reserved1:7;               /* Bits 20..26, réservé */
+    uint32_t Q:1;                        /* Bit 27, flag saturation */
+    uint32_t V:1;                        /* Bit 28, flag overflow */
+    uint32_t C:1;                        /* Bit 29, flag carry */
+    uint32_t Z:1;                        /* Bit 30, flag zéro */
+    uint32_t N:1;                        /* Bit 31, flag négatif */
   } b;
   uint32_t w;
 } APSR_Type;
@@ -248,8 +243,8 @@ typedef union
 {
   struct
   {
-    uint32_t ISR:9;                      /* Bits 0..8 : Numéro exception */
-    uint32_t _reserved0:23;              /* Bits 9..31 : Réservé */
+    uint32_t ISR:9;                      /* Bits 0..8, numéro exception */
+    uint32_t _reserved0:23;              /* Bits 9..31, réservé */
   } b;
   uint32_t w;
 } IPSR_Type;
@@ -261,18 +256,18 @@ typedef union
 {
   struct
   {
-    uint32_t ISR:9;                      /* Bits 0..8 : Numéro exception */
-    uint32_t _reserved0:1;               /* Bits 9 : Réservé */
-    uint32_t ICI_IT_1:6;                 /* Bits 10..15 : ICI/IT partie 1 */
-    uint32_t GE:4;                       /* Bits 16..19 : Flags supérieur ou égal */
-    uint32_t _reserved1:4;               /* Bits 20..23 : Réservé */
-    uint32_t T:1;                        /* Bits 24 : Bit Thumb */
-    uint32_t ICI_IT_2:2;                 /* Bits 25..26 : ICI/IT partie 2 */
-    uint32_t Q:1;                        /* Bits 27 : Flag saturation */
-    uint32_t V:1;                        /* Bits 28 : Flag overflow */
-    uint32_t C:1;                        /* Bits 29 : Flag carry */
-    uint32_t Z:1;                        /* Bits 30 : Flag zéro */
-    uint32_t N:1;                        /* Bits 31 : Flag négatif */
+    uint32_t ISR:9;                      /* Bits 0..8, numéro exception */
+    uint32_t _reserved0:1;               /* Bit 9, réservé */
+    uint32_t ICI_IT_1:6;                 /* Bits 10..15, ICI/IT partie 1 */
+    uint32_t GE:4;                       /* Bits 16..19, flags supérieur ou égal */
+    uint32_t _reserved1:4;               /* Bits 20..23, réservé */
+    uint32_t T:1;                        /* Bit 24, bit Thumb */
+    uint32_t ICI_IT_2:2;                 /* Bits 25..26, ICI/IT partie 2 */
+    uint32_t Q:1;                        /* Bit 27, flag saturation */
+    uint32_t V:1;                        /* Bit 28, flag overflow */
+    uint32_t C:1;                        /* Bit 29, flag carry */
+    uint32_t Z:1;                        /* Bit 30, flag zéro */
+    uint32_t N:1;                        /* Bit 31, flag négatif */
   } b;
   uint32_t w;
 } xPSR_Type;
@@ -311,10 +306,10 @@ typedef union
 {
   struct
   {
-    uint32_t nPRIV:1;                    /* Bits 0 : Privilège en mode Thread */
-    uint32_t SPSEL:1;                    /* Bits 1 : Sélection stack */
-    uint32_t FPCA:1;                     /* Bits 2 : Flag extension FP active */
-    uint32_t _reserved0:29;              /* Bits 3..31 : Réservé */
+    uint32_t nPRIV:1;                    /* Bit 0, privilège en mode Thread */
+    uint32_t SPSEL:1;                    /* Bit 1, sélection stack */
+    uint32_t FPCA:1;                     /* Bit 2, flag extension FP active */
+    uint32_t _reserved0:29;              /* Bits 3..31, réservé */
   } b;
   uint32_t w;
 } CONTROL_Type;
@@ -520,7 +515,7 @@ typedef struct
 #define SCB_CFSR_MEMFAULTSR_Pos             0U
 #define SCB_CFSR_MEMFAULTSR_Msk            (0xFFUL  )
 
-/* MemManage : sous-champ de SCB CFSR */
+/* MemManage, sous-champ de SCB CFSR */
 #define SCB_CFSR_MMARVALID_Pos             (SCB_CFSR_MEMFAULTSR_Pos + 7U)
 #define SCB_CFSR_MMARVALID_Msk             (1UL << SCB_CFSR_MMARVALID_Pos)
 
@@ -539,7 +534,7 @@ typedef struct
 #define SCB_CFSR_IACCVIOL_Pos              (SCB_CFSR_MEMFAULTSR_Pos + 0U)
 #define SCB_CFSR_IACCVIOL_Msk              (1UL  )
 
-/* BusFault : sous-champ de SCB CFSR */
+/* BusFault, sous-champ de SCB CFSR */
 #define SCB_CFSR_BFARVALID_Pos            (SCB_CFSR_BUSFAULTSR_Pos + 7U)
 #define SCB_CFSR_BFARVALID_Msk            (1UL << SCB_CFSR_BFARVALID_Pos)
 
@@ -561,7 +556,7 @@ typedef struct
 #define SCB_CFSR_IBUSERR_Pos              (SCB_CFSR_BUSFAULTSR_Pos + 0U)
 #define SCB_CFSR_IBUSERR_Msk              (1UL << SCB_CFSR_IBUSERR_Pos)
 
-/* UsageFault : sous-champ de SCB CFSR */
+/* UsageFault, sous-champ de SCB CFSR */
 #define SCB_CFSR_DIVBYZERO_Pos            (SCB_CFSR_USGFAULTSR_Pos + 9U)
 #define SCB_CFSR_DIVBYZERO_Msk            (1UL << SCB_CFSR_DIVBYZERO_Pos)
 
@@ -1292,20 +1287,20 @@ typedef struct
 #define FPU_BASE            (SCS_BASE +  0x0F30UL)
 #define FPU                 ((FPU_Type       *)     FPU_BASE      )
 
-#define ITM_TCR_TraceBusID_Pos           (ITM_TCR_TRACEBUSID_Pos)     /* Alias obsolète : ITM_TCR_TraceBusID_Pos */
-#define ITM_TCR_TraceBusID_Msk           (ITM_TCR_TRACEBUSID_Msk)     /* Alias obsolète : ITM_TCR_TraceBusID_Msk */
+#define ITM_TCR_TraceBusID_Pos           (ITM_TCR_TRACEBUSID_Pos)     /* Alias obsolète, ITM_TCR_TraceBusID_Pos */
+#define ITM_TCR_TraceBusID_Msk           (ITM_TCR_TRACEBUSID_Msk)     /* Alias obsolète, ITM_TCR_TraceBusID_Msk */
 
-#define ITM_TCR_TSPrescale_Pos           (ITM_TCR_TSPRESCALE_Pos)     /* Alias obsolète : ITM_TCR_TSPrescale_Pos */
-#define ITM_TCR_TSPrescale_Msk           (ITM_TCR_TSPRESCALE_Msk)     /* Alias obsolète : ITM_TCR_TSPrescale_Msk */
+#define ITM_TCR_TSPrescale_Pos           (ITM_TCR_TSPRESCALE_Pos)     /* Alias obsolète, ITM_TCR_TSPrescale_Pos */
+#define ITM_TCR_TSPrescale_Msk           (ITM_TCR_TSPRESCALE_Msk)     /* Alias obsolète, ITM_TCR_TSPrescale_Msk */
 
-#define ITM_LSR_ByteAcc_Pos              (ITM_LSR_BYTEACC_Pos)        /* Alias obsolète : ITM_LSR_ByteAcc_Pos */
-#define ITM_LSR_ByteAcc_Msk              (ITM_LSR_BYTEACC_Msk)        /* Alias obsolète : ITM_LSR_ByteAcc_Msk */
+#define ITM_LSR_ByteAcc_Pos              (ITM_LSR_BYTEACC_Pos)        /* Alias obsolète, ITM_LSR_ByteAcc_Pos */
+#define ITM_LSR_ByteAcc_Msk              (ITM_LSR_BYTEACC_Msk)        /* Alias obsolète, ITM_LSR_ByteAcc_Msk */
 
-#define ITM_LSR_Access_Pos               (ITM_LSR_ACCESS_Pos)         /* Alias obsolète : ITM_LSR_Access_Pos */
-#define ITM_LSR_Access_Msk               (ITM_LSR_ACCESS_Msk)         /* Alias obsolète : ITM_LSR_Access_Msk */
+#define ITM_LSR_Access_Pos               (ITM_LSR_ACCESS_Pos)         /* Alias obsolète, ITM_LSR_Access_Pos */
+#define ITM_LSR_Access_Msk               (ITM_LSR_ACCESS_Msk)         /* Alias obsolète, ITM_LSR_Access_Msk */
 
-#define ITM_LSR_Present_Pos              (ITM_LSR_PRESENT_Pos)        /* Alias obsolète : ITM_LSR_Present_Pos */
-#define ITM_LSR_Present_Msk              (ITM_LSR_PRESENT_Msk)        /* Alias obsolète : ITM_LSR_Present_Msk */
+#define ITM_LSR_Present_Pos              (ITM_LSR_PRESENT_Pos)        /* Alias obsolète, ITM_LSR_Present_Pos */
+#define ITM_LSR_Present_Msk              (ITM_LSR_PRESENT_Msk)        /* Alias obsolète, ITM_LSR_Present_Msk */
 
 #ifdef CMSIS_NVIC_VIRTUAL
   #ifndef CMSIS_NVIC_VIRTUAL_HEADER_FILE
@@ -1339,13 +1334,13 @@ typedef struct
 
 #define NVIC_USER_IRQ_OFFSET          16
 
-/* EXC_RETURN sauvegardé dans LR à l’entrée d’exception */
+/* EXC_RETURN sauvé dans LR à l'entrée d'exception */
 #define EXC_RETURN_HANDLER         (0xFFFFFFF1UL)     /* Retour Handler via MSP */
 #define EXC_RETURN_THREAD_MSP      (0xFFFFFFF9UL)     /* Retour Thread via MSP */
 #define EXC_RETURN_THREAD_PSP      (0xFFFFFFFDUL)     /* Retour Thread via PSP */
-#define EXC_RETURN_HANDLER_FPU     (0xFFFFFFE1UL)     /* Retour Handler via MSP ; restauration état FPU */
-#define EXC_RETURN_THREAD_MSP_FPU  (0xFFFFFFE9UL)     /* Retour Thread via MSP ; restauration état FPU */
-#define EXC_RETURN_THREAD_PSP_FPU  (0xFFFFFFEDUL)     /* Retour Thread via PSP ; restauration état FPU */
+#define EXC_RETURN_HANDLER_FPU     (0xFFFFFFE1UL)     /* Retour Handler via MSP, restauration état FPU */
+#define EXC_RETURN_THREAD_MSP_FPU  (0xFFFFFFE9UL)     /* Retour Thread via MSP, restauration état FPU */
+#define EXC_RETURN_THREAD_PSP_FPU  (0xFFFFFFEDUL)     /* Retour Thread via PSP, restauration état FPU */
 
 /* PRIGROUP [0,7], réduit selon __NVIC_PRIO_BITS */
 __STATIC_INLINE void __NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
@@ -1361,7 +1356,7 @@ __STATIC_INLINE void __NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
   SCB->AIRCR =  reg_value;
 }
 
-/* Lecture PRIGROUP dans AIRCR[10:8] */
+/* Lecture PRIGROUP dans AIRCR[10..8] */
 __STATIC_INLINE uint32_t __NVIC_GetPriorityGrouping(void)
 {
   return ((uint32_t)((SCB->AIRCR & SCB_AIRCR_PRIGROUP_Msk) >> SCB_AIRCR_PRIGROUP_Pos));
@@ -1378,7 +1373,7 @@ __STATIC_INLINE void __NVIC_EnableIRQ(IRQn_Type IRQn)
   }
 }
 
-/* IRQn >= 0 ; retour 1 si activé */
+/* IRQn >= 0, retour 1 si activé */
 __STATIC_INLINE uint32_t __NVIC_GetEnableIRQ(IRQn_Type IRQn)
 {
   if ((int32_t)(IRQn) >= 0)
@@ -1402,7 +1397,7 @@ __STATIC_INLINE void __NVIC_DisableIRQ(IRQn_Type IRQn)
   }
 }
 
-/* IRQn >= 0 ; retour 1 si pending */
+/* IRQn >= 0, retour 1 si pending */
 __STATIC_INLINE uint32_t __NVIC_GetPendingIRQ(IRQn_Type IRQn)
 {
   if ((int32_t)(IRQn) >= 0)
@@ -1433,7 +1428,7 @@ __STATIC_INLINE void __NVIC_ClearPendingIRQ(IRQn_Type IRQn)
   }
 }
 
-/* IRQn >= 0 ; retour 1 si actif */
+/* IRQn >= 0, retour 1 si actif */
 __STATIC_INLINE uint32_t __NVIC_GetActive(IRQn_Type IRQn)
 {
   if ((int32_t)(IRQn) >= 0)
@@ -1446,7 +1441,7 @@ __STATIC_INLINE uint32_t __NVIC_GetActive(IRQn_Type IRQn)
   }
 }
 
-/* IRQn négatif : exception ; priorité parfois immuable */
+/* IRQn négatif, exception, priorité parfois immuable */
 __STATIC_INLINE void __NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
 {
   if ((int32_t)(IRQn) >= 0)
@@ -1459,7 +1454,7 @@ __STATIC_INLINE void __NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
   }
 }
 
-/* IRQn négatif : exception ; priorité alignée aux bits implémentés */
+/* IRQn négatif, exception, priorité alignée sur bits implémentés */
 __STATIC_INLINE uint32_t __NVIC_GetPriority(IRQn_Type IRQn)
 {
 
@@ -1473,7 +1468,7 @@ __STATIC_INLINE uint32_t __NVIC_GetPriority(IRQn_Type IRQn)
   }
 }
 
-/* Priorité/subpriorité depuis 0 ; groupe réduit si nécessaire */
+/* Priorité/subpriorité depuis 0, groupe réduit si nécessaire */
 __STATIC_INLINE uint32_t NVIC_EncodePriority (uint32_t PriorityGroup, uint32_t PreemptPriority, uint32_t SubPriority)
 {
   uint32_t PriorityGroupTmp = (PriorityGroup & (uint32_t)0x07UL);   /* Valeurs utilisées limitées à [0,7] */
@@ -1489,7 +1484,7 @@ __STATIC_INLINE uint32_t NVIC_EncodePriority (uint32_t PriorityGroup, uint32_t P
          );
 }
 
-/* Priorité/subpriorité depuis 0 ; groupe réduit si nécessaire */
+/* Priorité/subpriorité depuis 0, groupe réduit si nécessaire */
 __STATIC_INLINE void NVIC_DecodePriority (uint32_t Priority, uint32_t PriorityGroup, uint32_t* const pPreemptPriority, uint32_t* const pSubPriority)
 {
   uint32_t PriorityGroupTmp = (PriorityGroup & (uint32_t)0x07UL);   /* Valeurs utilisées limitées à [0,7] */
@@ -1503,15 +1498,15 @@ __STATIC_INLINE void NVIC_DecodePriority (uint32_t Priority, uint32_t PriorityGr
   *pSubPriority     = (Priority                   ) & (uint32_t)((1UL << (SubPriorityBits    )) - 1UL);
 }
 
-/* VTOR relocalisé en SRAM requis ; IRQn négatif : exception */
+/* VTOR relocalisé en SRAM requis, IRQn négatif, exception */
 __STATIC_INLINE void __NVIC_SetVector(IRQn_Type IRQn, uint32_t vector)
 {
   uint32_t *vectors = (uint32_t *)SCB->VTOR;
   vectors[(int32_t)IRQn + NVIC_USER_IRQ_OFFSET] = vector;
-  /* ARM Note 321 : barrière architecturale inutile sur M4 */
+  /* ARM Note 321, barrière architecturale inutile sur M4 */
 }
 
-/* IRQn négatif : exception ; retour adresse handler */
+/* IRQn négatif, exception, retour adresse handler */
 __STATIC_INLINE uint32_t __NVIC_GetVector(IRQn_Type IRQn)
 {
   uint32_t *vectors = (uint32_t *)SCB->VTOR;
@@ -1538,7 +1533,7 @@ __NO_RETURN __STATIC_INLINE void __NVIC_SystemReset(void)
 
 #endif
 
-/* FPU : 0 absent, 1 simple, 2 simple/double */
+/* FPU, 0 absent, 1 simple, 2 simple/double */
 __STATIC_INLINE uint32_t SCB_GetFPUType(void)
 {
   uint32_t mvfr0;
@@ -1556,7 +1551,7 @@ __STATIC_INLINE uint32_t SCB_GetFPUType(void)
 
 #if defined (__Vendor_SysTickConfig) && (__Vendor_SysTickConfig == 0U)
 
-/* SysTick : 0 succès ; implémentation vendor si __Vendor_SysTickConfig=1 */
+/* SysTick, 0 succès, impl vendor si __Vendor_SysTickConfig=1 */
 __STATIC_INLINE uint32_t SysTick_Config(uint32_t ticks)
 {
   if ((ticks - 1UL) > SysTick_LOAD_RELOAD_Msk)
@@ -1576,9 +1571,9 @@ __STATIC_INLINE uint32_t SysTick_Config(uint32_t ticks)
 #endif
 
 extern volatile int32_t ITM_RxBuffer;                              /* Buffer externe de réception */
-#define                 ITM_RXBUFFER_EMPTY  ((int32_t)0x5AA55AA5U) /* Sentinelle ITM_RxBuffer prêt pour le prochain caractère */
+#define                 ITM_RXBUFFER_EMPTY  ((int32_t)0x5AA55AA5U) /* Sentinelle ITM_RxBuffer, prêt pour le prochain caractère */
 
-/* ITM canal 0 : bloque seulement avec debugger actif */
+/* ITM canal 0, bloque seulement avec debugger actif */
 __STATIC_INLINE uint32_t ITM_SendChar (uint32_t ch)
 {
   if (((ITM->TCR & ITM_TCR_ITMENA_Msk) != 0UL) &&
@@ -1593,7 +1588,7 @@ __STATIC_INLINE uint32_t ITM_SendChar (uint32_t ch)
   return (ch);
 }
 
-/* Lecture ITM_RxBuffer ; -1 si aucune donnée */
+/* Lecture ITM_RxBuffer, -1 si aucune donnée */
 __STATIC_INLINE int32_t ITM_ReceiveChar (void)
 {
   int32_t ch = -1;
@@ -1607,7 +1602,7 @@ __STATIC_INLINE int32_t ITM_ReceiveChar (void)
   return (ch);
 }
 
-/* ITM_RxBuffer : 1 si donnée disponible */
+/* ITM_RxBuffer, 1 si donnée dispo */
 __STATIC_INLINE int32_t ITM_CheckChar (void)
 {
 

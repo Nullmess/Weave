@@ -46,7 +46,7 @@ void subghz_receiver_free(SubGhzReceiver* instance) {
     instance->callback = NULL;
     instance->context = NULL;
 
-    // Release allocated slots
+    // Libère slots alloués
     for
         M_EACH(slot, instance->slots, SubGhzReceiverSlotArray_t) {
             slot->base->protocol->decoder->free(slot->base);

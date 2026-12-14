@@ -57,9 +57,7 @@ class Main(App):
                 port, chunk_size=self.args.chunk_size,
                 cli_timeout=self.args.chunk_timeout,
             ) as storage:
-                # The custom USB updater does not have qFlipper's built-in
-                # regional provisioning. Restore the official /int/.region_data
-                # before installing the new firmware (activated on reboot).
+                # Updater USB sans provisioning régional qFlipper, restaurer /int/.region_data avant install
                 try:
                     country, changed = provision(storage, self.logger)
                     if changed:

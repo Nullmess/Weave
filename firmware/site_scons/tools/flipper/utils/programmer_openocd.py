@@ -239,8 +239,7 @@ class OpenOCDProgrammer(Programmer):
         stm32 = STM32WB55(self.openocd)
 
         try:
-            # Vérification OTP vide à l’adresse
-            # Vérifier aussi données déjà écrites
+            # Vérif OTP vide à l'adresse, vérifie aussi données déjà écrites
             already_written = True
             for i in range(0, data_size, 4):
                 file_word = int.from_bytes(data[i : i + 4], "little")

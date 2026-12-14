@@ -28,12 +28,12 @@ typedef struct {
 } StorageFile;
 
 typedef enum {
-    StorageStatusOK, /**< storage ok */
+    StorageStatusOK, /**< Storage OK */
     StorageStatusNotReady, /* Storage non initialisé ou support absent */
     StorageStatusNotMounted, /* Stockage détecté mais montage impossible */
     StorageStatusNoFS, /* Storage montée sans filesystem */
     StorageStatusNotAccessible, /* Storage présente mais inaccessible */
-    StorageStatusErrorInternal, /**< any other internal error */
+    StorageStatusErrorInternal, /**< Toute autre erreur interne */
 } StorageStatus;
 
 void storage_file_init(StorageFile* obj);

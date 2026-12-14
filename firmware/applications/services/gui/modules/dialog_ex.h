@@ -1,7 +1,4 @@
-/**
- * @file dialog_ex.h
- * GUI: DialogEx view module API
- */
+/** API module DialogEx GUI */
 
 #pragma once
 
@@ -11,10 +8,10 @@
 extern "C" {
 #endif
 
-/** Dialog anonymous structure */
+/** Struct Dialog anonyme */
 typedef struct DialogEx DialogEx;
 
-/** DialogEx result */
+/** Résultat DialogEx */
 typedef enum {
     DialogExResultLeft,
     DialogExResultCenter,
@@ -41,7 +38,7 @@ void dialog_ex_set_result_callback(DialogEx* dialog_ex, DialogExResultCallback c
 
 void dialog_ex_set_context(DialogEx* dialog_ex, void* context);
 
-/* text NULL : header masqué ; multiline admis */
+/* text NULL, header masqué, multiline admis */
 
 void dialog_ex_set_header(
     DialogEx* dialog_ex,
@@ -51,7 +48,7 @@ void dialog_ex_set_header(
     Align horizontal,
     Align vertical);
 
-/* text NULL : texte masqué ; multiline admis */
+/* text NULL, texte masqué, multiline admis */
 
 void dialog_ex_set_text(
     DialogEx* dialog_ex,
@@ -61,26 +58,23 @@ void dialog_ex_set_text(
     Align horizontal,
     Align vertical);
 
-/* x/y négatif : icône masquée */
+/* x/y négatif, icône masquée */
 
 void dialog_ex_set_icon(DialogEx* dialog_ex, uint8_t x, uint8_t y, const Icon* icon);
 
-/* text NULL : bouton gauche masqué/inactif */
+/* text NULL, bouton gauche masqué/inactif */
 
 void dialog_ex_set_left_button_text(DialogEx* dialog_ex, const char* text);
 
-/* text NULL : bouton central masqué/inactif */
+/* text NULL, bouton central masqué/inactif */
 
 void dialog_ex_set_center_button_text(DialogEx* dialog_ex, const char* text);
 
-/* text NULL : bouton droit masqué/inactif */
+/* text NULL, bouton droit masqué/inactif */
 
 void dialog_ex_set_right_button_text(DialogEx* dialog_ex, const char* text);
 
-/** Clean dialog
- *
- * @param      dialog_ex  DialogEx instance
- */
+/** Nettoie dialog */
 void dialog_ex_reset(DialogEx* dialog_ex);
 
 void dialog_ex_enable_extended_events(DialogEx* dialog_ex);

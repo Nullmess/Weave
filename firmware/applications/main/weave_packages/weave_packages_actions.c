@@ -20,7 +20,7 @@ void weave_packages_uninstall(WeavePackageApp* app) {
     dialog_message_free(dialog);
     if(!confirmed) return;
 
-    /* A separate decision is made about user data, after confirming the uninstall. */
+    /* Décision séparée sur données user après confirmation uninstall */
     dialog = dialog_message_alloc();
     dialog_message_set_header(dialog, "App data", 64, 5, AlignCenter, AlignTop);
     dialog_message_set_text(dialog, "Keep app data?", 64, 30, AlignCenter, AlignCenter);
@@ -30,6 +30,6 @@ void weave_packages_uninstall(WeavePackageApp* app) {
     if(choice != DialogMessageButtonLeft && choice != DialogMessageButtonRight) return;
     bool result = weave_packages_remove(app, choice == DialogMessageButtonLeft);
     weave_packages_notice(app, result ? "FAP uninstalled." : "Uninstall failed.");
-    // Le refresh après input évite de libérer la liste pendant son callback.
+    // Refresh après input, évite de libérer liste pdt callback
     if(result) app->pending_list_refresh = true;
 }

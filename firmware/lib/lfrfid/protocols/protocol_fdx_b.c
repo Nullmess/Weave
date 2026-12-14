@@ -53,10 +53,10 @@ void protocol_fdx_b_decoder_start(ProtocolFDXB* protocol) {
 static bool protocol_fdx_b_can_be_decoded(ProtocolFDXB* protocol) {
     bool result = false;
 
-    /* Header : 11 bits, 10000000000 */
-    /* Code national 38 bits ; pays 10 bits */
-    /* Flags : bloc de données puis application animale */
-    /* Checksum 16 bits ; données supplémentaires 24 bits */
+    /* Header, 11 bits, 10000000000 */
+    /* Code national 38 bits, pays 10 bits */
+    /* Flags, bloc de données puis application animale */
+    /* Checksum 16 bits, données supp 24 bits */
     /* Chaque groupe comporte son bit de séparation */
 
     do {
@@ -96,19 +96,9 @@ void protocol_fdx_b_decode(ProtocolFDXB* protocol) {
     for(size_t i = 0; i < 11; i++)
         bit_lib_push_bit(protocol->encoded_data, FDX_B_ENCODED_BYTE_FULL_SIZE, 0);
 
-    // 0  nnnnnnnn
-    // 8  nnnnnnnn	  38 bit (12 digit) National code.
-    // 16 nnnnnnnn	  eg. 000000001008 (decimal).
-    // 24 nnnnnnnn
-    // 32 nnnnnncc	  10 bit (3 digit) Country code.
-    // 40 cccccccc	  eg. 999 (decimal).
-    // 48 s-------	  1 bit data block status flag.
-    // 56 -------a	  1 bit animal application indicator.
-    // 64 xxxxxxxx	  16 bit checksum.
-    // 72 xxxxxxxx
-    /* Offset 80 : données supplémentaires 24 bits */
-    // 88 eeeeeeee	  eg. $123456.
-    // 96 eeeeeeee
+    // Layout FDX-B 128 bits (national, pays, flags, checksum)
+    /* Offset 80, données supp 24 bits */
+    // 88 eeeeeeee, ex $123456, 96 eeeeeeee
 
     // copy data without checksum
     bit_lib_copy_bits(protocol->data, 0, 64, protocol->encoded_data, 0);
@@ -219,17 +209,9 @@ LevelDuration protocol_fdx_b_encoder_yield(ProtocolFDXB* protocol) {
     return level_duration_make(protocol->last_level, duration);
 }
 
-// 0  nnnnnnnn
-// 8  nnnnnnnn	  38 bit (12 digit) National code.
-// 16 nnnnnnnn	  eg. 000000001008 (decimal).
-// 24 nnnnnnnn
-// 32 nnnnnnnn	  10 bit (3 digit) Country code.
-// 40 cccccccc	  eg. 999 (decimal).
-// 48 s-------	  1 bit data block status flag.
-// 56 -------a	  1 bit animal application indicator.
-/* Offset 64 : données supplémentaires 24 bits */
-// 72 eeeeeeee	  eg. $123456.
-// 80 eeeeeeee
+// Layout FDX-B décodé, bits national/pays/flags
+/* Offset 64, données supp 24 bits */
+// 72 eeeeeeee, ex $123456, 80 eeeeeeee
 
 static uint64_t protocol_fdx_b_get_national_code(const uint8_t* data) {
     uint64_t national_code = bit_lib_get_bits_32(data, 0, 32);

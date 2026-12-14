@@ -38,7 +38,7 @@ typedef enum {
 typedef struct {
     uint8_t hour;
     uint8_t minute;
-    bool format_12; // 1 - 12 hour, 0 - 24H
+    bool format_12; // 1 = 12h, 0 = 24h
 } DesktopClock;
 
 struct Desktop {

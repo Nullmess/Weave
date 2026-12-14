@@ -1,5 +1,5 @@
-/* Array non type-safe sans append/remove/take */
-/* Init réserve n éléments et appelle ctor in-place si fourni */
+/* Array non type-safe, ss append/remove/take */
+/* Init réserve n éléments, appelle ctor si fourni */
 /* Reset appelle destructor par élément ; free déclenche reset */
 
 #pragma once
@@ -21,11 +21,11 @@ typedef void (*SimpleArrayInit)(SimpleArrayElement* elem);
 typedef void (*SimpleArrayReset)(SimpleArrayElement* elem);
 typedef void (*SimpleArrayCopy)(SimpleArrayElement* elem, const SimpleArrayElement* other);
 
-/** Simple Array configuration structure. Defined per type. */
+/** Structure cfg Simple Array, par type */
 typedef struct {
-    SimpleArrayInit init; /* Méthode initialisation : constructeur sur place */
+    SimpleArrayInit init; /* Méthode initialisation constructeur sur place */
     SimpleArrayReset reset;
-    SimpleArrayCopy copy; /**< Copy (custom copy-constructor) method. */
+    SimpleArrayCopy copy; /**< Méthode copy (copy-constructor custom) */
     const size_t type_size; /* Taille du type en octets */
 } SimpleArrayConfig;
 
@@ -33,11 +33,11 @@ SimpleArray* simple_array_alloc(const SimpleArrayConfig* config);
 
 void simple_array_free(SimpleArray* instance);
 
-/* Init callback par élément si défini ; sinon données zéro */
+/* Init callback par élément si défini ; sinon 0 */
 
 void simple_array_init(SimpleArray* instance, uint32_t count);
 
-/* Reset callback par élément si défini ; puis libération données */
+/* Reset callback par élément si défini ; puis free */
 
 void simple_array_reset(SimpleArray* instance);
 
@@ -61,9 +61,9 @@ SimpleArrayData* simple_array_get_data(SimpleArray* instance);
 
 const SimpleArrayData* simple_array_cget_data(const SimpleArray* instance);
 
-// Standard preset configurations
+// Configs preset standard
 
-/* Configuration array octets uint8_t */
+/* Cfg array octets uint8_t */
 extern const SimpleArrayConfig simple_array_config_uint8_t;
 
 #ifdef __cplusplus

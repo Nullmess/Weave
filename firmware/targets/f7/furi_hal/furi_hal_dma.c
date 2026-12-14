@@ -17,8 +17,7 @@ void furi_hal_dma_deinit_early(void) {
 #include "weave_dma_guard_i.h"
 #include <core/check.h>
 
-/* Capture the programmed count BEFORE EN. CNDTR subsequently decreases or
- * reloads in circular mode, so a live count alone is not a safe footprint. */
+/* Capture le count programmé avant EN, CNDTR décroît ou se recharge (circular) */
 typedef struct {
     uint32_t config, peripheral, memory, count;
     bool recorded;
@@ -49,13 +48,11 @@ static bool disjoint(uint32_t address,uint32_t count,unsigned width_code,bool in
     const uint32_t width=1U<<width_code;
     const uint64_t end=(uint64_t)address+width*(uint64_t)(increment?count:1U);
     if((address & (width-1U)) || end>(UINT64_C(1)<<32)) return false;
-    /* Reject the SRAM bit-band alias window conservatively, regardless of
-     * which masters implement alias decoding on this silicon. */
+    /* Rejette la fenêtre SRAM bit-band alias, par prudence */
     if(address<UINT32_C(0x08000000) ||
        (address<UINT32_C(0x24000000) && end>UINT32_C(0x22000000)) ||
        (address<UINT32_C(0x44000000) && end>UINT32_C(0x42000000)) ||
-       /* Do not permit DMA to program DMA/DMAMUX, remap memory or change
-        * clocks via another DMA transfer. Core system space is forbidden. */
+       /* Pas de DMA vers DMA/DMAMUX, remap ou clocks, espace système interdit */
        (address<UINT32_C(0x40020c00) && end>UINT32_C(0x40020000)) ||
        (address<UINT32_C(0x40010400) && end>UINT32_C(0x40010000)) ||
        (address<UINT32_C(0x58000400) && end>UINT32_C(0x58000000)) ||
@@ -107,7 +104,7 @@ bool weave_dma_try_enable(DMA_TypeDef* dma,uint32_t channel) {
     uint32_t mask=lock();
     DMA_Channel_TypeDef* ch=channels[d][c];
     const uint32_t config=ch->CCR;
-    /* Never replace the original footprint of a still-running channel. */
+    /* Jamais remplacer l'empreinte d'un canal encore actif */
     if(config & DMA_CCR_EN) {
         bool ok=!lease_size || all_safe(lease_base,lease_size);
         unlock(mask); return ok;
@@ -122,8 +119,7 @@ bool weave_dma_try_enable(DMA_TypeDef* dma,uint32_t channel) {
     unlock(mask); return ok;
 }
 void weave_dma_enable_checked(DMA_TypeDef* dma,uint32_t channel) {
-    /* Legacy callers have void APIs and cannot safely continue after refusal.
-     * Fail closed instead of silently leaving an IRQ/semaphore wait hung. */
+    /* APIs legacy void, échec fermé plutôt que wait IRQ/sémaphore bloqué */
     if(!weave_dma_try_enable(dma,channel)) furi_crash("DMA isolation");
 }
 #endif

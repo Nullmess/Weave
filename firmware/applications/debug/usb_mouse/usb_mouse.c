@@ -113,7 +113,7 @@ int32_t usb_mouse_app(void* p) {
 
     furi_hal_usb_set_config(usb_mode_prev, NULL);
 
-    // remove & free all stuff created by app
+    // Retirer et libérer tout ce que l'appli a créé
     gui_remove_view_port(gui, view_port);
     view_port_free(view_port);
     furi_message_queue_free(event_queue);

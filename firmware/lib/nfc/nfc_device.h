@@ -1,4 +1,4 @@
-/* Conteneur de données protocolaires ; aucun traitement signal */
+/* Conteneur données protocolaires, aucun traitement signal */
 
 #pragma once
 
@@ -15,7 +15,7 @@ extern "C" {
 
 typedef struct NfcDevice NfcDevice;
 
-/* Load/save callback : state true si succès, false sinon */
+/* Callback load/save, state true si succès, false sinon */
 typedef void (*NfcLoadingCallback)(void* context, bool state);
 
 /* Instance initialement invalide, sans données */
@@ -24,28 +24,28 @@ NfcDevice* nfc_device_alloc(void);
 
 void nfc_device_free(NfcDevice* instance);
 
-/* Efface les données ; instance devient invalide */
+/* Efface données, instance devient invalide */
 
 void nfc_device_clear(NfcDevice* instance);
 
-/* Reset protocolaire ; instance reste valide */
+/* Reset protocolaire, instance reste valide */
 
 void nfc_device_reset(NfcDevice* instance);
 
-/* Instance invalide : NfcProtocolInvalid */
+/* Instance invalide, NfcProtocolInvalid */
 
 NfcProtocol nfc_device_get_protocol(const NfcDevice* instance);
 
-/* Protocole requis dans la hiérarchie ; sinon crash */
+/* Protocole requis dans la hiérarchie, sinon crash */
 /* Renvoie les données du niveau demandé */
 
 const NfcDeviceData* nfc_device_get_data(const NfcDevice* instance, NfcProtocol protocol);
 
-/* String statique, indépendante de l’instance */
+/* String statique, indépendante de l'instance */
 
 const char* nfc_device_get_protocol_name(NfcProtocol protocol);
 
-/* String statique ; nom dépend de l’état et name_type */
+/* String statique, nom dépend de l'état et name_type */
 
 const char* nfc_device_get_name(const NfcDevice* instance, NfcDeviceNameType name_type);
 
@@ -53,7 +53,7 @@ const char* nfc_device_get_name(const NfcDevice* instance, NfcDeviceNameType nam
 
 const uint8_t* nfc_device_get_uid(const NfcDevice* instance, size_t* uid_len);
 
-/* Longueur UID compatible protocole requise ; false sinon */
+/* Longueur UID compatible requise, false sinon */
 
 bool nfc_device_set_uid(NfcDevice* instance, const uint8_t* uid, size_t uid_len);
 
@@ -64,7 +64,7 @@ void nfc_device_set_data(
     NfcProtocol protocol,
     const NfcDeviceData* protocol_data);
 
-/* Protocole exactement identique requis ; sinon crash */
+/* Protocole identique requis, sinon crash */
 
 void nfc_device_copy_data(
     const NfcDevice* instance,
@@ -87,11 +87,11 @@ void nfc_device_set_loading_callback(
     NfcLoadingCallback callback,
     void* context);
 
-/* Chemin complet requis ; true si sauvegarde réussie */
+/* Chemin complet requis, true si sauvegarde réussie */
 
 bool nfc_device_save(NfcDevice* instance, const char* path);
 
-/* Chemin complet requis ; true si chargement réussi */
+/* Chemin complet requis, true si chargement réussi */
 
 bool nfc_device_load(NfcDevice* instance, const char* path);
 

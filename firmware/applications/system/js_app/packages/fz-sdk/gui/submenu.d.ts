@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→submenu ; API changée SDK0.4
+// Ordre imports event_loop→gui→submenu, API changée SDK0.4
 
 
 

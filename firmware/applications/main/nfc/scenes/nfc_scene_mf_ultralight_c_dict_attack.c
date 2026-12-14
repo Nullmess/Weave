@@ -3,7 +3,7 @@
 
 #define TAG "NfcMfUlCDictAttack"
 
-/* TODO (-nofl): gérer card_detected correctement */
+/* TODO (-nofl) gérer card_detected correctement */
 
 enum {
     DictAttackStateUserDictInProgress,
@@ -44,12 +44,12 @@ NfcCommand nfc_mf_ultralight_c_dict_attack_worker_callback(NfcGenericEvent event
         /* Succès auth déterminé par contexte auth du poller */
         const MfUltralightData* data = nfc_poller_get_data(instance->poller);
 
-        // Update page information
+        // Update info page
         dict_attack_set_pages_read(instance->dict_attack, data->pages_read);
         dict_attack_set_pages_total(instance->dict_attack, data->pages_total);
 
         if(data->pages_read == data->pages_total) {
-            /* Lecture complète confirme authentification en attaque dictionnaire */
+            /* Lecture complète confirme auth en attaque dict */
             instance->mf_ultralight_c_dict_context.auth_success = true;
             dict_attack_set_key_found(instance->dict_attack, true);
         }
@@ -111,7 +111,7 @@ void nfc_scene_mf_ultralight_c_dict_attack_prepare_view(NfcApp* instance) {
         instance->dict_attack, instance->mf_ultralight_c_dict_context.dict_keys_current);
 
     dict_attack_set_key_found(instance->dict_attack, false);
-    dict_attack_set_pages_total(instance->dict_attack, 48); // Ultralight C page count
+    dict_attack_set_pages_total(instance->dict_attack, 48); // Nb pages Ultralight C
     dict_attack_set_pages_read(instance->dict_attack, 0);
 
     dict_attack_set_callback(

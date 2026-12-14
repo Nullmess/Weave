@@ -46,13 +46,13 @@ enum mjs_opcode {
     OP_DEL_SCOPE, /* ( -- ) */
     OP_CALL, /* ( func param1 param2 ... num_params -- result ) */
     OP_RETURN, /* ( -- ) */
-    OP_LOOP, /* ( -- ) Empile adresses break/continue dans loop_labels */
+    OP_LOOP, /* ( -- ) Empile adresses break/continue ds loop_labels */
     OP_BREAK, /* ( -- ) */
     OP_CONTINUE, /* ( -- ) */
     OP_SETRETVAL, /* ( a -- ) */
     OP_EXIT, /* ( -- ) */
     OP_BCODE_HEADER, /* ( -- ) */
-    OP_ARGS, /* ( -- ) Marque début arguments appel fonction */
+    OP_ARGS, /* ( -- ) Marque début args appel fonction */
     OP_FOR_IN_NEXT, /* ( name obj iter_ptr -- name obj iter_ptr_next ) */
     OP_MAX
 };
@@ -64,7 +64,7 @@ MJS_PRIVATE void emit_byte(struct pstate* pstate, uint8_t byte);
 MJS_PRIVATE void emit_int(struct pstate* pstate, int64_t n);
 MJS_PRIVATE void emit_str(struct pstate* pstate, const char* ptr, size_t len);
 
-/* Renvoie delta déplacement du code, signé ou nul */
+/* Renvoie delta déplacement code, signé ou nul */
 
 MJS_PRIVATE int
     mjs_bcode_insert_offset(struct pstate* p, struct mjs* mjs, size_t offset, size_t v);

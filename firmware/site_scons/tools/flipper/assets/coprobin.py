@@ -5,7 +5,7 @@ import os.path
 import sys
 
 
-# Source : stm32wb_copro/wpan/interface/patterns/ble_thread/shci/shci.h
+# Source stm32wb_copro/wpan/interface/patterns/ble_thread/shci/shci.h
 __STACK_TYPE_CODES = {
     "BLE_FULL": 0x01,
     "BLE_HCI": 0x02,
@@ -62,7 +62,7 @@ class CoproFooterBase:
         self.version_major = parts[3]
         self.version_minor = parts[2]
         self.version_sub = parts[1]
-        # Écart AN5185 : demi-octets inversés
+        # Écart AN5185, demi-octets inversés
         self.version_build = parts[0] & 0x0F
         self.version_branch = (parts[0] & 0xF0) >> 4
         self.magic = parts[4]
@@ -160,9 +160,7 @@ class CoproBinary:
         return self.img_sig.get_flash_base(self.binary_size)
 
 
-# The supported WB55 1 MiB layout reserves the light stack from 0x080D7000.
-# Never enlarge that CPU1 slot on the strength of a smaller or explicitly
-# relocated radio binary: the installed CPU2 may still use the stock layout.
+# Layout WB55 1 MiB, light stack dès 0x080D7000, ne jamais agrandir ce slot CPU1
 CPU1_DEFAULT_FLASH_END = 0x080D7000
 
 

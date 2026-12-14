@@ -108,9 +108,9 @@ bool furi_hal_crypto_enclave_ensure_key(uint8_t key_slot) {
     uint8_t last_valid_slot = ENCLAVE_FACTORY_KEY_SLOTS;
     uint8_t empty_iv[16] = {0};
     furi_hal_crypto_enclave_verify(&keys_nb, &valid_keys_nb);
-    if(key_slot <= ENCLAVE_FACTORY_KEY_SLOTS) { // It's a factory key
+    if(key_slot <= ENCLAVE_FACTORY_KEY_SLOTS) { // Clé factory
         if(key_slot > keys_nb) return false;
-    } else { // Unique key
+    } else { // Clé unique
         if(keys_nb < ENCLAVE_FACTORY_KEY_SLOTS) /* Certaines factory keys absentes */
             return false;
         for(uint8_t i = key_slot; i > ENCLAVE_FACTORY_KEY_SLOTS; i--) {
@@ -122,7 +122,7 @@ bool furi_hal_crypto_enclave_ensure_key(uint8_t key_slot) {
         }
         if(last_valid_slot == key_slot)
             return true;
-        else // Generate missing unique keys
+        else // Génère les clés uniques manquantes
             return furi_hal_crypto_generate_unique_keys(last_valid_slot + 1, key_slot);
     }
     return true;
@@ -154,7 +154,7 @@ bool furi_hal_crypto_enclave_verify(uint8_t* keys_nb, uint8_t* valid_keys_nb) {
         return false;
 }
 
-/* Preserve secret erasure across optimized firmware builds. */
+/* Préserve l'effacement du secret même en build optimisé */
 static void crypto_wipe(void* data, size_t size) {
     volatile uint8_t* p = data;
     while(size--) *p++ = 0;
@@ -283,22 +283,20 @@ bool furi_hal_crypto_enclave_load_key(uint8_t slot, const uint8_t* iv) {
         furi_hal_bus_disable(FuriHalBusAES1);
     }
     furi_hal_bt_unlock_core2();
-    /* Success transfers ownership to the matching unload call. All other
-     * paths must release the bus AND mutex, even when Core2 is offline. */
+    /* Succès, ownership passé à l'unload, sinon libérer bus ET mutex (Core2 offline inclus) */
     if(!success) furi_check(furi_mutex_release(furi_hal_crypto_mutex) == FuriStatusOk);
     return success;
 }
 
 bool furi_hal_crypto_enclave_unload_key(uint8_t slot) {
-    /* Caller owns the mutex from a successful enclave_load_key(). */
+    /* Appelant possède le mutex après enclave_load_key() réussi */
     furi_hal_bt_lock_core2();
     CLEAR_BIT(AES1->CR, AES_CR_EN);
     bool success = false;
     if(furi_hal_bt_is_alive()) {
         success = SHCI_C2_FUS_UnloadUsrKey(slot) == SHCI_Success;
     }
-    /* Even if the wireless core stopped or FUS refused the request, reset
-     * AES1 and relinquish its local resources. Report failure to the caller. */
+    /* Core radio off ou FUS refuse, reset AES1, libère, erreur remontée */
     furi_hal_bus_disable(FuriHalBusAES1);
     furi_hal_bt_unlock_core2();
     furi_check(furi_mutex_release(furi_hal_crypto_mutex) == FuriStatusOk);
@@ -385,7 +383,7 @@ bool furi_hal_crypto_decrypt(const uint8_t* input, uint8_t* output, size_t size)
     return state;
 }
 
-/* Bytewise reads also support unaligned caller buffers without aliasing UB. */
+/* Lecture octet par octet, buffers non alignés sans UB d'aliasing */
 static uint32_t crypto_load_be32(const uint8_t* p) {
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
 }
@@ -541,7 +539,7 @@ static void furi_hal_crypto_gcm_prep_iv(uint8_t* iv) {
 }
 
 static bool furi_hal_crypto_gcm_init(bool decrypt) {
-    /* GCM init phase */
+    /* Phase init GCM */
 
     MODIFY_REG(AES1->CR, AES_CR_GCMPH, CRYPTO_GCM_PH_INIT);
     if(decrypt) {
@@ -561,7 +559,7 @@ static bool furi_hal_crypto_gcm_init(bool decrypt) {
 }
 
 static bool furi_hal_crypto_gcm_header(const uint8_t* aad, size_t aad_length) {
-    /* GCM header phase */
+    /* Phase header GCM */
 
     MODIFY_REG(AES1->CR, AES_CR_GCMPH, CRYPTO_GCM_PH_HEADER);
     SET_BIT(AES1->CR, AES_CR_EN);
@@ -591,7 +589,7 @@ static bool furi_hal_crypto_gcm_payload(
     uint8_t* output,
     size_t length,
     bool decrypt) {
-    /* GCM payload phase */
+    /* Phase payload GCM */
 
     MODIFY_REG(AES1->CR, AES_CR_GCMPH, CRYPTO_GCM_PH_PAYLOAD);
     SET_BIT(AES1->CR, AES_CR_EN);
@@ -621,7 +619,7 @@ static bool furi_hal_crypto_gcm_payload(
 }
 
 static bool furi_hal_crypto_gcm_finish(size_t aad_length, size_t payload_length, uint8_t* tag) {
-    /* GCM final phase */
+    /* Phase finale GCM */
 
     MODIFY_REG(AES1->CR, AES_CR_GCMPH, CRYPTO_GCM_PH_FINAL);
 
@@ -659,7 +657,7 @@ bool furi_hal_crypto_gcm(
     size_t length,
     uint8_t* tag,
     bool decrypt) {
-    /* GCM init phase */
+    /* Phase init GCM */
 
     _Alignas(uint32_t) uint8_t iv_and_counter[CRYPTO_GCM_IV_LEN + CRYPTO_GCM_CTR_LEN];
     memcpy(iv_and_counter, iv, CRYPTO_GCM_IV_LEN); //-V1086
@@ -675,7 +673,7 @@ bool furi_hal_crypto_gcm(
         return false;
     }
 
-    /* GCM header phase */
+    /* Phase header GCM */
 
     if(aad_length > 0) {
         if(!furi_hal_crypto_gcm_header(aad, aad_length)) {
@@ -684,14 +682,14 @@ bool furi_hal_crypto_gcm(
         }
     }
 
-    /* GCM payload phase */
+    /* Phase payload GCM */
 
     if(!furi_hal_crypto_gcm_payload(input, output, length, decrypt)) {
         furi_hal_crypto_unload_key();
         return false;
     }
 
-    /* GCM final phase */
+    /* Phase finale GCM */
 
     if(!furi_hal_crypto_gcm_finish(aad_length, length, tag)) {
         furi_hal_crypto_unload_key();

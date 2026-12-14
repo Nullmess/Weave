@@ -5,11 +5,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
-* Help
-* https://github.com/argilo/secplus
-* https://github.com/merbanan/rtl_433/blob/master/src/devices/secplus_v1.c
-*/
+/* Réf https://github.com/argilo/secplus https://github.com/merbanan/rtl_433/blob/master/src/devices/secplus_v1.c */
 
 #define TAG "SubGhzProtocoSecPlusV1"
 
@@ -197,10 +193,7 @@ static bool
     return true;
 }
 
-/** 
- * Security+ 1.0 message encoding
- * @param instance SubGhzProtocolEncoderSecPlus_v1* 
- */
+/** Encodage message Security+ 1.0 */
 
 static bool subghz_protocol_secplus_v1_encode(SubGhzProtocolEncoderSecPlus_v1* instance) {
     uint32_t fixed = (instance->generic.data >> 32) & 0xFFFFFFFF;
@@ -212,7 +205,7 @@ static bool subghz_protocol_secplus_v1_encode(SubGhzProtocolEncoderSecPlus_v1* i
 
     rolling += 2;
 
-    //update data
+    // Update data
     instance->generic.data &= 0xFFFFFFFF00000000;
     instance->generic.data |= rolling;
 
@@ -236,7 +229,7 @@ static bool subghz_protocol_secplus_v1_encode(SubGhzProtocolEncoderSecPlus_v1* i
     instance->data_array[SECPLUS_V1_PACKET_1_INDEX_BASE] = SECPLUS_V1_PACKET_1_HEADER;
     instance->data_array[SECPLUS_V1_PACKET_2_INDEX_BASE] = SECPLUS_V1_PACKET_2_HEADER;
 
-    //encode packet 1
+    // Encode packet 1
     for(uint8_t i = 1; i < 11; i++) {
         acc += rolling_array[i - 1];
         instance->data_array[i * 2 - 1] = rolling_array[i - 1];
@@ -245,7 +238,7 @@ static bool subghz_protocol_secplus_v1_encode(SubGhzProtocolEncoderSecPlus_v1* i
     }
 
     acc = 0;
-    //encode packet 2
+    // Encode packet 2
     for(uint8_t i = 11; i < 21; i++) {
         acc += rolling_array[i - 1];
         instance->data_array[i * 2] = rolling_array[i - 1];
@@ -340,13 +333,10 @@ void subghz_protocol_decoder_secplus_v1_free(void* context) {
 void subghz_protocol_decoder_secplus_v1_reset(void* context) {
     furi_assert(context);
     // SubGhzProtocolDecoderSecPlus_v1* instance = context;
-    /* Decoder conservé pour assembler les deux parties du paquet */
+    /* Decoder conservé pour assembler les 2 parties */
 }
 
-/** 
- * Security+ 1.0 message decoding
- * @param instance SubGhzProtocolDecoderSecPlus_v1* 
- */
+/** Décodage message Security+ 1.0 */
 
 static void subghz_protocol_secplus_v1_decode(SubGhzProtocolDecoderSecPlus_v1* instance) {
     uint32_t rolling = 0;
@@ -354,7 +344,7 @@ static void subghz_protocol_secplus_v1_decode(SubGhzProtocolDecoderSecPlus_v1* i
     uint32_t acc = 0;
     uint8_t digit = 0;
 
-    //decode packet 1
+    // Decode packet 1
     for(uint8_t i = 1; i < 21; i += 2) {
         digit = instance->data_array[i];
         rolling = (rolling * 3) + digit;
@@ -366,7 +356,7 @@ static void subghz_protocol_secplus_v1_decode(SubGhzProtocolDecoderSecPlus_v1* i
     }
 
     acc = 0;
-    //decode packet 2
+    // Decode packet 2
     for(uint8_t i = 22; i < 42; i += 2) {
         digit = instance->data_array[i];
         rolling = (rolling * 3) + digit;
@@ -392,7 +382,7 @@ void subghz_protocol_decoder_secplus_v1_feed(void* context, bool level, uint32_t
     case SecPlus_v1DecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_secplus_v1_const.te_short * 120) <
                         subghz_protocol_secplus_v1_const.te_delta * 120)) {
-            //Found header Security+ 1.0
+            // Header Security+ 1.0 trouvé
             instance->decoder.parser_step = SecPlus_v1DecoderStepSearchStartBit;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

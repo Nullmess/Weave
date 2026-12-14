@@ -15,10 +15,10 @@
 
 #define TAG "BtKeyStorage"
 
-// Identity root key
+// Root key identity
 static const uint8_t gap_legacy_irk[16] =
     {0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xf0, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xf0};
-// Encryption root key
+// Root key encryption
 static const uint8_t gap_legacy_erk[16] =
     {0xfe, 0xdc, 0xba, 0x09, 0x87, 0x65, 0x43, 0x21, 0xfe, 0xdc, 0xba, 0x09, 0x87, 0x65, 0x43, 0x21};
 
@@ -208,7 +208,7 @@ bool bt_keys_storage_is_changed(BtKeysStorage* instance) {
             break;
         }
 
-        /* Version héritée toujours considérée modifiée, sans chargement */
+        /* Version héritée toujours modifiée, sans chargement */
         if(file_version == BT_KEYS_STORAGE_LEGACY_VERSION) {
             is_changed = true;
             break;
@@ -292,7 +292,7 @@ bool bt_keys_storage_load(BtKeysStorage* instance) {
             loaded = bt_keys_storage_load_legacy_pairings(instance, file_data, payload_size);
             break;
         }
-        // Only v1 left
+        // Seule v1 restante
         loaded = bt_keys_storage_load_keys_and_pairings(instance, file_data, payload_size);
     } while(false);
 

@@ -70,7 +70,7 @@ static void widget_element_text_scroll_fill_lines(Canvas* canvas, WidgetElement*
             line_tmp.font = FontSecondary;
             line_tmp.horizontal = AlignLeft;
             furi_string_reset(line_tmp.text);
-            // Process control symbols
+            // Traite symboles de contrôle
             while(widget_element_text_scroll_process_ctrl_symbols(&line_tmp, model->text))
                 ;
         }
@@ -154,7 +154,7 @@ static void widget_element_text_scroll_draw(Canvas* canvas, WidgetElement* eleme
                 canvas, x, y, line->horizontal, AlignTop, furi_string_get_cstr(line->text));
             y += params->leading_default;
         }
-        // Draw scroll bar
+        // Dessine scrollbar
         if(model->scroll_pos_total > 1) {
             elements_scrollbar_pos(
                 canvas,

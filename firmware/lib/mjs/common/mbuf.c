@@ -48,7 +48,7 @@ void mbuf_resize(struct mbuf *a, size_t new_size) WEAK;
 void mbuf_resize(struct mbuf *a, size_t new_size) {
   if (new_size > a->size || (new_size < a->size && new_size >= a->len)) {
     char *buf = (char *) MBUF_REALLOC(a->buf, new_size);
-    /* Échec realloc : état conservé ; NULL valide si taille zéro */
+    /* Échec realloc, état conservé, NULL valide si taille 0 */
 
     if (buf == NULL && new_size != 0) return;
     a->buf = buf;
@@ -112,7 +112,7 @@ size_t mbuf_append(struct mbuf *a, const void *buf, size_t len) {
 size_t mbuf_append_and_free(struct mbuf *a, void *buf, size_t len) WEAK;
 size_t mbuf_append_and_free(struct mbuf *a, void *data, size_t len) {
   size_t ret;
-  /* Buffer vide : reprend ownership du buffer utilisateur */
+  /* Buffer vide, reprend ownership du buffer utilisateur */
 
   if (a->len == 0) {
     if (a->buf != NULL) free(a->buf);

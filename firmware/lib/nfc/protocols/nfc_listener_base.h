@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-/* base_listener : Nfc à la racine ; listener parent sinon */
+/* base_listener, Nfc à la racine, listener parent sinon */
 /* Données copiées puis modifiables pendant émulation */
 /* Données modifiées récupérables via nfc_listener_get_data */
 
@@ -23,7 +23,7 @@ typedef void (*NfcListenerSetCallback)(
     NfcGenericCallback callback,
     void* context);
 
-/* Event parent ; context listener concret ; retour commande parent */
+/* Event parent, context listener concret, retour commande parent */
 
 typedef NfcCommand (*NfcListenerRun)(NfcGenericEvent event, void* context);
 

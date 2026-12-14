@@ -1,7 +1,4 @@
-/**
- * @file widget.h
- * GUI: Widget view module API
- */
+/** API module Widget GUI */
 
 #pragma once
 #include <gui/view.h>
@@ -42,8 +39,8 @@ void widget_add_string_element(
     Font font,
     const char* text);
 
-/* Formats ESC : # bold, * monospace, ! inverted */
-/* strip_to_dots : troncature en points si largeur insuffisante */
+/* Formats ESC, # bold, * monospace, ! inverted */
+/* strip_to_dots, troncature en points si largeur insuffisante */
 
 void widget_add_text_box_element(
     Widget* widget,
@@ -56,7 +53,7 @@ void widget_add_text_box_element(
     const char* text,
     bool strip_to_dots);
 
-/* Défaut : alignement gauche, font Secondary */
+/* Défaut alignement gauche font Secondary */
 /* ESC # bold, * monospace, c center, r right */
 /* Format/alignement jusqu’au prochain LF */
 
@@ -77,17 +74,7 @@ void widget_add_button_element(
 
 void widget_add_icon_element(Widget* widget, uint8_t x, uint8_t y, const Icon* icon);
 
-/** Add Frame Element
-  *
-  * @param      widget  Widget instance
-  * @param      x       top left x coordinate
-  * @param      y       top left y coordinate
-  * @param      width   frame width
-  * @param      height  frame height
-  * @param      radius  frame radius
-  * 
-  * @warning deprecated, use widget_add_rect_element instead
-  */
+/** Ajoute frame element, déprécié, utiliser widget_add_rect_element */
 #define widget_add_frame_element(widget, x, y, width, height, radius) \
     widget_add_rect_element((widget), (x), (y), (width), (height), (radius), false)
 

@@ -107,12 +107,12 @@ void subghz_scene_read_raw_on_enter(void* context) {
     furi_string_free(file_name);
     subghz_scene_read_raw_update_statusbar(subghz);
 
-    //set callback view raw
+    // Set callback vue raw
     subghz_read_raw_set_callback(subghz->subghz_read_raw, subghz_scene_read_raw_callback, subghz);
 
     furi_check(subghz_txrx_load_decoder_by_name_protocol(subghz->txrx, SUBGHZ_PROTOCOL_RAW_NAME));
 
-    //set filter RAW feed
+    // Set filter RAW feed
     subghz_txrx_receiver_set_filter(subghz->txrx, SubGhzProtocolFlag_RAW);
     view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdReadRAW);
 }
@@ -130,13 +130,13 @@ bool subghz_scene_read_raw_on_event(void* context, SceneManagerEvent event) {
 
             subghz_protocol_raw_save_to_file_stop(decoder_raw);
             subghz->state_notifications = SubGhzNotificationStateIDLE;
-            //needed save?
+            // Save nécessaire ?
             if((subghz_rx_key_state_get(subghz) == SubGhzRxKeyStateAddKey) ||
                (subghz_rx_key_state_get(subghz) == SubGhzRxKeyStateBack)) {
                 subghz_rx_key_state_set(subghz, SubGhzRxKeyStateExit);
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneNeedSaving);
             } else {
-                //Restore default setting
+                // Restaure réglage par défaut
                 subghz_set_default_preset(subghz);
                 if(!scene_manager_search_and_switch_to_previous_scene(
                        subghz->scene_manager, SubGhzSceneSaved)) {
@@ -200,7 +200,7 @@ bool subghz_scene_read_raw_on_event(void* context, SceneManagerEvent event) {
         case SubGhzCustomEventViewReadRAWSendStart:
 
             if(subghz_file_available(subghz) && subghz_scene_read_raw_update_filename(subghz)) {
-                //start send
+                // Start send
                 subghz->state_notifications = SubGhzNotificationStateIDLE;
                 if(!subghz_tx_start(subghz, subghz_txrx_get_fff_data(subghz->txrx))) {
                     subghz_rx_key_state_set(subghz, SubGhzRxKeyStateBack);
@@ -336,6 +336,6 @@ void subghz_scene_read_raw_on_exit(void* context) {
     subghz->state_notifications = SubGhzNotificationStateIDLE;
     notification_message(subghz->notifications, &sequence_reset_rgb);
 
-    //filter restoration
+    // Restaure filter
     subghz_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
 }

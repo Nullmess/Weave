@@ -93,7 +93,7 @@ void notification_message_block(NotificationApp* app, const NotificationSequence
 
 void notification_internal_message(NotificationApp* app, const NotificationSequence* sequence);
 
-/* Notification interne permanente ; attente fin */
+/* Notification interne permanente, attente fin */
 
 void notification_internal_message_block(
     NotificationApp* app,

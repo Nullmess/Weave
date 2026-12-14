@@ -46,7 +46,7 @@ struct CdcConfigDescriptorDual {
 
 static const struct usb_string_descriptor dev_manuf_desc = USB_STRING_DESC("Flipper Devices Inc.");
 
-/* Device descriptor */
+/* Descriptor device */
 static const struct usb_device_descriptor cdc_device_desc = {
     .bLength = sizeof(struct usb_device_descriptor),
     .bDescriptorType = USB_DTYPE_DEVICE,
@@ -64,7 +64,7 @@ static const struct usb_device_descriptor cdc_device_desc = {
     .bNumConfigurations = 1,
 };
 
-/* Device configuration descriptor - single mode*/
+/* Descriptor configuration device, mode single */
 static const struct CdcConfigDescriptorSingle cdc_cfg_desc_single = {
     .config =
         {
@@ -175,7 +175,7 @@ static const struct CdcConfigDescriptorSingle cdc_cfg_desc_single = {
         },
 };
 
-/* Device configuration descriptor - dual mode*/
+/* Descriptor configuration device, mode dual */
 static const struct CdcConfigDescriptorDual
     cdc_cfg_desc_dual =
         {
@@ -399,7 +399,7 @@ static volatile FuriHalUsbInterface* cdc_if_cur = NULL;
 static volatile bool connected = false;
 static volatile CdcCallbacks* callbacks[IF_NUM_MAX] = {NULL};
 static void* cb_ctx[IF_NUM_MAX];
-/* Never expose the lease to the legacy callback table or line-coding pointer. */
+/* Ne jamais exposer le lease à la table de callbacks legacy ni au ptr line-coding */
 static bool lease_awake, lease_tx_pending, lease_tx_zlp;
 static uint8_t lease_ctrl;
 static struct usb_cdc_line_coding lease_coding;
@@ -471,7 +471,7 @@ FuriHalUsbInterface usb_cdc_single = {
     .cfg_descr = (void*)&cdc_cfg_desc_single,
 };
 
-/* Separate interface identity: legacy CDC clients cannot consume this stream. */
+/* Identité d'interface séparée, clients CDC legacy ne peuvent pas consommer ce flux */
 FuriHalUsbInterface usb_weave_cdc = {
     .init = cdc_init, .deinit = cdc_deinit,
     .wakeup = cdc_on_wakeup, .suspend = cdc_on_suspend,
@@ -667,13 +667,13 @@ static void cdc_txrx_ep_callback(usbd_device* dev, uint8_t event, uint8_t ep) {
     }
 }
 
-/* Configure endpoints */
+/* Config des endpoints */
 static usbd_respond cdc_ep_config(usbd_device* dev, uint8_t cfg) {
     if(cdc_is_lease()) {
         if(cfg > 1) return usbd_fail;
         lease_awake = false;
         cdc_lease_reset();
-        /* Single-buffer endpoints give deterministic polling/backpressure. */
+        /* Endpoints single-buffer, polling et backpressure déterministes */
         usbd_reg_endpoint(dev, CDC0_RXD_EP, NULL);
         usbd_reg_endpoint(dev, CDC0_TXD_EP, NULL);
         usbd_ep_deconfig(dev, CDC0_RXD_EP);
@@ -695,7 +695,7 @@ static usbd_respond cdc_ep_config(usbd_device* dev, uint8_t cfg) {
     uint8_t if_cnt = ((struct usb_config_descriptor*)(cdc_if_cur->cfg_descr))->bNumInterfaces;
     switch(cfg) {
     case 0:
-        /* deconfiguring device */
+        /* Déconfiguration du device */
         if(if_cnt == 4) {
             usbd_ep_deconfig(dev, CDC1_NTF_EP);
             usbd_ep_deconfig(dev, CDC1_TXD_EP);
@@ -710,7 +710,7 @@ static usbd_respond cdc_ep_config(usbd_device* dev, uint8_t cfg) {
         usbd_reg_endpoint(dev, CDC0_TXD_EP, 0);
         return usbd_ack;
     case 1:
-        /* configuring device */
+        /* Configuration du device */
         if((CDC0_TXD_EP & 0x7F) != (CDC0_RXD_EP & 0x7F)) {
             /* Deux endpoints unidirectionnels dualbuf */
             usbd_ep_config(dev, CDC0_RXD_EP, USB_EPTYPE_BULK | USB_EPTYPE_DBLBUF, CDC_DATA_SZ);
@@ -719,7 +719,7 @@ static usbd_respond cdc_ep_config(usbd_device* dev, uint8_t cfg) {
             usbd_reg_endpoint(dev, CDC0_RXD_EP, cdc_rx_ep_callback);
             usbd_reg_endpoint(dev, CDC0_TXD_EP, cdc_tx_ep_callback);
         } else {
-            // 1x bidirectional endpoint mode
+            // Mode 1 endpoint bidirectionnel
             usbd_ep_config(dev, CDC0_RXD_EP, USB_EPTYPE_BULK, CDC_DATA_SZ);
             usbd_ep_config(dev, CDC0_TXD_EP, USB_EPTYPE_BULK, CDC_DATA_SZ);
             usbd_ep_config(dev, CDC0_NTF_EP, USB_EPTYPE_INTERRUPT, CDC_NTF_SZ);
@@ -750,10 +750,10 @@ static usbd_respond cdc_ep_config(usbd_device* dev, uint8_t cfg) {
     }
 }
 
-/* Control requests handler */
+/* Handler des requêtes de contrôle */
 static usbd_respond cdc_control(usbd_device* dev, usbd_ctlreq* req, usbd_rqc_callback* callback) {
     UNUSED(callback);
-    /* The lease uses private control state, never legacy callbacks. */
+    /* Le lease utilise un état de contrôle privé, jamais les callbacks legacy */
     if(cdc_is_lease()) {
         if(req->wIndex != 0 || ((USB_REQ_RECIPIENT | USB_REQ_TYPE) & req->bmRequestType) !=
            (USB_REQ_INTERFACE | USB_REQ_CLASS)) return usbd_fail;
@@ -774,7 +774,7 @@ static usbd_respond cdc_control(usbd_device* dev, usbd_ctlreq* req, usbd_rqc_cal
         default: return usbd_fail;
         }
     }
-    /* CDC control requests */
+    /* Requêtes de contrôle CDC */
     uint8_t if_num = 0;
     if(((USB_REQ_RECIPIENT | USB_REQ_TYPE) & req->bmRequestType) ==
            (USB_REQ_INTERFACE | USB_REQ_CLASS) &&

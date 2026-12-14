@@ -71,7 +71,7 @@ def walk_nodes(node: FsNode):
         yield from walk_nodes(child)
 
 
-# Listes fichiers : gauche seuls, modifiés, droite seuls
+# Listes, fichiers gauche seuls, modifiés, droite seuls
 def compare_fs_trees(left: FsNode, right: FsNode):
 
 

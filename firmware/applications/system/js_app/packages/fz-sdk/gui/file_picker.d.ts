@@ -1,4 +1,4 @@
-// undefined si annulé ; filtre extension simple/multiple ou *
+// undefined si annulé, filtre extension simple/multiple ou *
 
 
 

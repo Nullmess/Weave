@@ -24,14 +24,13 @@ env.Append(
 libenv = env.Clone(FW_LIB_NAME="mbedtls")
 libenv.ApplyLibFlags()
 
-# Compact main firmware only; keep ordinary object code available for non-LTO users.
+# Compact firmware principal seulement, objets normaux pour non-LTO
 if env["IS_BASE_FIRMWARE"] and env["COMPACT"]:
     libenv.AppendUnique(CCFLAGS=["-flto", "-ffat-lto-objects"])
     libenv.Replace(
         AR=libenv.subst("${TOOLCHAIN_PREFIX}gcc-ar"),
         RANLIB=libenv.subst("${TOOLCHAIN_PREFIX}gcc-ranlib"),
-        # GCC 12 gcc-ar treats a leading @response-file as an operation.
-        # Pass the operation, archive and object paths directly for LTO archives.
+        # GCC 12 gcc-ar lit @response-file comme opération, passer chemins directement
         ARCOM="$AR $ARFLAGS $TARGET $SOURCES",
     )
 
@@ -49,8 +48,7 @@ libenv.AppendUnique(
 
 
 
-# Only restricted base firmware uses the cancellation-aware translation units.
-# Keep the cache pristine and reject a mismatched upstream source revision.
+# Firmware restreint seul, unités annulables, rejeter révision amont différente
 restricted_crypto = env["IS_BASE_FIRMWARE"] and any(
     define.split("=", 1)[0] == "WEAVE_RESTRICTED_FAP"
     for define in GetOption("extra_defines")

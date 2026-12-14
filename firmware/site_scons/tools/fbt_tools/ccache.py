@@ -7,8 +7,7 @@ def generate(env):
         env["CCACHE"] = "ccache"
         env["CC_NOCACHE"] = env["CC"]
         env["CC"] = "$CCACHE $CC_NOCACHE"
-        # Link via CXX, incompatible avec ccache
-        # ccache incompatible avec le link
+        # Link via CXX, ccache incompatible avec le link
         env["LINK"] = env["CXX"]
         env["CXX_NOCACHE"] = env["CXX"]
         env["CXX"] = "$CCACHE $CXX_NOCACHE"

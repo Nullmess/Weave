@@ -24,17 +24,17 @@ int main(void) {
 
     furi_init();
 
-    // Flipper critical FURI HAL
+    // HAL FURI critique
     furi_hal_init_early();
 
     FuriThread* main_thread = furi_thread_alloc_ex("InitSrv", 1024, init_task, NULL);
     furi_thread_set_priority(main_thread, FuriThreadPriorityInit);
 
 #ifdef FURI_RAM_EXEC
-    /* Exécution RAM : interdire sleep */
+    /* Exécution RAM, interdire sleep */
     furi_hal_power_insomnia_enter();
 #ifdef WEAVE_BOOT_FIRST_STAGE
-    /* A verified recovery stage may be started with no surviving RTC state. */
+    /* Un stage recovery vérifié peut démarrer sans état RTC conservé */
     furi_hal_rtc_set_boot_mode(FuriHalRtcBootModeUpdate);
 #endif
     furi_thread_start(main_thread);
@@ -46,8 +46,7 @@ int main(void) {
 
     FuriHalRtcBootMode boot_mode = furi_hal_rtc_get_boot_mode();
 #ifdef WEAVE_BOOT_FIRST_STAGE
-    /* Only the independent authenticated recovery stage may boot alternate
-     * code in this profile. Do not reset-loop while the left button is held. */
+    /* Seul le stage recovery authentifié boote du code alternatif, pas de boucle reset */
     if(boot_mode == FuriHalRtcBootModeDfu) {
         furi_hal_rtc_set_boot_mode(FuriHalRtcBootModeNormal);
         boot_mode = FuriHalRtcBootModeNormal;
@@ -62,7 +61,7 @@ int main(void) {
 #endif
     if(boot_mode == FuriHalRtcBootModeUpdate) {
         furi_hal_light_sequence("rgb BR");
-        // Do update
+        // Lance la MAJ
         flipper_boot_update_exec();
 
         /* Abandonner pour éviter bootloops */
@@ -78,7 +77,7 @@ int main(void) {
     }
 #endif
 
-    // Run Kernel
+    // Lance le kernel
     furi_run();
 
     furi_crash("Kernel is Dead");

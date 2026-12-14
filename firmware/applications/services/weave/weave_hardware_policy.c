@@ -26,7 +26,7 @@ WeaveTrustResult weave_trust_commit(const WeaveTrustBackend* b, const uint8_t sc
     if(!b->read(b->context, scope, &current)) return WeaveTrustUnavailable;
     if(!b->authenticate(b->context, scope, &current) ||
        !b->authenticate(b->context, scope, candidate)) return WeaveTrustRejected;
-    if(equal_anchor(&current, candidate)) return WeaveTrustOk; /* idempotent recovery */
+    if(equal_anchor(&current, candidate)) return WeaveTrustOk; /* Récupération idempotente */
     if(current.generation == UINT64_MAX || candidate->generation != current.generation + 1U)
         return WeaveTrustRejected;
     if(!b->advance(b->context, scope, &current, candidate)) return WeaveTrustConflict;
@@ -62,7 +62,7 @@ bool weave_mpu_layout_valid(const WeaveMpuLayout* layout, WeaveMpuRange arena) {
 bool weave_mpu_buffer_valid(const WeaveMpuLayout* l, uint32_t addr, size_t len, bool write) {
     if(!l || !len || len > UINT32_MAX) return false;
     const WeaveMpuRange buffer = {addr, (uint32_t)len};
-    /* Only call with a previously validated, immutable layout. No code pointers. */
+    /* À appeler avec layout validé et immuable, pas de ptr code */
     return contained(l->data, buffer) ||
            (contained(l->stack, buffer) &&
             (uint64_t)addr >= (uint64_t)l->stack.base + WEAVE_MPU_STACK_GUARD_SIZE) ||
@@ -74,15 +74,14 @@ bool weave_mpu_encode_layout(const WeaveMpuLayout* l, WeaveMpuRange arena,
     WeaveMpuRegionRegisters out[4]) {
     if(!out) return false;
     for(size_t i = 0; i < 4; ++i) out[i] = (WeaveMpuRegionRegisters){0, 0};
-    /* ARMv7-M RBAR region selector has four bits. Check without overflow. */
+    /* Sélecteur région RBAR ARMv7-M sur 4 bits, check sans overflow */
     if(region_count < 4U || region_count > 16U || first > region_count - 4U ||
        (occupied & (UINT32_C(15) << first)) || !weave_mpu_layout_valid(l, arena)) return false;
     const WeaveMpuRange ranges[] = {l->code, l->readonly, l->data, l->stack};
     for(unsigned i = 0; i < 4; ++i) {
         unsigned exponent = 0;
         for(uint32_t size = ranges[i].size; size > 1U; size >>= 1) ++exponent;
-        /* RBAR.VALID=1; normal SRAM, TEX=0/C=1/B=1/S=1, no subregion
-         * disabling. AP=0b110 read-only or 0b011 read-write, XN except code. */
+        /* RBAR.VALID=1, SRAM normale, TEX=0/C=1/B=1/S=1, AP=0b110 RO ou 0b011 RW, XN sauf code */
         out[i].rbar = ranges[i].base | UINT32_C(0x10) | (first + i);
         out[i].rasr = UINT32_C(1) | ((exponent - 1U) << 1) |
                       (UINT32_C(7) << 16) | ((i < 2U ? UINT32_C(6) : UINT32_C(3)) << 24) |
@@ -101,7 +100,7 @@ bool weave_mpu_encode_task_layout(const WeaveMpuLayout* l, WeaveMpuRange arena,
        l->stack.size<128U || (occupied & (UINT32_C(31)<<first))) return false;
     if(!weave_mpu_encode_layout(l,arena,first,region_count,occupied,out)) return false;
     out[4].rbar=l->stack.base | UINT32_C(0x10) | (first+4U);
-    /* AP=5 (privileged read-only, user no access), XN, 32-byte region. */
+    /* AP=5 (privilégié RO, user aucun accès), XN, région 32 octets */
     out[4].rasr=UINT32_C(0x15070009);
     return true;
 }
@@ -110,9 +109,7 @@ static void wipe_bytes(void* p, size_t size) {
     volatile uint8_t* bytes = p;
     while(size--) *bytes++ = 0;
 }
-/* HMAC: [key length:u8][key][message]. HKDF: [IKM length:u8]
- * [salt length:u8][IKM][salt][info]. All byte lengths are bounded by 256.
- * Capability query returns the signed, implemented mask as a LE u32. */
+/* HMAC [key length u8][key][message], HKDF [IKM len u8][salt len u8][IKM][salt][info] */
 bool weave_mpu_dispatch_call(const WeaveMpuLayout* layout, WeaveMpuRange arena,
     uint32_t request, const WeaveMpuCallBackend* backend) {
     if(!backend || !backend->copy_from || !backend->copy_to ||

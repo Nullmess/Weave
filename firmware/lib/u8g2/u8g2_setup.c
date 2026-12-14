@@ -115,7 +115,7 @@ void u8g2_SendF(u8g2_t* u8g2, const char* fmt, ...) {
     va_end(va);
 }
 
-/* Calcul bornes buffer : gauche/haut inclus, droite/bas exclus */
+/* Bornes buffer = gauche/haut inclus, droite/bas exclus */
 
 static void u8g2_update_dimension_common(u8g2_t* u8g2) {
     const u8x8_display_info_t* display_info = u8g2_GetU8x8(u8g2)->display_info;

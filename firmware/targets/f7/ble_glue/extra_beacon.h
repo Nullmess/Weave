@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Beacon non connectable : utiliser HAL extra_beacon, pas API directement */
+/* Beacon non connectable, passer par HAL extra_beacon, pas l'API */
 
 #define EXTRA_BEACON_MAX_DATA_SIZE (31)
 #define EXTRA_BEACON_MAC_ADDR_SIZE (6)
@@ -87,7 +87,7 @@ const GapExtraBeaconConfig* gap_extra_beacon_get_config(void);
 
 bool gap_extra_beacon_set_data(const uint8_t* data, uint8_t length);
 
-/* Data reçoit dernière configuration beacon ; longueur renvoyée */
+/* Data reçoit la dernière config beacon, longueur renvoyée */
 uint8_t gap_extra_beacon_get_data(uint8_t* data);
 
 #ifdef __cplusplus

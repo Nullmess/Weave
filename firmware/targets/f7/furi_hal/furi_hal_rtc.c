@@ -85,7 +85,7 @@ static void furi_hal_rtc_reset(void) {
 }
 
 static bool furi_hal_rtc_start_clock_and_switch(void) {
-    /* Opération clock requiert accès Backup Domain */
+    /* Opération clock requiert accès au Backup Domain */
     LL_PWR_EnableBkUpAccess();
 
     LL_RCC_LSI1_Enable();
@@ -110,7 +110,7 @@ static bool furi_hal_rtc_start_clock_and_switch(void) {
 static void furi_hal_rtc_recover(void) {
     DateTime datetime = {0};
 
-    // Handle fixable LSE failure
+    // Gère une panne LSE réparable
     if(LL_RCC_LSE_IsCSSDetected()) {
         furi_hal_light_sequence("rgb B");
 
@@ -123,7 +123,7 @@ static void furi_hal_rtc_recover(void) {
     /* Bascule temporaire vers LSI */
     LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSI);
     if(LL_RCC_GetRTCClockSource() == LL_RCC_RTC_CLKSOURCE_LSI) {
-        /* Conserver datetime avant reset domaine RTC */
+        /* Conserve datetime avant reset du domaine RTC */
         furi_hal_rtc_get_datetime(&datetime);
     }
 
@@ -148,7 +148,7 @@ static void furi_hal_rtc_alarm_handler(void* context) {
 
         LL_RTC_ClearFlag_ALRA(RTC);
 
-        /* Alarm callback */
+        /* Callback d'alarme */
         furi_check(furi_hal_rtc.alarm_callback);
         furi_hal_rtc.alarm_callback(furi_hal_rtc.alarm_callback_context);
     }
@@ -175,13 +175,13 @@ void furi_hal_rtc_init_early(void) {
 
     LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_RTCAPB);
 
-    // Prepare clock
+    // Prépare l'horloge
     if(!furi_hal_rtc_start_clock_and_switch()) {
         /* Récupération alternative */
         furi_hal_rtc_recover();
     }
 
-    // Verify header register
+    // Vérifie le registre header
     uint32_t data_reg = furi_hal_rtc_get_register(FuriHalRtcRegisterHeader);
     FuriHalRtcHeader* data = (FuriHalRtcHeader*)&data_reg;
     if(data->magic != FURI_HAL_RTC_HEADER_MAGIC || data->version != FURI_HAL_RTC_HEADER_VERSION) {
@@ -411,7 +411,7 @@ void furi_hal_rtc_set_datetime(DateTime* datetime) {
         __LL_RTC_CONVERT_BIN2BCD(datetime->month),
         __LL_RTC_CONVERT_BIN2BCD(datetime->year - 2000));
 
-    /* Exit Initialization mode */
+    /* Sort du mode init */
     furi_hal_rtc_exit_init_mode();
 
     LL_RTC_EnableWriteProtection(RTC);
@@ -492,7 +492,7 @@ void furi_hal_rtc_set_alarm_callback(FuriHalRtcAlarmCallback callback, void* con
         LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_17);
 
         LL_RTC_EnableIT_ALRA(RTC);
-        // Force trigger
+        // Force le trigger
         furi_hal_rtc_alarm_handler(NULL);
     } else {
         furi_check(furi_hal_rtc.alarm_callback);

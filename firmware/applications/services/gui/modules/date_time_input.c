@@ -135,10 +135,10 @@ static void date_time_input_draw_hour_12hr_callback(Canvas* canvas, DateTimeInpu
     canvas_set_font(canvas, FontPrimary);
 
     uint8_t hour = model->datetime->hour % 12;
-    /* Format 12 heures : 12:00 remplace 00:00 */
+    /* Format 12h, midi remplace minuit */
     if(hour == 0) hour = 12;
 
-    /* Espaces pour AM/PM ; FontBigNumbers sans lettres */
+    /* Espaces pour AM/PM, FontBigNumbers sans lettres */
     date_time_input_draw_block(
         canvas, 8, ROW_1_Y, 50, ROW_1_H, FontBigNumbers, get_state(model, 1, 0, hour), "  ");
     canvas_draw_box(canvas, 60, ROW_1_Y + ROW_1_H - 7, 2, 2);
@@ -148,7 +148,7 @@ static void date_time_input_draw_hour_12hr_callback(Canvas* canvas, DateTimeInpu
     date_time_input_draw_text(
         canvas, 8, ROW_1_Y, 30, ROW_1_H, FontBigNumbers, get_state(model, 1, 0, hour), buffer);
 
-    /* Compensation AM/PM décalés d’un pixel */
+    /* Compensation AM/PM décalés d'un pixel */
     if(model->datetime->hour < 12) {
         date_time_input_draw_text(
             canvas, 30, ROW_1_Y + 3, 30, ROW_1_H, FontPrimary, get_state(model, 1, 0, hour), "AM");
@@ -458,7 +458,7 @@ void date_time_input_set_editable_fields(
             model->editable.minute = minute;
             model->editable.second = second;
 
-            // Select first editable field
+            // Sélectionne premier champ éditable
             model->row = 0;
             model->column = 0;
             while(!is_allowed_to_edit(model)) {

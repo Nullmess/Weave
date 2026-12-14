@@ -2,9 +2,9 @@
 
 #include "../infrared_i.h"
 
-/* SAMSUNG32 : https://www.mikrocontroller.net/articles/IRMP_-_english#SAMSUNG */
-/* Préambule 4500/4500 ; 32 bits + stop ; période 40000/100000 */
-/* Répétition : préambule 4500/4500 + bit 1 + stop */
+/* SAMSUNG32 Réf https://www.mikrocontroller.net/articles/IRMP_-_english#SAMSUNG */
+/* Préambule 4500/4500, 32 bits + stop, période 40000/100000 */
+/* Répétition, préambule 4500/4500 + bit 1 + stop */
 
 void* infrared_decoder_samsung32_alloc(void);
 void infrared_decoder_samsung32_reset(void* decoder);

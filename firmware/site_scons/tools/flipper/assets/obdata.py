@@ -28,8 +28,8 @@ _OBS_descr = (
     OBParams(0, (15, 16), "UNUSED1"),
     OBParams(0, (16, 17), "IWDGSW"),
     OBParams(0, (17, 18), "IWDGSTOP"),
-    OBParams(0, (18, 19), "IWGDSTDBY"),  # Typo ST : IWDGSTDBY
-    OBParams(0, (18, 19), "IWDGSTDBY"),  # Typo ST : IWDGSTDBY
+    OBParams(0, (18, 19), "IWGDSTDBY"),  # Typo ST, IWDGSTDBY
+    OBParams(0, (18, 19), "IWDGSTDBY"),  # Typo ST, IWDGSTDBY
     OBParams(0, (19, 20), "WWDGSW"),
     OBParams(0, (20, 23), "UNUSED2"),
     OBParams(0, (23, 24), "nBOOT1"),

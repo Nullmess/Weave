@@ -1,7 +1,4 @@
-/**
- * @file variable_item_list.h
- * GUI: VariableItemList view module API
- */
+/** API module VariableItemList GUI */
 
 #pragma once
 

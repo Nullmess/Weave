@@ -7,8 +7,8 @@
 #define TAG       "NfcMfClassicDictAttack"
 #define BIT(x, n) ((x) >> (n) & 1)
 
-/* TODO FL-3926: corriger latence sortie dict view après Hardnested */
-/* TODO FL-3926: éviter détection backdoor répétée entre dictionnaires */
+/* TODO FL-3926 corriger latence sortie dict view après Hardnested */
+/* TODO FL-3926 éviter détection backdoor répétée entre dicts */
 
 struct KeysDict {
     Stream* stream;
@@ -73,10 +73,10 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
         bool key_found = false;
 
         if(is_cuid_dict) {
-            /* CUID : sept octets, index puis clé six octets ; match index exact */
+            /* CUID, 7 octets, idx puis clé 6 octets, match idx exact */
             uint16_t target_key_idx = instance->nfc_dict_context.current_key_idx;
 
-            /* Index bitmap valide uniquement 0..255 */
+            /* Idx bitmap valide seulement 0..255 */
             if(target_key_idx < 256 &&
                BIT(instance->nfc_dict_context.cuid_key_indices_bitmap[target_key_idx / 8],
                    target_key_idx % 8)) {
@@ -89,7 +89,7 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
 
                     instance->nfc_dict_context.dict_keys_current++;
 
-                    /* Clé utilisable uniquement si index exactement courant */
+                    /* Clé utilisable seulement si idx courant exact */
                     if(key_idx == (uint8_t)target_key_idx) {
                         /* Clé depuis octet 1 */
                         memcpy(key.data, &key_with_idx[1], sizeof(MfClassicKey));
@@ -99,7 +99,7 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
                 }
             }
         } else {
-            // Standard dictionary: read 12 bytes
+            // Dict standard, read 12 octets
             if(keys_dict_get_next_key(
                    instance->nfc_dict_context.dict, key.data, sizeof(MfClassicKey))) {
                 key_found = true;
@@ -109,7 +109,7 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
 
         if(key_found) {
             mfc_event->data->key_request_data.key = key;
-            /* CUID : index impair B, pair A */
+            /* CUID, idx impair = B, pair = A */
             if(is_cuid_dict) {
                 uint16_t target_key_idx = instance->nfc_dict_context.current_key_idx;
                 mfc_event->data->key_request_data.key_type =
@@ -143,7 +143,7 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
         keys_dict_rewind(instance->nfc_dict_context.dict);
         instance->nfc_dict_context.dict_keys_current = 0;
 
-        /* CUID : incrément index clé puis calcul secteur */
+        /* CUID, incrément idx clé puis calcul secteur */
         if(is_cuid_dict) {
             instance->nfc_dict_context.current_key_idx++;
             /* Deux clés A/B par secteur */
@@ -253,7 +253,7 @@ static void nfc_scene_mf_classic_dict_attack_prepare_view(NfcApp* instance) {
                 break;
             }
 
-            /* Bitmap des index clés présents dans dictionnaire CUID */
+            /* Bitmap idx clés présents dans dict CUID */
             instance->nfc_dict_context.cuid_key_indices_bitmap = malloc(32);
             memset(instance->nfc_dict_context.cuid_key_indices_bitmap, 0, 32);
 

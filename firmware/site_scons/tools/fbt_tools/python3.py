@@ -1,7 +1,7 @@
 def generate(env):
     py_name = "python3"
     if env["PLATFORM"] == "win32":
-        # Windows : Python 3 nommé python
+        # Windows, Python 3 nommé python
         py_name = "python"
 
     env.SetDefault(

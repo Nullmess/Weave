@@ -87,9 +87,7 @@ static bool element_get_text(struct mjs* mjs, mjs_val_t element, mjs_val_t* text
     return mjs_is_string(*text);
 }
 
-/**
- * @brief Widget button element callback
- */
+/** Callback élément bouton du widget */
 static void js_widget_button_callback(GuiButtonType result, InputType type, JsWidgetCtx* context) {
     JsWidgetButtonEvent event = {
         .key = result,

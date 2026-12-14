@@ -1,8 +1,4 @@
-/* Weave BLE CLI: the existing Flipper CLI shell on a second pipe.
- * Commands and output are carried through the already authenticated
- * protobuf Storage RPC channel. No extra BLE service or pairing mode.
- * Only enabled on demand (the Android terminal writes the inbox file).
- */
+/* Shell CLI Weave sur second pipe via Storage RPC authentifié, pas de service BLE en plus */
 #include <furi.h>
 #include <furi/core/memmgr.h>
 #include <storage/storage.h>
@@ -33,7 +29,7 @@ typedef struct {
 
 static void weave_ble_cli_stop(WeaveBleCli* state) {
     if(!state->shell) return;
-    // Closing the remote end makes the shell's blocking read terminate.
+    // Fermer le distant termine la lecture bloquante du shell
     pipe_free(state->remote);
     state->remote = NULL;
     cli_shell_join(state->shell);
@@ -45,7 +41,7 @@ static void weave_ble_cli_stop(WeaveBleCli* state) {
 
 static bool weave_ble_cli_start(WeaveBleCli* state, Storage* storage) {
     if(state->shell) return true;
-    // Do not spawn a shell if the SD card is missing or memory is constrained.
+    // Pas de shell si SD absente ou mémoire contrainte
     if(storage_sd_status(storage) != FSE_OK || memmgr_get_free_heap() < 18000) return false;
     PipeSideBundle pair = pipe_alloc(2048, 1);
     if(!pair.alices_side || !pair.bobs_side) return false;
@@ -79,7 +75,7 @@ static void weave_ble_cli_input(WeaveBleCli* state, Storage* storage) {
     uint16_t count = storage_file_read(f, line, sizeof(line)-2);
     storage_file_close(f);
     storage_file_free(f);
-    // Remove before executing: a restart never executes the command twice.
+    // Supprime avant exécution, un restart ne rejoue jamais la commande
     storage_common_remove(storage, WEAVE_CLI_IN);
     if(!count || count > sizeof(line)-2) return;
     if(!weave_ble_cli_start(state, storage)) {
@@ -92,7 +88,7 @@ static void weave_ble_cli_input(WeaveBleCli* state, Storage* storage) {
         storage_file_free(error_file);
         return;
     }
-    // One complete line per RPC request; no arbitrary binary/control input.
+    // Une ligne complète par requête RPC, pas d'input binaire arbitraire
     size_t n = 0;
     for(uint16_t i = 0; i < count; i++) {
         unsigned char c = (unsigned char)line[i];
@@ -103,7 +99,7 @@ static void weave_ble_cli_input(WeaveBleCli* state, Storage* storage) {
     if(!n) return;
     line[n++] = '\r';
     line[n++] = '\n';
-    // Pipe has enough space for bounded input; never panic on a full pipe.
+    // Pipe assez grand pour input borné, jamais de panic si plein
     size_t written = pipe_send(state->remote, (const uint8_t*)line, n);
     if(written == n) state->last_activity = furi_get_tick();
 }
@@ -133,9 +129,7 @@ static void weave_ble_cli_output(WeaveBleCli* state, Storage* storage) {
     storage_file_free(f);
 }
 
-/* The companion creates this command through authenticated BLE storage RPC.
- * Consume the one-shot marker before ringing so restarts cannot replay it.
- * The notification service mixes speaker/vibration without changing settings. */
+/* Companion crée commande via RPC storage BLE, marker one-shot consommé avant sonnerie */
 static bool weave_find_flipper_check(Storage* storage) {
     File* file = storage_file_alloc(storage);
     bool found = storage_file_open(file, WEAVE_FIND_FLIPPER, FSAM_READ, FSOM_OPEN_EXISTING);
@@ -151,8 +145,7 @@ static bool weave_find_flipper_check(Storage* storage) {
     return true;
 }
 
-/* One-shot, authenticated RPC-storage event from the Android notification
- * listener. Nothing about the caller or SMS content is transferred. */
+/* Event one-shot via listener notification Android, rien sur appelant ni contenu SMS */
 static char weave_active_call_token[32];
 static void weave_alert_check(Storage* storage) {
     File* file = storage_file_alloc(storage);
@@ -164,8 +157,7 @@ static void weave_alert_check(Storage* storage) {
         storage_common_remove(storage, WEAVE_ALERT_REQUEST);
         if(n > 3 && text[1] == '|' && strspn(text + 2, "0123456789") == n - 2) {
             if(text[0] == 'C' && strlen(text + 2) < sizeof(weave_active_call_token)) {
-                /* Only the matching call's E| token can silence this call.
-                 * Clear stale stop commands before a new incoming call. */
+                /* Seul le token E| de l'appel peut le stopper, clear stop stales avant nouvel appel */
                 weave_ringtone_prepare_call();
                 strlcpy(weave_active_call_token,text + 2,sizeof(weave_active_call_token));
                 weave_ringtone_notify(WeaveAlertCall);
@@ -195,15 +187,12 @@ static void weave_preview_check(Storage* storage) {
     storage_file_free(file);
 }
 
-/* Called from the existing WeaveNetwork worker. There is no need to reserve
- * another 2 KiB RTOS thread stack merely to poll the same Storage RPC files.
- * The interactive CLI shell itself is still created only on demand. */
+/* Appelé depuis worker WeaveNetwork existant, pas de thread stack supplémentaire */
 void weave_ble_cli_poll(Storage* storage) {
     static WeaveBleCli state;
     static bool directory_ready;
     static uint32_t last_poll;
-    /* Idle polling costs several failed file opens: check at most every 800 ms,
-     * and at the full worker rate only while the CLI shell is active. */
+    /* Polling idle, check max toutes 800 ms, pleine cadence seulement si CLI active */
     const uint32_t now = furi_get_tick();
     const bool due = state.shell || (uint32_t)(now - last_poll) >= 800U;
     if(due) last_poll = now;

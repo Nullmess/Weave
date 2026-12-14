@@ -150,8 +150,8 @@ void ibutton_worker_switch_mode(iButtonWorker* worker, iButtonWorkerMode mode) {
 
 void ibutton_worker_notify_emulate(iButtonWorker* worker) {
     iButtonMessage message = {.type = iButtonMessageNotifyEmulate};
-    /* Contexte ISR : aucune attente possible */
-    /* Queue pleine : perte message tolérée */
+    /* Contexte ISR, aucune attente possible */
+    /* Queue pleine, perte message tolérée */
     furi_message_queue_put(worker->messages, &message, 0);
 }
 

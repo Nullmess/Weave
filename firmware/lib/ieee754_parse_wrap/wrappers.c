@@ -1,8 +1,8 @@
 #include "wrappers.h"
 
-/* Désassemblage : locale NULL accepté */
-/* libc_nano strtof/strtod utilisent mêmes fonctions */
-/* Locale explicite économisée : 364 octets data */
+/* Désassemblage locale NULL accepté */
+/* libc_nano strtof/strtod, mêmes fonctions */
+/* Locale explicite économisée, 364 octets data */
 
 float __wrap_strtof(const char* in, char** tail) {
     return strtof_l(in, tail, NULL);

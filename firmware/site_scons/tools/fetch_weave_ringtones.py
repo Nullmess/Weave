@@ -67,7 +67,7 @@ def import_files(repo_name: str, repo: str, cap: int) -> list[str]:
             name = safe_name('F_' if repo_name == 'Tonsil' else 'R_', member.filename)
             if not name or member.is_dir() or member.file_size > MAX_FILE_SIZE:
                 continue
-            # Never import compressed nested archives, executable files, or binary payloads.
+            # Jamais importer archives imbriquées, exécutables ou binaires
             with zf.open(member) as handle:
                 data = handle.read(MAX_FILE_SIZE + 1)
             if len(data) > MAX_FILE_SIZE or b'\0' in data:
@@ -87,8 +87,7 @@ def import_files(repo_name: str, repo: str, cap: int) -> list[str]:
             dest = STOCK / name
             if dest.exists():
                 continue
-            # Record a future cleanup target *before* writing it, so clean
-            # also works after an interrupted download/build.
+            # Note la cible de nettoyage avant écriture (clean après interruption)
             with TRACK.open('a', encoding='utf8') as log:
                 log.write(f'file={name}\n')
             dest.write_text(text, encoding='utf8')
@@ -101,7 +100,7 @@ def main():
     STOCK.mkdir(parents=True, exist_ok=True)
     if MARKER.exists():
         return 0
-    # Offline builds should not stall on unreachable Github at every rebuild.
+    # Builds offline ne doivent pas bloquer sur GitHub injoignable
     if FAILED_ATTEMPT.exists() and time.time() - FAILED_ATTEMPT.stat().st_mtime < 86400:
         return 0
     FAILED_ATTEMPT.parent.mkdir(parents=True, exist_ok=True)
@@ -109,7 +108,7 @@ def main():
     imported: list[str] = []
     for name, repo, cap in SOURCES:
         imported.extend(import_files(name, repo, cap))
-    # Record exact generated names so clean does not touch bundled/user files.
+    # Noms générés exacts, clean ne touche pas aux fichiers user
     if imported:
         MARKER.write_text(
             'Weave ringtone imports (generated files)\n' +

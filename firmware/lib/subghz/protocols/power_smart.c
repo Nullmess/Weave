@@ -163,7 +163,7 @@ static void
 static void subghz_protocol_power_smart_remote_controller(SubGhzBlockGeneric* instance) {
     /* Manchester ~2222 symbols/s ; FD/AA sync words */
     /* Frame FDXXXXYYAAZZZZWW ; XXXX=~ZZZZ, YY=(~WW)-1 */
-    /* K1/K2 : 00 inconnu, 01 down, 10 up, 11 stop */
+    /* K1/K2 = 00 inconnu, 01 down, 10 up, 11 stop */
     /* Exemple FD2137ACAADEC852 */
 
     instance->btn = ((instance->data >> 54) & 0x02) | ((instance->data >> 40) & 0x1);

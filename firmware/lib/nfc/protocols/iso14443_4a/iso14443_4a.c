@@ -86,7 +86,7 @@ bool iso14443_4a_verify(Iso14443_4aData* data, const FuriString* device_type) {
     UNUSED(data);
     UNUSED(device_type);
 
-    /* Vide ; format de fichier unifié uniquement */
+    /* Vide, format de fichier unifié seulement */
     return false;
 }
 

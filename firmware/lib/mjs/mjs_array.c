@@ -15,7 +15,7 @@
 
 #define SPLICE_NEW_ITEM_IDX 2
 
-/* Comme snprintf, mais renvoie size en cas de troncature */
+/* Comme snprintf, renvoie size si troncature */
 static int v_sprintf_s(char* buf, size_t size, const char* fmt, ...) {
     size_t n;
     va_list ap;
@@ -180,7 +180,7 @@ MJS_PRIVATE void mjs_array_splice(struct mjs* mjs) {
         delete_cnt = mjs_get_int(mjs, deleteCount_v);
         new_items_cnt = nargs - SPLICE_NEW_ITEM_IDX;
     } else {
-        /* deleteCount absent : supprimer jusqu’à la fin */
+        /* deleteCount absent, supprimer jusqu'à la fin */
         delete_cnt = arr_len - start;
     }
     if(delete_cnt > arr_len - start) {

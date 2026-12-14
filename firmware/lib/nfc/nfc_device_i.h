@@ -8,9 +8,7 @@
 extern "C" {
 #endif
 
-/**
- * @brief NfcDevice structure definition.
- */
+/** Définition structure NfcDevice */
 struct NfcDevice {
     NfcProtocol protocol;
     NfcDeviceData* protocol_data;

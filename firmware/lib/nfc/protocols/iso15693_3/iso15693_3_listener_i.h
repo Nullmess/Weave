@@ -10,15 +10,15 @@
 extern "C" {
 #endif
 
-/* GET_BLOCKS_SECURITY : jusqu’à 259 octets */
-/* Flags : 1 octet */
-/* Security status : 1 octet par bloc, maximum 256 */
-/* CRC : 2 octets */
+/* GET_BLOCKS_SECURITY, jusqu'à 259 octets */
+/* Flags, 1 octet */
+/* Security status, 1 octet par bloc, max 256 */
+/* CRC, 2 octets */
 
 /* READ_MULTI_BLOCKS sans limite explicite de blocs */
 /* ISO15693-3 sans limite globale réponse */
-/* Réponse théorique : 8195 octets, 256 blocs de 32 octets */
-/* Buffer pratique : 256 blocs de 4 octets */
+/* Réponse théorique, 8195 octets, 256 blocs de 32 octets */
+/* Buffer pratique, 256 blocs de 4 octets */
 /* READ_MULTI_BLOCKS limité à la capacité buffer */
 #define ISO15693_3_LISTENER_BUFFER_SIZE (1U + 256U * 4U + 2U) // flags + 256*4-byte blocks + CRC
 

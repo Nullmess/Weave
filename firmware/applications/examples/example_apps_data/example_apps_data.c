@@ -11,7 +11,7 @@ int32_t example_apps_data_main(void* p) {
 
     File* file = storage_file_alloc(storage);
 
-    /* Données application : /ext/apps_data/<app_name> */
+    /* Données appli dans /ext/apps_data/<app_name> */
     /* Répertoires absents créés automatiquement */
 
     if(!storage_file_open(file, APP_DATA_PATH("test.txt"), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {

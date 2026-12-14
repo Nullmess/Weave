@@ -29,23 +29,23 @@ extern const JsValueDeclaration js_gui_font_declaration;
 typedef bool (
     *JsViewPropAssign)(struct mjs* mjs, void* specific_view, JsViewPropValue value, void* context);
 
-/** @brief Property descriptor */
+/** Descriptor de property */
 typedef struct {
     const char* name; /* Nom property visible depuis JS */
     JsViewPropType type; /* Type property garanti par module GUI */
-    JsViewPropAssign assign; // <! Property assignment callback
+    JsViewPropAssign assign; // Callback assignation property
 } JsViewPropDescriptor;
 
-// View method signatures
+// Signatures méthodes View
 
-/** @brief View's `_alloc` method */
+/** Méthode _alloc de la View */
 typedef void* (*JsViewAlloc)(void);
-/** @brief View's `_get_view` method */
+/** Méthode _get_view de la View */
 typedef View* (*JsViewGetView)(void* specific_view);
-/** @brief View's `_free` method */
+/** Méthode _free de la View */
 typedef void (*JsViewFree)(void* specific_view);
 
-// Glue code method signatures
+// Signatures méthodes glue code
 
 typedef void* (*JsViewCustomMake)(struct mjs* mjs, void* specific_view, mjs_val_t view_obj);
 
@@ -56,7 +56,7 @@ typedef bool (
 
 typedef void (*JsViewResetChildren)(void* specific_view, void* custom_state);
 
-/* Descriptor : méthodes view, ctor/dtor custom, properties JS */
+/* Descriptor, méthodes view, ctor/dtor custom, properties JS */
 
 typedef struct {
     JsViewAlloc alloc;
@@ -79,7 +79,7 @@ typedef struct {
 // alloc -> get_view -> custom_make -+-> props[i].assign -+> custom_destroy -> free
 // \__________ creation __________/      \____ use ____/     \___ destruction ____/
 
-/* Factory via JS_GUI_VIEW_DEF ; make/makeWith retournent View */
+/* Factory via JS_GUI_VIEW_DEF, make/makeWith renvoient View */
 
 mjs_val_t js_gui_make_view_factory(struct mjs* mjs, const JsViewDescriptor* view_descriptor);
 

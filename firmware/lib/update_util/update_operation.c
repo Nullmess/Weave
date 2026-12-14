@@ -11,7 +11,7 @@
 
 #define UPDATE_ROOT_DIR EXT_PATH("update")
 
-/* Quatre pages LFS libres minimum avant update */
+/* 4 pages LFS libres minimum avant update */
 #define UPDATE_MIN_INT_FREE_SPACE (2 * 4 * 1024)
 
 static const char* update_prepare_result_descr[] = {
@@ -183,7 +183,7 @@ UpdatePrepareResult update_operation_prepare(const char* manifest_file_path) {
             result = UpdatePrepareResultOutdatedManifestVersion;
             break;
         }
-        /* Target absent : préproduction accepte tout firmware */
+        /* Target absent = préprod accepte tout firmware */
         if(furi_hal_version_get_hw_target() &&
            (furi_hal_version_get_hw_target() != manifest->target)) {
             result = UpdatePrepareResultTargetMismatch;

@@ -106,7 +106,7 @@ static size_t string_stream_size(StringStream* stream) {
 }
 
 static size_t string_stream_write(StringStream* stream, const char* data, size_t size) {
-    /* TODO FL-3544: optimiser cas limites */
+    /* TODO FL-3544 optimiser cas limites */
     size_t i;
     for(i = 0; i < size; i++) {
         string_stream_write_char(stream, data[i]);

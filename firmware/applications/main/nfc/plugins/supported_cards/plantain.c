@@ -244,7 +244,7 @@ static bool plantain_parse(const NfcDevice* device, FuriString* parsed_data) {
             card_number = (card_number << 8) | card_number_tmp[i];
         }
 
-        /* Groupes quatre chiffres ; préfixe ticket 3078 varie selon tarif */
+        /* Groupes 4 chiffres, préfixe ticket 3078 varie selon tarif */
         furi_string_cat_printf(parsed_data, "Number: ");
         FuriString* card_number_s = furi_string_alloc();
         furi_string_cat_printf(card_number_s, "%llu", card_number);
@@ -310,7 +310,7 @@ static bool plantain_parse(const NfcDevice* device, FuriString* parsed_data) {
                 last_payment_date.year,
                 last_payment_date.hour,
                 last_payment_date.minute);
-            //Last payment amount.
+            // Montant dernier paiement
             uint16_t last_payment = ((data->block[18].data[10] << 16) |
                                      (data->block[18].data[9] << 8) | (data->block[18].data[8])) /
                                     100;
@@ -371,7 +371,7 @@ static bool plantain_parse(const NfcDevice* device, FuriString* parsed_data) {
                 last_payment_date.year,
                 last_payment_date.hour,
                 last_payment_date.minute);
-            //Last payment amount
+            // Montant dernier paiement
             uint16_t last_payment = ((data->block[18].data[10] << 16) |
                                      (data->block[18].data[9] << 8) | (data->block[18].data[8])) /
                                     100;
@@ -400,7 +400,7 @@ static const FlipperAppPluginDescriptor plantain_plugin_descriptor = {
     .entry_point = &plantain_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* plantain_plugin_ep(void) {
     return &plantain_plugin_descriptor;
 }

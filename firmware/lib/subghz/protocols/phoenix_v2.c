@@ -90,7 +90,7 @@ void subghz_protocol_encoder_phoenix_v2_free(void* context) {
     free(instance);
 }
 
-// Pre define functions
+// Déclare fonctions en avance
 static void subghz_protocol_phoenix_v2_check_remote_controller(SubGhzBlockGeneric* instance);
 
 static bool
@@ -276,8 +276,8 @@ void subghz_protocol_decoder_phoenix_v2_feed(void* context, bool level, uint32_t
 static uint16_t subghz_protocol_phoenix_v2_decrypt_counter(uint64_t full_key) {
     uint16_t encrypted_value = (uint16_t)((full_key >> 40) & 0xFFFF);
 
-    uint8_t byte1 = (uint8_t)(encrypted_value >> 8); // First encrypted counter byte
-    uint8_t byte2 = (uint8_t)(encrypted_value & 0xFF); // Second encrypted counter byte
+    uint8_t byte1 = (uint8_t)(encrypted_value >> 8); // 1er octet counter chiffré
+    uint8_t byte2 = (uint8_t)(encrypted_value & 0xFF); // 2e octet counter chiffré
 
     uint8_t xor_key1 = (uint8_t)(full_key >> 24);
     uint8_t xor_key2 = (uint8_t)((full_key >> 16) & 0xFF);
@@ -305,21 +305,12 @@ static uint16_t subghz_protocol_phoenix_v2_decrypt_counter(uint64_t full_key) {
 
 /* Décodage des données reçues */
 static void subghz_protocol_phoenix_v2_check_remote_controller(SubGhzBlockGeneric* instance) {
-    // 2022.08 - @Skorpionm
-    // 2025.07 - @xMasterX & @RocketGod-git
-    /* Support complet : switch bouton et ajout manuel */
+    // 2022.08 @Skorpionm - 2025.07 @xMasterX & @RocketGod-git
+    /* Support complet = switch bouton et ajout manuel */
 
     /* Échantillons clé */
-    /* Exemple clé inversée : 0xC63E01B9615720 */
-    // Serial - B9615720
-    // Button - 01
-    // Encrypted -> Decrypted counters
-    // C63E - 025C
-    // BCC1 - 025D
-    // 3341 - 025E
-    // 49BE - 025F
-    // 99D3 - 0260
-    // E32C - 0261
+    /* Exemple clé inversée = 0xC63E01B9615720 */
+    // Exemples Phoenix V2 serial B9615720 btn 01 compteurs décodés
 
     uint64_t data_rev =
         subghz_protocol_blocks_reverse_key(instance->data, instance->data_count_bit + 4);
@@ -327,7 +318,7 @@ static void subghz_protocol_phoenix_v2_check_remote_controller(SubGhzBlockGeneri
     instance->serial = data_rev & 0xFFFFFFFF;
     instance->cnt = subghz_protocol_phoenix_v2_decrypt_counter(data_rev);
     instance->btn = (data_rev >> 32) & 0xF;
-    /* CNT encrypted : (data_rev>>40)&FFFF */
+    /* CNT chiffré = (data_rev>>40)&FFFF */
 }
 
 uint8_t subghz_protocol_decoder_phoenix_v2_get_hash_data(void* context) {

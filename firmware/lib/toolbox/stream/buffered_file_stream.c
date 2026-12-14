@@ -117,7 +117,7 @@ static bool buffered_file_stream_eof(BufferedFileStream* stream) {
 }
 
 static void buffered_file_stream_clean(BufferedFileStream* stream) {
-    /* Sans sync : données destinées à suppression */
+    /* Sans sync données destinées à suppression */
     stream->sync_pending = false;
     stream_cache_drop(stream->cache);
     stream_clean(stream->file_stream);

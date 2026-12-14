@@ -15,7 +15,7 @@ typedef struct {
 _Static_assert(WeavePermissionCount <= 16, "grant bitmask too narrow");
 static WeaveGrant* grants;
 static FuriMutex* grants_mutex;
-/* Serialize approvals so two threads cannot show duplicate consent dialogs. */
+/* Sérialise les approbations, pas de double dialog de consent */
 static FuriMutex* approval_mutex;
 
 void weave_permissions_init(void) {
@@ -126,7 +126,7 @@ void weave_permission_revoke_self(void) {
     }
     furi_mutex_release(grants_mutex);
     furi_mutex_release(approval_mutex);
-    /* Revoke the current physical lease as well as future grants. */
+    /* Révoque le lease physique courant et les grants futurs */
     (void)weave_usb_release_app(appid);
     (void)weave_ble_release_app(appid);
     (void)weave_nfc_release_app(appid);

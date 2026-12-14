@@ -12,11 +12,11 @@
 #define FELICA_MANUFACTURE_ID        "Manufacture id"
 #define FELICA_MANUFACTURE_PARAMETER "Manufacture parameter"
 
-// Version history:
-/* 1 : sauvegarde complète au format FeliCa Lite */
-//  2 - FeliCa Standard systems/areas/services/public blocks
-/* v3 : area end codes et key versions système/area/service */
-/* v4 : key version système depuis node FFFF, pas area 0000 */
+// Historique versions
+/* 1, sauvegarde complète au format FeliCa Lite */
+// 2, FeliCa Standard systems/areas/services/public blocks
+/* v3, area end codes et key versions système/area/service */
+/* v4, key version système depuis node FFFF, pas area 0000 */
 static const uint32_t felica_data_format_version = 4;
 
 typedef enum {
@@ -265,7 +265,7 @@ bool felica_load(FelicaData* data, FlipperFormat* ff, uint32_t version) {
                     }
                     FelicaService* service = simple_array_get(system->services, i);
 
-                    /* Initialement tous non lus ; réservé chargement futur blocs */
+                    /* Initialement tous non lus, réservé chargement futur blocs */
                     if(sscanf(
                            furi_string_get_cstr(str_data_buffer),
                            "| Code %04hX |",
@@ -274,7 +274,7 @@ bool felica_load(FelicaData* data, FlipperFormat* ff, uint32_t version) {
                     }
                     service->attr = service->code & 0x3F;
 
-                    /* Key version après texte attribut, sscanf précédent insuffisant */
+                    /* Key version après attribut, sscanf précédent insuffisant */
 
                     service->key_version = FELICA_KEY_VERSION_UNKNOWN;
                     if(has_key_versions) {
@@ -318,7 +318,7 @@ bool felica_load(FelicaData* data, FlipperFormat* ff, uint32_t version) {
                     if(needle == FURI_STRING_FAILURE) {
                         break;
                     }
-                    needle += 6; /* Longueur de Data: suivie espace : 6 */
+                    needle += 6; /* Longueur de Data suivie espace, 6 */
                     furi_string_mid(str_data_buffer, needle, 3 * FELICA_DATA_BLOCK_SIZE);
                     furi_string_replace_all(str_data_buffer, " ", "");
                     if(!hex_chars_to_uint8(
@@ -514,7 +514,7 @@ bool felica_save(const FelicaData* data, FlipperFormat* ff) {
         break;
     }
 
-    // Clean up
+    // Nettoyage
     furi_string_free(str_data_buffer);
     furi_string_free(str_key_buffer);
 
@@ -771,7 +771,7 @@ void felica_write_directory_tree(const FelicaSystem* system, FuriString* str) {
 }
 
 void felica_get_workflow_type(FelicaData* data) {
-    // Reference: Proxmark3 repo
+    // Référence, repo Proxmark3
     uint8_t rom_type = data->pmm.data[0];
     uint8_t workflow_type = data->pmm.data[1];
     if(workflow_type <= 0x48) {
@@ -784,7 +784,7 @@ void felica_get_workflow_type(FelicaData* data) {
             break;
         case 0xF0:
         case 0xF1:
-        case 0xF2: /* 0xF2 : FeliCa Link RC-S967 en Lite-S ou Lite-S HT */
+        case 0xF2: /* 0xF2, FeliCa Link RC-S967 en Lite-S ou Lite-S HT */
             data->workflow_type = FelicaLite;
             break;
         case 0xE1: // Felica Link
@@ -804,13 +804,12 @@ void felica_get_workflow_type(FelicaData* data) {
 }
 
 void felica_get_ic_name(const FelicaData* data, FuriString* ic_name) {
-    // Reference: Proxmark3 repo
+    // Référence, repo Proxmark3
     uint8_t rom_type = data->pmm.data[0];
     uint8_t ic_type = data->pmm.data[1];
 
     switch(ic_type) {
-        // FeliCa Standard Products:
-        // odd findings
+        // FeliCa Standard Products, observations bizarres
     case 0x00:
         furi_string_set_str(ic_name, "FeliCa Standard RC-S830");
         break;
@@ -867,7 +866,7 @@ void felica_get_ic_name(const FelicaData* data, FuriString* ic_name) {
         break;
     case 0x20:
         furi_string_set_str(ic_name, "FeliCa Standard RC-S962");
-        /* RC-S962 observé dans cartes transport Japon malgré suffixe différent de 4 */
+        /* RC-S962 observé dans cartes transport JP malgré suffixe différent de 4 */
         break;
     case 0x31:
         furi_string_set_str(ic_name, "FeliCa Standard RC-S104,\nJapan Transit IC");
@@ -911,7 +910,7 @@ void felica_get_ic_name(const FelicaData* data, FuriString* ic_name) {
     case 0xA2:
         furi_string_set_str(ic_name, "FeliCa Standard RC-SA14");
         break;
-    // NFC Dynamic Tag (FeliCa Plug) Products:
+    // NFC Dynamic Tag (FeliCa Plug), produits
     case 0xE0:
         furi_string_set_str(ic_name, "FeliCa Plug RC-S926,\nNFC Dynamic Tag");
         break;
@@ -928,7 +927,7 @@ void felica_get_ic_name(const FelicaData* data, FuriString* ic_name) {
         furi_string_set_str(ic_name, "FeliCa Link RC-S967,\nLite-S Mode or Lite-S HT Mode");
         break;
     case 0xFF:
-        if(rom_type == 0xFF) { /* Source : FeliCa Link User’s Manual */
+        if(rom_type == 0xFF) { /* Source, FeliCa Link User's Manual */
             furi_string_set_str(ic_name, "FeliCa Link RC-S967,\nNFC-DEP Mode");
         }
         break;

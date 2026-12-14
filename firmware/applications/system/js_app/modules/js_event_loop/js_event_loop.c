@@ -3,7 +3,7 @@
 #include <expansion/expansion.h>
 #include <mlib/m-array.h>
 
-/* Arguments callback fournis par module, non modifiables */
+/* Args callback fournis par module, non modifiables */
 
 #define SYSTEM_ARGS 2
 
@@ -13,7 +13,7 @@ typedef struct {
 
     struct mjs* mjs;
     mjs_val_t callback;
-    /* NOTE: array mlib inutile sans resize */
+    /* Note, array mlib inutile sans resize */
     mjs_val_t* arguments;
     size_t arity;
 
@@ -29,15 +29,13 @@ typedef struct {
     FuriEventLoopObject* object;
     JsEventLoopCallbackContext* context;
     JsEventLoopContract* contract;
-    void* subscriptions; /* SubscriptionArray_t non référençable dans cette définition */
+    void* subscriptions; /* SubscriptionArray_t non référençable ici */
 } JsEventLoopSubscription;
 
 ARRAY_DEF(SubscriptionArray, JsEventLoopSubscription*, M_PTR_OPLIST); //-V575
 ARRAY_DEF(ContractArray, JsEventLoopContract*, M_PTR_OPLIST); //-V575
 
-/**
- * @brief Per-module instance control structure
- */
+/** Struct contrôle instance par module */
 struct JsEventLoop {
     FuriEventLoop* loop;
     SubscriptionArray_t subscriptions;
@@ -70,9 +68,7 @@ static void js_event_loop_callback_generic(void* param) {
     }
 }
 
-/**
- * @brief Handles non-timer events
- */
+/** Gère les events non-timer */
 static void js_event_loop_callback(void* object, void* param) {
     JsEventLoopCallbackContext* context = param;
 
@@ -82,14 +78,14 @@ static void js_event_loop_callback(void* object, void* param) {
             context->transformer(context->mjs, object, context->transformer_context);
         mjs_own(context->mjs, &context->arguments[1]);
     } else {
-        /* Comportement défaut : acquire sémaphores/mutex */
+        /* Défaut, acquire sémaphores/mutex */
         switch(context->object_type) {
         case JsEventLoopObjectTypeSemaphore: {
             FuriSemaphore* semaphore = object;
             furi_check(furi_semaphore_acquire(semaphore, 0) == FuriStatusOk);
         } break;
         default:
-            /* Validation déjà effectuée à réception contract */
+            /* Validation faite à réception contract */
             furi_crash();
         }
     }
@@ -97,15 +93,13 @@ static void js_event_loop_callback(void* object, void* param) {
     js_event_loop_callback_generic(param);
 }
 
-/**
- * @brief Cancels an event subscription
- */
+/** Annule une subscription event */
 static void js_event_loop_subscription_cancel(struct mjs* mjs) {
     JsEventLoopSubscription* subscription = JS_GET_CONTEXT(mjs);
 
     if(subscription->object_type == JsEventLoopObjectTypeTimer) {
-        /* Opérations timer différées : contrainte lifetime */
-        /* Stop timer ; cleanup libère à fin script */
+        /* Ops timer différées, contrainte lifetime */
+        /* Stop timer, cleanup libère en fin de script */
         furi_event_loop_timer_stop(subscription->object);
         return;
     }
@@ -131,7 +125,7 @@ static void js_event_loop_subscription_cancel(struct mjs* mjs) {
 static void js_event_loop_subscribe(struct mjs* mjs) {
     JsEventLoop* module = JS_GET_CONTEXT(mjs);
 
-    // get arguments
+    // Récupère les args
     static const JsValueDeclaration js_loop_subscribe_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeRawPointer),
         JS_VALUE_SIMPLE(JsValueTypeFunction),
@@ -143,7 +137,7 @@ static void js_event_loop_subscribe(struct mjs* mjs) {
     mjs_val_t callback;
     JS_VALUE_PARSE_ARGS_OR_RETURN(mjs, &js_loop_subscribe_args, &contract, &callback);
 
-    // create subscription object
+    // Crée objet subscription
     JsEventLoopSubscription* subscription = malloc(sizeof(JsEventLoopSubscription));
     JsEventLoopCallbackContext* context = malloc(sizeof(JsEventLoopCallbackContext));
     subscription->loop = module->loop;
@@ -155,7 +149,7 @@ static void js_event_loop_subscribe(struct mjs* mjs) {
     mjs_set(mjs, subscription_obj, INST_PROP_NAME, ~0, mjs_mk_foreign(mjs, subscription));
     mjs_set(mjs, subscription_obj, "cancel", ~0, MJS_MK_FN(js_event_loop_subscription_cancel));
 
-    // create callback context
+    // Crée contexte callback
     context->event_loop = module->loop;
     context->object_type = contract->object_type;
     context->arity = mjs_nargs(mjs) - SYSTEM_ARGS + 2;
@@ -173,8 +167,8 @@ static void js_event_loop_subscribe(struct mjs* mjs) {
     mjs_own(mjs, &context->arguments[0]);
     mjs_own(mjs, &context->arguments[1]);
 
-    /* Contracts queue/stream : callback transform obligatoire */
-    /* Autres contracts peuvent déléguer comportement au module */
+    /* Contracts queue/stream, callback transform obligatoire */
+    /* Autres contracts peuvent déléguer au module */
     if(contract->object_type == JsEventLoopObjectTypeQueue ||
        contract->object_type == JsEventLoopObjectTypeStream) {
         furi_check(contract->non_timer.transformer);
@@ -182,7 +176,7 @@ static void js_event_loop_subscribe(struct mjs* mjs) {
     context->transformer = contract->non_timer.transformer;
     context->transformer_context = contract->non_timer.transformer_context;
 
-    // subscribe
+    // Subscribe
     switch(contract->object_type) {
     case JsEventLoopObjectTypeTimer: {
         FuriEventLoopTimer* timer = furi_event_loop_timer_alloc(
@@ -220,9 +214,7 @@ static void js_event_loop_run(struct mjs* mjs) {
     furi_event_loop_run(module->loop);
 }
 
-/**
- * @brief Stops a running event loop
- */
+/** Arrête l'event loop en cours */
 static void js_event_loop_stop(struct mjs* mjs) {
     JsEventLoop* module = JS_GET_CONTEXT(mjs);
     furi_event_loop_stop(module->loop);
@@ -251,7 +243,7 @@ static void js_event_loop_timer(struct mjs* mjs) {
 
     JsEventLoop* module = JS_GET_CONTEXT(mjs);
 
-    // make timer contract
+    // Crée contract timer
     JsEventLoopContract* contract = malloc(sizeof(JsEventLoopContract));
     *contract = (JsEventLoopContract){
         .magic = JsForeignMagic_JsEventLoopContract,
@@ -267,7 +259,7 @@ static void js_event_loop_timer(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_foreign(mjs, contract));
 }
 
-/* Queue transformer : déréférence pointeurs mjs_val_t */
+/* Queue transformer, déréférence pointeurs mjs_val_t */
 
 static mjs_val_t
     js_event_loop_queue_transformer(struct mjs* mjs, FuriEventLoopObject* object, void* context) {
@@ -281,7 +273,7 @@ static mjs_val_t
 }
 
 static void js_event_loop_queue_send(struct mjs* mjs) {
-    // get arguments
+    // Récupère les args
     static const JsValueDeclaration js_loop_q_send_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeAny),
     };
@@ -292,7 +284,7 @@ static void js_event_loop_queue_send(struct mjs* mjs) {
 
     JsEventLoopContract* contract = JS_GET_CONTEXT(mjs);
 
-    // send message
+    // Envoie message
     mjs_val_t* message_ptr = malloc(sizeof(mjs_val_t));
     *message_ptr = message;
     mjs_own(mjs, message_ptr);
@@ -301,11 +293,9 @@ static void js_event_loop_queue_send(struct mjs* mjs) {
     mjs_return(mjs, MJS_UNDEFINED);
 }
 
-/**
- * @brief Creates a queue
- */
+/** Crée une queue */
 static void js_event_loop_queue(struct mjs* mjs) {
-    // get arguments
+    // Récupère les args
     static const JsValueDeclaration js_loop_q_arg_list[] = {
         JS_VALUE_SIMPLE(JsValueTypeInt32),
     };
@@ -316,12 +306,12 @@ static void js_event_loop_queue(struct mjs* mjs) {
 
     JsEventLoop* module = JS_GET_CONTEXT(mjs);
 
-    // make queue contract
+    // Crée contract queue
     JsEventLoopContract* contract = malloc(sizeof(JsEventLoopContract));
     *contract = (JsEventLoopContract){
         .magic = JsForeignMagic_JsEventLoopContract,
         .object_type = JsEventLoopObjectTypeQueue,
-        /* mJS exige adresses stables des valeurs owned */
+        /* mJS exige adresses stables, valeurs owned */
         .object = furi_message_queue_alloc((size_t)length, sizeof(mjs_val_t*)),
         .non_timer =
             {
@@ -364,7 +354,7 @@ static void js_event_loop_destroy(void* inst) {
         JsEventLoop* module = inst;
         furi_event_loop_stop(module->loop);
 
-        // free subscriptions
+        // Libère subscriptions
         SubscriptionArray_it_t sub_iterator;
         for(SubscriptionArray_it(sub_iterator, module->subscriptions);
             !SubscriptionArray_end_p(sub_iterator);
@@ -376,11 +366,11 @@ static void js_event_loop_destroy(void* inst) {
         }
         SubscriptionArray_clear(module->subscriptions);
 
-        // free owned contracts
+        // Libère contracts owned
         ContractArray_it_t iterator;
         for(ContractArray_it(iterator, module->owned_contracts); !ContractArray_end_p(iterator);
             ContractArray_next(iterator)) {
-            // unsubscribe object
+            // Désabonne objet
             JsEventLoopContract* contract = *ContractArray_cref(iterator);
             if(contract->object_type == JsEventLoopObjectTypeTimer) {
                 furi_event_loop_timer_stop(contract->object);

@@ -4,9 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Pure, bounded UPDATE BINARY planner. APDUs can update either NLEN byte
- * independently. Never allow a malformed NLEN to allocate more than the
- * advertised NDEF capacity (including on 32-bit targets). */
+/* UPDATE BINARY borné, NLEN jamais alloue plus que capacité NDEF */
 typedef struct {
     size_t new_size;
     size_t data_offset;

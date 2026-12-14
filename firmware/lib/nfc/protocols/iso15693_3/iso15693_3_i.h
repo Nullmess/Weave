@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-/* Résultat inchangé sans erreur ; true si erreur ou buffer vide */
+/* Résultat inchangé sans erreur, true si erreur ou buffer vide */
 
 bool iso15693_3_error_response_parse(Iso15693_3Error* error, const BitBuffer* buf);
 
@@ -42,7 +42,7 @@ void iso15693_3_append_block_security(
     uint8_t block_num,
     BitBuffer* buf);
 
-/* NOTE: UID dans l’ordre inverse des données */
+/* NOTE UID dans l'ordre inverse des données */
 bool iso15693_3_is_equal_uid(const Iso15693_3Data* data, const uint8_t* uid);
 
 #ifdef __cplusplus

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from flipper.app import App
 from serial.tools.list_ports_common import ListPortInfo
 
-# Nouvelle interface : ajouter aussi à SWD_TRANSPORT dans fbt/ufbt
+# Nouvelle interface, à ajouter aussi à SWD_TRANSPORT (fbt/ufbt)
 
 
 class Programmer(ABC):
@@ -276,9 +276,7 @@ class BlackmagicProgrammer(Programmer):
             if not self.probe():
                 return False
 
-        # Conversion bin→ELF possible via objcopy
-        # arm-none-eabi-objcopy -I binary -O elf32-littlearm --change-section-address=.data=0x8000000 -B arm -S app.bin app.elf
-        # Firmware propre : ELF toujours disponible
+        # Conversion bin vers ELF via objcopy, ELF toujours dispo
 
         if file_path.endswith(".bin"):
             file_path = file_path[:-4] + ".elf"

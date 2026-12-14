@@ -1,16 +1,15 @@
 package io.github.nullmess.weave;
 
-/** Visible-page UI budget. This does NOT suspend the Flipper transport, network
- * gateway, global TextInput bridge or in-flight file/install operations. */
+/** Budget UI page visible ; ne suspend ni transport, ni gateway, ni opés en cours */
 final class PageWorkPolicy {
     private PageWorkPolicy() { }
 
     static long refreshDelayMillis(int page, boolean activeTransfer) {
-        // Fast feedback for the live Home screen and any ongoing transfer.
+        // Retour rapide pour Home en direct et tout transfert en cours
         if (page == 0 || activeTransfer) return 1000L;
-        // Terminal text arrives through events; periodic checks just reconcile state.
+        // Texte du terminal arrive par événements ; checks périodiques réconcilient seulement l'état
         if (page == 2) return 1800L;
-        // Apps, Files, Settings get their data through broadcasts or user actions.
+        // Apps, Fichiers, Réglages reçoivent leurs données via broadcasts ou actions user
         return 2800L;
     }
 }

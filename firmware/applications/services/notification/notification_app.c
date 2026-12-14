@@ -41,13 +41,13 @@ void notification_message_save_settings(NotificationApp* app) {
     furi_event_flag_free(m.back_event);
 }
 
-// internal layer
+// Couche interne
 static void
     notification_apply_internal_led_layer(NotificationLedLayer* layer, uint8_t layer_value) {
     furi_assert(layer);
     furi_assert(layer->index < LayerMAX);
 
-    // set value
+    // Set value
     layer->value[LayerInternal] = layer_value;
 
     if(layer->index == LayerInternal) {
@@ -75,18 +75,18 @@ static bool notification_is_any_led_layer_internal_and_not_empty(NotificationApp
     return result;
 }
 
-// notification layer
+// Couche notification
 static void notification_apply_notification_led_layer(
     NotificationLedLayer* layer,
     const uint8_t layer_value) {
     furi_assert(layer);
     furi_assert(layer->index < LayerMAX);
 
-    // set value
+    // Set value
     layer->index = LayerNotification;
-    // set layer
+    // Set layer
     layer->value[LayerNotification] = layer_value;
-    // apply
+    // Applique
     furi_hal_light_set(layer->light, layer->value[LayerNotification]);
 }
 
@@ -94,12 +94,12 @@ static void notification_reset_notification_led_layer(NotificationLedLayer* laye
     furi_assert(layer);
     furi_assert(layer->index < LayerMAX);
 
-    // set value
+    // Set value
     layer->value[LayerNotification] = 0;
-    // set layer
+    // Set layer
     layer->index = LayerInternal;
 
-    // apply
+    // Applique
     furi_hal_light_set(layer->light, layer->value[LayerInternal]);
 }
 
@@ -140,7 +140,7 @@ static void notification_apply_notification_leds(NotificationApp* app, const uin
     }
 }
 
-// settings
+// Settings
 uint8_t notification_settings_get_display_brightness(NotificationApp* app, uint8_t value) {
     return value * app->settings.display_brightness;
 }
@@ -154,7 +154,7 @@ static uint32_t notification_settings_display_off_delay_ticks(NotificationApp* a
            (1000.0f / furi_kernel_get_tick_frequency());
 }
 
-// generics
+// Génériques
 static void notification_vibro_on(bool force) {
     if(!furi_hal_rtc_is_flag_set(FuriHalRtcFlagStealthMode) || force) {
         furi_hal_vibro_on(true);
@@ -180,14 +180,14 @@ static void notification_sound_off(void) {
     }
 }
 
-// display timer
+// Timer display
 static void notification_display_timer(void* ctx) {
     furi_assert(ctx);
     NotificationApp* app = ctx;
     notification_message(app, &sequence_display_backlight_off);
 }
 
-// message processing
+// Traitement messages
 static void notification_process_notification_message(
     NotificationApp* app,
     NotificationAppMessage* message) {
@@ -507,7 +507,7 @@ static void input_event_callback(const void* value, void* context) {
     notification_message(app, &sequence_display_backlight_on);
 }
 
-// App alloc
+// Alloc app
 static NotificationApp* notification_app_alloc(void) {
     NotificationApp* app = malloc(sizeof(NotificationApp));
     app->queue = furi_message_queue_alloc(8, sizeof(NotificationAppMessage));
@@ -541,7 +541,7 @@ static NotificationApp* notification_app_alloc(void) {
 
     app->settings.version = NOTIFICATION_SETTINGS_VERSION;
 
-    // display backlight control
+    // Contrôle backlight display
     app->event_record = furi_record_open(RECORD_INPUT_EVENTS);
     furi_pubsub_subscribe(app->event_record, input_event_callback, app);
     notification_message(app, &sequence_display_backlight_on);

@@ -27,10 +27,10 @@ static uint64_t em4305_prepare_data(uint32_t data) {
     uint64_t data_with_parity = 0;
 
     /* 4 lignes de 8 bits */
-    /* Parité paire des lignes : bits 8, 17, 26, 35 */
-    /* Parité paire des colonnes : bits 36-43 */
+    /* Parité paire des lignes, bits 8, 17, 26, 35 */
+    /* Parité paire des colonnes, bits 36-43 */
     /* Bit44 toujours zéro */
-    /* Table finale : cinq lignes de neuf bits */
+    /* Table finale, cinq lignes de neuf bits */
 
     // line parity
     for(i = 0; i < 4; i++) {

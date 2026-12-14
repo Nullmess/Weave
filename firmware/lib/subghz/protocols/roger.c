@@ -127,18 +127,10 @@ static void subghz_protocol_encoder_roger_get_upload(SubGhzProtocolEncoderRoger*
 
 /* Décodage des données reçues */
 static void subghz_protocol_roger_check_remote_controller(SubGhzBlockGeneric* instance) {
-    // Roger Decoder
-    // 2025.07 - @xMasterX (MMX)
+    // Roger Decoder 2025.07 - @xMasterX (MMX)
 
     /* Échantillons clé */
-    // 0010001111111001 0001 00100000 // S/N: 0x23F9 Btn: 0x1 End: 0x20
-    // 0010001111111001 0010 00100011 // S/N: 0x23F9 Btn: 0x2 End: 0x23
-    // 0101011001010110 0001 00000001 // S/N: 0x5656 Btn: 0x1 End: 0x01
-    // 0101011001010110 0010 00000010 // S/N: 0x5656 Btn: 0x2 End: 0x02
-    // 0000110111111110 0001 00000001 // S/N: 0x0DFE Btn: 0x1 End: 0x01
-    // 0000110111111110 0100 00000100 // S/N: 0x0DFE Btn: 0x4 End: 0x04
-    // 0000110111111110 0010 00000010 // S/N: 0x0DFE Btn: 0x2 End: 0x02
-    // 0000110111111110 1000 00001000 // S/N: 0x0DFE Btn: 0x8 End: 0x08
+    // Exemples Roger S/N Btn End pour S/N 0x23F9 0x5656 0x0DFE
 
     instance->serial = instance->data >> 12;
     instance->btn = (instance->data >> 8) & 0xF;
@@ -239,14 +231,14 @@ void subghz_protocol_decoder_roger_feed(void* context, bool level, volatile uint
         break;
     case RogerDecoderStepCheckDuration:
         if(!level) {
-            /* Bit1 : HIGH1000 µs, LOW500 µs */
+            /* Bit1 = HIGH1000 µs, LOW500 µs */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_roger_const.te_long) <
                 subghz_protocol_roger_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_roger_const.te_short) <
                 subghz_protocol_roger_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 1);
                 instance->decoder.parser_step = RogerDecoderStepSaveDuration;
-                /* Bit0 : HIGH500 µs, LOW1000 µs */
+                /* Bit0 = HIGH500 µs, LOW1000 µs */
             } else if(
                 (DURATION_DIFF(instance->decoder.te_last, subghz_protocol_roger_const.te_short) <
                  subghz_protocol_roger_const.te_delta) &&

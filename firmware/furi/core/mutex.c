@@ -15,7 +15,7 @@ struct FuriMutex {
     FuriEventLoopLink event_loop_link;
 };
 
-/* Container obligatoirement premier membre */
+/* Container en premier membre obligatoire */
 static_assert(offsetof(FuriMutex, container) == 0);
 
 FuriMutex* furi_mutex_alloc(FuriMutexType type) {

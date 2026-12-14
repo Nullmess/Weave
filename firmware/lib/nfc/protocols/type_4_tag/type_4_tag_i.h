@@ -30,9 +30,7 @@
 #define TYPE_4_TAG_ISO_RW_CHUNK_LEN      (255U)
 
 /* IDs/noms communs */
-// MF = Master File (PICC/Card Level)
-// DF = Dedicated File (Application)
-// EF = Elementary File (File)
+// MF Master File (PICC), DF Dedicated File (app), EF Elementary File
 #define TYPE_4_TAG_ISO_NAME_LEN   (7U)
 #define TYPE_4_TAG_ISO_MF_NAME    0xD2, 0x76, 0x00, 0x00, 0x85, 0x01, 0x00
 #define TYPE_4_TAG_ISO_DF_NAME    0xD2, 0x76, 0x00, 0x00, 0x85, 0x01, 0x01
@@ -42,21 +40,21 @@
 #define TYPE_4_TAG_T4T_CC_EF_ID   (0xE103)
 #define TYPE_4_TAG_T4T_NDEF_EF_ID (0xE104)
 
-// Capability Container parsing parameters
+// Paramètres parse Capability Container
 #define TYPE_4_TAG_T4T_CC_VNO          (0x20)
 #define TYPE_4_TAG_T4T_CC_RW_LOCK_NONE (0x00)
 #define TYPE_4_TAG_T4T_CC_MIN_SIZE     (sizeof(Type4TagCc) + sizeof(Type4TagCcTlv))
 
-/* 4A prefix 1..3, 3A CRC suffix2 ; buffer3A 256 octets */
+/* 4A prefix 1..3, 3A CRC suffix2, buffer3A 256 octets */
 #define TYPE_4_TAG_BUF_SIZE          (256U - 3U - 2U)
-/* Lecture : trailer status 2 octets ; écriture : header 5 octets */
+/* Lecture, trailer status 2 octets, écriture, header 5 octets */
 #define TYPE_4_TAG_CHUNK_LEN         MIN(TYPE_4_TAG_BUF_SIZE - 5U, TYPE_4_TAG_ISO_RW_CHUNK_LEN)
 #define TYPE_4_TAG_DEFAULT_NDEF_SIZE TYPE_4_TAG_MF_DESFIRE_NDEF_SIZE
 
 extern const uint8_t type_4_tag_iso_mf_name[TYPE_4_TAG_ISO_NAME_LEN];
 extern const uint8_t type_4_tag_iso_df_name[TYPE_4_TAG_ISO_NAME_LEN];
 
-// Capability Container parsing structures
+// Structures parse Capability Container
 
 typedef enum FURI_PACKED {
     Type4TagCcTlvTypeNdefFileCtrl = 0x04,
@@ -88,7 +86,7 @@ typedef struct FURI_PACKED {
     Type4TagCcTlv tlv[];
 } Type4TagCc;
 
-// Internal helpers
+// Helpers internes
 
 Type4TagError type_4_tag_process_error(Iso14443_4aError error);
 

@@ -109,33 +109,33 @@ struct FelicaListener {
     void* context;
 };
 
-/* Field off : reset auth, clé session et post-traitement blocs */
+/* Field off, reset auth, clé session et post-traitement blocs */
 
 void felica_listener_reset(FelicaListener* instance);
 
-/* Écriture : incrément WCNT */
+/* Écriture incrément WCNT */
 
 void felica_wcnt_increment(FelicaData* data);
 
 bool felica_listener_check_idm(const FelicaListener* instance, const FelicaIDm* request_idm);
 
-/* IDm courant : index System dans nibble haut du premier octet */
+/* IDm courant, index System dans nibble haut du 1er octet */
 
 FelicaIDm felica_listener_get_current_idm(const FelicaListener* instance);
 
-/* Requête ignorée si nombre éléments ou données invalides */
+/* Requête ignorée si nb éléments ou données invalides */
 
 bool felica_listener_check_block_list_size(
     FelicaListener* instance,
     FelicaListenerGenericRequest* request);
 
-/* Éléments 2/3 octets mixtes ; NULL si buffer insuffisant */
+/* Éléments 2/3 octets mixtes, NULL si buffer insuffisant */
 
 const FelicaBlockListElement* felica_listener_block_list_item_get_first(
     FelicaListener* instance,
     const FelicaListenerRequest* request);
 
-/* Élément suivant selon longueur précédente ; NULL si buffer insuffisant */
+/* Élément suivant selon longueur précédente, NULL si buffer insuffisant */
 
 const FelicaBlockListElement* felica_listener_block_list_item_get_next(
     FelicaListener* instance,
@@ -147,8 +147,8 @@ const FelicaListenerWriteBlockData* felica_listener_get_write_request_data_point
     const FelicaListener* const instance,
     const FelicaListenerGenericRequest* const generic_request);
 
-/* SF1/SF2=0 si valide ; sinon précisent l’erreur */
-/* MAC_A présent : vérification authentification */
+/* SF1/SF2=0 si valide, sinon précisent l'erreur */
+/* MAC_A présent, vérif authentification */
 
 bool felica_listener_validate_write_request_and_set_sf(
     FelicaListener* instance,
@@ -156,8 +156,8 @@ bool felica_listener_validate_write_request_and_set_sf(
     const FelicaListenerWriteBlockData* const data,
     FelicaListenerWriteCommandResponse* response);
 
-/* SF1/SF2=0 si valide ; sinon flags seuls */
-/* Validation sans ajout de données ; traitement ultérieur requis */
+/* SF1/SF2=0 si valide, sinon flags seuls */
+/* Validation sans ajout de données, traitement ultérieur requis */
 
 bool felica_listener_validate_read_request_and_set_sf(
     FelicaListener* instance,

@@ -12,7 +12,7 @@ extern "C" {
 
 typedef struct CliShell CliShell;
 
-/* Message of the Day depuis thread shell au démarrage */
+/* Message of the Day depuis thread shell au start */
 
 typedef void (*CliShellMotd)(void* context);
 
@@ -35,7 +35,7 @@ void cli_shell_start(CliShell* shell);
 
 void cli_shell_join(CliShell* shell);
 
-/* Texte optionnel avant prompt >: */
+/* Texte optionnel avant prompt > */
 
 void cli_shell_set_prompt(CliShell* shell, const char* prompt);
 

@@ -71,7 +71,7 @@ typedef struct {
     bool is_debug_enabled;
     bool is_transmitting;
     bool is_otg_enabled; /* OTG externe 5V activé */
-    bool decode_only; /* Ignore unknown RAW samples while learning */
+    bool decode_only; /* Ignore samples RAW inconnus pdt apprentissage */
     InfraredEditTarget edit_target : 8;
     InfraredEditMode edit_mode     : 8;
     int32_t current_button_index; /* Index destination déplacement */
@@ -143,7 +143,7 @@ typedef enum {
     InfraredNotificationMessageCount,
 } InfraredNotificationMessage;
 
-/* Nom fichier généré selon noms/nombre fichiers infrared existants */
+/* Nom fichier généré selon fichiers infrared existants */
 
 InfraredErrorCode infrared_add_remote_with_button(
     const InfraredApp* infrared,
@@ -167,20 +167,20 @@ void infrared_tx_send_once(InfraredApp* infrared);
 
 InfraredErrorCode infrared_tx_send_once_button_index(InfraredApp* infrared, size_t button_index);
 
-/* Thread séparé ; vue busy affichée, inputs ignorés */
+/* Thread séparé, vue busy affichée, inputs ignorés */
 
 void infrared_blocking_task_start(InfraredApp* infrared, FuriThreadCallback callback);
 
-/* Vue busy conservée après attente ; appelant doit changer vue */
+/* Vue busy gardée après attente, appelant doit changer vue */
 
 InfraredErrorCode infrared_blocking_task_finalize(InfraredApp* infrared);
 
-/* Bank texte : 0 ou 1 */
+/* Bank texte 0 ou 1 */
 
 void infrared_text_store_set(InfraredApp* infrared, uint32_t bank, const char* fmt, ...)
     _ATTRIBUTE((__format__(__printf__, 3, 4)));
 
-/* Bank texte : 0 ou 1 */
+/* Bank texte 0 ou 1 */
 
 void infrared_text_store_clear(InfraredApp* infrared, uint32_t bank);
 
@@ -195,7 +195,7 @@ void infrared_show_error_message(const InfraredApp* infrared, const char* fmt, .
 
 void infrared_set_tx_pin(InfraredApp* infrared, FuriHalInfraredTxPin tx_pin);
 
-/* GPIO pin 1 : OTG 5V */
+/* GPIO pin 1, OTG 5V */
 
 void infrared_enable_otg(InfraredApp* infrared, bool enable);
 

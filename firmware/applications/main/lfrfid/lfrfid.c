@@ -19,7 +19,7 @@ static void rpc_command_callback(const RpcAppSystemEvent* event, void* context) 
 
     if(event->type == RpcAppEventTypeSessionClose) {
         view_dispatcher_send_custom_event(app->view_dispatcher, LfRfidEventRpcSessionClose);
-        // Detach RPC
+        // Détache RPC
         rpc_system_app_set_callback(app->rpc_ctx, NULL, NULL);
         app->rpc_ctx = NULL;
     } else if(event->type == RpcAppEventTypeAppExit) {

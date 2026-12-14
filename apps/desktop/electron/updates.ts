@@ -100,7 +100,7 @@ async function loadCachedImage(key:string):Promise<string>{
     await fs.mkdir(path.dirname(target),{recursive:true});
     await fs.writeFile(target,bytes);
   }
-  // GitHub avatars can be JPEG even with an extensionless URL; identify the actual bytes.
+  // Avatars GitHub peuvent être JPEG même sans extension ; identifier les vrais octets
   const mime=bytes[0]===0x89&&bytes[1]===0x50?'image/png':
     bytes[0]===0xff&&bytes[1]===0xd8?'image/jpeg':null;
   if(!mime)throw Error('Unsupported image');

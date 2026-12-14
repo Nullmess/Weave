@@ -1,9 +1,4 @@
-/* Generic SHA-256, HMAC, HKDF and resumable PBKDF2. GPL-3.0-or-later.
- * No allocation, shared state, secret-indexed tables or resident worker.
- * SHA-256 compression is specialized for 32-bit Cortex-M registers; the
- * eight-round loop and fixed-size HMAC block avoid redundant serialization.
- * Compression core adapted from the project's FlipIAM implementation.
- */
+/* SHA-256, HMAC, HKDF, PBKDF2 reprenable, sans alloc ni worker, adapté FlipIAM, GPL-3.0+ */
 #include "weave_security.h"
 #include "weave_crypto_cancel.h"
 #include <string.h>
@@ -105,7 +100,7 @@ static void pads(uint32_t inner[8], uint32_t outer[8], const uint8_t* key,
     memcpy(outer, iv256, 32); sha256_words(outer, w);
     weave_security_wipe(digest, sizeof(digest));
 }
-/* Hash exactly 32 bytes after a precomputed 64-byte HMAC pad. */
+/* Hash 32 octets après pad HMAC précalculé de 64 octets */
 static void fixed32(const uint32_t pad[8], uint32_t value[8], uint32_t w[64]) {
     memcpy(w, value, 32); w[8] = 0x80000000u;
     memset(w+9, 0, 6*sizeof(uint32_t)); w[15] = 768;
@@ -166,7 +161,7 @@ bool weave_security_hkdf_sha256(const uint8_t* key, size_t key_size,
     if(!key || !key_size || (!salt && salt_size) || (!info && info_size) ||
        (!out && out_size) || out_size > 255U * 32U) return false;
     uint8_t prk[32], block[32]; uint32_t inner[8], outer[8], value[8], w[64];
-    /* An empty HMAC key and a 32-byte zero key produce identical pads. */
+    /* Clé HMAC vide et clé zéro 32 octets donnent des pads identiques */
     if(!weave_security_hmac_sha256(salt, salt_size, key, key_size, prk)) return false;
     pads(inner, outer, prk, sizeof(prk), w);
     size_t done = 0, previous = 0; uint8_t counter = 1;
@@ -222,7 +217,7 @@ bool weave_security_job_begin_hmac_sha256(WeaveSecurityJob* job, const uint8_t* 
     return hash_job_begin(job, data, size, key, key_size, true);
 }
 static void finish_job(WeaveSecurityJob* job) {
-    /* Only the derived result and public progress counters survive. */
+    /* Seuls résultat dérivé et compteurs de progression publics survivent */
     weave_security_wipe(&job->work, sizeof(job->work));
     job->state = WeaveSecurityJobDone;
 }
@@ -262,7 +257,7 @@ WeaveSecurityJobState weave_security_job_step(WeaveSecurityJob* job, uint32_t bu
                 else { ++kdf->block; kdf->round = 0; }
             }
         }
-        /* Avoid a 64-bit increment on every round in the inner loop. */
+        /* Évite un incrément 64 bits à chaque tour de boucle interne */
         job->completed = job->state == WeaveSecurityJobDone ? job->total :
             (uint64_t)(kdf->block - 1U) * kdf->iterations + kdf->round;
     } else {

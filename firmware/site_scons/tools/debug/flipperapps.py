@@ -98,9 +98,7 @@ class AppState:
 
     @staticmethod
     def parse_debug_link_data(section_data: bytes) -> Tuple[str, int]:
-        # Debug link : nom terminé par NUL
-        # Padding zéro jusqu’au multiple de quatre octets
-        # Puis quatre octets CRC32 du fichier
+        # Debug link, nom NUL, padding à 4 octets, puis CRC32 du fichier
         elf_name = section_data[:-4].decode("utf-8").split("\x00")[0]
         crc32 = struct.unpack("<I", section_data[-4:])[0]
         return (elf_name, crc32)

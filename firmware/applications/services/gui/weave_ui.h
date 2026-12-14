@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <gui/canvas.h>
 
-/* WEAVE UI: one lightweight, monochrome layout for system screens. */
+/* Layout WEAVE UI léger monochrome pour écrans système */
 #define WEAVE_UI_HEADER_HEIGHT 15
 
 static inline void weave_ui_header(Canvas* canvas, const char* title) {

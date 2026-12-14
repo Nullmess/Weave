@@ -16,7 +16,7 @@ int32_t ble_glue_TL_SYS_SendCmd(uint8_t* buffer, uint16_t size) {
 }
 
 void shci_register_io_bus(tSHciIO* fops) {
-    /* Register IO bus services */
+    /* Enregistre services bus IO */
     fops->Init = TL_SYS_Init;
     fops->Send = ble_glue_TL_SYS_SendCmd;
 }
@@ -30,7 +30,7 @@ static int32_t ble_glue_TL_BLE_SendCmd(uint8_t* buffer, uint16_t size) {
 }
 
 void hci_register_io_bus(tHciIO* fops) {
-    /* Register IO bus services */
+    /* Enregistre services bus IO */
     fops->Init = TL_BLE_Init;
     fops->Send = ble_glue_TL_BLE_SendCmd;
 }

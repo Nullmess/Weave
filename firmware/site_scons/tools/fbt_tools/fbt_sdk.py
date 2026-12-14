@@ -27,7 +27,7 @@ def ProcessSdkDepends(env, filename):
     depends = depends.split()
     depends.pop(0)  # Exclure le fichier C
     depends = list(
-        # Ignorer dépendances absentes, par exemple renommées depuis build précédent
+        # Ignore deps absentes (ex. renommées depuis build précédent)
 
         filter(
             lambda file: file.exists(),

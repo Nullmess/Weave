@@ -20,8 +20,7 @@ void bt_settings_scene_start_on_enter(void* context) {
     VariableItem* item;
 
     if(furi_hal_bt_is_gatt_gap_supported()) {
-        // The firmware enables BLE at each boot and deliberately does not offer
-        // an OFF switch that would immediately be overridden by the BT service.
+        // Firmware active BLE à chaque boot, pas d'interrupteur OFF écrasé par le service BT
         item = variable_item_list_add(var_item_list, "Bluetooth", 1, NULL, NULL);
         variable_item_set_current_value_text(item, "ON (Weave)");
         variable_item_list_add(var_item_list, "Unpair All Devices", 1, NULL, NULL);

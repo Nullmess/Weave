@@ -1,8 +1,4 @@
-/* gallagher.c - NFC supported cards plugin for Gallagher access control cards (New Zealand).
- * Author: Nick Mooney (nick@mooney.nz)
- * 
- * Reference: https://github.com/megabug/gallagher-research
-*/
+/* Plugin NFC cartes Gallagher NZ - Nick Mooney - Réf https://github.com/megabug/gallagher-research */
 
 #include "nfc_supported_card_plugin.h"
 #include "../../api/gallagher/gallagher_util.h"
@@ -22,11 +18,11 @@ static bool gallagher_parse(const NfcDevice* device, FuriString* parsed_data) {
         return false;
     }
 
-    /* TODO: supporter plusieurs credentials par tag */
+    /* TODO supporter plusieurs credentials par tag */
     const uint8_t credential_sector_start_block_number =
         mf_classic_get_first_block_num_of_sector(GALLAGHER_CREDENTIAL_SECTOR);
 
-    /* Deux moitiés de huit octets doivent être complémentaires */
+    /* Deux moitiés 8 octets complémentaires */
     const uint8_t* credential_block_start_ptr =
         &data->block[credential_sector_start_block_number].data[0];
     uint64_t cardholder_credential = bit_lib_bytes_to_num_be(credential_block_start_ptr, 8);
@@ -80,7 +76,7 @@ static const FlipperAppPluginDescriptor gallagher_plugin_descriptor = {
     .entry_point = &gallagher_plugin,
 };
 
-/* Plugin entry point */
+/* Point d'entrée plugin */
 const FlipperAppPluginDescriptor* gallagher_plugin_ep(void) {
     return &gallagher_plugin_descriptor;
 }

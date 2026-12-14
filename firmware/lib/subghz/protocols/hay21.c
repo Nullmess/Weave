@@ -71,35 +71,14 @@ static void subghz_protocol_hay21_remote_controller(SubGhzBlockGeneric* instance
     instance->serial = (instance->data >> 5) & 0xFF;
     instance->cnt = (instance->data >> 1) & 0xF;
 
-    // Hay21 Decoder
-    // 09.2024 - @xMasterX (MMX)
+    // Hay21 Decoder 09.2024 - @xMasterX (MMX)
 
-    // Key samples (inverted)
+    // Key samples (inversé)
     /* Bouton, serial, CNT décroissant car bits inversés */
-    //14A84A = 000 10100101 01000010 0101 0 (cnt 5)
-    //14A848 = 000 10100101 01000010 0100 0 (cnt 4)
-    //14A846 = 000 10100101 01000010 0011 0 (cnt 3)
-    //14A844 = 000 10100101 01000010 0010 0 (cnt 2)
-    //14A842 = 000 10100101 01000010 0001 0 (cnt 1)
-    //14A840 = 000 10100101 01000010 0000 0 (cnt 0)
-    //14A85E = 000 10100101 01000010 1111 0 (cnt F)
-    //14A85C = 000 10100101 01000010 1110 0 (cnt E)
-    //14A85A = 000 10100101 01000010 1101 0 (cnt D)
-    //14A858 = 000 10100101 01000010 1100 0 (cnt C)
-    //14A856 = 000 10100101 01000010 1011 0 (cnt B)
-    /* 0xA5 : bouton On/Off */
-    /* 0x3C : bouton Mode */
-    //          0x42 (Serial)
-    //                BTN   Serial   CNT
-    //078854 = 000 00111100 01000010 1010 0 (cnt A)
-    //078852 = 000 00111100 01000010 1001 0 (cnt 9)
-    //078850 = 000 00111100 01000010 1000 0 (cnt 8)
-    //07884E = 000 00111100 01000010 0111 0 (cnt 7)
-    // Inverted back
-    //1877B9 = 000 11000011 10111101 1100 1
-    //1877BB = 000 11000011 10111101 1101 1
-    //1877BD = 000 11000011 10111101 1110 1
-    //0B57BF = 000 01011010 10111101 1111 1
+    // Exemples Hay21 compteur cnt 0 à F
+    /* 0xA5 = bouton On/Off */
+    /* 0x3C = bouton Mode */
+    // Exemples Hay21 serial CNT cnt 0 à A et inversés
 }
 
 void* subghz_protocol_decoder_hay21_alloc(SubGhzEnvironment* environment) {
@@ -146,14 +125,14 @@ void subghz_protocol_decoder_hay21_feed(void* context, bool level, volatile uint
         break;
     case Hay21DecoderStepCheckDuration:
         if(!level) {
-            /* Bit1 : long puis court */
+            /* Bit1 = long puis court */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_hay21_const.te_long) <
                 subghz_protocol_hay21_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_hay21_const.te_short) <
                 subghz_protocol_hay21_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 1);
                 instance->decoder.parser_step = Hay21DecoderStepSaveDuration;
-                /* Bit0 : court puis long */
+                /* Bit0 = court puis long */
             } else if(
                 (DURATION_DIFF(instance->decoder.te_last, subghz_protocol_hay21_const.te_short) <
                  subghz_protocol_hay21_const.te_delta) &&

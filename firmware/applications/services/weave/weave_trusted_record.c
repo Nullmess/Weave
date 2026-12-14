@@ -63,12 +63,12 @@ WeaveTrustResult weave_trusted_record_commit(const WeaveTrustBackend* b, const W
     r = WeaveTrustRejected;
     if(!digest_matches(s, data, size, candidate) ||
        !b->authenticate(b->context, scope, candidate)) goto done;
-    /* No writes if the trusted current record cannot be recovered. */
+    /* Pas d'écriture si le record courant de confiance ne se récupère pas */
     r = load_exact(b, s, scope, &current, scratch, cap, &n);
     if(r != WeaveTrustOk) goto done;
     r = weave_trust_verify(b, scope, &current);
     if(r != WeaveTrustOk) goto done;
-    if(same_anchor(&current, candidate)) goto done; /* already durable */
+    if(same_anchor(&current, candidate)) goto done; /* Déjà durable */
     r = WeaveTrustRejected;
     if(current.generation == UINT64_MAX || candidate->generation != current.generation + 1U)
         goto done;
@@ -78,7 +78,7 @@ WeaveTrustResult weave_trusted_record_commit(const WeaveTrustBackend* b, const W
     r = load_exact(b, s, scope, candidate, scratch, cap, &n);
     if(r != WeaveTrustOk) goto done;
     if(n != size) { r = WeaveTrustRejected; goto done; }
-    /* Recheck current anchor before calling the atomic compare-and-advance. */
+    /* Revérifie l'ancre courante avant compare-and-advance atomique */
     r = weave_trust_verify(b, scope, &current);
     if(r == WeaveTrustOk) r = weave_trust_commit(b, scope, candidate);
 done:

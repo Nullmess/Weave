@@ -25,7 +25,7 @@ struct RpcAppSystem {
 
 LIST_DEF(RpcAppInstanceList, RpcAppSystem*, M_PTR_OPLIST)
 
-/* Arguments RPC peuvent contenir faux pointeur ; valider instance vivante */
+/* Args RPC peuvent contenir faux ptr, valider instance vivante */
 
 typedef struct {
     FuriMutex* mutex;
@@ -101,7 +101,7 @@ static void rpc_system_app_send_error_response(
     uint32_t command_id,
     PB_CommandStatus status,
     const char* name) {
-    /* Seul APP_NOT_RUNNING utilisé parmi erreurs possibles */
+    /* Seul APP_NOT_RUNNING utilisé parmi les erreurs */
     const char* status_str = status == PB_CommandStatus_ERROR_APP_NOT_RUNNING ? "APP_NOT_RUNNING" :
                                                                                 "UNKNOWN";
     FURI_LOG_E(TAG, "%s: %s, id %lu, status: %d", name, status_str, command_id, status);
@@ -143,7 +143,7 @@ static void rpc_system_app_start_process(const PB_Main* request, void* context) 
         bool app_args_forged = false;
 
         if(app_args && strcmp(app_args, "RPC") == 0) {
-            /* Mode RPC : contexte transmis via string arguments */
+            /* Mode RPC, contexte transmis via string args */
             snprintf(app_args_temp, RPC_SYSTEM_APP_TEMP_ARGS_SIZE, "RPC %08lX", (uint32_t)rpc_app);
             app_args = app_args_temp;
         } else if(app_args) {
@@ -459,7 +459,7 @@ void rpc_system_app_confirm(RpcAppSystem* rpc_app, bool result) {
 void rpc_system_app_set_callback(RpcAppSystem* rpc_app, RpcAppSystemCallback callback, void* ctx) {
     furi_check(rpc_app);
 
-    /* Valider et stocker sous même lock contre libération concurrente */
+    /* Valide et stocke sous même lock, contre libération concurrente */
     rpc_system_app_instances_lock();
     const bool valid = rpc_system_app_instance_is_valid(rpc_app);
     if(valid) {

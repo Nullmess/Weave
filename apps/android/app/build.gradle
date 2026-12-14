@@ -39,7 +39,7 @@ android {
     }
 }
 
-// GitHub-flavored app descriptions, rendered natively (no remote WebView script).
+// Descriptions GitHub-flavored rendues en natif (pas de WebView distante)
 dependencies {
     implementation 'io.noties.markwon:core:4.6.2'
     implementation 'io.noties.markwon:ext-tables:4.6.2'

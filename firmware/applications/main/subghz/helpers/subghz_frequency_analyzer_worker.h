@@ -24,12 +24,7 @@ SubGhzFrequencyAnalyzerWorker* subghz_frequency_analyzer_worker_alloc(void* cont
 
 void subghz_frequency_analyzer_worker_free(SubGhzFrequencyAnalyzerWorker* instance);
 
-/** Pair callback SubGhzFrequencyAnalyzerWorker
- * 
- * @param instance SubGhzFrequencyAnalyzerWorker instance
- * @param callback SubGhzFrequencyAnalyzerWorkerOverrunCallback callback
- * @param context 
- */
+/** Paire callback SubGhzFrequencyAnalyzerWorker, context */
 void subghz_frequency_analyzer_worker_set_pair_callback(
     SubGhzFrequencyAnalyzerWorker* instance,
     SubGhzFrequencyAnalyzerWorkerPairCallback callback,

@@ -15,21 +15,21 @@ extern "C" {
 
 /* Interface RPC pour ouverture session uniquement */
 typedef struct Rpc Rpc;
-/** Rpc session interface */
+/** Interface session RPC */
 typedef struct RpcSession RpcSession;
 
 /* Callback transmission données au client */
 typedef void (*RpcSendBytesCallback)(void* context, uint8_t* bytes, size_t bytes_len);
 
 typedef void (*RpcBufferIsEmptyCallback)(void* context);
-/* Callback informe transport ; aucune destruction/fermeture automatique */
+/* Callback informe transport, pas de fermeture auto */
 
 typedef void (*RpcSessionClosedCallback)(void* context);
 /* Callback après fermeture session et fin opérations */
 
 typedef void (*RpcSessionTerminatedCallback)(void* context);
 
-/** RPC owner */
+/** Owner RPC */
 typedef enum {
     RpcOwnerUnknown = 0,
     RpcOwnerBle,
@@ -41,17 +41,17 @@ typedef enum {
 RpcOwner rpc_session_get_owner(RpcSession* session);
 
 /* open puis set_context, set_send_bytes_callback, set_close_callback */
-/* Feed pendant session puis close ; NULL si RPC occupé */
+/* Feed pdt session puis close, NULL si RPC occupé */
 
 RpcSession* rpc_session_open(Rpc* rpc, RpcOwner owner);
 
-/* Après close : aucun callback garanti, désassignation inutile */
+/* Après close, aucun callback garanti, désassignation inutile */
 
 void rpc_session_close(RpcSession* session);
 
 void rpc_session_set_context(RpcSession* session, void* context);
 
-/* RPC API interdite dans SendBytesCallback ; NULL admis */
+/* API RPC interdite dans SendBytesCallback, NULL admis */
 
 void rpc_session_set_send_bytes_callback(RpcSession* session, RpcSendBytesCallback callback);
 
@@ -61,7 +61,7 @@ void rpc_session_set_buffer_is_empty_callback(
     RpcSession* session,
     RpcBufferIsEmptyCallback callback);
 
-/* RPC API interdite dans SessionClosedCallback ; NULL admis */
+/* API RPC interdite dans SessionClosedCallback, NULL admis */
 
 void rpc_session_set_close_callback(RpcSession* session, RpcSessionClosedCallback callback);
 
@@ -69,7 +69,7 @@ void rpc_session_set_terminated_callback(
     RpcSession* session,
     RpcSessionTerminatedCallback callback);
 
-/* Renvoie octets consommés ; timeout attente consommation buffer */
+/* Renvoie octets consommés, timeout attente consommation buffer */
 
 size_t rpc_session_feed(RpcSession* session, const uint8_t* buffer, size_t size, uint32_t timeout);
 

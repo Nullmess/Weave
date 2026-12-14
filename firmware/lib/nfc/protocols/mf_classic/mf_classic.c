@@ -172,7 +172,7 @@ bool mf_classic_load(MfClassicData* data, FlipperFormat* ff, uint32_t version) {
         bool old_format = false;
 
         if(!flipper_format_read_uint32(ff, "Data format version", &data_format_version, 1)) {
-            /* Rétrocompatibilité : secteurs non lus avec clés accès zéro */
+            /* Rétrocompatibilité, secteurs non lus avec clés accès zéro */
             if(!flipper_format_rewind(ff)) break;
             old_format = true;
         } else {
@@ -195,7 +195,7 @@ bool mf_classic_load(MfClassicData* data, FlipperFormat* ff, uint32_t version) {
         furi_string_free(block_str);
         if(!block_read) break;
 
-        /* Rétrocompatibilité : keys/blocs marqués unknown */
+        /* Rétrocompatibilité, keys/blocs marqués unknown */
         if(old_format) {
             data->key_a_mask = 0ULL;
             data->key_b_mask = 0ULL;
@@ -360,7 +360,7 @@ bool mf_classic_set_uid(MfClassicData* data, const uint8_t* uid, size_t uid_len)
         memcpy(block, data->iso14443_3a_data->uid, uid_len);
 
         if(uid_len == 4) {
-            // Calculate BCC byte
+            // Calcul byte BCC
             block[uid_len] = 0;
 
             for(size_t i = 0; i < uid_len; i++) {
@@ -784,7 +784,7 @@ bool mf_classic_is_allowed_access(
 bool mf_classic_is_value_block(MfClassicSectorTrailer* sec_tr, uint8_t block_num) {
     furi_check(sec_tr);
 
-    /* Key A écriture : configuration transport, pas data block */
+    /* Key A écriture, configuration transport, pas data block */
     return !mf_classic_is_allowed_access_data_block(
                sec_tr, block_num, MfClassicKeyTypeA, MfClassicActionDataWrite) &&
            (mf_classic_is_allowed_access_data_block(

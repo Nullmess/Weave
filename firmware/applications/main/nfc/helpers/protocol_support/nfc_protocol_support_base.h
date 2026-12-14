@@ -20,9 +20,7 @@ typedef struct {
     NfcProtocolSupportOnEvent on_event;
 } NfcProtocolSupportSceneBase;
 
-/**
- * @brief Abstract protocol support interface.
- */
+/** Interface abstraite support protocole */
 typedef struct {
     const uint32_t features;
 

@@ -63,7 +63,7 @@ static bool dir_walk_filter(DirWalk* dir_walk, const char* name, FileInfo* filei
 static DirWalkResult
     dir_walk_iter(DirWalk* dir_walk, FuriString* return_path, FileInfo* fileinfo) {
     DirWalkResult result = DirWalkError;
-    char* name = malloc(256); /* FIXME: remplacer magic number */
+    char* name = malloc(256); /* FIXME remplacer magic number */
     FileInfo info;
     bool end = false;
 
@@ -101,7 +101,7 @@ static DirWalkResult
             }
         } else if(storage_file_get_error(dir_walk->file) == FSE_NOT_EXIST) {
             if(DirIndexList_size(dir_walk->index_list) == 0) {
-                // last
+                // Dernier
                 result = DirWalkLast;
                 end = true;
             } else {
@@ -119,7 +119,7 @@ static DirWalkResult
 
                 storage_dir_open(dir_walk->file, furi_string_get_cstr(dir_walk->path));
 
-                // rewind
+                // Rembobine
                 while(true) {
                     if(index == dir_walk->current_index) {
                         result = DirWalkOK;

@@ -1,10 +1,10 @@
 #pragma once
 
 typedef enum {
-    /* Events 0..99 réservés aux boutons et index */
+    /* Events 0..99 réservés boutons et idx */
     NfcCustomEventReserved = 100,
 
-    // Mf classic dict attack events
+    // Events dict attack Mf classic
     NfcCustomEventDictAttackComplete,
     NfcCustomEventDictAttackSkip,
     NfcCustomEventDictAttackDataUpdate,

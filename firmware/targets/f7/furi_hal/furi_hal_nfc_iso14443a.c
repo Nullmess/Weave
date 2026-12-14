@@ -14,41 +14,41 @@
 static Iso14443_3aSignal* iso14443_3a_signal = NULL;
 
 static FuriHalNfcError furi_hal_nfc_iso14443a_common_init(const FuriHalSpiBusHandle* handle) {
-    // Common NFC-A settings, 106 kbps
+    // Réglages NFC-A communs, 106 kbps
 
-    // 1st stage zero = 600kHz, 3rd stage zero = 200 kHz
+    // 1er zéro à 600 kHz, 3e zéro à 200 kHz
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF1, ST25R3916_REG_RX_CONF1_z600k);
-    /* AGC actif, ratio 3:1, squelch après TX */
+    /* AGC actif ratio 3/1 squelch après TX */
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_RX_CONF2,
         ST25R3916_REG_RX_CONF2_agc6_3 | ST25R3916_REG_RX_CONF2_agc_m |
             ST25R3916_REG_RX_CONF2_agc_en | ST25R3916_REG_RX_CONF2_sqm_dyn);
-    /* HF : gain maximal AM/PM */
+    /* HF, gain max AM/PM */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF3, 0x00);
     /* AM/PM sans réduction gain */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF4, 0x00);
-    // Correlator config
+    // Config corrélateur
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_CORR_CONF1,
         ST25R3916_REG_CORR_CONF1_corr_s0 | ST25R3916_REG_CORR_CONF1_corr_s4 |
             ST25R3916_REG_CORR_CONF1_corr_s6);
-    // Sleep mode disable, 424kHz mode off
+    // Sleep mode off, mode 424 kHz off
     st25r3916_write_reg(handle, ST25R3916_REG_CORR_CONF2, 0x00);
 
     return FuriHalNfcErrorNone;
 }
 
 static FuriHalNfcError furi_hal_nfc_iso14443a_poller_init(const FuriHalSpiBusHandle* handle) {
-    /* ISO14443A : modulation OOK */
+    /* ISO14443A, modulation OOK */
     st25r3916_change_reg_bits(
         handle,
         ST25R3916_REG_MODE,
         ST25R3916_REG_MODE_om_mask | ST25R3916_REG_MODE_tr_am,
         ST25R3916_REG_MODE_om_iso14443a | ST25R3916_REG_MODE_tr_am_ook);
 
-    /* TODO: vérifier nécessité protection overshoot */
+    /* TODO vérifier nécessité protection overshoot */
     st25r3916_change_reg_bits(handle, ST25R3916_REG_OVERSHOOT_CONF1, 0xff, 0x40);
     st25r3916_change_reg_bits(handle, ST25R3916_REG_OVERSHOOT_CONF2, 0xff, 0x03);
     st25r3916_change_reg_bits(handle, ST25R3916_REG_UNDERSHOOT_CONF1, 0xff, 0x40);
@@ -93,9 +93,9 @@ static FuriHalNfcError furi_hal_nfc_iso14443a_listener_init(const FuriHalSpiBusH
          ST25R3916_IRQ_MASK_ERR1 | ST25R3916_IRQ_MASK_ERR2 | ST25R3916_IRQ_MASK_NRE |
          ST25R3916_IRQ_MASK_EON | ST25R3916_IRQ_MASK_EOF | ST25R3916_IRQ_MASK_WU_A_X |
          ST25R3916_IRQ_MASK_WU_A);
-    /* Effacement interrupts */
+    /* Efface les interruptions */
     st25r3916_get_irq(handle);
-    /* Activation interrupts */
+    /* Active les interruptions */
     st25r3916_mask_irq(handle, ~interrupts);
 
     st25r3916_clear_reg_bits(
@@ -145,9 +145,9 @@ FuriHalNfcError furi_hal_nfc_iso14443a_poller_trx_short_frame(FuriHalNfcaShortFr
         (ST25R3916_IRQ_MASK_FWL | ST25R3916_IRQ_MASK_TXE | ST25R3916_IRQ_MASK_RXS |
          ST25R3916_IRQ_MASK_RXE | ST25R3916_IRQ_MASK_PAR | ST25R3916_IRQ_MASK_CRC |
          ST25R3916_IRQ_MASK_ERR1 | ST25R3916_IRQ_MASK_ERR2 | ST25R3916_IRQ_MASK_NRE);
-    /* Effacement interrupts */
+    /* Efface les interruptions */
     st25r3916_get_irq(handle);
-    /* Activation interrupts */
+    /* Active les interruptions */
     st25r3916_mask_irq(handle, ~interrupts);
     if(frame == FuriHalNfcaShortFrameAllReq) {
         st25r3916_direct_cmd(handle, ST25R3916_CMD_TRANSMIT_REQA);
@@ -186,7 +186,7 @@ FuriHalNfcError
     FuriHalNfcError err = FuriHalNfcErrorNone;
     const FuriHalSpiBusHandle* handle = &furi_hal_spi_bus_handle_nfc;
 
-    // Prepare tx
+    // Prépare TX
     st25r3916_direct_cmd(handle, ST25R3916_CMD_CLEAR_FIFO);
     st25r3916_clear_reg_bits(
         handle, ST25R3916_REG_TIMER_EMV_CONTROL, ST25R3916_REG_TIMER_EMV_CONTROL_nrt_emv);
@@ -199,9 +199,9 @@ FuriHalNfcError
         (ST25R3916_IRQ_MASK_FWL | ST25R3916_IRQ_MASK_TXE | ST25R3916_IRQ_MASK_RXS |
          ST25R3916_IRQ_MASK_RXE | ST25R3916_IRQ_MASK_PAR | ST25R3916_IRQ_MASK_CRC |
          ST25R3916_IRQ_MASK_ERR1 | ST25R3916_IRQ_MASK_ERR2 | ST25R3916_IRQ_MASK_NRE);
-    /* Effacement interrupts */
+    /* Efface les interruptions */
     st25r3916_get_irq(handle);
-    /* Activation interrupts */
+    /* Active les interruptions */
     st25r3916_mask_irq(handle, ~interrupts);
 
     st25r3916_write_fifo(handle, tx_data, tx_bits);
@@ -291,10 +291,10 @@ FuriHalNfcError furi_hal_nfc_iso14443a_listener_tx_custom_parity(
 
     iso14443_3a_signal_tx(iso14443_3a_signal, tx_data, tx_parity, tx_bits);
 
-    // Exit transparent mode
+    // Sortie du mode transparent
     furi_hal_gpio_write(&gpio_spi_r_mosi, false);
 
-    /* Retour GPIO en SPI, sortie transparent mode */
+    /* Retour GPIO en SPI, sortie du mode transparent */
     furi_hal_spi_bus_handle_init(&furi_hal_spi_bus_handle_nfc);
     st25r3916_direct_cmd(handle, ST25R3916_CMD_UNMASK_RECEIVE_DATA);
 

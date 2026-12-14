@@ -281,7 +281,7 @@ void subghz_protocol_decoder_nero_radio_feed(void* context, bool level, uint32_t
         if(!level) {
             if(duration >= ((uint32_t)subghz_protocol_nero_radio_const.te_short * 10 +
                             subghz_protocol_nero_radio_const.te_delta * 2)) {
-                //Found stop bit
+                // Stop bit trouvé
                 if(DURATION_DIFF(
                        instance->decoder.te_last, subghz_protocol_nero_radio_const.te_short) <
                    subghz_protocol_nero_radio_const.te_delta) {

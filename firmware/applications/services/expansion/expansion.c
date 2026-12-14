@@ -52,7 +52,7 @@ static const char* const expansion_uart_names[] = {
     "LPUART",
 };
 
-/* Callback thread serial control */
+/* Callback thread contrôle série */
 static void expansion_detect_callback(void* context) {
     furi_assert(context);
     Expansion* instance = context;
@@ -62,7 +62,7 @@ static void expansion_detect_callback(void* context) {
         .api_lock = NULL, /* API non verrouillée pour éviter deadlock */
     };
 
-    /* Queue pleine : message perdu, aucune attente */
+    /* Queue pleine, message perdu, sans attente */
     const FuriStatus status = furi_message_queue_put(instance->queue, &message, 0);
     UNUSED(status);
 }
@@ -268,7 +268,7 @@ void expansion_on_system_start(void) {
     expansion_enable(instance);
 }
 
-// Public API functions
+// Fonctions API publiques
 
 void expansion_enable(Expansion* instance) {
     furi_check(instance);

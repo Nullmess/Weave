@@ -53,16 +53,13 @@ export class FlipperBridge {
             this.send(build(id)).catch(error=>{const item=this.pending.get(id);if(item){this.pending.delete(id);clearTimeout(item.timer);reject(error);}});
         });
     }
-    // Light mode leaves this false: the GUI RPC stream is never
-    // opened, so the Flipper keeps the memory it would spend mirroring its
-    // screen. startScreen is then a no-op, including the pause/resume around
-    // file writes, so nothing reopens the stream behind the setting.
+    // Light mode = false ; flux GUI jamais ouvert, RAM du miroir gardée, startScreen inerte
     screenEnabled=true;
     async startScreen(){if(!this.screenEnabled)return;await this.call(id=>guiStream(id,true));}
     async stopScreen(){await this.call(id=>guiStream(id,false));}
     async pressKey(key:number){
         if(key<0||key>5)return;
-        // Respect the Flipper's PRESS / SHORT / RELEASE input sequence.
+        // Respecter la séquence d'input PRESS / SHORT / RELEASE du Flipper
         await this.call(id=>guiKey(id,key,0));await pause(55);
         await this.call(id=>guiKey(id,key,2));await pause(55);
         await this.call(id=>guiKey(id,key,1));
@@ -103,7 +100,7 @@ export class FlipperBridge {
         await before;
         this.uploading=true;
         try{
-            if(pauseScreen)try{await this.stopScreen();}catch{} // Streaming is optional.
+            if(pauseScreen)try{await this.stopScreen();}catch{} // Streaming optionnel
             const id=this.id++;
             const result=new Promise<void>((resolve,reject)=>{
                 const timer=setTimeout(()=>{this.pending.delete(id);reject(new Error('Flipper upload timed out'));},120000);

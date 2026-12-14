@@ -97,8 +97,7 @@ class HardwareTargetLoader:
         sdk_headers = []
         seen_sdk_headers = set(self.excluded_headers)
         for sdk_path in self.sdk_header_paths:
-            # Exclusion des headers overlays par nom
-            # Chemins relatifs préférables aux noms seuls
+            # Exclut headers overlays par nom, chemins relatifs préférés
             for header in self.env.GlobRecursive("*.h", sdk_path, "*_i.h"):
                 if header.name not in seen_sdk_headers:
                     seen_sdk_headers.add(header.name)
@@ -131,9 +130,7 @@ def ApplyLibFlags(env):
     if env["IS_BASE_FIRMWARE"] and env["COMPACT"] and not env["DEBUG"]:
         env.AppendUnique(CPPDEFINES=["WEAVE_COMPACT_LOGS"])
 
-    # Cross-module optimization for higher-level libraries, without changing
-    # the updater or HAL/RTOS and signal acquisition timing. Fat objects retain
-    # ordinary machine code for any independently linked external application.
+    # Optim cross-module sans toucher updater, HAL/RTOS ni timing acquisition
     if env["IS_BASE_FIRMWARE"] and env["COMPACT"] and env.get("FW_LIB_NAME") in {
         "toolbox", "flipperformat", "flipper_application", "u8g2", "mjs",
         "nfc", "subghz", "lfrfid", "ibutton",
@@ -144,8 +141,7 @@ def ApplyLibFlags(env):
         env.Replace(
             AR=env.subst("${TOOLCHAIN_PREFIX}gcc-ar"),
             RANLIB=env.subst("${TOOLCHAIN_PREFIX}gcc-ranlib"),
-            # GCC 12 gcc-ar treats a leading @response-file as an operation.
-            # Pass the operation, archive and object paths directly for LTO archives.
+            # GCC 12 gcc-ar lit @response-file comme opération, passer chemins directement
             ARCOM="$AR $ARFLAGS $TARGET $SOURCES",
         )
 

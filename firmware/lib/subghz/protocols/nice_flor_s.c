@@ -6,11 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * https://phreakerclub.com/1615
- * https://phreakerclub.com/forum/showthread.php?t=2360
- * https://vrtp.ru/index.php?showtopic=27867
- */
+/* Réf https://phreakerclub.com/1615 https://phreakerclub.com/forum/showthread.php?t=2360 https://vrtp.ru/index.php?showtopic=27867 */
 
 #define TAG "SubGhzProtocoNiceFlorS"
 
@@ -82,7 +78,7 @@ const SubGhzProtocol subghz_protocol_nice_flor_s = {
 };
 
 /* Lecture bytes rainbow table */
-//  * @param p array[10]  P0-P1|P2-P3-P4-P5-P6-P7-P8-P9-P10
+// Array[10] P0-P1|P2-P3-P4-P5-P6-P7-P8-P9-P10
 
 // static uint32_t subghz_protocol_nice_one_crc(uint8_t* p) {
 //     uint8_t crc = 0;
@@ -107,9 +103,8 @@ const SubGhzProtocol subghz_protocol_nice_flor_s = {
 // }
 
 /* Lecture bytes rainbow table */
-//  * @param p array[10]  P0-P1|P2-P3-P4-P5-P6-P7-XX-XX-XX
-//  * @param num_parcel  parcel number 0..15
-/* hold_bit : 0 press ; 1 maintien */
+// Array[10] ; num_parcel 0..15
+/* hold_bit = 0 press ; 1 maintien */
 
 // static void subghz_protocol_nice_one_get_data(uint8_t* p, uint8_t num_parcel, uint8_t hold_bit) {
 //     uint8_t k = 0;
@@ -136,7 +131,7 @@ const SubGhzProtocol subghz_protocol_nice_flor_s = {
 //     p[9] = crc << 4;
 // }
 
-/* Rainbow table : index et chemin fichier complet */
+/* Rainbow table = index et chemin complet */
 static uint8_t
     subghz_protocol_nice_flor_s_get_byte_in_file(const char* file_name, uint32_t address) {
     if(!file_name) return 0;
@@ -261,14 +256,14 @@ void subghz_protocol_decoder_nice_flor_s_feed(void* context, bool level, uint32_
     case NiceFlorSDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_nice_flor_s_const.te_short * 38) <
                         subghz_protocol_nice_flor_s_const.te_delta * 38)) {
-            //Found start header Nice Flor-S
+            // Header start Nice Flor-S trouvé
             instance->decoder.parser_step = NiceFlorSDecoderStepCheckHeader;
         }
         break;
     case NiceFlorSDecoderStepCheckHeader:
         if((level) && (DURATION_DIFF(duration, subghz_protocol_nice_flor_s_const.te_short * 3) <
                        subghz_protocol_nice_flor_s_const.te_delta * 3)) {
-            //Found next header Nice Flor-S
+            // Header suivant Nice Flor-S trouvé
             instance->decoder.parser_step = NiceFlorSDecoderStepFoundHeader;
         } else {
             instance->decoder.parser_step = NiceFlorSDecoderStepReset;
@@ -277,7 +272,7 @@ void subghz_protocol_decoder_nice_flor_s_feed(void* context, bool level, uint32_
     case NiceFlorSDecoderStepFoundHeader:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_nice_flor_s_const.te_short * 3) <
                         subghz_protocol_nice_flor_s_const.te_delta * 3)) {
-            //Found header Nice Flor-S
+            // Header Nice Flor-S trouvé
             instance->decoder.parser_step = NiceFlorSDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
@@ -289,7 +284,7 @@ void subghz_protocol_decoder_nice_flor_s_feed(void* context, bool level, uint32_
         if(level) {
             if(DURATION_DIFF(duration, subghz_protocol_nice_flor_s_const.te_short * 3) <
                subghz_protocol_nice_flor_s_const.te_delta) {
-                //Found STOP bit
+                // STOP bit trouvé
                 instance->decoder.parser_step = NiceFlorSDecoderStepReset;
                 if((instance->decoder.decode_count_bit ==
                     subghz_protocol_nice_flor_s_const.min_count_bit_for_found) ||
@@ -341,22 +336,22 @@ void subghz_protocol_decoder_nice_flor_s_feed(void* context, bool level, uint32_
     }
 }
 
-/* Décodage via rainbow table au chemin complet */
+/* Décodage rainbow table, chemin complet */
 static void subghz_protocol_nice_flor_s_remote_controller(
     SubGhzBlockGeneric* instance,
     const char* file_name) {
-    /* Nice Flor-S : START/P0..P7/STOP, 52 bits */
-    /* P0 nibble : boutons1/2/3/4→1/2/4/8 */
-    /* P1=F XOR P0 XOR n ; n=1..15 puis0 cycliquement */
+    /* Nice Flor-S = START/P0..P7/STOP, 52 bits */
+    /* P0 nibble = boutons1/2/3/4 -> 1/2/4/8 */
+    /* P1=F XOR P0 XOR n ; n=1..15 puis 0 cycliquement */
     /* P2=(K XOR S3)&F ; P3/P4 index encrypted fort/faible */
     /* P5=K XOR S2 ; P6=K XOR S1 ; P7=K XOR S0 */
     /* K=Fk(P3,P4) ; serial S3..S0 sur28 bits */
     /* Exemple 1C5783607F7B3→key1/serial0436C682/cnt0444 */
-    /* Nice One : Flor-S52 bits + extension20 bits, bouton/hold/CRC */
-    /* Octet bouton : k=8F si n<4, sinon80 ; k XOR n */
-    /* Octet hold : b=00 si hold, sinon10 ; b XOR(k<<4), CRC haut */
-    /* CRC bas : dernier nibble */
-    /* Hold counter0..15 conservé entre press avec overflow */
+    /* Nice One = Flor-S 52 bits + extension 20 bits, bouton/hold/CRC */
+    /* Octet bouton = k=8F si n<4, sinon 80 ; k XOR n */
+    /* Octet hold = b=00 si hold, sinon 10 ; b XOR(k<<4), CRC haut */
+    /* CRC bas = dernier nibble */
+    /* Hold counter 0..15 conservé entre press, overflow */
 
     if(!file_name) {
         instance->cnt = 0;

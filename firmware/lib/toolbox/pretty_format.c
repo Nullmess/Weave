@@ -23,8 +23,7 @@ void pretty_format_bytes_hex_canonical(
     /* num_places octets maximum par ligne */
     const size_t line_count =
         data_size / num_places + (data_size % num_places != 0 ? 1 : 0) + (is_truncated ? 2 : 0);
-    /* Line length = Prefix length + 3 * num_places (2 hex digits + space) + 1 * num_places +
-       + 1 pipe character + 1 newline character */
+    /* Line length = prefix + 3*num_places + num_places + pipe + newline */
     const size_t line_length = (line_prefix ? strlen(line_prefix) : 0) + 4 * num_places + 2;
 
     /* Réserver mémoire pour éviter reallocs inutiles */

@@ -626,9 +626,9 @@ int json_vprintf(struct json_out* out, const char* fmt, va_list xap) {
                     len += out->printer(out, quote, 1);
                 }
             } else {
-                /* printf système traite modifiers ; types analysés localement */
-                /* Strings >20 caractères : buffer heap intermédiaire */
-                /* TODO(dfrank): éviter double buffer pour %s/%.*s */
+                /* printf système gère modifiers, types analysés localement */
+                /* Strings >20 caractères, buffer heap intermédiaire */
+                /* TODO(dfrank) éviter double buffer pour %s/%.*s */
 
                 const char* end_of_format_specifier = "sdfFeEgGlhuIcx.*-0123456789";
                 int n = strspn(fmt + 1, end_of_format_specifier);
@@ -643,7 +643,7 @@ int json_vprintf(struct json_out* out, const char* fmt, va_list xap) {
                 va_end(ap_copy);
 
                 if(need_len < 0) {
-                    /* Windows/eCos : vsnprintf retourne -1 sur overflow */
+                    /* Windows/eCos, vsnprintf retourne -1 sur overflow */
 
                     pbuf = NULL;
                     while(need_len < 0) {
@@ -667,7 +667,7 @@ int json_vprintf(struct json_out* out, const char* fmt, va_list xap) {
                     pbuf = buf;
                 }
 
-                /* Avancer va_list localement ; vprintf ne transmet pas son avancée */
+                /* Avancer va_list localement, vprintf ne transmet pas l'avancée */
 
                 if((n + 1 == strlen("%" PRId64) && strcmp(fmt2, "%" PRId64) == 0) ||
                    (n + 1 == strlen("%" PRIu64) && strcmp(fmt2, "%" PRIu64) == 0)) {
@@ -865,11 +865,11 @@ int json_unescape(const char* src, int slen, char* dst, int dlen) {
                 if(send - src < 5) return JSON_STRING_INCOMPLETE;
 
                 if(src[1] == '0' && src[2] == '0') {
-                    /* Escape Unicode ASCII : \u00xx */
+                    /* Escape Unicode ASCII, u00xx */
                     if(dst < dend) *dst = hexdec(src + 3);
                     src += 4;
                 } else {
-                    /* TODO: UTF-8 requis pour escapes Unicode complexes */
+                    /* TODO UTF-8 requis pour escapes Unicode complexes */
                     return JSON_STRING_INVALID;
                 }
             } else if((p = (char*)strchr(esc1, *src)) != NULL) {
@@ -989,7 +989,7 @@ static void json_scanf_cb(
         /* Copie temporaire avec NUL avant conversion */
         memcpy(buf, token->ptr, token->len);
         buf[token->len] = '\0';
-        /* NOTE: base 0 volontaire pour %d/%ld/%u/%lu */
+        /* NOTE base 0 volontaire pour %d/%ld/%u/%lu */
         if(info->fmt[1] == 'd' || (info->fmt[1] == 'l' && info->fmt[2] == 'd') ||
            info->fmt[1] == 'i') {
             char* endptr = NULL;
@@ -1120,7 +1120,7 @@ char* json_fread(const char* path) {
     } else {
         long size = ftell(fp);
         if(size > 0 && (data = (char*)malloc(size + 1)) != NULL) {
-            fseek(fp, 0, SEEK_SET); /* rewind indisponible sur certaines plateformes */
+            fseek(fp, 0, SEEK_SET); /* rewind indispo sur certaines plateformes */
             if(fread(data, 1, size, fp) != (size_t)size) {
                 free(data);
                 data = NULL;
@@ -1161,7 +1161,7 @@ static void json_vsetf_cb(
     off = t->ptr - data->base;
     if(len > data->matched) data->matched = len;
 
-    /* Sans match exact : insertion en fin objet/array */
+    /* Sans match exact, insertion en fin objet/array */
 
     if(len < data->matched && data->pos == 0 &&
        (t->type == JSON_TYPE_OBJECT_END || t->type == JSON_TYPE_ARRAY_END)) {
@@ -1174,7 +1174,7 @@ static void json_vsetf_cb(
         data->end = off + t->len;
     }
 
-    /* Suppression : mémoriser fin précédente et choisir début conteneur si plus proche */
+    /* Suppression, mémoriser fin précédente, début conteneur si plus proche */
 
     if(data->pos == 0) {
         data->prev = off + t->len;
@@ -1352,7 +1352,7 @@ int json_prettify_file(const char* file_name) {
         struct json_out out = JSON_OUT_FILE(fp);
         res = json_prettify(s, strlen(s), &out);
         if(res < 0) {
-            /* Erreur : restaurer contenu original */
+            /* Erreur, restaurer contenu original */
             fclose(fp);
             fp = fopen(file_name, "wb");
             fseek(fp, 0, SEEK_SET);
@@ -1385,7 +1385,7 @@ static void next_set_key(struct next_data* d, const char* name, int name_len, in
         }
         if(d->idx != NULL) *d->idx = atoi(name);
     } else {
-        /* Objet : key définie, index=-1 */
+        /* Objet, key définie, index=-1 */
         if(d->key != NULL) {
             d->key->ptr = name;
             d->key->len = name_len;
@@ -1407,7 +1407,7 @@ static void json_next_cb(
     if(strncmp(d->path, path, d->path_len) != 0) return;
     if(strchr(p + 1, '.') != NULL) return;
     if(strchr(p + 1, '[') != NULL) return;
-    /* Events END sans name ; mémoriser key depuis START */
+    /* Events END sans name, mémoriser key depuis START */
     if(t->type == JSON_TYPE_OBJECT_START || t->type == JSON_TYPE_ARRAY_START) {
         next_set_key(d, name, name_len, p[0] == '[');
     } else if(d->handle == NULL || d->handle < (void*)t->ptr) {

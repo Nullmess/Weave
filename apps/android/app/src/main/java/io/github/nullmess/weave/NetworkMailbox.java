@@ -5,8 +5,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-/** WN2 binary mailbox over authenticated Flipper Storage RPC. The marker must
- * only be uploaded after net.response is completely transferred. */
+/** Mailbox binaire WN2 via Storage RPC auth ; marker après net.response complet */
 final class NetworkMailbox {
     static final String LINK = "/ext/.weave/net.link";
     static final String REQUEST = "/ext/.weave/net.request";

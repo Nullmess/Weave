@@ -153,8 +153,7 @@ static void
 
 /* Décodage des données reçues */
 static void subghz_protocol_revers_rb2_remote_controller(SubGhzBlockGeneric* instance) {
-    // Revers RB2 / RB2M Decoder
-    // 02.2025 - @xMasterX (MMX)
+    // Revers RB2 RB2M Decoder 02.2025 - @xMasterX (MMX)
     instance->serial = (((instance->data << 16) >> 16) >> 10);
 }
 
@@ -250,8 +249,7 @@ void subghz_protocol_decoder_revers_rb2_addbit(void* context, bool data) {
         return;
     }
 
-    // Revers RB2 / RB2M Decoder
-    // 02.2025 - @xMasterX (MMX)
+    // Revers RB2 RB2M Decoder 02.2025 - @xMasterX (MMX)
 
     uint16_t preamble = (instance->decoder.decode_data >> 48) & 0xFF;
     uint16_t stop_code = (instance->decoder.decode_data & 0x3FF);

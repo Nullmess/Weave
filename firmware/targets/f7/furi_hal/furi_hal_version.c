@@ -13,7 +13,7 @@
 #define FURI_HAL_VERSION_OTP_HEADER_MAGIC 0xBABE
 #define FURI_HAL_VERSION_OTP_ADDRESS      OTP_AREA_BASE
 
-/* OTP v0 : prototypes et EVT précoces */
+/* OTP v0, prototypes et EVT précoces */
 typedef struct {
     uint8_t board_version;
     uint8_t board_target;
@@ -23,67 +23,67 @@ typedef struct {
     char name[FURI_HAL_VERSION_NAME_LENGTH];
 } FuriHalVersionOTPv0;
 
-/** OTP V1 Structure: late EVT, DVT */
+/** Structure OTP V1, late EVT, DVT */
 typedef struct {
-    /* First 64 bits: header */
+    /* 64 premiers bits, header */
     uint16_t header_magic;
     uint8_t header_version;
     uint8_t header_reserved;
     uint32_t header_timestamp;
 
-    /* Second 64 bits: board info */
-    uint8_t board_version; /** Board version */
-    uint8_t board_target; /** Board target firmware */
-    uint8_t board_body; /** Board body */
-    uint8_t board_connect; /** Board interconnect */
-    uint8_t board_color; /** Board color */
-    uint8_t board_region; /** Board region */
-    uint16_t board_reserved; /* Réservé : 0x0000 */
+    /* 64 bits suivants, infos carte */
+    uint8_t board_version; /** Version carte */
+    uint8_t board_target; /** Cible firmware carte */
+    uint8_t board_body; /** Boîtier carte */
+    uint8_t board_connect; /** Interconnect carte */
+    uint8_t board_color; /** Couleur carte */
+    uint8_t board_region; /** Région carte */
+    uint16_t board_reserved; /* Réservé, 0x0000 */
 
-    /* Third 64 bits: Unique Device Name */
-    char name[FURI_HAL_VERSION_NAME_LENGTH]; /** Unique Device Name */
+    /* 3e bloc 64 bits, Unique Device Name */
+    char name[FURI_HAL_VERSION_NAME_LENGTH]; /** Nom unique du device */
 } FuriHalVersionOTPv1;
 
-/** OTP V2 Structure: DVT2, PVT, Production */
+/** Structure OTP V2, DVT2, PVT, production */
 typedef struct {
-    /* Early First 64 bits: header */
+    /* Early, 64 premiers bits, header */
     uint16_t header_magic;
     uint8_t header_version;
     uint8_t header_reserved;
     uint32_t header_timestamp;
 
-    /* Early Second 64 bits: board info */
-    uint8_t board_version; /** Board version */
-    uint8_t board_target; /** Board target firmware */
-    uint8_t board_body; /** Board body */
-    uint8_t board_connect; /** Board interconnect */
-    uint8_t board_display; /** Board display */
-    uint8_t board_reserved2_0; /* Réservé : 0x00 */
-    uint16_t board_reserved2_1; /* Réservé : 0x0000 */
+    /* Early, 64 bits suivants, infos carte */
+    uint8_t board_version; /** Version carte */
+    uint8_t board_target; /** Cible firmware carte */
+    uint8_t board_body; /** Boîtier carte */
+    uint8_t board_connect; /** Interconnect carte */
+    uint8_t board_display; /** Écran carte */
+    uint8_t board_reserved2_0; /* Réservé, 0x00 */
+    uint16_t board_reserved2_1; /* Réservé, 0x0000 */
 
-    /* Late Third 64 bits: device info */
-    uint8_t board_color; /** Board color */
-    uint8_t board_region; /** Board region */
-    uint16_t board_reserved3_0; /* Réservé : 0x0000 */
-    uint32_t board_reserved3_1; /* Réservé : 0x00000000 */
+    /* Late, 3e bloc 64 bits, infos device */
+    uint8_t board_color; /** Couleur carte */
+    uint8_t board_region; /** Région carte */
+    uint16_t board_reserved3_0; /* Réservé, 0x0000 */
+    uint32_t board_reserved3_1; /* Réservé, 0x00000000 */
 
-    /* Late Fourth 64 bits: Unique Device Name */
-    char name[FURI_HAL_VERSION_NAME_LENGTH]; /** Unique Device Name */
+    /* Late, 4e bloc 64 bits, Unique Device Name */
+    char name[FURI_HAL_VERSION_NAME_LENGTH]; /** Nom unique du device */
 } FuriHalVersionOTPv2;
 
-/** Represenation Model: */
+/** Représentation du modèle */
 typedef struct {
     uint32_t timestamp;
 
-    uint8_t board_version; /** Board version */
-    uint8_t board_target; /** Board target firmware */
-    uint8_t board_body; /** Board body */
-    uint8_t board_connect; /** Board interconnect */
-    uint8_t board_color; /** Board color */
-    uint8_t board_region; /** Board region */
-    uint8_t board_display; /** Board display */
+    uint8_t board_version; /** Version carte */
+    uint8_t board_target; /** Cible firmware carte */
+    uint8_t board_body; /** Boîtier carte */
+    uint8_t board_connect; /** Interconnect carte */
+    uint8_t board_color; /** Couleur carte */
+    uint8_t board_region; /** Région carte */
+    uint8_t board_display; /** Écran carte */
 
-    char name[FURI_HAL_VERSION_ARRAY_NAME_LENGTH]; /** \0 terminated name */
+    char name[FURI_HAL_VERSION_ARRAY_NAME_LENGTH]; /** Nom terminé par \0 */
     char device_name[FURI_HAL_VERSION_DEVICE_NAME_LENGTH];
     char ble_device_name[FURI_HAL_VERSION_DEVICE_NAME_LENGTH];
     uint8_t ble_mac[6];
@@ -92,11 +92,10 @@ typedef struct {
 static FuriHalVersion furi_hal_version = {0};
 
 static void furi_hal_version_set_name(const char* name) {
-    /* The factory name lives in OTP and survives firmware updates. Never
-     * replace a non-empty factory name with a firmware-specific default. */
+    /* Nom factory en OTP, survit aux MAJ, jamais de remplacement par un défaut firmware */
     if(!name || !name[0] || (uint8_t)name[0] == 0xFF) name = "FZ";
 
-    /* OTP names occupy exactly 8 bytes and may not be NUL-terminated. */
+    /* Noms OTP = 8 octets exacts, pas forcément NUL terminé */
     size_t len = 0;
     while(len < FURI_HAL_VERSION_NAME_LENGTH && name[len] &&
           (uint8_t)name[len] != 0xFF) {
@@ -105,8 +104,7 @@ static void furi_hal_version_set_name(const char* name) {
     }
     furi_hal_version.name[len] = '\0';
 
-    /* Keep the USB product name unchanged; only BLE uses the exact hostname.
-     * Byte 0 is the AD_TYPE marker, not a visible character. */
+    /* Nom produit USB inchangé, seul BLE utilise le hostname exact, octet 0 = AD_TYPE */
     snprintf(
         furi_hal_version.device_name,
         FURI_HAL_VERSION_DEVICE_NAME_LENGTH,
@@ -169,17 +167,17 @@ static void furi_hal_version_load_otp_v1(void) {
 static void furi_hal_version_load_otp_v2(void) {
     const FuriHalVersionOTPv2* otp = (FuriHalVersionOTPv2*)FURI_HAL_VERSION_OTP_ADDRESS;
 
-    // 1st block, programmed afer baking
+    // 1er bloc, programmé après baking
     furi_hal_version.timestamp = otp->header_timestamp;
 
-    // 2nd block, programmed afer baking
+    // 2e bloc, programmé après baking
     furi_hal_version.board_version = otp->board_version;
     furi_hal_version.board_target = otp->board_target;
     furi_hal_version.board_body = otp->board_body;
     furi_hal_version.board_connect = otp->board_connect;
     furi_hal_version.board_display = otp->board_display;
 
-    /* Blocs3/4 programmés pendant FATP */
+    /* Blocs 3/4 programmés pendant FATP */
     if(otp->board_color != 0xFF) {
         furi_hal_version.board_color = otp->board_color;
         furi_hal_version.board_region = otp->board_region;
@@ -232,7 +230,7 @@ FuriHalVersionOtpVersion furi_hal_version_get_otp_version(void) {
             // Version 0
             return FuriHalVersionOtpVersion0;
         } else {
-            // Version Unknown
+            // Version inconnue
             return FuriHalVersionOtpVersionUnknown;
         }
     }

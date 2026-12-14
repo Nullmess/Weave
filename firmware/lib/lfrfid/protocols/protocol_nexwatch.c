@@ -144,7 +144,7 @@ static bool protocol_nexwatch_decoder_feed_internal(bool polarity, uint32_t time
 }
 
 static void protocol_nexwatch_descramble(uint32_t* id, uint32_t* scrambled) {
-    /* 255 inutilisé/inconnu ; sinon offset bit ID/FC */
+    /* 255 inutilisé/inconnu, sinon offset bit ID/FC */
     const uint8_t hex_2_id[] = {31, 27, 23, 19, 15, 11, 7, 3, 30, 26, 22, 18, 14, 10, 6, 2,
                                 29, 25, 21, 17, 13, 9,  5, 1, 28, 24, 20, 16, 12, 8,  4, 0};
 

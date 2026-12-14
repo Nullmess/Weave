@@ -1,4 +1,4 @@
-/* Vue ajoutée au dispatcher interdite simultanément dans ViewStack */
+/* Vue interdite simultanément dans ViewStack */
 
 #pragma once
 
@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 typedef enum {
-    ViewDispatcherTypeDesktop, /* Desktop interne : fullscreen avec status bar */
+    ViewDispatcherTypeDesktop, /* Desktop interne, fullscreen avec status bar */
     ViewDispatcherTypeWindow, /* Window avec status bar */
     ViewDispatcherTypeFullscreen /* Fullscreen sans status bar */
 } ViewDispatcherType;
@@ -26,7 +26,7 @@ typedef void (*ViewDispatcherTickEventCallback)(void* context);
 
 ViewDispatcher* view_dispatcher_alloc(void);
 
-/* Event loop externe : libération à charge appelant */
+/* Event loop externe, libération à charge appelant */
 
 ViewDispatcher* view_dispatcher_alloc_ex(FuriEventLoop* loop);
 
@@ -34,25 +34,25 @@ ViewDispatcher* view_dispatcher_alloc_ex(FuriEventLoop* loop);
 
 void view_dispatcher_free(ViewDispatcher* view_dispatcher);
 
-/* Obsolète : queue toujours active ; retirer les appels */
+/* Obsolète, queue toujours active, retirer les appels */
 
 FURI_DEPRECATED void view_dispatcher_enable_queue(ViewDispatcher* view_dispatcher);
 
 void view_dispatcher_send_custom_event(ViewDispatcher* view_dispatcher, uint32_t event);
 
-/* Thread run ; callback si event custom non consommé par vue */
+/* Thread run, callback si event custom non consommé */
 
 void view_dispatcher_set_custom_event_callback(
     ViewDispatcher* view_dispatcher,
     ViewDispatcherCustomEventCallback callback);
 
-/* Thread run ; Short Back non consommé par vue */
+/* Thread run, Short Back non consommé par vue */
 
 void view_dispatcher_set_navigation_event_callback(
     ViewDispatcher* view_dispatcher,
     ViewDispatcherNavigationEventCallback callback);
 
-/* Tick exige loop owned via alloc ; callback dans thread run */
+/* Tick exige loop owned via alloc, callback dans thread run */
 
 void view_dispatcher_set_tick_event_callback(
     ViewDispatcher* view_dispatcher,
@@ -77,7 +77,7 @@ void view_dispatcher_add_view(ViewDispatcher* view_dispatcher, uint32_t view_id,
 
 void view_dispatcher_remove_view(ViewDispatcher* view_dispatcher, uint32_t view_id);
 
-/* Switch différable jusqu’à complémentarité input events */
+/* Switch différable jusqu'à complémentarité input events */
 
 void view_dispatcher_switch_to_view(ViewDispatcher* view_dispatcher, uint32_t view_id);
 

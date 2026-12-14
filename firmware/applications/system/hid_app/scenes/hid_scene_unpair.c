@@ -6,10 +6,10 @@ static void hid_scene_unpair_dialog_callback(DialogExResult result, void* contex
     Hid* app = context;
 
     if(result == DialogExResultRight) {
-        // Unpair all devices
+        // Unpair tous devices
         bt_hid_remove_pairing(app);
 
-        // Show popup
+        // Affiche popup
         view_dispatcher_switch_to_view(app->view_dispatcher, HidViewPopup);
     } else if(result == DialogExResultLeft) {
         scene_manager_previous_scene(app->scene_manager);
@@ -25,7 +25,7 @@ void hid_scene_unpair_popup_callback(void* context) {
 void hid_scene_unpair_on_enter(void* context) {
     Hid* app = context;
 
-    // Un-pair dialog view
+    // View dialog unpair
     dialog_ex_reset(app->dialog);
     dialog_ex_set_result_callback(app->dialog, hid_scene_unpair_dialog_callback);
     dialog_ex_set_context(app->dialog, app);
@@ -33,7 +33,7 @@ void hid_scene_unpair_on_enter(void* context) {
     dialog_ex_set_left_button_text(app->dialog, "Back");
     dialog_ex_set_right_button_text(app->dialog, "Unpair");
 
-    // Un-pair success popup view
+    // View popup succès unpair
     popup_set_icon(app->popup, 48, 6, &I_DolphinDone_80x58);
     popup_set_header(app->popup, "Done", 14, 15, AlignLeft, AlignTop);
     popup_set_timeout(app->popup, 1500);

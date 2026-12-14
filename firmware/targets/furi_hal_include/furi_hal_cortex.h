@@ -49,7 +49,7 @@ typedef enum {
     FuriHalCortexCompFunctionReadWrite = 0b110,
 } FuriHalCortexCompFunction;
 
-/* Comparateurs DWT : ARM DDI0403, Debug Architecture */
+/* Comparateurs DWT, ARM DDI0403, Debug Architecture */
 void furi_hal_cortex_comp_enable(
     FuriHalCortexComp comp,
     FuriHalCortexCompFunction function,

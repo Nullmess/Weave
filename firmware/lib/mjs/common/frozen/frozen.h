@@ -49,7 +49,7 @@ enum json_token_type {
     JSON_TYPES_CNT
 };
 
-/* Token type/valeur ; format %T */
+/* Token type/valeur, format %T */
 
 struct json_token {
     const char* ptr;
@@ -63,9 +63,9 @@ struct json_token {
 #define JSON_STRING_INVALID -1
 #define JSON_STRING_INCOMPLETE -2
 
-/* Name : propriété ou index array ; NULL si absent */
-/* Premier élément et fins objet/array : name NULL */
-/* Fin conteneur : value contient son texte JSON complet */
+/* Name, propriété ou index array, NULL si absent */
+/* Premier élément et fins objet/array, name NULL */
+/* Fin conteneur, value contient son texte JSON complet */
 typedef void (*json_walk_callback_t)(
     void* callback_data,
     const char* name,
@@ -73,7 +73,7 @@ typedef void (*json_walk_callback_t)(
     const char* path,
     const struct json_token* token);
 
-/* Renvoie octets traités ou code erreur négatif */
+/* Renvoie octets traités ou erreur négative */
 
 int json_walk(
     const char* json_string,
@@ -112,11 +112,11 @@ extern int json_printer_file(struct json_out*, const char*, size_t);
 
 typedef int (*json_printf_callback_t)(struct json_out*, va_list* ap);
 
-/* %B int : boolean ; %Q const char* : string échappée/null */
-/* %.*Q int/const char* : string échappée de longueur explicite */
-/* %V const char*, int : base64 ; %H int/const char* : hex */
-/* %M callback peut consommer arguments supplémentaires */
-/* Renvoie taille requise ; écriture bornée au buffer */
+/* %B int boolean, %Q const char* string échappée/null */
+/* %.*Q int/const char*, string échappée longueur explicite */
+/* %V const char*, int base64, %H int/const char* hex */
+/* %M callback peut consommer args supplémentaires */
+/* Renvoie taille requise, écriture bornée au buffer */
 
 int json_printf(struct json_out*, const char* fmt, ...);
 int json_vprintf(struct json_out*, const char* fmt, va_list ap);
@@ -126,7 +126,7 @@ int json_vprintf(struct json_out*, const char* fmt, va_list ap);
 int json_fprintf(const char* file_name, const char* fmt, ...);
 int json_vfprintf(const char* file_name, const char* fmt, va_list ap);
 
-/* String allouée avec NUL ; free requis ; NULL si erreur */
+/* Contenu alloué avec NUL, free requis, NULL si erreur */
 
 char* json_asprintf(const char* fmt, ...);
 char* json_vasprintf(const char* fmt, va_list ap);
@@ -135,20 +135,20 @@ char* json_vasprintf(const char* fmt, va_list ap);
 
 int json_printf_array(struct json_out*, va_list* ap);
 
-/* Clés non quotées admises ; ordre des clés indifférent */
+/* Clés non quotées admises, ordre des clés indifférent */
 /* %B int* ou char* si sizeof(bool)==sizeof(char) */
-/* %Q char** : string allouée ; free requis */
-/* %V char**, int* : base64 décodé, NUL, taille ; free requis */
-/* %H int*, char** : hex décodé, NUL, taille ; free requis */
-/* %M scanner/user_data ; %T json_token* */
-/* Renvoie nombre conversions ou erreur négative */
+/* %Q char**, string allouée, free requis */
+/* %V char**, int* base64 décodé, NUL, taille, free requis */
+/* %H int*, char** hex décodé, NUL, taille, free requis */
+/* %M scanner/user_data, %T json_token* */
+/* Renvoie nb conversions ou erreur négative */
 
 int json_scanf(const char* str, int str_len, const char* fmt, ...);
 int json_vscanf(const char* str, int str_len, const char* fmt, va_list ap);
 
 typedef void (*json_scanner_t)(const char* str, int len, void* user_data);
 
-/* Renvoie longueur token ou -1 si élément absent */
+/* Renvoie longueur token, -1 si élément absent */
 
 int json_scanf_array_elem(
     const char* s,
@@ -157,7 +157,7 @@ int json_scanf_array_elem(
     int index,
     struct json_token* token);
 
-/* Buffers peuvent se chevaucher ; renvoie taille requise hors NUL */
+/* Buffers peuvent se chevaucher, renvoie taille requise hors NUL */
 
 int json_unescape(const char* src, int slen, char* dst, int dlen);
 
@@ -165,12 +165,12 @@ int json_unescape(const char* src, int slen, char* dst, int dlen);
 
 int json_escape(struct json_out* out, const char* str, size_t str_len);
 
-/* Contenu alloué ; free requis ; NULL si erreur */
+/* Contenu alloué, free requis, NULL si erreur */
 
 char* json_fread(const char* file_name);
 
-/* json_fmt=NULL supprime ; clés absentes ajoutées */
-/* Array sans index : append ; renvoie 1 si modification */
+/* json_fmt=NULL supprime, clés absentes ajoutées */
+/* Array sans index, append, renvoie 1 si modif */
 
 int json_setf(
     const char* s,
@@ -192,12 +192,12 @@ int json_vsetf(
 
 int json_prettify(const char* s, int len, struct json_out* out);
 
-/* Erreur négative : fichier inchangé */
+/* Erreur négative, fichier inchangé */
 
 int json_prettify_file(const char* file_name);
 
-/* key/val NULL admis ; tokens correspondants non remplis */
-/* Handle opaque pour itération suivante ; NULL si terminé */
+/* key/val NULL admis, tokens correspondants non remplis */
+/* Handle opaque pour itération, NULL si terminé */
 
 void* json_next_key(
     const char* s,
@@ -207,7 +207,7 @@ void* json_next_key(
     struct json_token* key,
     struct json_token* val);
 
-/* Itération array : index au lieu de key */
+/* Itération array, index au lieu de key */
 
 void* json_next_elem(
     const char* s,

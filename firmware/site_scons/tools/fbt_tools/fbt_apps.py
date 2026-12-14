@@ -12,9 +12,7 @@ from SCons.Errors import StopError
 from SCons.Script import GetOption
 from SCons.Warnings import WarningOnByDefault, warn
 
-# Gestionnaires applications dans env
-# APPMGR : manifests et applications connues
-# APPBUILD : applications filtrées par configuration
+# Gestionnaires apps ds env APPMGR (manifests) et APPBUILD (apps filtrées)
 
 
 class ApplicationsCGenerator:

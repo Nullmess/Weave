@@ -223,7 +223,7 @@ uint8_t u8x8_cad_110(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) 
     return 1;
 }
 
-/* T6963 : DC=1 commandes/arguments ; DC=0 data */
+/* T6963 = DC=1 commandes/arguments ; DC=0 data */
 
 uint8_t u8x8_cad_100(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     switch(msg) {
@@ -328,7 +328,7 @@ uint8_t u8x8_cad_st7920_spi(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* ar
         u8x8_byte_SendByte(u8x8, 0x0fa);
         u8x8_gpio_Delay(u8x8, U8X8_MSG_DELAY_NANO, 1);
 
-        /* TODO: grouper les octets du transfert */
+        /* TODO grouper les octets du transfert */
 
         data = (uint8_t*)arg_ptr;
 
@@ -369,7 +369,7 @@ uint8_t u8x8_cad_st7920_spi(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* ar
 /* Également utilisé par ST7588 */
 /* u8x8_byte_SetDC inutilisé */
 /* BYTE_START_TRANSFER démarre I2C ; BYTE_END_TRANSFER termine */
-/* Après start : octet complet indique mode commande/data */
+/* Après start octet complet indique mode commande data */
 
 static void u8x8_i2c_data_transfer(u8x8_t* u8x8, uint8_t arg_int, void* arg_ptr) U8X8_NOINLINE;
 static void u8x8_i2c_data_transfer(u8x8_t* u8x8, uint8_t arg_int, void* arg_ptr) {
@@ -379,7 +379,7 @@ static void u8x8_i2c_data_transfer(u8x8_t* u8x8, uint8_t arg_int, void* arg_ptr)
     u8x8_byte_EndTransfer(u8x8);
 }
 
-/* Version classique : start/stop pour chaque commande/argument */
+/* Version classique = start/stop pour chaque commande/argument */
 uint8_t u8x8_cad_ssd13xx_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     uint8_t* p;
     switch(msg) {
@@ -394,7 +394,7 @@ uint8_t u8x8_cad_ssd13xx_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* a
         break;
     case U8X8_MSG_CAD_SEND_DATA:
 
-        /* FeatherWing OLED 32u4 : transferts longs impossibles */
+        /* FeatherWing OLED 32u4 = transferts longs impossibles */
         /* Transferts fractionnés */
         /* Buffer Wire Arduino probablement limité à 32 octets */
 
@@ -422,7 +422,7 @@ uint8_t u8x8_cad_ssd13xx_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* a
     return 1;
 }
 
-/* Version rapide : moins de start/stop ; issue #735 */
+/* Version rapide = moins de start/stop ; issue #735 */
 uint8_t u8x8_cad_ssd13xx_fast_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     static uint8_t in_transfer = 0;
     uint8_t* p;
@@ -439,7 +439,7 @@ uint8_t u8x8_cad_ssd13xx_fast_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, vo
         in_transfer = 1;
 
         /* Séquence init complète requise dans buffer Wire */
-        /* Limite Wire : 32 octets */
+        /* Limite Wire = 32 octets */
         /* Gain ~6% face à version classique */
 
         break;
@@ -449,7 +449,7 @@ uint8_t u8x8_cad_ssd13xx_fast_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, vo
     case U8X8_MSG_CAD_SEND_DATA:
         if(in_transfer != 0) u8x8_byte_EndTransfer(u8x8);
 
-        /* FeatherWing OLED 32u4 : transferts longs impossibles */
+        /* FeatherWing OLED 32u4 = transferts longs impossibles */
         /* Transferts fractionnés */
         /* Buffer Wire Arduino probablement limité à 32 octets */
 
@@ -481,7 +481,7 @@ uint8_t u8x8_cad_ssd13xx_fast_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, vo
     return 1;
 }
 
-/* ST75256 : copie SSD13xx avec arg=1 */
+/* ST75256 = copie SSD13xx avec arg=1 */
 /* CAD001 SSD13xx adapté en CAD011 */
 uint8_t u8x8_cad_st75256_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     uint8_t* p;
@@ -510,7 +510,7 @@ uint8_t u8x8_cad_st75256_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* a
         break;
     case U8X8_MSG_CAD_INIT:
         /* Adresse I2C par défaut disponible avant start transfer */
-        if(u8x8->i2c_address == 255) u8x8->i2c_address = 0x078; /* ST75256 : souvent 0x07e */
+        if(u8x8->i2c_address == 255) u8x8->i2c_address = 0x078; /* ST75256 = souvent 0x07e */
         return u8x8->byte_cb(u8x8, msg, arg_int, arg_ptr);
     case U8X8_MSG_CAD_START_TRANSFER:
     case U8X8_MSG_CAD_END_TRANSFER:
@@ -522,8 +522,8 @@ uint8_t u8x8_cad_st75256_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* a
     return 1;
 }
 
-/* Issue #865 : https://github.com/olikraus/u8g2/issues/865 */
-/* Workaround : retirer boucle while ou augmenter sa limite */
+/* Issue #865 Réf https://github.com/olikraus/u8g2/issues/865 */
+/* Workaround = retirer boucle while ou augmenter sa limite */
 uint8_t u8x8_cad_ld7032_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     static uint8_t in_transfer = 0;
     uint8_t* p;
@@ -539,7 +539,7 @@ uint8_t u8x8_cad_ld7032_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* ar
         break;
     case U8X8_MSG_CAD_SEND_DATA:
 
-        /* FeatherWing OLED 32u4 : transferts longs impossibles */
+        /* FeatherWing OLED 32u4 = transferts longs impossibles */
         /* Transferts fractionnés */
         /* Buffer Wire Arduino probablement limité à 32 octets */
 

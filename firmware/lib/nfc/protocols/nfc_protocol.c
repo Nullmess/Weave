@@ -1,16 +1,16 @@
-/* Hiérarchie NFC : nouveaux protocoles à rattacher au parent approprié */
-/* Sans parent existant : protocole racine */
-/* ISO14443-3A→4A/Ultralight/Classic ; 3B→4B ; ISO15693→SLIX */
-/* 4A→DESFire/Plus/NTAG4xx/Type4Tag ; Felica/ST25TB racines */
+/* Hiérarchie NFC, nouveaux protocoles à rattacher au parent approprié */
+/* Sans parent existant, protocole racine */
+/* ISO14443-3A→4A/Ultralight/Classic, 3B→4B, ISO15693→SLIX */
+/* 4A→DESFire/Plus/NTAG4xx/Type4Tag, Felica/ST25TB racines */
 
 #include "nfc_protocol.h"
 
 #include <furi/furi.h>
 
-/* Protocole racine : parent_protocol=NfcProtocolInvalid */
+/* Protocole racine, parent_protocol=NfcProtocolInvalid */
 
 typedef struct {
-    NfcProtocol parent_protocol; /**< Parent protocol identifier. */
+    NfcProtocol parent_protocol; /**< Identifiant protocole parent */
     size_t children_num;
     const NfcProtocol* children_protocol;
 } NfcProtocolTreeNode;
@@ -35,9 +35,9 @@ static const NfcProtocol nfc_protocol_iso15693_3_children_protocol[] = {
     NfcProtocolSlix,
 };
 
-/* Add new child protocol lists here (if necessary) */
+/* Ajouter listes enfants ici si besoin */
 
-/* Ajouter node à index protocole puis ID dans liste children parent */
+/* Ajouter node à index protocole, puis ID dans liste children parent */
 
 static const NfcProtocolTreeNode nfc_protocol_nodes[NfcProtocolNum] = {
     [NfcProtocolIso14443_3a] =
@@ -124,7 +124,7 @@ static const NfcProtocolTreeNode nfc_protocol_nodes[NfcProtocolNum] = {
             .children_num = 0,
             .children_protocol = NULL,
         },
-    /* Add new protocols here */
+    /* Ajouter nouveaux protocoles ici */
 };
 
 NfcProtocol nfc_protocol_get_parent(NfcProtocol protocol) {

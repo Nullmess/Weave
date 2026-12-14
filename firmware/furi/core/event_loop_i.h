@@ -29,7 +29,7 @@ struct FuriEventLoopItem {
 
 ILIST_DEF(WaitingList, FuriEventLoopItem, M_POD_OPLIST)
 
-/* RB-tree de l’event loop */
+/* RB-tree de l'event loop */
 #define FURI_EVENT_LOOP_TREE_RANK (4)
 
 BPTREE_DEF2( // NOLINT

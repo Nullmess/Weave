@@ -1,9 +1,4 @@
-/**************************************************************************//**
- * @file     cmsis_armcc.h
- * @brief    CMSIS compiler ARMCC (Arm Compiler 5) header file
- * @version  V5.4.0
- * @date     20. January 2023
- ******************************************************************************/
+/** Header CMSIS compiler ARMCC (Arm Compiler 5) */
 /*
  * Copyright (c) 2009-2023 Arm Limited. All rights reserved.
  *
@@ -130,22 +125,22 @@
 
 #define __NOP                             __nop
 
-/* WFI : suspension jusqu’à interrupt */
+/* WFI, suspension jusqu'à interrupt */
 #define __WFI                             __wfi
 
-/* WFE : veille jusqu’à événement */
+/* WFE, veille jusqu'à événement */
 #define __WFE                             __wfe
 
-/* SEV : signalement événement au CPU */
+/* SEV, signale événement au CPU */
 #define __SEV                             __sev
 
-/* ISB : pipeline vidé avant instructions suivantes */
+/* ISB, pipeline vidé avant instructions suivantes */
 #define __ISB()                           __isb(0xF)
 
-/* DSB : attente achèvement des accès mémoire */
+/* DSB, attente fin des accès mémoire */
 #define __DSB()                           __dsb(0xF)
 
-/* DMB : ordre mémoire sans attendre achèvement */
+/* DMB, ordre mémoire sans attendre fin */
 #define __DMB()                           __dmb(0xF)
 
 /* Inversion ordre des bytes sur 32 bits */
@@ -172,7 +167,7 @@ __attribute__((section(".revsh_text"))) __STATIC_INLINE __ASM int16_t __REVSH(in
 /* Rotation droite sur 32 bits */
 #define __ROR                             __ror
 
-/* Breakpoint : valeur ignorée par le CPU */
+/* Breakpoint, valeur ignorée par le CPU */
 #define __BKPT(value)                       __breakpoint(value)
 
 /* Inversion ordre des bits */
@@ -224,21 +219,21 @@ __attribute__((always_inline)) __STATIC_INLINE uint32_t __RBIT(uint32_t value)
   #define __LDREXW(ptr)          _Pragma("push") _Pragma("diag_suppress 3731") ((uint32_t ) __ldrex(ptr))  _Pragma("pop")
 #endif
 
-/* Écriture exclusive 8 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 8 bits, 0 succès, 1 échec */
 #if defined(__ARMCC_VERSION) && (__ARMCC_VERSION < 5060020)
   #define __STREXB(value, ptr)                                                 __strex(value, ptr)
 #else
   #define __STREXB(value, ptr)   _Pragma("push") _Pragma("diag_suppress 3731") __strex(value, ptr)        _Pragma("pop")
 #endif
 
-/* Écriture exclusive 16 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 16 bits, 0 succès, 1 échec */
 #if defined(__ARMCC_VERSION) && (__ARMCC_VERSION < 5060020)
   #define __STREXH(value, ptr)                                                 __strex(value, ptr)
 #else
   #define __STREXH(value, ptr)   _Pragma("push") _Pragma("diag_suppress 3731") __strex(value, ptr)        _Pragma("pop")
 #endif
 
-/* Écriture exclusive 32 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 32 bits, 0 succès, 1 échec */
 #if defined(__ARMCC_VERSION) && (__ARMCC_VERSION < 5060020)
   #define __STREXW(value, ptr)                                                 __strex(value, ptr)
 #else
@@ -248,13 +243,13 @@ __attribute__((always_inline)) __STATIC_INLINE uint32_t __RBIT(uint32_t value)
 /* Suppression du verrou créé par LDREX */
 #define __CLREX                           __clrex
 
-/* Saturation signée : sat dans [1,32] */
+/* Saturation signée, sat dans [1,32] */
 #define __SSAT                            __ssat
 
-/* Saturation non signée : sat dans [0,31] */
+/* Saturation non signée, sat dans [0,31] */
 #define __USAT                            __usat
 
-/* Rotation droite : carry injecté à gauche */
+/* Rotation droite, carry injecté à gauche */
 #ifndef __NO_EMBEDDED_ASM
 __attribute__((section(".rrx_text"))) __STATIC_INLINE __ASM uint32_t __RRX(uint32_t value)
 {
@@ -283,7 +278,7 @@ __attribute__((section(".rrx_text"))) __STATIC_INLINE __ASM uint32_t __RRX(uint3
 
 #else
 
-/* Saturation signée : sat dans [1,32] */
+/* Saturation signée, sat dans [1,32] */
 __attribute__((always_inline)) __STATIC_INLINE int32_t __SSAT(int32_t val, uint32_t sat)
 {
   if ((sat >= 1U) && (sat <= 32U))
@@ -302,7 +297,7 @@ __attribute__((always_inline)) __STATIC_INLINE int32_t __SSAT(int32_t val, uint3
   return val;
 }
 
-/* Saturation non signée : sat dans [0,31] */
+/* Saturation non signée, sat dans [0,31] */
 __attribute__((always_inline)) __STATIC_INLINE uint32_t __USAT(int32_t val, uint32_t sat)
 {
   if (sat <= 31U)
@@ -322,9 +317,9 @@ __attribute__((always_inline)) __STATIC_INLINE uint32_t __USAT(int32_t val, uint
 
 #endif
 
-/* PRIMASK effacé ; mode privilégié requis */
+/* PRIMASK effacé, mode privilégié requis */
 
-/* PRIMASK activé ; mode privilégié requis */
+/* PRIMASK activé, mode privilégié requis */
 
 __STATIC_INLINE uint32_t __get_CONTROL(void)
 {
@@ -396,10 +391,10 @@ __STATIC_INLINE void __set_PRIMASK(uint32_t priMask)
 #if ((defined (__ARM_ARCH_7M__ ) && (__ARM_ARCH_7M__  == 1)) || \
      (defined (__ARM_ARCH_7EM__) && (__ARM_ARCH_7EM__ == 1))     )
 
-/* FAULTMASK effacé ; mode privilégié requis */
+/* FAULTMASK effacé, mode privilégié requis */
 #define __enable_fault_irq                __enable_fiq
 
-/* FAULTMASK activé ; mode privilégié requis */
+/* FAULTMASK activé, mode privilégié requis */
 #define __disable_fault_irq               __disable_fiq
 
 __STATIC_INLINE uint32_t  __get_BASEPRI(void)

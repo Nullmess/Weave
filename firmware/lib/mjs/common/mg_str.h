@@ -29,7 +29,7 @@ struct mg_str {
   size_t len;
 };
 
-/* NULL admis : {NULL, 0} */
+/* NULL admis comme {NULL, 0} */
 
 struct mg_str mg_mk_str(const char *s);
 

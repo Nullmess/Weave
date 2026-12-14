@@ -1,6 +1,6 @@
 package io.github.nullmess.weave;
 
-/** Backoff BLE borne, reset uniquement sur connexion RPC effective. */
+/** Backoff BLE borné, reset seulement sur connexion RPC effective */
 final class ConnectionBackoff {
     private int failures;
     private long nextAt;

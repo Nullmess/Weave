@@ -1,4 +1,4 @@
-# Options : documentation/AppManifests.md dans firmware amont
+# Options, voir documentation/AppManifests.md du firmware amont
 
 App(
     appid="@FBT_APPID@",  # ID unique requis

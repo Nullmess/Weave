@@ -11,7 +11,7 @@ constexpr HashtableApiInterface applicaton_hashtable_api_interface{
     {
         .api_version_major = 0,
         .api_version_minor = 0,
-        /* generic resolver using pre-sorted array */
+        /* Resolver générique, tableau pré-trié */
         .resolver_callback = &elf_resolve_from_hashtable,
     },
     /* Bornes de la table API applicative */

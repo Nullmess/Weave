@@ -1,7 +1,4 @@
-/**
- * @file view_dispatcher_i.h
- * GUI: ViewDispatcher API
- */
+/** API ViewDispatcher interne GUI */
 
 #pragma once
 
@@ -35,34 +32,34 @@ struct ViewDispatcher {
     void* event_context;
 };
 
-/* Thread GUI : dessin current_view via ViewPort */
+/* Thread GUI, dessin current_view via ViewPort */
 
 void view_dispatcher_draw_callback(Canvas* canvas, void* context);
 
-/* Input ViewPort mis en queue puis dispatch event_loop */
+/* Input ViewPort en queue, puis dispatch event_loop */
 
 void view_dispatcher_input_callback(InputEvent* event, void* context);
 
-/* Input relayé via queue/loop sur thread dispatcher_run */
+/* Input relayé via queue/loop, thread dispatcher_run */
 
 void view_dispatcher_handle_input(ViewDispatcher* view_dispatcher, InputEvent* event);
 
-/* Tick handler sur thread dispatcher_run */
+/* Tick handler, thread dispatcher_run */
 
 void view_dispatcher_handle_tick_event(void* context);
 
-/* Custom event relayé via event_queue/loop sur thread dispatcher_run */
+/* Custom event relayé via event_queue, thread dispatcher_run */
 
 void view_dispatcher_handle_custom_event(ViewDispatcher* view_dispatcher, uint32_t event);
 
 /* Switch vue déclenche enter/exit */
 void view_dispatcher_set_current_view(ViewDispatcher* view_dispatcher, View* view);
 
-/** ViewDispatcher update event */
+/** Event update ViewDispatcher */
 void view_dispatcher_update(View* view, void* context);
 
-/** ViewDispatcher run event loop event callback */
+/** Callback event run ViewDispatcher */
 void view_dispatcher_run_event_callback(FuriEventLoopObject* object, void* context);
 
-/** ViewDispatcher run event loop input callback */
+/** Callback input run ViewDispatcher */
 void view_dispatcher_run_input_callback(FuriEventLoopObject* object, void* context);

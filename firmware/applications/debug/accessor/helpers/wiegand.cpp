@@ -72,20 +72,20 @@ void WIEGAND::end() {
 
 void WIEGAND::ReadD0() {
     _bitCount++;
-    if(_bitCount > 31) // If bit count more than 31, process high bits
+    if(_bitCount > 31) // Si > 31 bits, traiter les bits hauts
     {
         _cardTempHigh |= ((0x80000000 & _cardTemp) >> 31);
         _cardTempHigh <<= 1;
         _cardTemp <<= 1;
     } else {
-        _cardTemp <<= 1; // D0 represent binary 0, so just left shift card data
+        _cardTemp <<= 1; // D0 = bit 0, donc simple décalage gauche de la donnée carte
     }
     _lastWiegand = DWT->CYCCNT;
 }
 
 void WIEGAND::ReadD1() {
     _bitCount++;
-    if(_bitCount > 31) // If bit count more than 31, process high bits
+    if(_bitCount > 31) // Si > 31 bits, traiter les bits hauts
     {
         _cardTempHigh |= ((0x80000000 & _cardTemp) >> 31);
         _cardTempHigh <<= 1;
@@ -93,13 +93,13 @@ void WIEGAND::ReadD1() {
         _cardTemp <<= 1;
     } else {
         _cardTemp |= 1; /* D1 représente bit 1 */
-        _cardTemp <<= 1; // left shift card data
+        _cardTemp <<= 1; // Décalage gauche de la donnée carte
     }
     _lastWiegand = DWT->CYCCNT;
 }
 
 unsigned long WIEGAND::GetCardId(unsigned long* codehigh, unsigned long* codelow, char bitlength) {
-    if(bitlength == 26) // EM tag
+    if(bitlength == 26) // Tag EM
         return (*codelow & 0x1FFFFFE) >> 1;
 
     if(bitlength == 24) return (*codelow & 0x7FFFFE) >> 1;
@@ -142,7 +142,7 @@ bool WIEGAND::DoWiegandConversion() {
         if((_bitCount == 24) || (_bitCount == 26) || (_bitCount == 32) || (_bitCount == 34) ||
            (_bitCount == 37) || (_bitCount == 40) || (_bitCount == 8) ||
            (_bitCount ==
-            4)) /* Bits : clavier 4/8 ; Wiegand26 24/26 ; Wiegand34 32/34 */
+            4)) /* Bits ; clavier 4/8, Wiegand26 24/26, Wiegand34 32/34 */
         {
             _codeHigh = 0;
             /* Décalage droit compense décalage anticipé de l’ISR */
@@ -152,8 +152,8 @@ bool WIEGAND::DoWiegandConversion() {
 
             if(_bitCount == 8)
             {
-                /* Wiegand 8 bits : nibble haut complément du bas */
-                /* Touche 1 : E1 ; nibble haut 1110, bas 0001 */
+                /* Wiegand 8 bits, nibble haut = complément du bas */
+                /* Touche 1 = E1, nibble haut 1110, bas 0001 */
                 char highNibble = (_cardTemp & 0xf0) >> 4;
                 char lowNibble = (_cardTemp & 0x0f);
                 _wiegandType = _bitCount;
@@ -171,7 +171,7 @@ bool WIEGAND::DoWiegandConversion() {
                     return false;
                 }
 
-                /* TODO FL-3490: gérer échec validation */
+                /* TODO FL-3490 gérer échec validation */
             } else if(4 == _bitCount) {
                 /* Wiegand quatre bits sans contrôle intégrité */
 
@@ -206,7 +206,7 @@ bool WIEGAND::DoWiegandConversion() {
                 return true;
             }
         } else {
-            /* Après 25 ms : tailles hors 8/26/34 considérées bruit */
+            /* Après 25 ms, tailles hors 8/26/34 = bruit */
             _lastWiegand = sysTick;
             _bitCount = 0;
             _cardTemp = 0;

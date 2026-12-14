@@ -1,7 +1,5 @@
-/*------------------------------------------------------------------------*/
 /* Unicode - OEM code bidirectional converter  (C)ChaN, 2015              */
 /* CP950 (Traditional Chinese Big5)                                       */
-/*------------------------------------------------------------------------*/
 
 #include "../ff.h"
 
@@ -6771,9 +6769,9 @@ const WCHAR oem2uni[] = {
 	0xF9FC, 0x2570, 0xF9FD, 0x256F, 0xF9FE, 0x2593, 0, 0
 };
 
-WCHAR ff_convert (	/* Code converti ; 0 erreur conversion */
+WCHAR ff_convert (	/* Code converti, 0 erreur conversion */
 	WCHAR	chr,	/* Code caractère à convertir */
-	UINT	dir		/* 0 Unicode vers OEM ; 1 OEM vers Unicode */
+	UINT	dir		/* 0 Unicode vers OEM, 1 OEM vers Unicode */
 )
 {
 	const WCHAR *p;

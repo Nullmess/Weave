@@ -209,7 +209,7 @@ static void number_input_add_digit(NumberInputModel* model, char* newChar) {
     furi_string_cat_str(model->text_buffer, newChar);
     if((model->max_value >= 0 && is_number_too_large(model)) ||
        (model->min_value < 0 && is_number_too_small(model))) {
-        /* Saisie intermédiaire invalide autorisée pour atteindre valeur valide */
+        /* Saisie intermédiaire invalide permise pour atteindre valeur valide */
         furi_string_printf(model->text_buffer, "%ld", model->current_number);
         return;
     }
@@ -224,7 +224,7 @@ static void number_input_handle_ok(NumberInputModel* model) {
     char temp_str[2] = {selected, '\0'};
     if(selected == enter_symbol) {
         if(is_number_too_large(model) || is_number_too_small(model)) {
-            return; //Do nothing if number outside allowed range
+            return; // Ne fait rien si nombre hors plage
         }
         model->current_number = strtol(furi_string_get_cstr(model->text_buffer), NULL, 10);
         model->callback(model->callback_context, model->current_number);
@@ -247,7 +247,7 @@ static void number_input_view_draw_callback(Canvas* canvas, void* _model) {
         canvas_draw_str(canvas, 2, 9, furi_string_get_cstr(model->header));
     }
     canvas_set_font(canvas, FontKeyboard);
-    // Draw keyboard
+    // Dessine clavier
     for(size_t row = 0; row < keyboard_row_count; row++) {
         const size_t column_count = number_input_get_row_size(row);
         const NumberInputKey* keys = number_input_get_row(row);
@@ -259,7 +259,7 @@ static void number_input_view_draw_callback(Canvas* canvas, void* _model) {
 
             if(keys[column].text == enter_symbol) {
                 if(is_number_too_small(model) || is_number_too_large(model)) {
-                    /* Saisie intermédiaire hors bornes admise, par exemple 9 avant 90 */
+                    /* Saisie intermédiaire hors bornes admise, ex 9 avant 90 */
                     if(model->selected_row == row && model->selected_column == column) {
                         canvas_draw_icon(
                             canvas,
@@ -371,7 +371,7 @@ static bool number_input_view_input_callback(InputEvent* event, void* context) {
         }
     }
 
-    // commit view
+    // Commit view
     view_commit_model(number_input->view, consumed);
 
     return consumed;

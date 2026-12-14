@@ -39,7 +39,7 @@ bool resource_manifest_reader_open(ResourceManifestReader* resource_manifest, co
         resource_manifest->stream, filename, FSAM_READ, FSOM_OPEN_EXISTING);
 }
 
-/* Format entrées F:<hash>:<size>:<name> ou D:<name> */
+/* Format entrées F<hash>/<size>/<name> ou D<name> */
 
 ResourceManifestEntry* resource_manifest_reader_next(ResourceManifestReader* resource_manifest) {
     furi_assert(resource_manifest);
@@ -70,27 +70,26 @@ ResourceManifestEntry* resource_manifest_reader_next(ResourceManifestReader* res
         case 'D':
             resource_manifest->entry.type = ResourceManifestEntryTypeDirectory;
             break;
-        default: /* Skip other entries - version, timestamp, etc */
+        default: /* Skip autres entrées (version, timestamp...) */
             continue;
         };
 
         if(resource_manifest->entry.type == ResourceManifestEntryTypeFile) {
-            /* Parse file entry
-              F:<hash>:<size>:<name> */
+            /* Parse entrée fichier F<hash>/<size>/<name> */
 
-            /* Remove entry type code */
+            /* Retire le code de type d'entrée */
             furi_string_right(resource_manifest->linebuf, 2);
 
             if(furi_string_search_char(resource_manifest->linebuf, ':') !=
                sizeof(resource_manifest->entry.hash) * 2) {
-                /* Invalid hash */
+                /* Hash invalide */
                 continue;
             }
 
             hex_chars_to_uint8(
                 furi_string_get_cstr(resource_manifest->linebuf), resource_manifest->entry.hash);
 
-            /* Remove hash */
+            /* Retire hash */
             furi_string_right(
                 resource_manifest->linebuf, sizeof(resource_manifest->entry.hash) * 2 + 1);
 
@@ -101,15 +100,15 @@ ResourceManifestEntry* resource_manifest_reader_next(ResourceManifestReader* res
                    10) != StrintParseNoError)
                 break;
 
-            /* Remove size */
+            /* Retire size */
             size_t offs = furi_string_search_char(resource_manifest->linebuf, ':');
             furi_string_right(resource_manifest->linebuf, offs + 1);
 
             furi_string_set(resource_manifest->entry.name, resource_manifest->linebuf);
         } else { //-V547
-            /* Entrées simples Type:Value pour version/timestamp/répertoire */
+            /* Entrées simples Type=Value pour version/timestamp/répertoire */
 
-            /* Remove entry type code */
+            /* Retire le code de type d'entrée */
             furi_string_right(resource_manifest->linebuf, 2);
 
             furi_string_set(resource_manifest->entry.name, resource_manifest->linebuf);
@@ -128,7 +127,7 @@ ResourceManifestEntry*
     /* Position sauvegardée pour rollback */
     const size_t previous_position = stream_tell(resource_manifest->stream);
 
-    /* Reculer de deux lignes */
+    /* Recule de 2 lignes */
     size_t jumps = 2;
 
     const bool was_eof = stream_eof(resource_manifest->stream);
@@ -144,7 +143,7 @@ ResourceManifestEntry*
         }
     }
 
-    /* Première ligne : seek forcé à zéro */
+    /* Première ligne = seek forcé à 0 */
     if(jumps == 1) {
         jumps = 0;
         stream_seek(resource_manifest->stream, 0, StreamOffsetFromStart);
@@ -152,7 +151,7 @@ ResourceManifestEntry*
 
     if(jumps == 0) {
         ResourceManifestEntry* entry = resource_manifest_reader_next(resource_manifest);
-        /* EOF déjà atteint : éviter boucle */
+        /* EOF atteint = éviter boucle */
         if(was_eof) {
             stream_seek(resource_manifest->stream, -1, StreamOffsetFromCurrent);
         }

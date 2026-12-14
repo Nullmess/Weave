@@ -2,7 +2,7 @@ package io.github.nullmess.weave;
 
 import java.util.Arrays;
 
-/** Diagnostic RPC local, sans trafic BLE ni donnees personnelles. */
+/** Diag RPC local, sans trafic BLE ni données perso */
 final class RpcHealth {
     private final long[] samples = new long[64];
     private int sampleCount, nextSample;

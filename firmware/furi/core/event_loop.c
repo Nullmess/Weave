@@ -169,10 +169,10 @@ static void furi_event_loop_process_waiting_list(FuriEventLoop* instance) {
     if(status == FuriEventLoopProcessStatusComplete) {
 
     } else if(status == FuriEventLoopProcessStatusIncomplete) {
-        /* Traitement incomplet : remettre en liste d’attente */
+        /* Traitement incomplet, remet en liste d'attente */
         furi_event_loop_item_notify(item);
     } else if(status == FuriEventLoopProcessStatusFreeLater) { //-V547
-        /* Désabonnement dans callback : suppression de l’item */
+        /* Désabonnement dans callback, suppression de l'item */
         furi_event_loop_item_free(item);
     } else {
         furi_crash();

@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-/* Six arguments word maximum ; deux si double présent */
+/* Six args word max, deux si double présent */
 
 #define FFI_MAX_ARGS_CNT 6
 

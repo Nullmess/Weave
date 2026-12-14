@@ -12,8 +12,7 @@ typedef struct TarArchive TarArchive;
 
 typedef struct Storage Storage;
 
-/** Tar archive open mode 
- */
+/** Mode ouverture archive Tar */
 typedef enum {
     TarOpenModeRead = 'r',
     TarOpenModeWrite = 'w',
@@ -29,10 +28,7 @@ TarArchive* tar_archive_alloc(Storage* storage);
 
 bool tar_archive_open(TarArchive* archive, const char* path, TarOpenMode mode);
 
-/** Tar archive destructor
- *
- * @param archive Tar archive object
- */
+/** Destructeur archive Tar */
 void tar_archive_free(TarArchive* archive);
 
 typedef void (*TarArchiveNameConverter)(FuriString*);
@@ -73,7 +69,7 @@ bool tar_archive_unpack_file(
     const char* archive_fname,
     const char* destination);
 
-/* Callback entrée : true traite, false ignore */
+/* Callback entrée = true traite, false ignore */
 
 typedef bool (*tar_unpack_file_cb)(const char* name, bool is_directory, void* context);
 
@@ -81,7 +77,7 @@ typedef bool (*tar_unpack_file_cb)(const char* name, bool is_directory, void* co
 
 void tar_archive_set_file_callback(TarArchive* archive, tar_unpack_file_cb callback, void* context);
 
-/* Low-level API */
+/* API bas niveau */
 
 /* Archive ouverte en écriture requise */
 

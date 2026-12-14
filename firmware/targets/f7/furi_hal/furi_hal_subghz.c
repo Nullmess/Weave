@@ -20,7 +20,7 @@
 
 static uint32_t furi_hal_subghz_debug_gpio_buff[2] = {0};
 
-/* DMA Channels definition */
+/* Définition des canaux DMA */
 #define SUBGHZ_DMA             (DMA2)
 #define SUBGHZ_DMA_CH1_CHANNEL (LL_DMA_CHANNEL_1)
 #define SUBGHZ_DMA_CH2_CHANNEL (LL_DMA_CHANNEL_2)
@@ -28,15 +28,15 @@ static uint32_t furi_hal_subghz_debug_gpio_buff[2] = {0};
 #define SUBGHZ_DMA_CH1_DEF     SUBGHZ_DMA, SUBGHZ_DMA_CH1_CHANNEL
 #define SUBGHZ_DMA_CH2_DEF     SUBGHZ_DMA, SUBGHZ_DMA_CH2_CHANNEL
 
-/** SubGhz state */
+/** État SubGhz */
 typedef enum {
     SubGhzStateInit, /* Init en attente */
     SubGhzStateBroken,
-    SubGhzStateIdle, /**< Idle, energy save mode */
+    SubGhzStateIdle, /**< Idle, mode économie d'énergie */
 
-    SubGhzStateAsyncRx, /**< Async RX started */
+    SubGhzStateAsyncRx, /**< RX async démarré */
 
-    SubGhzStateAsyncTx, /* TX async actif : DMA et timer en marche */
+    SubGhzStateAsyncTx, /* TX async actif, DMA et timer en marche */
 
 } SubGhzState;
 
@@ -44,7 +44,7 @@ typedef enum {
 
 typedef enum {
     SubGhzRegulationOnlyRx,
-    SubGhzRegulationTxRx, /**TxRx*/
+    SubGhzRegulationTxRx, /** TxRx */
 } SubGhzRegulation;
 
 typedef struct {
@@ -89,7 +89,7 @@ void furi_hal_subghz_init(void) {
         /* GDO0 pour autotest au démarrage */
         furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeInput, GpioPullNo, GpioSpeedLow);
 
-        // GD0 low
+        // GD0 bas
         FuriHalCortexTimer timeout = furi_hal_cortex_timer_get(10000);
         cc1101_write_reg(&furi_hal_spi_bus_handle_subghz, CC1101_IOCFG0, CC1101IocfgHW);
         while(furi_hal_gpio_read(&gpio_cc1101_g0) != false &&
@@ -100,7 +100,7 @@ void furi_hal_subghz_init(void) {
             break;
         }
 
-        // GD0 high
+        // GD0 haut
         timeout = furi_hal_cortex_timer_get(10000);
         cc1101_write_reg(
             &furi_hal_spi_bus_handle_subghz, CC1101_IOCFG0, CC1101IocfgHW | CC1101_IOCFG_INV);
@@ -116,7 +116,7 @@ void furi_hal_subghz_init(void) {
         cc1101_write_reg(&furi_hal_spi_bus_handle_subghz, CC1101_IOCFG0, CC1101IocfgHighImpedance);
         furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
 
-        // RF switches
+        // Switches RF
         furi_hal_gpio_init(&gpio_rf_sw_0, GpioModeOutputPushPull, GpioPullNo, GpioSpeedLow);
         cc1101_write_reg(&furi_hal_spi_bus_handle_subghz, CC1101_IOCFG2, CC1101IocfgHW);
 
@@ -161,7 +161,7 @@ void furi_hal_subghz_dump_state(void) {
 void furi_hal_subghz_load_custom_preset(const uint8_t* preset_data) {
     furi_check(preset_data);
 
-    //load config
+    // Charge la config
     furi_hal_subghz_reset();
     furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
     uint32_t i = 0;
@@ -172,11 +172,11 @@ void furi_hal_subghz_load_custom_preset(const uint8_t* preset_data) {
     }
     furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
 
-    //load pa table
+    // Charge la table PA
     memcpy(&pa[0], &preset_data[i + 2], 8);
     furi_hal_subghz_load_patable(pa);
 
-    //show debug
+    // Affiche debug
     if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug)) {
         i = 0;
         FURI_LOG_D(TAG, "Loading custom preset");
@@ -280,7 +280,7 @@ void furi_hal_subghz_reset(void) {
     furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
     cc1101_switch_to_idle(&furi_hal_spi_bus_handle_subghz);
     cc1101_reset(&furi_hal_spi_bus_handle_subghz);
-    /* Attention : sortie clock CC1101 push-pull sur GDO0 */
+    /* Attention, sortie clock CC1101 push-pull sur GDO0 */
     cc1101_write_reg(&furi_hal_spi_bus_handle_subghz, CC1101_IOCFG0, CC1101IocfgHighImpedance);
     furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
 }
@@ -349,8 +349,7 @@ bool furi_hal_subghz_is_frequency_valid(uint32_t value) {
     if(value >= 386999938 && value <= 464000000) return true;
     if(value >= 778999847 && value <= 928000000) return true;
     if(!weave_subghz_extended_range) return false;
-    /* CC1101 can tune these ranges outside the certified Flipper RF frontend.
-     * RF performance is not guaranteed and misuse can damage hardware. */
+    /* CC1101 peut accorder hors frontend RF certifié, perf non garantie, risque de casse */
     return (value >= 281000000 && value <= 361000000) ||
            (value >= 378000000 && value <= 481000000) ||
            (value >= 749000000 && value <= 962000000);
@@ -485,15 +484,15 @@ void furi_hal_subghz_start_async_rx(FuriHalSubGhzCaptureCallback callback, void*
 
     furi_hal_bus_enable(FuriHalBusTIM2);
 
-    // Timer: base
+    // Timer, base
     LL_TIM_InitTypeDef TIM_InitStruct = {0};
     TIM_InitStruct.Prescaler = 64 - 1;
     TIM_InitStruct.CounterMode = LL_TIM_COUNTERMODE_UP;
     TIM_InitStruct.Autoreload = 0x7FFFFFFE;
-    TIM_InitStruct.ClockDivision = LL_TIM_CLOCKDIVISION_DIV4; /* Division clock pour filtre capture */
+    TIM_InitStruct.ClockDivision = LL_TIM_CLOCKDIVISION_DIV4; /* Division d'horloge pour filtre de capture */
     LL_TIM_Init(TIM2, &TIM_InitStruct);
 
-    // Timer: advanced
+    // Timer avancé
     LL_TIM_SetClockSource(TIM2, LL_TIM_CLOCKSOURCE_INTERNAL);
     LL_TIM_DisableARRPreload(TIM2);
     LL_TIM_SetTriggerInput(TIM2, LL_TIM_TS_TI2FP2);
@@ -503,21 +502,21 @@ void furi_hal_subghz_start_async_rx(FuriHalSubGhzCaptureCallback callback, void*
     LL_TIM_DisableDMAReq_TRIG(TIM2);
     LL_TIM_DisableIT_TRIG(TIM2);
 
-    // Timer: channel 1 indirect
+    // Timer, channel 1 indirect
     LL_TIM_IC_SetActiveInput(TIM2, LL_TIM_CHANNEL_CH1, LL_TIM_ACTIVEINPUT_INDIRECTTI);
     LL_TIM_IC_SetPrescaler(TIM2, LL_TIM_CHANNEL_CH1, LL_TIM_ICPSC_DIV1);
     LL_TIM_IC_SetPolarity(TIM2, LL_TIM_CHANNEL_CH1, LL_TIM_IC_POLARITY_FALLING);
 
-    // Timer: channel 2 direct
+    // Timer, channel 2 direct
     LL_TIM_IC_SetActiveInput(TIM2, LL_TIM_CHANNEL_CH2, LL_TIM_ACTIVEINPUT_DIRECTTI);
     LL_TIM_IC_SetPrescaler(TIM2, LL_TIM_CHANNEL_CH2, LL_TIM_ICPSC_DIV1);
     LL_TIM_IC_SetPolarity(TIM2, LL_TIM_CHANNEL_CH2, LL_TIM_IC_POLARITY_RISING);
     LL_TIM_IC_SetFilter(
         TIM2,
         LL_TIM_CHANNEL_CH2,
-        LL_TIM_IC_FILTER_FDIV32_N8); // Capture filter: 1/(64000000/64/4/32*8) = 16us
+        LL_TIM_IC_FILTER_FDIV32_N8); // Filtre de capture, 1/(64000000/64/4/32*8) = 16 us
 
-    // ISR setup
+    // Config ISR
     furi_hal_interrupt_set_isr(FuriHalInterruptIdTIM2, furi_hal_subghz_capture_ISR, NULL);
 
     LL_TIM_EnableIT_CC1(TIM2);
@@ -653,9 +652,9 @@ static void furi_hal_subghz_async_tx_refill(uint32_t* buffer, size_t samples) {
             }
             break;
         } else {
-            /* Minimum possible2 µs */
+            /* Minimum possible, 2 µs */
             if(duration > 2) {
-                /* Moins un : index depuis zéro */
+                /* Moins un, index depuis zéro */
                 *buffer = duration - 1;
             } else {
                 *buffer = 1;
@@ -714,7 +713,7 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
     furi_hal_gpio_init_ex(
         &gpio_cc1101_g0, GpioModeAltFunctionPushPull, GpioPullNo, GpioSpeedLow, GpioAltFn1TIM2);
 
-    // Configure DMA
+    // Config DMA
     LL_DMA_InitTypeDef dma_config = {0};
     dma_config.PeriphOrM2MSrcAddress = (uint32_t) & (TIM2->ARR);
     dma_config.MemoryOrM2MDstAddress = (uint32_t)furi_hal_subghz_async_tx.buffer;
@@ -736,7 +735,7 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
 
     furi_hal_bus_enable(FuriHalBusTIM2);
 
-    // Configure TIM2
+    // Config TIM2
     LL_TIM_SetCounterMode(TIM2, LL_TIM_COUNTERMODE_UP);
     LL_TIM_SetClockDivision(TIM2, LL_TIM_CLOCKDIVISION_DIV1);
     LL_TIM_SetAutoReload(TIM2, 1000);
@@ -744,7 +743,7 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
     LL_TIM_SetClockSource(TIM2, LL_TIM_CLOCKSOURCE_INTERNAL);
     LL_TIM_DisableARRPreload(TIM2);
 
-    // Configure TIM2 CH2
+    // Config TIM2 CH2
     LL_TIM_OC_InitTypeDef TIM_OC_InitStruct = {0};
     TIM_OC_InitStruct.OCMode = LL_TIM_OCMODE_TOGGLE;
     TIM_OC_InitStruct.OCState = LL_TIM_OCSTATE_DISABLE;
@@ -804,17 +803,17 @@ void furi_hal_subghz_stop_async_tx(void) {
     /* Arrêt radio */
     furi_hal_subghz_idle();
 
-    // Deinitialize GPIO
+    // Désinit GPIO
     furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
 #ifdef FURI_HAL_SUBGHZ_TX_GPIO
     furi_hal_gpio_write(&FURI_HAL_SUBGHZ_TX_GPIO, false);
 #endif
 
-    // Deinitialize Timer
+    // Désinit Timer
     furi_hal_bus_disable(FuriHalBusTIM2);
     furi_hal_interrupt_set_isr(FuriHalInterruptIdTIM2, NULL, NULL);
 
-    // Deinitialize DMA
+    // Désinit DMA
     LL_DMA_DeInit(SUBGHZ_DMA_CH1_DEF);
 
     furi_hal_interrupt_set_isr(SUBGHZ_DMA_CH1_IRQ, NULL, NULL);

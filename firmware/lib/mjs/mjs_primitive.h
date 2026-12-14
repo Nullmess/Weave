@@ -13,11 +13,11 @@
 extern "C" {
 #endif
 
-/* Pointeur invalide : crash mJS */
+/* Pointeur invalide, crash mJS */
 
 MJS_PRIVATE mjs_val_t mjs_legit_pointer_to_value(void* p);
 
-/* Pointeur invalide : erreur dans contexte mJS */
+/* Pointeur invalide, erreur dans contexte mJS */
 
 MJS_PRIVATE mjs_val_t mjs_pointer_to_value(struct mjs* mjs, void* p);
 

@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-/* full=true : restituer heap inutilisée au système */
+/* full=true, restituer heap inutilisée au système */
 
 void mjs_gc(struct mjs* mjs, int full);
 

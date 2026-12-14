@@ -29,7 +29,7 @@ BtSettingsApp* bt_settings_app_alloc(void) {
 
     view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);
 
-    // Gui Modules
+    // Modules GUI
     app->var_item_list = variable_item_list_alloc();
     view_dispatcher_add_view(
         app->view_dispatcher,
@@ -53,7 +53,7 @@ BtSettingsApp* bt_settings_app_alloc(void) {
 void bt_settings_app_free(BtSettingsApp* app) {
     furi_assert(app);
     bt_set_settings(app->bt, &app->settings);
-    // Gui modules
+    // Modules GUI
     view_dispatcher_remove_view(app->view_dispatcher, BtSettingsAppViewVarItemList);
     variable_item_list_free(app->var_item_list);
 

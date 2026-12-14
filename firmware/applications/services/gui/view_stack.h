@@ -1,6 +1,6 @@
-/* Draw dans ordre ajout ; input en ordre inverse */
+/* Draw dans ordre d'ajout, input en ordre inverse */
 /* Input consommé non transmis aux couches inférieures */
-/* Vues interdites simultanément dans ViewDispatcher/ViewHolder */
+/* Vues interdites simult. dans ViewDispatcher/ViewHolder */
 
 #pragma once
 
@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-/** ViewStack, anonymous type. */
+/** Type ViewStack anonyme */
 typedef struct ViewStack ViewStack;
 
 ViewStack* view_stack_alloc(void);

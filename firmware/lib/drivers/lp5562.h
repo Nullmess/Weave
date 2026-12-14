@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <furi_hal_i2c.h>
 
-/** Channel types */
+/** Types de channel */
 typedef enum {
     LP5562ChannelRed = (1 << 0),
     LP5562ChannelGreen = (1 << 1),
@@ -21,7 +21,7 @@ typedef enum {
 
 void lp5562_reset(const FuriHalI2cBusHandle* handle);
 
-/** Configure Driver */
+/** Config driver */
 void lp5562_configure(const FuriHalI2cBusHandle* handle);
 
 void lp5562_enable(const FuriHalI2cBusHandle* handle);
@@ -43,7 +43,7 @@ void lp5562_set_channel_src(
     LP5562Channel channel,
     LP5562Engine src);
 
-/** Execute program sequence */
+/** Exécute program sequence */
 void lp5562_execute_program(
     const FuriHalI2cBusHandle* handle,
     LP5562Engine eng,
@@ -52,7 +52,7 @@ void lp5562_execute_program(
 
 void lp5562_stop_program(const FuriHalI2cBusHandle* handle, LP5562Engine eng);
 
-/** Execute ramp program sequence */
+/** Exécute ramp program sequence */
 void lp5562_execute_ramp(
     const FuriHalI2cBusHandle* handle,
     LP5562Engine eng,

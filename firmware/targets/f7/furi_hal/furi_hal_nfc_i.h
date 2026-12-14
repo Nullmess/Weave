@@ -26,7 +26,7 @@ typedef enum {
     FuriHalNfcEventInternalTypeTimerBlockTxExpired =
         (1U << 3), /* Timeout bloc transmission écoulé */
     FuriHalNfcEventInternalTypeTransparentDataReceived =
-        (1U << 4), /* Données reçues en transparent mode */
+        (1U << 4), /* Données reçues en mode transparent */
 } FuriHalNfcEventInternalType;
 
 /* Bitmask regroupant tous les events internes */
@@ -67,27 +67,27 @@ void furi_hal_nfc_timers_deinit(void);
 
 uint32_t furi_hal_nfc_get_irq(const FuriHalSpiBusHandle* handle);
 
-/* timeout_ms en millisecondes ; true si IRQ masquées survenues */
+/* timeout_ms en ms, true si IRQ masquées survenues */
 
 bool furi_hal_nfc_event_wait_for_specific_irq(
     const FuriHalSpiBusHandle* handle,
     uint32_t mask,
     uint32_t timeout_ms);
 
-/* Toutes technologies ; timeout_ms en ms ; retour bitmask events */
+/* Toutes technos, timeout_ms en ms, retour bitmask events */
 
 FuriHalNfcEvent furi_hal_nfc_wait_event_common(uint32_t timeout_ms);
 
 FuriHalNfcError furi_hal_nfc_common_listener_rx_start(const FuriHalSpiBusHandle* handle);
 
-/* FIFO chip : tx_bits en bits */
+/* FIFO chip, tx_bits en bits */
 
 FuriHalNfcError furi_hal_nfc_common_fifo_tx(
     const FuriHalSpiBusHandle* handle,
     const uint8_t* tx_data,
     size_t tx_bits);
 
-/* FIFO chip : capacité octets, longueur reçue bits */
+/* FIFO chip, capacité en octets, longueur reçue en bits */
 
 FuriHalNfcError furi_hal_nfc_common_fifo_rx(
     const FuriHalSpiBusHandle* handle,
@@ -95,7 +95,7 @@ FuriHalNfcError furi_hal_nfc_common_fifo_rx(
     size_t rx_data_size,
     size_t* rx_bits);
 
-/* Toutes technologies : tx_bits en bits */
+/* Toutes technos, tx_bits en bits */
 
 FuriHalNfcError furi_hal_nfc_poller_tx_common(
     const FuriHalSpiBusHandle* handle,

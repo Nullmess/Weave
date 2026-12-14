@@ -98,10 +98,10 @@ static inline bool onewire_slave_show_presence(OneWireSlave* bus) {
     const OneWireSlaveTimings* timings = bus->timings;
     /* Attendre bus haut, éventuellement déjà atteint */
     onewire_slave_wait_while_gpio_is(bus, timings->trstl_max, false);
-    // wait while master delay presence check
+    // Attente pendant presence check master
     furi_delay_us(timings->tpdh_typ);
 
-    // show presence
+    // Montre présence
     furi_hal_gpio_write(bus->gpio_pin, false);
     furi_delay_us(timings->tpdl_min);
     furi_hal_gpio_write(bus->gpio_pin, true);
@@ -117,7 +117,7 @@ static inline bool onewire_slave_show_presence(OneWireSlave* bus) {
 }
 
 static inline bool onewire_slave_receive_and_process_command(OneWireSlave* bus) {
-    /* Reset détecté : pulse présence puis reset protocole */
+    /* Reset détecté, pulse présence puis reset protocole */
     if(bus->error == OneWireSlaveErrorResetInProgress) {
         if(!bus->is_first_reset) {
 
@@ -302,7 +302,7 @@ bool onewire_slave_send_bit(OneWireSlave* bus, bool value) {
         return false;
     }
 
-    // choose write time
+    // Choix durée écriture
     uint32_t time;
 
     if(!value) {
@@ -326,11 +326,11 @@ bool onewire_slave_send(OneWireSlave* bus, const uint8_t* data, size_t data_size
 
     size_t bytes_sent = 0;
 
-    // bytes loop
+    // Boucle bytes
     for(; bytes_sent < data_size; ++bytes_sent) {
         const uint8_t data_byte = data[bytes_sent];
 
-        // bit loop
+        // Boucle bits
         for(uint8_t bit_mask = 0x01; bit_mask != 0; bit_mask <<= 1) {
             if(!onewire_slave_send_bit(bus, bit_mask & data_byte)) {
                 return false;

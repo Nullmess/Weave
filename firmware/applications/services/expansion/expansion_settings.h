@@ -1,7 +1,4 @@
-/**
- * @file expansion_settings.h
- * @brief Expansion module support settings.
- */
+/** Settings support module expansion */
 #pragma once
 
 #include <stdint.h>
@@ -11,9 +8,7 @@
 extern "C" {
 #endif
 
-/**
- * @brief Expansion module support settings storage type.
- */
+/** Type stockage settings expansion */
 typedef struct {
 
     uint8_t uart_index;

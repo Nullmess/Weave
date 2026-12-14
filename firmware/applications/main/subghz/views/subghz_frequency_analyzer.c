@@ -11,7 +11,7 @@
 #include <assets_icons.h>
 #include <float_tools.h>
 
-#define LOG_FREQUENCY_MAX_ITEMS 60 /* uint8_t : limite du champ seq de SubGhzFrequencyAnalyzerLogItem */
+#define LOG_FREQUENCY_MAX_ITEMS 60 /* uint8_t, limite du champ seq de LogItem */
 
 #define SNPRINTF_FREQUENCY(buff, freq) \
     snprintf(buff, sizeof(buff), "%03ld.%03ld", freq / 1000000 % 1000, freq / 1000 % 1000);
@@ -121,11 +121,11 @@ static void subghz_frequency_analyzer_log_frequency_draw(
         SNPRINTF_FREQUENCY(buffer, (*log_frequency_item)->frequency)
         canvas_draw_str(canvas, offset_x, offset_y + i * 10, buffer);
 
-        // Count
+        // Compteur
         snprintf(buffer, sizeof(buffer), "%3d", (*log_frequency_item)->count);
         canvas_draw_str(canvas, offset_x + 48, offset_y + i * 10, buffer);
 
-        // Max RSSI
+        // RSSI max
         subghz_frequency_analyzer_draw_log_rssi(
             canvas, (*log_frequency_item)->rssi_max, offset_x + 69, (offset_y + i * 10));
     }
@@ -341,7 +341,7 @@ void subghz_frequency_analyzer_pair_callback(
             instance->callback(SubGhzCustomEventSceneAnalyzerUnlock, instance->context);
         }
         instance->last_frequency = 0;
-        //update history
+        // Update history
         with_view_model(
             instance->view,
             SubGhzFrequencyAnalyzerModel * model,

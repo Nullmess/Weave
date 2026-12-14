@@ -37,14 +37,14 @@ struct Iso15693Signal {
     Iso15693SignalBank banks[Iso15693SignalDataRateNum];
 };
 
-/* Signal non modulé pendant Fc/256*k ; k=1 ou 4 */
+/* Signal non modulé pendant Fc/256*k, k=1 ou 4 */
 static void iso15693_add_silence(DigitalSignal* signal, Iso15693SignalDataRate data_rate) {
     const uint32_t k = data_rate == Iso15693SignalDataRateHi ? ISO15693_SIGNAL_COEFF_HI :
                                                                ISO15693_SIGNAL_COEFF_LO;
     digital_signal_add_period_with_level(signal, ISO15693_SIGNAL_FC_256 * k, false);
 }
 
-/* Ajouter 8*k pulses Fc/16 ; k vaut 1 ou 4 */
+/* Ajoute 8*k pulses Fc/16, k vaut 1 ou 4 */
 static void iso15693_add_subcarrier(DigitalSignal* signal, Iso15693SignalDataRate data_rate) {
     const uint32_t k = data_rate == Iso15693SignalDataRateHi ? ISO15693_SIGNAL_COEFF_HI :
                                                                ISO15693_SIGNAL_COEFF_LO;

@@ -66,7 +66,7 @@ else:
         cpu1_end = cpu1_flash_end(str(radio), ENV["COPRO_STACK_ADDR"])
     except (ValueError, OSError) as error:
         raise UserError(f"Cannot determine safe CPU1 Flash boundary: {error}") from error
-    # Compile-only validation links against the whole Flash; the image is never flashed.
+    # Validation compile-only, lien sur toute la Flash, rien n'est flashé
     if any(isinstance(d, str) and d.split("=", 1)[0] == "WEAVE_VALIDATION_COMPILE_ONLY"
            for d in ENV.get("CPPDEFINES", [])):
         cpu1_end = 0x08100000
@@ -77,7 +77,7 @@ else:
         APP_LINKER_SCRIPT_PATH=ENV["TARGET_CFG"].linker_script_app,
     )
 
-# The boot verifier and its table occupy the first eleven Flash pages.
+# Le verifier de boot et sa table occupent les 11 premières pages Flash
 if ENV["FIRMWARE_BUILD_CFG"] != "updater" and any(
     isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_BOOT_FIRST_STAGE"
     for define in ENV.get("CPPDEFINES", [])

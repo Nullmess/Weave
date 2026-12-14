@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* 32-bit 1:3 OOK frames, with a 14*TE guard and a repeat check. */
+/* Frames OOK 32 bits 1/3, guard 14*TE, check repeat */
 typedef struct {
     uint32_t data;
     uint32_t last_data;
@@ -21,7 +21,7 @@ typedef struct {
 } SubGhzDoorbell32Pulse;
 
 void subghz_doorbell32_codec_reset(SubGhzDoorbell32Codec* codec);
-/* Returns true after two identical valid frames, providing key and nominal TE. */
+/* Vrai après 2 frames valides identiques ; fournit key et TE nominal */
 bool subghz_doorbell32_codec_feed(
     SubGhzDoorbell32Codec* codec,
     bool level,

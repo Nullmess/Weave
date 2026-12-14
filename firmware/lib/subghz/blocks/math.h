@@ -38,21 +38,21 @@ uint8_t subghz_protocol_blocks_crc7(
     uint8_t polynomial,
     uint8_t init);
 
-/* CRC-8 : polynomial x7..x0, x8 implicite */
+/* CRC-8 = polynomial x7..x0, x8 implicite */
 uint8_t subghz_protocol_blocks_crc8(
     uint8_t const message[],
     size_t size,
     uint8_t polynomial,
     uint8_t init);
 
-/* CRC-8 LE : entrée/sortie réfléchies, LSB premier */
+/* CRC-8 LE entrée/sortie réfléchies, LSB premier */
 uint8_t subghz_protocol_blocks_crc8le(
     uint8_t const message[],
     size_t size,
     uint8_t polynomial,
     uint8_t init);
 
-/* CRC-16 LSB : poly/init préalablement réfléchis */
+/* CRC-16 LSB = poly/init réfléchis avant */
 uint16_t subghz_protocol_blocks_crc16lsb(
     uint8_t const message[],
     size_t size,
@@ -65,21 +65,21 @@ uint16_t subghz_protocol_blocks_crc16(
     uint16_t polynomial,
     uint16_t init);
 
-/* Digest Toeplitz 8 bits ; gen inclut MSB si rolling */
+/* Digest Toeplitz 8 bits, gen+MSB si rolling */
 uint8_t subghz_protocol_blocks_lfsr_digest8(
     uint8_t const message[],
     size_t size,
     uint8_t gen,
     uint8_t key);
 
-/* Toeplitz 8 bits réfléchi ; gen inclut MSB si rolling */
+/* Toeplitz 8 bits réfléchi, gen+MSB si rolling */
 uint8_t subghz_protocol_blocks_lfsr_digest8_reflect(
     uint8_t const message[],
     size_t size,
     uint8_t gen,
     uint8_t key);
 
-/* Digest Toeplitz 16 bits ; gen inclut MSB si rolling */
+/* Digest Toeplitz 16 bits, gen+MSB si rolling */
 uint16_t subghz_protocol_blocks_lfsr_digest16(
     uint8_t const message[],
     size_t size,
@@ -88,13 +88,13 @@ uint16_t subghz_protocol_blocks_lfsr_digest16(
 
 uint8_t subghz_protocol_blocks_add_bytes(uint8_t const message[], size_t size);
 
-/* Parité : 1 impaire, 0 paire */
+/* Parité = 1 impaire, 0 paire */
 uint8_t subghz_protocol_blocks_parity8(uint8_t byte);
 
-/* Parité : 1 impaire, 0 paire */
+/* Parité = 1 impaire, 0 paire */
 uint8_t subghz_protocol_blocks_parity_bytes(uint8_t const message[], size_t size);
 
-/* Parité par position : 1 impaire, 0 paire */
+/* Parité par position = 1 impaire, 0 paire */
 uint8_t subghz_protocol_blocks_xor_bytes(uint8_t const message[], size_t size);
 
 #ifdef __cplusplus

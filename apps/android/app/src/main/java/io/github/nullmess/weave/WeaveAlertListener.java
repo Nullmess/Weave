@@ -12,8 +12,7 @@ import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyManager;
 import java.util.Locale;
 
-/** Explicitly opted-in alert bridge. Only CALL / SMS / CALL_END events leave
- * the phone, never numbers, contacts, message text or caller information. */
+/** Pont d'alertes opt-in ; seuls CALL/SMS/CALL_END sortent, jamais numéros ni texte */
 @SuppressWarnings("deprecation")
 public final class WeaveAlertListener extends NotificationListenerService {
     private static final String KEY_LAST_SMS = "last_sms_alert_event_ms";
@@ -32,12 +31,10 @@ public final class WeaveAlertListener extends NotificationListenerService {
         Intent intent = new Intent(this, WeaveService.class)
                 .setAction(WeaveService.ACTION_ALERT_EVENT).putExtra("type", type);
         try {
-            // This is normally delivered to the already-running Weave foreground
-            // service, including when MainActivity is in the background.
+            // Livré en général au service Weave déjà actif, même si MainActivity est en fond
             startService(intent);
         } catch(RuntimeException error) {
-            // Android 8+ may reject starting a stopped service from background.
-            // If allowed, request foreground startup; never crash the listener.
+            // Android 8+ refuse parfois démarrage depuis fond ; si permis, demander 1er plan
             if(Build.VERSION.SDK_INT >= 26) {
                 try { startForegroundService(intent); } catch(RuntimeException ignored) { }
             }
@@ -66,7 +63,7 @@ public final class WeaveAlertListener extends NotificationListenerService {
         if(callListener != null || !hasPhoneState()) return;
         try {
             telephony = (TelephonyManager)getSystemService(TELEPHONY_SERVICE);
-            if(telephony == null) return; // tablets without telephony
+            if(telephony == null) return; // Tablettes sans téléphonie
             callListener = new PhoneStateListener() {
                 @Override public void onCallStateChanged(int state, String ignoredNumber) {
                     if(state == TelephonyManager.CALL_STATE_RINGING) startCall();
@@ -111,14 +108,12 @@ public final class WeaveAlertListener extends NotificationListenerService {
         if(!enabled() || event == null || event.getNotification() == null) return;
         ensureCallListener();
         if(isDialerCall(event)) {
-            // A phone-state listener distinguishes RINGING from OFFHOOK.
-            // Fall back to notification arrival if permission is unavailable.
+            // Listener état tel ; RINGING vs OFFHOOK ; repli sur notif si permission absente
             if(callListener == null) startCall();
             return;
         }
         String pkg = event.getPackageName().toLowerCase(Locale.ROOT);
-        // Messaging providers vary; category is more reliable than the app name.
-        // Forward only SMS/MMS notifications, not WhatsApp/Signal/other chats.
+        // Catégorie notif plus fiable que le nom d'appli ; SMS/MMS seulement
         boolean smsProvider = pkg.equals("com.google.android.apps.messaging") ||
                 pkg.equals("com.samsung.android.messaging") ||
                 pkg.equals("com.android.mms") || pkg.equals("com.android.messaging") ||
@@ -131,8 +126,7 @@ public final class WeaveAlertListener extends NotificationListenerService {
     }
 
     @Override public void onNotificationRemoved(StatusBarNotification event) {
-        // Fallback: some dialers remove their incoming notification on answer.
-        // Phone-state tracking remains authoritative when permission is granted.
+        // Repli ; dialers suppriment la notif à la réponse ; suivi tel autoritaire
         if(callListener == null && isDialerCall(event)) endCall();
     }
 }

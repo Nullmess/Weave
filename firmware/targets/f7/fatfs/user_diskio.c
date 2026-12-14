@@ -17,21 +17,13 @@ const Diskio_drvTypeDef sd_fatfs_driver = {
     driver_ioctl,
 };
 
-/**
-  * @brief  Initializes a Drive
-  * @param  pdrv: Physical drive number (0..)
-  * @retval DSTATUS: Operation status
-  */
+/** Init d'un drive, pdrv = n° du disque physique (0..) */
 static DSTATUS driver_initialize(BYTE pdrv) {
     UNUSED(pdrv);
     return RES_OK;
 }
 
-/**
-  * @brief  Gets Disk Status 
-  * @param  pdrv: Physical drive number (0..)
-  * @retval DSTATUS: Operation status
-  */
+/** Statut du disque, pdrv = n° du disque physique (0..) */
 static DSTATUS driver_status(BYTE pdrv) {
     UNUSED(pdrv);
     DSTATUS status = 0;

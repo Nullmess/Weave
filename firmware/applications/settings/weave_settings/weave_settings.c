@@ -11,7 +11,7 @@
 #include <gui/modules/popup.h>
 #include <gui/modules/text_input.h>
 #include <gui/modules/text_box.h>
-/* Reuse the native Clock & Alarm screen directly in Weave Settings. */
+/* Réutilise l'écran natif Clock & Alarm dans Weave Settings */
 #include "../clock_settings/views/clock_settings_module.h"
 #include <storage/storage.h>
 #include "../../services/region/weave_radio_options.h"
@@ -139,16 +139,15 @@ static void weave_settings_draw_usage_meter(
     const uint8_t inner_width = 22;
     canvas_draw_frame(canvas, x, y, inner_width + 2, 6);
     if(!total || !used) return;
-    /* Volume sizes fit well within a 64-bit integer; divide before scaling
-     * to avoid overflow and retain resolution on almost empty volumes. */
+    /* Volumes en 64 bits, diviser avant scaling pour éviter overflow et garder résolution */
     uint32_t pixels = (uint32_t)((used / total) * inner_width);
     pixels += (uint32_t)(((used % total) * inner_width) / total);
-    if(!pixels) pixels = 1; /* Show very small nonzero use. */
+    if(!pixels) pixels = 1; /* Affiche très petite utilisation non nulle */
     if(pixels > inner_width) pixels = inner_width;
     canvas_draw_box(canvas, x + 1, y + 1, pixels, 4);
 }
 
-/* Storage is a single SD volume. The /int alias is intentionally not a UI choice. */
+/* Storage = un seul volume SD, alias /int pas un choix UI */
 static void weave_settings_draw_storage(Canvas* canvas, void* context) {
     WeaveSettings* app = *(WeaveSettings**)context;
     canvas_clear(canvas);
@@ -211,8 +210,7 @@ static bool weave_settings_storage_input(InputEvent* event, void* context) {
     return true;
 }
 
-/* The official notification service owns LED brightness and the backlight.
- * Do not write directly to the light PWM: the service would overwrite it. */
+/* Service notification gère luminosité LED et backlight, ne pas écrire PWM directement */
 static const NotificationMessage weave_led_brightness_apply = {
     .type = NotificationMessageTypeLedBrightnessSettingApply,
 };
@@ -248,8 +246,7 @@ static void weave_settings_brightness_apply(WeaveSettings* app, uint8_t selected
     app->brightness_dirty = true;
 }
 
-/* Minimal dual-slider layout on the 128x64 LCD. No large selection box:
- * a slim marker and an inverted percentage identify the active control. */
+/* Layout double slider minimal 128x64, pas de grande boîte, marqueur fin et % inversé */
 static void weave_settings_draw_brightness(Canvas* canvas, void* context) {
     WeaveSettings* app = *(WeaveSettings**)context;
     canvas_clear(canvas);
@@ -263,7 +260,7 @@ static void weave_settings_draw_brightness(Canvas* canvas, void* context) {
         const bool selected = app->brightness_selected == i;
 
         if(selected) {
-            /* Compact navigation marker, without boxing in the whole row. */
+            /* Marqueur de navigation compact, sans encadrer la ligne */
             canvas_draw_line(canvas, 3, top + 2, 6, top + 5);
             canvas_draw_line(canvas, 6, top + 5, 3, top + 8);
         }
@@ -279,7 +276,7 @@ static void weave_settings_draw_brightness(Canvas* canvas, void* context) {
         canvas_draw_str_aligned(canvas, 117, top + 7, AlignRight, AlignBottom, percent);
         canvas_set_color(canvas, ColorBlack);
 
-        /* Five-pixel track, with a restrained three-pixel progress fill. */
+        /* Piste 5 px, remplissage progression 3 px discret */
         canvas_draw_rframe(canvas, 14, top + 11, 107, 5, 2);
         const uint8_t filled = (uint8_t)(((uint16_t)app->brightness[i] * 105U) / 100U);
         if(filled) canvas_draw_box(canvas, 15, top + 12, filled, 3);
@@ -308,7 +305,7 @@ static bool weave_settings_brightness_input(InputEvent* event, void* context) {
     } else if(event->key == InputKeyLeft || event->key == InputKeyRight) {
         uint8_t i = app->brightness_selected;
         uint8_t old = app->brightness[i];
-        /* Snap to 5% for predictable volume-slider behavior. */
+        /* Accroche à 5% pour un slider volume prévisible */
         uint8_t adjusted = event->key == InputKeyRight ?
             (uint8_t)(((old / 5U) + 1U) * 5U) :
             (uint8_t)(old ? ((old - 1U) / 5U) * 5U : 0U);
@@ -325,13 +322,12 @@ static bool weave_settings_brightness_input(InputEvent* event, void* context) {
     return true;
 }
 
-/* The four quick tabs share one compact overview. Each profile is stored
- * independently; changing the Flipper's own alert does not alter phone audio. */
+/* 4 onglets rapides partagent un aperçu compact, profils stockés indép, phone non affecté */
 #define WEAVE_RINGTONES_DIR EXT_PATH(".weave/ringtones")
 #define WEAVE_RINGTONES_STOCK EXT_PATH(".weave/stock-ringtones")
 #define WEAVE_RINGTONES_SEEDED EXT_PATH(".weave/ringtones/.weave-seeded-v1")
 
-/* Four 18px monochrome symbols, sized for the real 128x64 Flipper LCD. */
+/* 4 symboles monochromes 18 px, dimensionnés pour LCD 128x64 */
 static void weave_settings_draw_profile_icon(Canvas* canvas, uint8_t type, int32_t x, int32_t y) {
     if(type == WeaveAlertFinder) {
         canvas_draw_box(canvas,x+1,y+6,4,7);
@@ -382,8 +378,7 @@ static void weave_settings_prepare_ringtones(WeaveSettings* app) {
     if(storage_sd_status(app->storage)!=FSE_OK)return;
     storage_simply_mkdir(app->storage,EXT_PATH(".weave"));
     storage_simply_mkdir(app->storage,WEAVE_RINGTONES_DIR);
-    /* The firmware update package supplies stock songs under stock-ringtones.
-     * Copy once into the user's library; updates cannot erase personal songs. */
+    /* Mise à jour firmware fournit chansons stock, copie unique dans la bibliothèque user */
     if(!storage_common_exists(app->storage,WEAVE_RINGTONES_SEEDED)) {
         File* dir=storage_file_alloc(app->storage);
         if(storage_dir_open(dir,WEAVE_RINGTONES_STOCK)) {
@@ -408,7 +403,7 @@ static void weave_settings_prepare_ringtones(WeaveSettings* app) {
         }
         storage_file_free(dir);
     }
-    /* Standalone firmware / SD without resources: still provide three tones. */
+    /* Firmware standalone / SD sans ressources, fournir quand même trois tons */
     weave_settings_write_tone(app->storage,"Classic.tone",
         "880 220\n659 170\n1046 220\n659 170\n880 250\n");
     weave_settings_write_tone(app->storage,"Pulse.tone",
@@ -417,9 +412,7 @@ static void weave_settings_prepare_ringtones(WeaveSettings* app) {
         "523 230\n659 230\n784 300\n1046 360\n");
 }
 
-/* One 128x64 dashboard, matching the four-column reference. All controls
- * remain on this View: never navigate to secondary Sound or Ringtones pages.
- * A ringtone preview is strictly local to the Flipper (no companion RPC). */
+/* Un seul dashboard 128x64, tous contrôles sur cette View, aperçu ringtone local seulement */
 static const uint8_t weave_settings_tabs[4] = {
     WeaveAlertFinder, WeaveAlertAlarm, WeaveAlertSms, WeaveAlertCall,
 };
@@ -441,7 +434,7 @@ static void weave_settings_refresh_library(WeaveSettings* app) {
         storage_dir_close(dir);
     }
     storage_file_free(dir);
-    /* Stable alphabetical order, independently of FAT directory traversal. */
+    /* Ordre alphabétique stable, indép du parcours FAT */
     for(uint8_t i = 1; i < app->ring_count; ++i) {
         char item[40];
         strlcpy(item, app->ring_names[i], sizeof(item));
@@ -454,7 +447,7 @@ static void weave_settings_refresh_library(WeaveSettings* app) {
     }
 }
 
-/* 0 = None; 1 = built-in default; 2.. = user/stock SD ringtones. */
+/* 0 = None, 1 = défaut intégré, 2.. = ringtones SD user/stock */
 static uint8_t weave_settings_ring_index(const WeaveSettings* app) {
     if(strcmp(app->profile.ringtone, "None") == 0) return 0;
     if(!app->profile.ringtone[0]) return 1;
@@ -465,7 +458,7 @@ static uint8_t weave_settings_ring_index(const WeaveSettings* app) {
 }
 
 static void weave_settings_draw_calls_icon(Canvas* canvas, int32_t x, int32_t y) {
-    /* Angled, recognisable handset silhouette, rather than a smartphone icon. */
+    /* Silhouette combiné inclinée reconnaissable, pas icône smartphone */
     canvas_draw_line(canvas,x+3,y+3,x+5,y+1);
     canvas_draw_line(canvas,x+5,y+1,x+8,y+1);
     canvas_draw_line(canvas,x+8,y+1,x+10,y+5);
@@ -483,8 +476,7 @@ static void weave_settings_draw_calls_icon(Canvas* canvas, int32_t x, int32_t y)
     canvas_draw_line(canvas,x+19,y+7,x+17,y+10);
 }
 
-/* Two-level, hardware-only UI: four icons, then an ordinary settings page.
- * General has no selectable ringtone; Alarm/SMS/Calls each use local files. */
+/* Deux niveaux, 4 icônes puis page settings, General sans ringtone, Alarm/SMS/Calls locaux */
 static const char* weave_settings_profile_title(uint8_t index) {
     static const char* const titles[4] = {"General", "Alarm", "SMS", "Calls"};
     return titles[index < COUNT_OF(titles) ? index : 0];
@@ -507,7 +499,7 @@ static void weave_settings_alerts_overview(Canvas* canvas, const WeaveSettings* 
             weave_settings_draw_profile_icon(canvas, weave_settings_tabs[i], x + 6, 23);
         }
     }
-    /* Only the icons are selectable. The caption identifies the active icon. */
+    /* Seules les icônes sont sélectionnables, la légende identifie l'icône active */
     canvas_draw_str(canvas, 4, 59, "<");
     canvas_draw_str_aligned(
         canvas, 64, 59, AlignCenter, AlignBottom,
@@ -569,8 +561,7 @@ static void weave_settings_show_alerts(WeaveSettings* app) {
     app->sound_selected = 0;
     for(uint8_t i = 0; i < 4; ++i)
         weave_alert_load((WeaveAlertType)weave_settings_tabs[i], &app->alert_profiles[i]);
-    /* General controls only the local sound level and vibration. The finder
-     * continues to use its built-in sound, never an unrelated call/SMS tone. */
+    /* General contrôle niveau son local et vibro, finder garde son son intégré */
     if(app->alert_profiles[0].ringtone[0]) {
         app->alert_profiles[0].ringtone[0] = '\0';
         weave_alert_save(WeaveAlertFinder, &app->alert_profiles[0]);
@@ -605,7 +596,7 @@ static bool weave_settings_alerts_input(InputEvent* event, void* context) {
             view_commit_model(app->alerts_view, true);
         } else if(event->key == InputKeyOk && event->type == InputTypeShort) {
             app->alerts_editing = true;
-            app->sound_selected = 0; /* Open every category on Volume. */
+            app->sound_selected = 0; /* Ouvre chaque catégorie sur Volume */
             view_commit_model(app->alerts_view, true);
         }
         return true;
@@ -622,7 +613,7 @@ static bool weave_settings_alerts_input(InputEvent* event, void* context) {
     if(app->sound_selected == 2U && event->key == InputKeyOk &&
        event->type == InputTypeShort) {
         const uint8_t index = weave_settings_ring_index(app);
-        /* A ringtone preview plays on the Flipper only; no phone RPC. */
+        /* Aperçu ringtone joué sur le Flipper seulement, pas de RPC phone */
         weave_ringtone_stop();
         if(index == 1U) weave_ringtone_preview_default();
         else if(index >= 2U) weave_ringtone_preview(app->ring_names[index - 2U]);
@@ -649,7 +640,7 @@ static bool weave_settings_alerts_input(InputEvent* event, void* context) {
         strlcpy(app->profile.ringtone, selected, sizeof(app->profile.ringtone));
         weave_ringtone_stop();
     }
-    /* A previous disabled profile becomes active when the user edits it. */
+    /* Un profil désactivé précédemment redevient actif quand l'user l'édite */
     app->profile.enabled = true;
     app->alert_profiles[app->alerts_selected] = app->profile;
     weave_alert_save((WeaveAlertType)app->profile_type, &app->profile);
@@ -700,8 +691,7 @@ static void weave_settings_load_name(WeaveSettings* app) {
     storage_file_free(file);
 }
 
-/* Popup timeout runs in the timer context; queue the reboot on our
- * dispatcher instead of restarting the device from a GUI/timer callback. */
+/* Timeout popup en contexte timer, reboot mis en queue sur dispatcher, pas de callback */
 #define WEAVE_SETTINGS_EVENT_REBOOT 1U
 
 static void weave_settings_hostname_popup_done(void* context) {
@@ -732,8 +722,7 @@ static void weave_settings_save_name(WeaveSettings* app) {
     if(ok) {
         furi_hal_version_set_custom_name(app->hostname);
         popup_reset(app->hostname_saved);
-        /* Reset clears the callback and context too. Reinstall them or the
-         * timeout would never trigger the automatic reboot. */
+        /* Reset efface callback et contexte, les réinstaller sinon reboot auto jamais déclenché */
         popup_set_context(app->hostname_saved, app);
         popup_set_callback(app->hostname_saved, weave_settings_hostname_popup_done);
         popup_set_header(app->hostname_saved, "Hostname", 64, 18, AlignCenter, AlignCenter);
@@ -781,7 +770,7 @@ static void weave_settings_show_about(WeaveSettings* app) {
 }
 
 static void weave_settings_reboot_reset(WeaveSettings* app) {
-    /* SD conservée ; les FAP natives sont restaurées si besoin au boot. */
+    /* SD conservée, FAP natives restaurées au boot si besoin */
     weave_factory_mark_restore(app->storage);
     furi_hal_rtc_reset_registers();
     furi_hal_rtc_set_flag(FuriHalRtcFlagStorageFormatInternal);
@@ -803,7 +792,7 @@ static void weave_settings_dialog_result(DialogExResult result, void* context) {
             return;
         }
         if(app->pending == WeaveSettingsDialogFindDevice) {
-            /* One new request only after explicit YES. No intermediate info page. */
+            /* Nouvelle requête seulement après YES explicite, pas de page info intermédiaire */
             if(!weave_settings_find_device_request(app)) {
                 weave_settings_show_info(app, "Find my Device", "SD unavailable.");
                 return;
@@ -837,12 +826,11 @@ static void weave_settings_dialog_result(DialogExResult result, void* context) {
 #define WEAVE_FW_CHECK_RESULT EXT_PATH(".weave/fw-check.result")
 #define WEAVE_FW_INSTALL_REQ EXT_PATH(".weave/fw-install.req")
 #define WEAVE_FW_INSTALL_RESULT EXT_PATH(".weave/fw-install.result")
-/* Both Android and desktop companions reply with TOKEN|ok|X.Y.Z or
- * TOKEN|error|... . The Flipper does not download or flash firmware itself. */
+/* Companions Android/desktop répondent TOKEN|ok|X.Y.Z ou TOKEN|error|..., pas de flash */
 #define WEAVE_FW_CHECK_TICK_MS 200U
-#define WEAVE_FW_CHECK_TIMEOUT_TICKS 600U /* 120 s: RPC + HTTPS */
-#define WEAVE_FW_INSTALL_TIMEOUT_TICKS 18000U /* 60 min: transfert BLE */
-#define WEAVE_FW_INSTALL_ACK_TIMEOUT_TICKS 600U /* 120 s: ACK compagnon */
+#define WEAVE_FW_CHECK_TIMEOUT_TICKS 600U /* 120 s, RPC + HTTPS */
+#define WEAVE_FW_INSTALL_TIMEOUT_TICKS 18000U /* 60 min, transfert BLE */
+#define WEAVE_FW_INSTALL_ACK_TIMEOUT_TICKS 600U /* 120 s, ACK compagnon */
 
 static bool weave_settings_parse_version(
     const char* value, unsigned* major, unsigned* minor, unsigned* patch) {
@@ -858,7 +846,7 @@ static void weave_settings_firmware_draw(Canvas* canvas, void* context) {
     weave_ui_header(canvas, "Firmware Update");
     canvas_set_font(canvas, FontSecondary);
     if(app->firmware_status == WeaveFirmwareStatusChecking) {
-        /* Animated 8-point spinner, drawn in the Flipper's monochrome canvas. */
+        /* Spinner animé 8 points, dessiné sur canvas monochrome */
         static const int8_t positions[8][2] = {
             {0,-10},{7,-7},{10,0},{7,7},{0,10},{-7,7},{-10,0},{-7,-7}
         };
@@ -904,8 +892,7 @@ static void weave_settings_firmware_draw(Canvas* canvas, void* context) {
     }
 }
 
-/* A small, nonblocking file poll: we stay on this screen while the companion
- * checks GitHub, and reject results belonging to a previous check token. */
+/* Poll fichier non bloquant, reste ici pendant le check GitHub, rejette vieux tokens */
 static void weave_settings_firmware_poll(WeaveSettings* app) {
     char result[96] = {0};
     File* file = storage_file_alloc(app->storage);
@@ -954,8 +941,7 @@ static void weave_settings_firmware_poll(WeaveSettings* app) {
     app->firmware_status = newer ? WeaveFirmwareStatusAvailable : WeaveFirmwareStatusCurrent;
 }
 
-/* Only a verified check result can authorize an installation request. The
- * companion matches both the token and version before downloading the bundle. */
+/* Seul un résultat de check vérifié autorise une install, companion vérifie token et version */
 static bool weave_settings_firmware_request_install(WeaveSettings* app) {
     if(!app->firmware_check_token[0] || !app->firmware_latest[0] ||
        !app->firmware_install_nonce[0] ||
@@ -1010,7 +996,7 @@ static void weave_settings_firmware_poll_install(WeaveSettings* app) {
     }
 }
 
-/* Relit le Light mode pour suivre en direct les changements d'Android ou du desktop. */
+/* Relit le Light mode pour suivre les changements Android ou desktop en direct */
 static bool weave_settings_light_mode(WeaveSettings* app);
 static void weave_settings_light_tick(WeaveSettings* app) {
     if(app->active_view != WeaveSettingsViewMenu || app->page != WeaveSettingsRoot) return;
@@ -1055,7 +1041,7 @@ static bool weave_settings_firmware_input(InputEvent* event, void* context) {
     WeaveSettings* app = context;
     if(event->type == InputTypeShort && event->key == InputKeyOk) {
         if(app->firmware_status == WeaveFirmwareStatusAvailable) {
-            if(!app->firmware_install_nonce[0]) return true; /* Android required */
+            if(!app->firmware_install_nonce[0]) return true; /* Android requis */
             if(!weave_settings_firmware_request_install(app)) {
                 strlcpy(app->firmware_error, "Cannot send request", sizeof(app->firmware_error));
                 app->firmware_status = WeaveFirmwareStatusUnavailable;
@@ -1070,8 +1056,7 @@ static bool weave_settings_firmware_input(InputEvent* event, void* context) {
     return false;
 }
 
-/* Every visit issues a fresh token. A previous GitHub response is ignored, so
- * "up to date" can never be shown from a cached, unrelated request. */
+/* Token neuf à chaque visite, réponse GitHub précédente ignorée */
 static void weave_settings_check_firmware(WeaveSettings* app) {
     app->firmware_status = WeaveFirmwareStatusChecking;
     app->firmware_elapsed_ticks = 0;
@@ -1107,7 +1092,7 @@ static void weave_settings_check_firmware(WeaveSettings* app) {
     view_commit_model(app->firmware_update_view, true);
 }
 
-/* Light mode partagé avec Android et le desktop : "1" ou "0", actif par défaut. */
+/* Light mode partagé Android + desktop, 1 ou 0, actif par défaut */
 #define WEAVE_LIGHT_MODE_FILE EXT_PATH(".weave/light-mode")
 static bool weave_settings_light_mode(WeaveSettings* app) {
     char value = '1';
@@ -1131,8 +1116,7 @@ static bool weave_settings_set_light_mode(WeaveSettings* app, bool on) {
 
 #define WEAVE_FIND_DEVICE_FILE EXT_PATH(".weave/find-device.req")
 static bool weave_settings_find_device_request(WeaveSettings* app) {
-    /* The companion polls this file over an authenticated Flipper RPC link.
-     * No direct network connection or unauthenticated BLE advertisement. */
+    /* Lu par le companion via RPC Flipper authentifié, pas de BLE non authentifié */
     if(storage_sd_status(app->storage) != FSE_OK) return false;
     storage_simply_mkdir(app->storage, EXT_PATH(".weave"));
     char token[48];
@@ -1196,8 +1180,7 @@ static void weave_settings_select(void* context, uint32_t index) {
             }
             break;
         case 6:
-            /* No nested loader launch: the current Settings app already owns
-             * the GUI, so display the upstream module in this dispatcher. */
+            /* Pas de loader imbriqué, Settings possède déjà la GUI, module affiché ici */
             app->active_view = WeaveSettingsViewClock;
             view_dispatcher_switch_to_view(app->dispatcher, WeaveSettingsViewClock);
             break;
@@ -1339,7 +1322,7 @@ int32_t weave_settings_app(void* context) {
     view_set_context(app->storage_view, app);
     view_set_draw_callback(app->storage_view, weave_settings_draw_storage);
     view_set_input_callback(app->storage_view, weave_settings_storage_input);
-    /* Clock module uses this dispatcher's event loop for its live RTC clock. */
+    /* Module horloge utilise l'event loop du dispatcher pour RTC live */
     app->clock_view = clock_settings_module_alloc(view_dispatcher_get_event_loop(app->dispatcher));
     app->firmware_update_view = view_alloc();
     view_allocate_model(app->firmware_update_view, ViewModelTypeLockFree, sizeof(WeaveSettings*));

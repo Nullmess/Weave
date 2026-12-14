@@ -1,7 +1,4 @@
-/**
- * @file nfc_common.h
- * @brief Various common NFC-related macros.
- */
+/** Macros NFC communes */
 #pragma once
 
 #ifdef __cplusplus
@@ -14,7 +11,7 @@ extern "C" {
 #define NFC_MINIMUM_SUPPORTED_FORMAT_VERSION NFC_LSB_ATQA_FORMAT_VERSION
 /* Version introduisant chargement unifié */
 #define NFC_UNIFIED_FORMAT_VERSION           (4)
-/* Current NFC file format version. */
+/* Version courante du format fichier NFC */
 #define NFC_CURRENT_FORMAT_VERSION           NFC_UNIFIED_FORMAT_VERSION
 
 #ifdef __cplusplus

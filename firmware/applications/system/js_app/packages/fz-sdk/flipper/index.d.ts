@@ -22,7 +22,7 @@ export declare function getName(): string;
 
 export declare function getBatteryCharge(): number;
 
-// Features via checkSdkFeatures ; firmware original : flipperdevices
+// Features via checkSdkFeatures, fw original flipperdevices
 
 
 

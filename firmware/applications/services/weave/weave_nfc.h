@@ -1,8 +1,4 @@
-/** Generic NFC ISO14443-4A (ISO-DEP) peripheral transport.
- * The service owns the radio on a separate thread; no FAP callback is retained.
- * Bounded ISO-DEP chaining and WTX, no CID/NAD or reader mode.
- * FAP must poll promptly and respond within the advertised time budget.
- * This is an experimental source interface pending ARM and RF validation. */
+/** Transport NFC ISO14443-4A (ISO-DEP) périphérique, expérimental */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -26,18 +22,17 @@ typedef struct {
     uint32_t generation;
     bool active;
 } WeaveNfcSession;
-/* Session generation is local to this firmware boot, not a peer identity.
- * Reset protocol authorization on inactive or changed generation. */
+/* Génération locale au boot firmware, pas identité pair ; reset si changée */
 WeaveNfcResult weave_nfc_session(void* owner, WeaveNfcSession* session);
-/* Atomically snapshot the generation with the request. */
+/* Snapshot atomique de la génération avec la requête */
 WeaveNfcResult weave_nfc_receive_ex(void* owner, WeaveNfcRequest* request,
     WeaveNfcSession* session, uint8_t* data, size_t capacity);
-/* A random non-unique 4-byte UID is generated per lease. */
+/* UID 4 o aléatoire non unique par lease */
 WeaveNfcResult weave_nfc_acquire(void* owner);
 WeaveNfcResult weave_nfc_release(void* owner);
-/* Receive once per request; buffers too small do not consume it. */
+/* Reçu 1 fois par requête ; buffers trop petits ne la consomment pas */
 WeaveNfcResult weave_nfc_receive(void* owner, WeaveNfcRequest* request, uint8_t* data, size_t capacity);
-/* A successful call queues the response; it is not proof of RF delivery. */
+/* Appel réussi met la réponse en file ; ≠ preuve de livraison RF */
 WeaveNfcResult weave_nfc_respond(void* owner, uint32_t id, const uint8_t* data, size_t size);
 #ifdef __cplusplus
 }

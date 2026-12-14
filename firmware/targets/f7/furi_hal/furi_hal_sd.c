@@ -46,7 +46,7 @@ typedef enum {
     SdSpiCmdAnswerTypeR7,
 } SdSpiCmdAnswerType;
 
-/* Enums SdSpiCmd/SdSpiToken alignés noms spec SD pour recherche documentaire */
+/* Enums SdSpiCmd/SdSpiToken alignés sur les noms de la spec SD */
 
 typedef enum {
     SD_CMD0_GO_IDLE_STATE = 0,
@@ -78,7 +78,7 @@ typedef enum {
     SD_CMD58_READ_OCR = 58,
 } SdSpiCmd;
 
-/** Data tokens */
+/** Tokens de données */
 typedef enum {
     SD_TOKEN_START_DATA_SINGLE_BLOCK_READ = 0xFE,
     SD_TOKEN_START_DATA_MULTIPLE_BLOCK_READ = 0xFE,
@@ -87,7 +87,7 @@ typedef enum {
     SD_TOKEN_STOP_DATA_MULTIPLE_BLOCK_WRITE = 0xFD,
 } SdSpiToken;
 
-/** R1 answer value */
+/** Valeur de réponse R1 */
 typedef enum {
     SdSpi_R1_NO_ERROR = 0x00,
     SdSpi_R1_IN_IDLE_STATE = 0x01,
@@ -99,9 +99,9 @@ typedef enum {
     SdSpi_R1_PARAMETER_ERROR = 0x40,
 } SdSpiR1;
 
-/** R2 answer value */
+/** Valeur de réponse R2 */
 typedef enum {
-    /* R2 answer value */
+    /* Valeur de réponse R2 */
     SdSpi_R2_NO_ERROR = 0x00,
     SdSpi_R2_CARD_LOCKED = 0x01,
     SdSpi_R2_LOCKUNLOCK_ERROR = 0x02,
@@ -113,33 +113,31 @@ typedef enum {
     SdSpi_R2_OUTOFRANGE = 0x80,
 } SdSpiR2;
 
-/**
- * @brief Card Specific Data: CSD Register
- */
+/** Registre CSD (Card Specific Data) */
 typedef struct {
-    /* Header part */
-    uint8_t CSDStruct        : 2; /* CSD structure */
+    /* Partie header */
+    uint8_t CSDStruct        : 2; /* Structure CSD */
     uint8_t Reserved1        : 6; /* Réservé */
-    uint8_t TAAC             : 8; /* Data read access-time 1 */
-    uint8_t NSAC             : 8; /* Accès lecture : 2 cycles CLK */
-    uint8_t MaxBusClkFreq    : 8; /* Max. bus clock frequency */
-    uint16_t CardComdClasses : 12; /* Card command classes */
-    uint8_t RdBlockLen       : 4; /* Max. read data block length */
+    uint8_t TAAC             : 8; /* Temps d'accès lecture 1 */
+    uint8_t NSAC             : 8; /* Accès lecture 2 cycles CLK */
+    uint8_t MaxBusClkFreq    : 8; /* Fréquence max du bus */
+    uint16_t CardComdClasses : 12; /* Classes de commandes carte */
+    uint8_t RdBlockLen       : 4; /* Taille max d'un bloc lecture */
     uint8_t PartBlockRead    : 1; /* Lecture blocs partiels autorisée */
     uint8_t WrBlockMisalign  : 1; /* Désalignement bloc écriture */
     uint8_t RdBlockMisalign  : 1; /* Désalignement bloc lecture */
-    uint8_t DSRImpl          : 1; /* DSR implemented */
+    uint8_t DSRImpl          : 1; /* DSR implémenté */
 
     /* Structure V1 ou V2 */
     union csd_version {
         struct {
             uint8_t Reserved1          : 2; /* Réservé */
             uint16_t DeviceSize        : 12;
-            uint8_t MaxRdCurrentVDDMin : 3; /* Max. read current @ VDD min */
-            uint8_t MaxRdCurrentVDDMax : 3; /* Max. read current @ VDD max */
-            uint8_t MaxWrCurrentVDDMin : 3; /* Max. write current @ VDD min */
-            uint8_t MaxWrCurrentVDDMax : 3; /* Max. write current @ VDD max */
-            uint8_t DeviceSizeMul      : 3; /* Device size multiplier */
+            uint8_t MaxRdCurrentVDDMin : 3; /* Courant lecture max @ VDD min */
+            uint8_t MaxRdCurrentVDDMax : 3; /* Courant lecture max @ VDD max */
+            uint8_t MaxWrCurrentVDDMin : 3; /* Courant écriture max @ VDD min */
+            uint8_t MaxWrCurrentVDDMax : 3; /* Courant écriture max @ VDD max */
+            uint8_t DeviceSizeMul      : 3; /* Multiplicateur de taille */
         } v1;
         struct {
             uint8_t Reserved1   : 6; /* Réservé */
@@ -148,49 +146,45 @@ typedef struct {
         } v2;
     } version;
 
-    uint8_t EraseSingleBlockEnable : 1; /* Erase single block enable */
-    uint8_t EraseSectorSize        : 7; /* Erase group size multiplier */
+    uint8_t EraseSingleBlockEnable : 1; /* Effacement bloc unique activé */
+    uint8_t EraseSectorSize        : 7; /* Multiplicateur taille de groupe effacement */
     uint8_t WrProtectGrSize        : 7; /* Taille groupe write protect */
     uint8_t WrProtectGrEnable      : 1; /* Activation groupe write protect */
     uint8_t Reserved2              : 2; /* Réservé */
     uint8_t WrSpeedFact            : 3; /* Facteur vitesse écriture */
-    uint8_t MaxWrBlockLen          : 4; /* Max. write data block length */
+    uint8_t MaxWrBlockLen          : 4; /* Taille max d'un bloc écriture */
     uint8_t WriteBlockPartial      : 1; /* Écriture blocs partiels autorisée */
     uint8_t Reserved3              : 5; /* Réservé */
-    uint8_t FileFormatGrouop       : 1; /* File format group */
+    uint8_t FileFormatGrouop       : 1; /* Groupe de format de fichier */
     uint8_t CopyFlag               : 1; /* Copy flag (OTP) */
-    uint8_t PermWrProtect          : 1; /* Permanent write protection */
-    uint8_t TempWrProtect          : 1; /* Temporary write protection */
-    uint8_t FileFormat             : 2; /* File Format */
+    uint8_t PermWrProtect          : 1; /* Protection écriture permanente */
+    uint8_t TempWrProtect          : 1; /* Protection écriture temporaire */
+    uint8_t FileFormat             : 2; /* Format de fichier */
     uint8_t Reserved4              : 2; /* Réservé */
     uint8_t crc                    : 7; /* Réservé */
     uint8_t Reserved5              : 1; /* Toujours 1 */
 
 } SD_CSD;
 
-/**
- * @brief Card Identification Data: CID Register
- */
+/** Registre CID (Card Identification Data) */
 typedef struct {
     uint8_t ManufacturerID;
     char OEM_AppliID[2]; /* OEM/Application ID */
-    char ProdName[5]; /* Product Name */
-    uint8_t ProdRev; /* Product Revision */
+    char ProdName[5]; /* Nom produit */
+    uint8_t ProdRev; /* Révision produit */
     uint32_t ProdSN;
     uint8_t Reserved1;
-    uint8_t ManufactYear; /* Manufacturing Year */
-    uint8_t ManufactMonth; /* Manufacturing Month */
+    uint8_t ManufactYear; /* Année de fabrication */
+    uint8_t ManufactMonth; /* Mois de fabrication */
     uint8_t CID_CRC; /* CID CRC */
     uint8_t Reserved2; /* Toujours 1 */
 } SD_CID;
 
-/**
- * @brief SD Card information structure
- */
+/** Structure d'infos carte SD */
 typedef struct {
     SD_CSD Csd;
     SD_CID Cid;
-    uint64_t CardCapacity; /*!< Card Capacity */
+    uint64_t CardCapacity; /*! < Capacité carte */
     uint32_t CardBlockSize;
     uint32_t LogBlockNbr; /* Capacité logique carte en blocs */
     uint32_t LogBlockSize; /* Taille bloc logique en octets */
@@ -341,9 +335,9 @@ static SdSpiCmdAnswer
         .r5 = SD_DUMMY_BYTE,
     };
 
-    /* R1 : NCS0 + commande6 + NCR1..8 + réponse1 + NEC0 = 15 octets */
-    /* R1b : R1 avec information busy */
-    /* R2 : NCS0 + commande6 + NCR1..8 + réponse2 + NEC0 = 16 octets */
+    /* R1, NCS0 + cmd6 + NCR1..8 + rép1 + NEC0 = 15 octets */
+    /* R1b, R1 avec info busy */
+    /* R2, NCS0 + cmd6 + NCR1..8 + rép2 + NEC0 = 16 octets */
 
     frame[0] = ((uint8_t)cmd | 0x40);
     frame[1] = (uint8_t)(arg >> 24);
@@ -360,11 +354,11 @@ static SdSpiCmdAnswer
         cmd_answer.r1 = sd_spi_wait_for_data_and_read();
         break;
     case SdSpiCmdAnswerTypeR1B:
-        /* TODO FL-3507: CMD12 exige purge octet avant R1 */
+        /* TODO FL-3507 CMD12 exige purge octet avant R1 */
         cmd_answer.r1 = sd_spi_wait_for_data_and_read();
 
-        /* TODO: vérifier spécification SD avant utilisation AnswerTypeR1B */
-        // reassert card
+        /* TODO vérifier spec SD avant usage AnswerTypeR1B */
+        // Réaffirme la carte
         sd_spi_deselect_card();
         furi_delay_us(1000);
         sd_spi_deselect_card();
@@ -393,12 +387,12 @@ static SdSpiCmdAnswer
 
 static SdSpiDataResponce sd_spi_get_data_response(uint32_t timeout_ms) {
     SdSpiDataResponce responce = sd_spi_read_byte();
-    // read busy response byte
+    // Lit l'octet de réponse busy
     sd_spi_read_byte();
 
     switch(responce & 0x1F) {
     case SdSpiDataResponceOK:
-        /* TODO FL-3508: vérifier timings */
+        /* TODO FL-3508 vérifier timings */
         sd_spi_deselect_card();
         sd_spi_select_card();
 
@@ -426,11 +420,11 @@ static FuriStatus sd_spi_init_spi_mode_v1(void) {
     do {
         retry_count++;
 
-        /* CMD55 obligatoire avant ACMD ; réponse R1 0x00 succès */
+        /* CMD55 obligatoire avant ACMD, R1 0x00 = succès */
         sd_spi_send_cmd(SD_CMD55_APP_CMD, 0, 0xFF, SdSpiCmdAnswerTypeR1);
         sd_spi_deselect_card_and_purge();
 
-        /* ACMD41 SDHC/SDXC : R1 0x00 sans erreur */
+        /* ACMD41 SDHC/SDXC, R1 0x00 sans erreur */
         response = sd_spi_send_cmd(SD_CMD41_SD_APP_OP_COND, 0, 0xFF, SdSpiCmdAnswerTypeR1);
         sd_spi_deselect_card_and_purge();
 
@@ -452,11 +446,11 @@ static FuriStatus sd_spi_init_spi_mode_v2(void) {
 
     do {
         retry_count++;
-        /* CMD55 obligatoire avant ACMD ; réponse R1 0x00 succès */
+        /* CMD55 obligatoire avant ACMD, R1 0x00 = succès */
         sd_spi_send_cmd(SD_CMD55_APP_CMD, 0, 0xFF, SdSpiCmdAnswerTypeR1);
         sd_spi_deselect_card_and_purge();
 
-        /* ACMD41 SDHC/SDXC : R1 0x00 sans erreur */
+        /* ACMD41 SDHC/SDXC, R1 0x00 sans erreur */
         response =
             sd_spi_send_cmd(SD_CMD41_SD_APP_OP_COND, 0x40000000, 0xFF, SdSpiCmdAnswerTypeR1);
         sd_spi_deselect_card_and_purge();
@@ -472,7 +466,7 @@ static FuriStatus sd_spi_init_spi_mode_v2(void) {
         retry_count = 0;
         do {
             retry_count++;
-            /* CMD55 obligatoire avant ACMD ; réponse R1 0x00 succès */
+            /* CMD55 obligatoire avant ACMD, R1 0x00 = succès */
             response = sd_spi_send_cmd(SD_CMD55_APP_CMD, 0, 0xFF, SdSpiCmdAnswerTypeR1);
             sd_spi_deselect_card_and_purge();
 
@@ -480,7 +474,7 @@ static FuriStatus sd_spi_init_spi_mode_v2(void) {
                 sd_spi_debug("CMD55 failed");
                 return FuriStatusError;
             }
-            /* ACMD41 SDHC/SDXC : R1 0x00 sans erreur */
+            /* ACMD41 SDHC/SDXC, R1 0x00 sans erreur */
             response = sd_spi_send_cmd(SD_CMD41_SD_APP_OP_COND, 0, 0xFF, SdSpiCmdAnswerTypeR1);
             sd_spi_deselect_card_and_purge();
 
@@ -531,7 +525,7 @@ static FuriStatus sd_spi_init_spi_mode(void) {
             return FuriStatusError;
         }
 
-        /* CMD58 READ_OCR pour SDHC/SDXC : réponse R3 */
+        /* CMD58 READ_OCR pour SDHC/SDXC, réponse R3 */
         response = sd_spi_send_cmd(SD_CMD58_READ_OCR, 0, 0xFF, SdSpiCmdAnswerTypeR3);
         sd_spi_deselect_card_and_purge();
 
@@ -554,22 +548,20 @@ static FuriStatus sd_spi_get_csd(SD_CSD* csd) {
     FuriStatus ret = FuriStatusError;
     SdSpiCmdAnswer response;
 
-    /* CMD9 SEND_CSD ; R1=00 sans erreur */
+    /* CMD9 SEND_CSD, R1=00 sans erreur */
     response = sd_spi_send_cmd(SD_CMD9_SEND_CSD, 0, 0xFF, SdSpiCmdAnswerTypeR1);
 
     if(response.r1 == SdSpi_R1_NO_ERROR) {
         if(sd_spi_wait_for_data(SD_TOKEN_START_DATA_SINGLE_BLOCK_READ, SD_TIMEOUT_MS) ==
            FuriStatusOk) {
-            // read CSD data
+            // Lit les données CSD
             for(counter = 0; counter < 16; counter++) {
                 csd_data[counter] = sd_spi_read_byte();
             }
 
             sd_spi_purge_crc();
 
-            /*************************************************************************
-            CSD header decoding 
-            *************************************************************************/
+            /** Décodage header CSD */
 
             csd->CSDStruct = (csd_data[0] & 0xC0) >> 6;
             csd->Reserved1 = csd_data[0] & 0x3F;
@@ -583,9 +575,7 @@ static FuriStatus sd_spi_get_csd(SD_CSD* csd) {
             csd->RdBlockMisalign = (csd_data[6] & 0x20) >> 5;
             csd->DSRImpl = (csd_data[6] & 0x10) >> 4;
 
-            /*************************************************************************
-            CSD v1/v2 decoding  
-            *************************************************************************/
+            /** Décodage CSD v1/v2 */
 
             if(sd_high_capacity == 0) {
                 csd->version.v1.Reserved1 = ((csd_data[6] & 0x0C) >> 2);
@@ -638,13 +628,13 @@ static FuriStatus sd_spi_get_cid(SD_CID* Cid) {
     FuriStatus ret = FuriStatusError;
     SdSpiCmdAnswer response;
 
-    /* CMD10 SEND_CID ; R1=00 sans erreur */
+    /* CMD10 SEND_CID, R1=00 sans erreur */
     response = sd_spi_send_cmd(SD_CMD10_SEND_CID, 0, 0xFF, SdSpiCmdAnswerTypeR1);
 
     if(response.r1 == SdSpi_R1_NO_ERROR) {
         if(sd_spi_wait_for_data(SD_TOKEN_START_DATA_SINGLE_BLOCK_READ, SD_TIMEOUT_MS) ==
            FuriStatusOk) {
-            // read CID data
+            // Lit les données CID
             for(counter = 0; counter < 16; counter++) {
                 cid_data[counter] = sd_spi_read_byte();
             }
@@ -680,7 +670,7 @@ static FuriStatus
     uint32_t block_address = address;
     uint32_t offset = 0;
 
-    // CMD16 (SET_BLOCKLEN): R1 response (0x00: no errors)
+    // CMD16 (SET_BLOCKLEN), R1 0x00 = sans erreur
     SdSpiCmdAnswer response =
         sd_spi_send_cmd(SD_CMD16_SET_BLOCKLEN, SD_BLOCK_SIZE, 0xFF, SdSpiCmdAnswerTypeR1);
     sd_spi_deselect_card_and_purge();
@@ -694,7 +684,7 @@ static FuriStatus
     }
 
     while(blocks--) {
-        // CMD17 (READ_SINGLE_BLOCK): R1 response (0x00: no errors)
+        // CMD17 (READ_SINGLE_BLOCK), R1 0x00 = sans erreur
         response =
             sd_spi_send_cmd(SD_CMD17_READ_SINGLE_BLOCK, block_address, 0xFF, SdSpiCmdAnswerTypeR1);
         if(response.r1 != SdSpi_R1_NO_ERROR) {
@@ -708,10 +698,10 @@ static FuriStatus
             sd_spi_read_bytes_dma((uint8_t*)data + offset, SD_BLOCK_SIZE);
             sd_spi_purge_crc();
 
-            // increase offset
+            // Incrémente l'offset
             offset += SD_BLOCK_SIZE;
 
-            // increase block address
+            // Incrémente l'adresse de bloc
             if(sd_high_capacity) {
                 block_address += 1;
             } else {
@@ -736,7 +726,7 @@ static FuriStatus sd_spi_cmd_write_blocks(
     uint32_t block_address = address;
     uint32_t offset = 0;
 
-    // CMD16 (SET_BLOCKLEN): R1 response (0x00: no errors)
+    // CMD16 (SET_BLOCKLEN), R1 0x00 = sans erreur
     SdSpiCmdAnswer response =
         sd_spi_send_cmd(SD_CMD16_SET_BLOCKLEN, SD_BLOCK_SIZE, 0xFF, SdSpiCmdAnswerTypeR1);
     sd_spi_deselect_card_and_purge();
@@ -750,7 +740,7 @@ static FuriStatus sd_spi_cmd_write_blocks(
     }
 
     while(blocks--) {
-        // CMD24 (WRITE_SINGLE_BLOCK): R1 response (0x00: no errors)
+        // CMD24 (WRITE_SINGLE_BLOCK), R1 0x00 = sans erreur
         response = sd_spi_send_cmd(
             SD_CMD24_WRITE_SINGLE_BLOCK, block_address, 0xFF, SdSpiCmdAnswerTypeR1);
         if(response.r1 != SdSpi_R1_NO_ERROR) {
@@ -758,8 +748,8 @@ static FuriStatus sd_spi_cmd_write_blocks(
             return FuriStatusError;
         }
 
-        /* NWR : octet dummy entre CMD_WRITE et TOKEN */
-        /* TODO FL-3509: vérifier nombre octets */
+        /* NWR, octet dummy entre CMD_WRITE et TOKEN */
+        /* TODO FL-3509 vérifier nb d'octets */
         sd_spi_write_byte(SD_DUMMY_BYTE);
         sd_spi_write_byte(SD_DUMMY_BYTE);
 
@@ -774,10 +764,10 @@ static FuriStatus sd_spi_cmd_write_blocks(
             return FuriStatusError;
         }
 
-        // increase offset
+        // Incrémente l'offset
         offset += SD_BLOCK_SIZE;
 
-        // increase block address
+        // Incrémente l'adresse de bloc
         if(sd_high_capacity) {
             block_address += 1;
         } else {
@@ -895,15 +885,15 @@ uint8_t furi_hal_sd_max_mount_retry_count(void) {
 }
 
 FuriStatus furi_hal_sd_init(bool power_reset) {
-    // Slow speed init
+    // Init à basse vitesse
     furi_hal_spi_acquire(&furi_hal_spi_bus_handle_sd_slow);
     furi_hal_sd_spi_handle = &furi_hal_spi_bus_handle_sd_slow;
 
-    /* Reset sous spi_lock : perturbation bus sûre */
+    /* Reset sous spi_lock, perturbation du bus sûre */
     if(power_reset) {
         sd_spi_debug("Power reset");
 
-        /* Power off et pins bus bas */
+        /* Power off, pins bus à bas */
         furi_hal_power_disable_external_3_3v();
         sd_spi_bus_to_ground();
         furi_hal_sd_present_pin_set_low();
@@ -972,7 +962,7 @@ FuriStatus furi_hal_sd_read_blocks(uint32_t* buff, uint32_t sector, uint32_t cou
 
         while(status != FuriStatusOk && counter > 0 && furi_hal_sd_is_present()) {
             if((counter % 2) == 0) {
-                // power reset sd card
+                // Reset power carte SD
                 status = furi_hal_sd_init(true);
             } else {
                 status = furi_hal_sd_init(false);
@@ -1006,7 +996,7 @@ FuriStatus furi_hal_sd_write_blocks(const uint32_t* buff, uint32_t sector, uint3
 
         while(status != FuriStatusOk && counter > 0 && furi_hal_sd_is_present()) {
             if((counter % 2) == 0) {
-                // power reset sd card
+                // Reset power carte SD
                 status = furi_hal_sd_init(true);
             } else {
                 status = furi_hal_sd_init(false);

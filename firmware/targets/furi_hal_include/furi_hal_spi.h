@@ -23,27 +23,27 @@ void furi_hal_spi_bus_handle_init(const FuriHalSpiBusHandle* handle);
 
 void furi_hal_spi_bus_handle_deinit(const FuriHalSpiBusHandle* handle);
 
-/* Bloquant ; crash si erreur ; transition CS par handler */
+/* Bloquant, crash si erreur, transition CS par handler */
 void furi_hal_spi_acquire(const FuriHalSpiBusHandle* handle);
 
-/* Crash si erreur ; transition CS par handler */
+/* Crash si erreur, transition CS par handler */
 void furi_hal_spi_release(const FuriHalSpiBusHandle* handle);
 
-/* Timeout en ms ; true si succès */
+/* Timeout en ms, true si succès */
 bool furi_hal_spi_bus_rx(
     const FuriHalSpiBusHandle* handle,
     uint8_t* buffer,
     size_t size,
     uint32_t timeout);
 
-/* Timeout en ms ; true si succès */
+/* Timeout en ms, true si succès */
 bool furi_hal_spi_bus_tx(
     const FuriHalSpiBusHandle* handle,
     const uint8_t* buffer,
     size_t size,
     uint32_t timeout);
 
-/* Timeout en ms ; true si succès */
+/* Timeout en ms, true si succès */
 bool furi_hal_spi_bus_trx(
     const FuriHalSpiBusHandle* handle,
     const uint8_t* tx_buffer,
@@ -51,7 +51,7 @@ bool furi_hal_spi_bus_trx(
     size_t size,
     uint32_t timeout);
 
-/* Timeout en ms ; true si succès */
+/* Timeout en ms, true si succès */
 bool furi_hal_spi_bus_trx_dma(
     const FuriHalSpiBusHandle* handle,
     uint8_t* tx_buffer,

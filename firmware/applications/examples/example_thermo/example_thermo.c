@@ -1,4 +1,4 @@
-/* DS18B20 : mesures threadées ; datasheet Analog Devices */
+/* DS18B20, mesures threadées, datasheet Analog Devices */
 
 #include <gui/gui.h>
 #include <gui/view_port.h>
@@ -38,8 +38,8 @@ typedef union {
     struct {
         uint8_t temp_lsb; /* LSB température */
         uint8_t temp_msb; /* MSB température */
-        uint8_t user_alarm_high; /* Registre utilisateur 1 : alarme température haute */
-        uint8_t user_alarm_low; /* Registre utilisateur 2 : alarme température basse */
+        uint8_t user_alarm_high; /* Registre utilisateur 1, alarme température haute */
+        uint8_t user_alarm_low; /* Registre utilisateur 2, alarme température basse */
         uint8_t config;
         uint8_t reserved[3]; /* Inutilisé */
         uint8_t crc; /* CRC de détection erreurs */
@@ -109,7 +109,7 @@ static void example_thermo_read_temperature(ExampleThermoContext* context) {
             /* Read Scratchpad après ROM, avant lecture du buffer interne */
             onewire_host_write(onewire, DS18B20_CMD_READ_SCRATCHPAD);
 
-            /* Lecture de 9 bytes */
+            /* Lecture de 9 o */
             onewire_host_read_bytes(onewire, buf.bytes, sizeof(buf.bytes));
 
             const uint8_t crc = maxim_crc8(buf.bytes, sizeof(buf.bytes) - 1, MAXIM_CRC8_INIT);
@@ -153,7 +153,7 @@ static int32_t example_thermo_reader_thread_callback(void* ctx) {
     ExampleThermoContext* context = ctx;
 
     for(;;) {
-        /* Mesure température : jusqu’à 750 ms */
+        /* Mesure température, jusqu'à 750 ms */
         example_thermo_request_temperature(context);
 
         /* Attente mesure ou signal de sortie */
@@ -217,7 +217,7 @@ static void example_thermo_draw_callback(Canvas* canvas, void* ctx) {
     canvas_draw_str_aligned(canvas, middle_x, 58, AlignCenter, AlignBottom, text_store);
 }
 
-/* Contexte GUI : envoi événement à la queue application */
+/* Contexte GUI, envoi d'event à la queue appli */
 static void example_thermo_input_callback(InputEvent* event, void* ctx) {
     ExampleThermoContext* context = ctx;
     furi_message_queue_put(context->event_queue, event, FuriWaitForever);

@@ -18,7 +18,7 @@ SubGhzReceiver* subghz_receiver_alloc_init(SubGhzEnvironment* environment);
 
 void subghz_receiver_free(SubGhzReceiver* instance);
 
-/* Level true=haut ; durée en µs */
+/* Level true=haut ; durée µs */
 void subghz_receiver_decode(SubGhzReceiver* instance, bool level, uint32_t duration);
 
 void subghz_receiver_reset(SubGhzReceiver* instance);

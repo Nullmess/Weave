@@ -83,7 +83,7 @@ static BleEventAckStatus ble_svc_serial_event_handler(void* event, void* context
             attribute_modified = (aci_gatt_attribute_modified_event_rp0*)blecore_evt->data;
             if(attribute_modified->Attr_Handle ==
                serial_svc->chars[SerialSvcGattCharacteristicRx].handle + 2) {
-                // Descriptor handle
+                // Handle du descriptor
                 ret = BleEventAckFlowEnable;
                 FURI_LOG_D(TAG, "RX descriptor event");
             } else if(
@@ -97,8 +97,7 @@ static BleEventAckStatus ble_svc_serial_event_handler(void* event, void* context
                     const uint16_t rx_len = attribute_modified->Attr_Data_Length;
                     if(rx_len > BLE_SVC_SERIAL_DATA_LEN_MAX ||
                        rx_len > serial_svc->bytes_ready_to_receive) {
-                        /* The peer exceeded its advertised RX credits. Never forward
-                         * the untrusted payload to a possibly smaller RPC buffer. */
+                        /* Pair a dépassé ses crédits RX, ne jamais transmettre le payload à un buffer RPC plus petit */
                         FURI_LOG_W(TAG, "RX rejected: %u bytes, %u credits",
                                    rx_len, serial_svc->bytes_ready_to_receive);
                     } else if(rx_len != 0) {
@@ -165,7 +164,7 @@ BleServiceSerial* ble_svc_serial_start(void) {
 
     if(!ble_gatt_service_add(
            UUID_TYPE_128, &service_uuid, PRIMARY_SERVICE, 12, &serial_svc->svc_handle)) {
-        /* Do not leave an event handler pointing at freed service memory. */
+        /* Pas de handler d'event pointant sur mémoire de service libérée */
         ble_event_dispatcher_unregister_svc_handler(serial_svc->event_handler);
         free(serial_svc);
         return NULL;

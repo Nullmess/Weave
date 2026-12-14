@@ -139,7 +139,7 @@ Ntag4xxType ntag4xx_get_type_from_version(const Ntag4xxVersion* const version) {
             type = Ntag4xxType424DNA;
         }
         break;
-    /* NTAG426Q DNA : HWMajorVersion inconnu des sources consultées */
+    /* NTAG426Q DNA, HWMajorVersion inconnu des sources consultées */
     /* Disponibilité commerciale non confirmée */
     // case NTAG4XX_HW_MAJOR_TYPE_426Q_DNA:
     //     if(version->hw_subtype & NTAG4XX_HW_SUBTYPE_TAGTAMPER_FLAG) {

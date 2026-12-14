@@ -6,7 +6,7 @@
 
 #define TAG "FuriHalSpiConfig"
 
-/* SPI Presets */
+/* Presets SPI */
 
 const LL_SPI_InitTypeDef furi_hal_spi_preset_2edge_low_8m = {
     .Mode = LL_SPI_MODE_MASTER,
@@ -73,7 +73,7 @@ const LL_SPI_InitTypeDef furi_hal_spi_preset_1edge_low_2m = {
     .CRCPoly = 7,
 };
 
-/* SPI Buses */
+/* Bus SPI */
 
 FuriMutex* furi_hal_spi_bus_r_mutex = NULL;
 
@@ -140,7 +140,7 @@ FuriHalSpiBus furi_hal_spi_bus_d = {
     .callback = furi_hal_spi_bus_d_event_callback,
 };
 
-/* SPI Bus Handles */
+/* Handles bus SPI */
 
 inline static void furi_hal_spi_bus_r_handle_event_callback(
     const FuriHalSpiBusHandle* handle,

@@ -149,10 +149,10 @@ uint8_t subghz_protocol_blocks_lfsr_digest8(
     for(size_t byte = 0; byte < size; ++byte) {
         uint8_t data = message[byte];
         for(int i = 7; i >= 0; --i) {
-            /* XOR key dans somme si bit data actif */
+            /* XOR key ds somme si bit data actif */
             if((data >> i) & 1) sum ^= key;
 
-            /* Décalage droit : LSB perdu */
+            /* Décalage droit = LSB perdu */
             /* Gen réinjecte au MSB le LSB perdu */
             if(key & 1)
                 key = (key >> 1) ^ gen;
@@ -169,12 +169,12 @@ uint8_t subghz_protocol_blocks_lfsr_digest8_reflect(
     uint8_t gen,
     uint8_t key) {
     uint8_t sum = 0;
-    /* Message parcouru du dernier byte au premier, réfléchi */
+    /* Msg parcouru du dernier byte au 1er, réfléchi */
     for(int byte = size - 1; byte >= 0; --byte) {
         uint8_t data = message[byte];
         /* Bits réfléchis par octet */
         for(uint8_t i = 0; i < 8; ++i) {
-            /* XOR key dans somme si bit data actif */
+            /* XOR key ds somme si bit data actif */
             if((data >> i) & 1) {
                 sum ^= key;
             }
@@ -199,10 +199,10 @@ uint16_t subghz_protocol_blocks_lfsr_digest16(
     for(size_t byte = 0; byte < size; ++byte) {
         uint8_t data = message[byte];
         for(int8_t i = 7; i >= 0; --i) {
-            /* Bit data actif : XOR avec clé */
+            /* Bit data actif = XOR avec clé */
             if((data >> i) & 1) sum ^= key;
 
-            /* Décalage droit : LSB perdu */
+            /* Décalage droit = LSB perdu */
             /* Gen réinjecte au MSB le LSB perdu */
             if(key & 1)
                 key = (key >> 1) ^ gen;

@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-/** File system object */
+/** Objet système de fichiers */
 extern FATFS fatfs_object;
 
 void fatfs_init(void);

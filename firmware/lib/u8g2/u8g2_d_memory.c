@@ -1323,4 +1323,4 @@ uint8_t* u8g2_m_48_30_f(uint8_t* page_cnt) {
     return buf;
 #endif
 }
-/* end of generated code */
+/* Fin code généré */

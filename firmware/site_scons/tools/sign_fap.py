@@ -29,7 +29,7 @@ def sign_fap(path: Path, key: Path) -> str:
     if len(signature) != 64:
         raise ValueError("Unexpected Ed25519 signature size")
     sidecar = path.with_name(path.name + ".sig")
-    # Never overwrite an existing authorization silently.
+    # Jamais écraser une autorisation existante silencieusement
     with sidecar.open("xb") as dest:
         dest.write(message + signature)
     return public[len(ED25519_SPKI):].hex()

@@ -36,7 +36,7 @@ export type MainKey =
 
 export type KeyCode = MainKey | ModifierKey | number;
 
-// settings omis : configuration USB par défaut
+// settings omis, config USB par défaut
 
 
 
@@ -49,7 +49,7 @@ export declare function setup(settings?: { vid: number, pid: number, mfrName?: s
 
 export declare function isConnected(): boolean;
 
-// Une MainKey maximum, autres touches ModifierKey
+// Une MainKey max, autres touches ModifierKey
 
 
 
@@ -58,7 +58,7 @@ export declare function isConnected(): boolean;
 
 export declare function press(...keys: KeyCode[]): void;
 
-// Une MainKey maximum, autres touches ModifierKey
+// Une MainKey max, autres touches ModifierKey
 
 
 
@@ -67,7 +67,7 @@ export declare function press(...keys: KeyCode[]): void;
 
 export declare function hold(...keys: KeyCode[]): void;
 
-// Une MainKey maximum, autres touches ModifierKey
+// Une MainKey max, autres touches ModifierKey
 
 
 
@@ -76,7 +76,7 @@ export declare function hold(...keys: KeyCode[]): void;
 
 export declare function release(...keys: KeyCode[]): void;
 
-// delay en millisecondes entre touches
+// Délai en ms entre touches
 
 
 
@@ -84,7 +84,7 @@ export declare function release(...keys: KeyCode[]): void;
 
 export declare function print(string: string, delay?: number): void;
 
-// Ajoute Enter après string ; delay en ms
+// Ajoute Enter après string, delay en ms
 
 
 
@@ -93,7 +93,7 @@ export declare function print(string: string, delay?: number): void;
 
 export declare function println(string: string, delay?: number): void;
 
-// Alt+Numpad Windows uniquement ; delay en ms
+// Alt+Numpad Windows only, delay en ms
 
 
 
@@ -101,7 +101,7 @@ export declare function println(string: string, delay?: number): void;
 
 export declare function altPrint(string: string, delay?: number): void;
 
-// Alt+Numpad Windows uniquement, Enter final ; delay en ms
+// Alt+Numpad Windows only, Enter final, delay en ms
 
 
 

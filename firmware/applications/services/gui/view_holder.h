@@ -1,4 +1,4 @@
-/* Vue ViewHolder interdite simultanément dans ViewStack */
+/* Vue ViewHolder interdite simult. dans ViewStack */
 
 #pragma once
 
@@ -19,7 +19,7 @@ typedef void (*BackCallback)(void* back_context);
 
 ViewHolder* view_holder_alloc(void);
 
-/* Désassigner vue courante avant free, qui appelle Free callback */
+/* Désassigne vue courante avant free, qui appelle callback Free */
 
 void view_holder_free(ViewHolder* view_holder);
 
@@ -32,11 +32,11 @@ void view_holder_set_free_callback(
     FreeCallback free_callback,
     void* free_context);
 
-/* Contexte Free callback utilisable pour récupérer instance module */
+/* Contexte callback Free, pour récupérer instance module */
 
 void* view_holder_get_free_context(ViewHolder* view_holder);
 
-/* Back callback si vue non consommatrice ; back_context NULL admis */
+/* Back callback si vue non consommatrice, back_context NULL admis */
 
 void view_holder_set_back_callback(
     ViewHolder* view_holder,
@@ -45,12 +45,7 @@ void view_holder_set_back_callback(
 
 void view_holder_attach_to_gui(ViewHolder* view_holder, Gui* gui);
 
-/**
- * @brief View Update Handler
- *
- * @param view View Instance
- * @param context ViewHolder instance
- */
+/** Handler update vue */
 void view_holder_update(View* view, void* context);
 
 void view_holder_send_to_front(ViewHolder* view_holder);

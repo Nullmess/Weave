@@ -76,7 +76,7 @@ const NotificationSequence sequence_error = {
 static void uart_echo_view_draw_callback(Canvas* canvas, void* _model) {
     UartDumpModel* model = _model;
 
-    // Prepare canvas
+    // Prépare le canvas
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontKeyboard);
@@ -130,11 +130,11 @@ static void
     }
 
     if(event & FuriHalSerialRxEventIdle) {
-        /* Idle line détectée : fin paquet possible */
+        /* Ligne idle détectée, fin de paquet possible */
         flag |= WorkerEventRxIdle;
     }
 
-    //error detected
+    // Erreur détectée
     if(event & FuriHalSerialRxEventFrameError) {
         flag |= WorkerEventRxFramingError;
     }
@@ -158,14 +158,14 @@ static void uart_echo_push_to_list(UartDumpModel* model, const char data) {
             model->escape = false;
         }
     } else if(data == '[' && model->last_char == '\e') {
-        /* Esc[ : escape code */
+        /* Esc[ = escape code */
         model->escape = true;
     } else if((data >= ' ' && data <= '~') || (data == '\n' || data == '\r')) {
         bool new_string_needed = false;
         if(furi_string_size(model->list[model->line]->text) >= COLUMNS_ON_SCREEN) {
             new_string_needed = true;
         } else if(data == '\n' || data == '\r') {
-            // pack line breaks
+            // Pack des retours ligne
             if(model->last_char != '\n' && model->last_char != '\r') {
                 new_string_needed = true;
             }
@@ -334,8 +334,8 @@ static void uart_echo_app_free(UartEchoApp* app) {
     free(app);
 }
 
-/* Suppression faux positifs same-assignment dans parser arguments */
-// -V::1048
+/* Supprime faux positifs same-assignment ds parser args */
+// Suppression PVS-Studio -V1048
 
 int32_t uart_echo_app(void* p) {
     uint32_t baudrate = DEFAULT_BAUD_RATE;
@@ -344,7 +344,7 @@ int32_t uart_echo_app(void* p) {
     FuriHalSerialStopBits stop_bits = DEFAULT_STOP_BITS;
 
     if(p) {
-        // parse argument
+        // Parse argument
         char* parse_ptr = p;
         bool parse_success = false;
 

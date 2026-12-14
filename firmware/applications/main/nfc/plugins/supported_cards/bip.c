@@ -173,7 +173,7 @@ static void print_bip_timestamp(const BipTimestamp* timestamp, FuriString* str) 
 
 static bool is_bip_block_empty(const MfClassicBlock* block) {
     furi_assert(block);
-    /* Tous octets sauf dernier nuls ; dernier checksum */
+    /* Tous octets nuls sauf dernier, dernier = checksum */
     for(size_t i = 0; i < sizeof(block->data) - 1; i++) {
         if(block->data[i] != 0) {
             return false;
@@ -244,7 +244,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
     const MfClassicData* data = nfc_device_get_data(device, NfcProtocolMfClassic);
 
     do {
-        // verify first sector keys
+        // Vérifie clés 1er secteur
         MfClassicSectorTrailer* sec_tr = mf_classic_get_sector_trailer_by_sector(data, 0);
         uint64_t key = bit_lib_bytes_to_num_be(sec_tr->key_a.data, 6);
         if(key != bip_keys_a[0]) {
@@ -257,19 +257,19 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
             break;
         }
 
-        /* ID carte little endian : secteur 0/bloc 1, octets 4..7 */
+        /* ID carte little endian, secteur 0/bloc 1, octets 4..7 */
         parse_uint32_le(&data->block[SECTOR_BLOCK_OFFSET(0, 1)].data[4], &bip_data.card_id);
 
-        /* Solde little endian : secteur 8/bloc 1, deux octets */
+        /* Solde little endian, secteur 8/bloc 1, 2 octets */
         parse_uint16_le(&data->block[SECTOR_BLOCK_OFFSET(8, 1)].data[0], &bip_data.balance);
 
-        /* Flags solde : secteur 8, bloc 1, octets 2-3 little-endian */
+        /* Flags solde, secteur 8, bloc 1, octets 2-3 little-endian */
         parse_uint16_le(&data->block[SECTOR_BLOCK_OFFSET(8, 1)].data[2], &bip_data.flags);
 
-        /* Fenêtre trajet propriétaire : secteur 5/bloc 1, octets 0..7 */
+        /* Fenêtre trajet propriétaire, secteur 5/bloc 1, octets 0..7 */
         parse_bip_timestamp(&data->block[SECTOR_BLOCK_OFFSET(5, 1)], &bip_data.trip_time_window);
 
-        /* 3 recharges circulaires : secteur 10 ; timestamp 0-7, montant 9-10 */
+        /* 3 recharges circulaires, secteur 10, timestamp 0-7, montant 9-10 */
         for(size_t i = 0; i < 3; i++) {
             if(is_bip_block_empty(&data->block[SECTOR_BLOCK_OFFSET(10, i)])) {
                 continue;
@@ -280,7 +280,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
                 &data->block[SECTOR_BLOCK_OFFSET(10, i)].data[9], &top_up->amount);
         }
 
-        /* 3 trajets circulaires : secteur 11 ; timestamp 0-7, montant 10-11 */
+        /* 3 trajets circulaires, secteur 11, timestamp 0-7, montant 10-11 */
         for(size_t i = 0; i < 3; i++) {
             if(is_bip_block_empty(&data->block[SECTOR_BLOCK_OFFSET(11, i)])) {
                 continue;
@@ -291,7 +291,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
                 &data->block[SECTOR_BLOCK_OFFSET(11, i)].data[10], &charge->amount);
         }
 
-        // Print basic info
+        // Affiche infos de base
         furi_string_printf(
             parsed_data,
             "\e#Tarjeta Bip!\n"
@@ -304,7 +304,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
 
         print_bip_timestamp(&bip_data.trip_time_window, parsed_data);
 
-        // Find newest top-up
+        // Trouve la recharge la plus récente
         size_t newest_top_up = 0;
         for(size_t i = 1; i < 3; i++) {
             const BipTimestamp* newest = &bip_data.top_ups[newest_top_up].timestamp;
@@ -314,7 +314,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
             }
         }
 
-        // Print top-ups, newest first
+        // Affiche recharges, plus récente d'abord
         furi_string_cat_printf(parsed_data, "\n\e#Last Top-ups");
         for(size_t i = 0; i < 3; i++) {
             const BipTransaction* top_up = &bip_data.top_ups[(3u + newest_top_up - i) % 3];
@@ -322,7 +322,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
             print_bip_timestamp(&top_up->timestamp, parsed_data);
         }
 
-        // Find newest charge
+        // Trouve la charge la plus récente
         size_t newest_charge = 0;
         for(size_t i = 1; i < 3; i++) {
             const BipTimestamp* newest = &bip_data.charges[newest_charge].timestamp;
@@ -332,7 +332,7 @@ static bool bip_parse(const NfcDevice* device, FuriString* parsed_data) {
             }
         }
 
-        // Print charges
+        // Affiche charges
         furi_string_cat_printf(parsed_data, "\n\e#Last Charges (Trips)");
         for(size_t i = 0; i < 3; i++) {
             const BipTransaction* charge = &bip_data.charges[(3u + newest_charge - i) % 3];
@@ -361,7 +361,7 @@ static const FlipperAppPluginDescriptor bip_plugin_descriptor = {
     .entry_point = &bip_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* bip_plugin_ep(void) {
     return &bip_plugin_descriptor;
 }

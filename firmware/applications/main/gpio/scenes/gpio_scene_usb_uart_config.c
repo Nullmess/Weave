@@ -42,8 +42,8 @@ bool gpio_scene_usb_uart_cfg_on_event(void* context, SceneManagerEvent event) {
 }
 
 void line_ensure_flow_invariant(GpioApp* app) {
-    /* LPUART : PC0/PC1 pins 16/15 indisponibles RTS/DTR */
-    /* Configuration incompatible : flow_pins remis à None */
+    /* LPUART, PC0/PC1 pins 16/15 indispo pour RTS/DTR */
+    /* Cfg incompatible, flow_pins remis à None */
 
     uint8_t available_flow_pins = app->usb_uart_cfg->uart_ch == FuriHalSerialIdLpuart ? 3 : 4;
     VariableItem* item = app->var_item_flow;

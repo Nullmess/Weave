@@ -226,7 +226,7 @@ void subghz_protocol_decoder_linear_delta3_feed(void* context, bool level, uint3
         if((!level) &&
            (DURATION_DIFF(duration, subghz_protocol_linear_delta3_const.te_short * 70) <
             subghz_protocol_linear_delta3_const.te_delta * 24)) {
-            //Found header Linear
+            // Header Linear trouvé
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
             instance->decoder.parser_step = LinearDecoderStepSaveDuration;

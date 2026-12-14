@@ -1,16 +1,13 @@
 
 /* Plusieurs messages/records NDEF par tag supportés */
-// Parsed types: URI (+ Phone, Mail), Text, BT MAC, Contact, WiFi, Empty, SmartPoster
+// Types parsés, URI, Text, BT MAC, Contact, WiFi, SmartPoster
 
-// Made by @Willy-JL
-// Mifare Ultralight support by @Willy-JL
-// Mifare Classic support by @luu176 & @Willy-JL
-// SLIX support by @Willy-JL
+// Auteurs @Willy-JL (Ultralight SLIX) @luu176 & @Willy-JL (Classic)
 
 /* Positions arbitraires pour supporter plusieurs protocoles */
 /* Protocoles appellent parse_tlv avec position abstraite */
 
-/* ndef_get remappe position selon layout, en sautant blocs/secteurs */
+/* ndef_get remappe position selon layout, saute blocs/secteurs */
 
 #include "nfc_supported_card_plugin.h"
 #include <flipper_application.h>
@@ -26,7 +23,7 @@
 #define TAG "NDEF"
 
 #define NDEF_PROTO_INVALID (-1)
-#define NDEF_PROTO_RAW     (0) // For parsing data fed manually
+#define NDEF_PROTO_RAW     (0) // Pour parser data saisie manuellement
 #define NDEF_PROTO_UL      (1)
 #define NDEF_PROTO_MFC     (2)
 #define NDEF_PROTO_SLIX    (3)
@@ -46,10 +43,9 @@
         "\e#NDEF Format Data\nCard: %s\n", \
         nfc_device_get_name(device, NfcDeviceNameTypeFull))
 
-// ---=== structures ===---
+// Structures
 
-// TLV structure:
-// https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nfc/doc/type_2_tag.html#data
+// Structure TLV Réf https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nfc/doc/type_2_tag.html#data
 typedef enum FURI_PACKED {
     NdefTlvPadding = 0x00,
     NdefTlvLockControl = 0x01,
@@ -59,8 +55,7 @@ typedef enum FURI_PACKED {
     NdefTlvTerminator = 0xFE,
 } NdefTlv;
 
-// Type Name Format values:
-// https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/protocols/nfc/index.html#flags-and-tnf
+// Valeurs TNF Réf https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/protocols/nfc/index.html#flags-and-tnf
 typedef enum FURI_PACKED {
     NdefTnfEmpty = 0x00,
     NdefTnfWellKnownType = 0x01,
@@ -85,8 +80,7 @@ typedef struct FURI_PACKED {
 } NdefFlagsTnf;
 _Static_assert(sizeof(NdefFlagsTnf) == 1);
 
-// URI payload format:
-// https://learn.adafruit.com/adafruit-pn532-rfid-nfc/ndef#uri-records-0x55-slash-u-607763
+// Format payload URI Réf https://learn.adafruit.com/adafruit-pn532-rfid-nfc/ndef#uri-records-0x55-slash-u-607763
 static const char* ndef_uri_prepends[] = {
     [0x00] = NULL, /* Détecte absence préfixe, identifie schema/type */
     [0x01] = "http://www.",
@@ -126,9 +120,9 @@ static const char* ndef_uri_prepends[] = {
     [0x23] = "urn:nfc:",
 };
 
-// ---=== card memory layout abstraction ===---
+// Abstraction layout mémoire carte
 
-/* SmartPoster : limiter récursion NDEF contre stack overflow */
+/* SmartPoster, limite récursion NDEF contre stack overflow */
 #define NDEF_SMART_POSTER_MAX_DEPTH (8)
 
 typedef struct {
@@ -171,23 +165,23 @@ static bool ndef_get(Ndef* ndef, size_t pos, size_t len, void* buf) {
 
 #elif NDEF_PROTO == NDEF_PROTO_UL
 
-    /* Mémoire contiguë : remappage sur le pointer données */
+    /* Mémoire contiguë, remappage sur ptr données */
     if(pos + len > ndef->ul.size) return false;
     memcpy(buf, ndef->ul.start + pos, len);
     return true;
 
 #elif NDEF_PROTO == NDEF_PROTO_MFC
 
-    /* Positions NDEF abstraites excluent sector trailers/MAD2 */
+    /* Positions NDEF excluent sector trailers/MAD2 */
     /* Offset des données considérées contiguës */
 
     if(pos + len > ndef->mfc.size) return false;
 
-    /* 128 blocs initiaux : 32 secteurs, trois data et un trailer */
+    /* 128 blocs initiaux, 32 secteurs, 3 data + 1 trailer */
     /* Secteur 16 réservé à MAD2, à ignorer */
-    /* 93 blocs data initiaux correspondent à 128 blocs réels */
-    /* 128 blocs finaux : huit secteurs, quinze data et un trailer */
-    /* 120 blocs data finaux correspondent à 128 blocs réels */
+    /* 93 blocs data initiaux = 128 blocs réels */
+    /* 128 blocs finaux, 8 secteurs, 15 data + 1 trailer */
+    /* 120 blocs data finaux = 128 blocs réels */
     const size_t real_block_data_offset = pos % MF_CLASSIC_BLOCK_SIZE;
     size_t small_sector_data_blocks = pos / MF_CLASSIC_BLOCK_SIZE;
     size_t large_sector_data_blocks = 0;
@@ -231,14 +225,14 @@ static bool ndef_get(Ndef* ndef, size_t pos, size_t len, void* buf) {
 
 #elif NDEF_PROTO == NDEF_PROTO_SLIX
 
-    /* Mémoire contiguë : remappage sur le pointer données */
+    /* Mémoire contiguë, remappage sur ptr données */
     if(pos + len > ndef->slix.size) return false;
     memcpy(buf, ndef->slix.start + pos, len);
     return true;
 
 #elif NDEF_PROTO == NDEF_PROTO_T4T
 
-    /* Mémoire contiguë : remappage sur le pointer données */
+    /* Mémoire contiguë, remappage sur ptr données */
     if(pos + len > ndef->t4t.size) return false;
     memcpy(buf, ndef->t4t.data + pos, len);
     return true;
@@ -254,7 +248,7 @@ static bool ndef_get(Ndef* ndef, size_t pos, size_t len, void* buf) {
 #endif
 }
 
-// ---=== output helpers ===---
+// Helpers de sortie
 
 static inline bool is_printable(char c) {
     return (c >= ' ' && c <= '~') || c == '\r' || c == '\n';
@@ -273,9 +267,9 @@ static bool ndef_dump(Ndef* ndef, const char* prefix, size_t pos, size_t len, bo
     if(prefix) furi_string_cat_printf(ndef->output, "%s: ", prefix);
     /* Layouts variables empêchent accès mémoire direct */
     /* RAM insuffisante pour buffer temporaire */
-    /* Itération plus lente pour économiser RAM et supporter layouts */
+    /* Itération plus lente, économise RAM, supporte layouts */
     if(!force_hex) {
-        /* Caractère non imprimable : restaurer string puis rendu hex */
+        /* Caractère non imprimable, restaure string puis rendu hex */
         size_t string_prev = furi_string_size(ndef->output);
         for(size_t i = 0; i < len; i++) {
             char c;
@@ -314,7 +308,7 @@ static void
     furi_string_cat(ndef->output, "\n");
 }
 
-// ---=== payload parsing ===---
+// Parsing payload
 
 static inline uint8_t hex_to_int(char c) {
     if(c >= '0' && c <= '9') return c - '0';
@@ -343,10 +337,10 @@ static bool ndef_parse_uri(Ndef* ndef, size_t pos, size_t len) {
             type = "URL";
         } else if(strncmp(prepend, "tel:", 4) == 0) {
             type = "Phone";
-            prepend = ""; /* Non NULL pour éviter schema check ; caché en sortie */
+            prepend = ""; /* Non NULL évite schema check, caché en sortie */
         } else if(strncmp(prepend, "mailto:", 7) == 0) {
             type = "Mail";
-            prepend = ""; /* Non NULL pour éviter schema check ; caché en sortie */
+            prepend = ""; /* Non NULL évite schema check, caché en sortie */
         }
     }
 
@@ -372,7 +366,7 @@ static bool ndef_parse_uri(Ndef* ndef, size_t pos, size_t len) {
         furi_string_cat(ndef->output, prepend);
     }
 
-    /* URI caractère par caractère avec URL decode */
+    /* URI char par char avec URL decode */
     while(len) {
         char c;
         if(!ndef_get(ndef, pos++, 1, &c)) return false;
@@ -385,7 +379,7 @@ static bool ndef_parse_uri(Ndef* ndef, size_t pos, size_t len) {
         if(!ndef_get(ndef, pos, 2, enc)) return false;
         enc[0] = toupper(enc[0]);
         enc[1] = toupper(enc[1]);
-        /* Consommer deux caractères uniquement si URL encoding valide */
+        /* Consomme 2 char seulement si URL encoding valide */
         /* Traitement ultérieur conserve caractère % */
         if(((enc[0] >= 'A' && enc[0] <= 'F') || (enc[0] >= '0' && enc[0] <= '9')) &&
            ((enc[1] >= 'A' && enc[1] <= 'F') || (enc[1] >= '0' && enc[1] <= '9'))) {
@@ -414,7 +408,7 @@ static bool ndef_parse_bt(Ndef* ndef, size_t pos, size_t len) {
 
 static bool ndef_parse_vcard(Ndef* ndef, size_t pos, size_t len) {
     /* Masquer tags redondants peu utiles */
-    /* TODO: checks start_with/end_with FuriString */
+    /* TODO checks start_with/end_with FuriString */
     /* Copie string gaspillerait RAM */
     /* Repérer marqueurs extrêmes et ajuster position/longueur */
     /* ndef_dump produit un caractère à la fois */
@@ -425,10 +419,10 @@ static bool ndef_parse_vcard(Ndef* ndef, size_t pos, size_t len) {
     static const uint8_t version_len = strlen(version_tag);
     static const char* const end_tag = "END:VCARD";
     static const uint8_t end_len = strlen(end_tag);
-    char tmp[13] = {0}; /* Capacité pour BEGIN:VCARD\r\n */
+    char tmp[13] = {0}; /* Capacité pour BEGIN VCARD CRLF */
     uint8_t skip = 0;
 
-    // Skip BEGIN tag
+    // Skip tag BEGIN
     if(len >= sizeof(tmp)) {
         if(!ndef_get(ndef, pos, sizeof(tmp), tmp)) return false;
         if(strncmp(begin_tag, tmp, begin_len) == 0) {
@@ -440,7 +434,7 @@ static bool ndef_parse_vcard(Ndef* ndef, size_t pos, size_t len) {
         }
     }
 
-    // Skip VERSION tag
+    // Skip tag VERSION
     if(len >= sizeof(tmp)) {
         if(!ndef_get(ndef, pos, sizeof(tmp), tmp)) return false;
         if(strncmp(version_tag, tmp, version_len) == 0) {
@@ -455,11 +449,11 @@ static bool ndef_parse_vcard(Ndef* ndef, size_t pos, size_t len) {
         }
     }
 
-    // Skip END tag
+    // Skip tag END
     if(len >= sizeof(tmp)) {
         if(!ndef_get(ndef, pos + len - sizeof(tmp), sizeof(tmp), tmp)) return false;
         /* Lire après END et tester offsets pour padding éventuel */
-        /* Pire cas END:VCARD avec CRLF double : 13 octets, taille tmp */
+        /* Pire cas END VCARD CRLF double, 13 octets, taille tmp */
 
         static const uint8_t offsets = sizeof(tmp) - end_len + 1;
         for(uint8_t offset = 0; offset < offsets; offset++) {
@@ -477,8 +471,8 @@ static bool ndef_parse_vcard(Ndef* ndef, size_t pos, size_t len) {
     return true;
 }
 
-/* Adapté du NDEF WiFi Android : */
-// https://android.googlesource.com/platform/packages/apps/Nfc/+/025560080737b43876c9d81feff3151f497947e8/src/com/android/nfc/NfcWifiProtectedSetup.java
+/* Adapté du NDEF WiFi Android */
+// Réf https://android.googlesource.com/platform/packages/apps/Nfc/+/025560080737b43876c9d81feff3151f497947e8/src/com/android/nfc/NfcWifiProtectedSetup.java
 static bool ndef_parse_wifi(Ndef* ndef, size_t pos, size_t len) {
 #define CREDENTIAL_FIELD_ID        (0x100E)
 #define SSID_FIELD_ID              (0x1045)
@@ -584,7 +578,7 @@ static bool ndef_parse_wifi(Ndef* ndef, size_t pos, size_t len) {
     return true;
 }
 
-// ---=== ndef layout parsing ===---
+// Parsing layout NDEF
 
 bool ndef_parse_record(
     Ndef* ndef,
@@ -626,7 +620,7 @@ bool ndef_parse_record(
         } else if(strncmp("T", type, type_len) == 0) {
             return ndef_parse_text(ndef, pos, len);
         }
-        // Dump data without parsing
+        // Dump data sans parsing
         furi_string_cat(ndef->output, "Unknown\n");
         ndef_print(ndef, "Well-known Type", type, type_len, false);
         if(!ndef_dump(ndef, "Payload", pos, len, false)) return false;
@@ -640,7 +634,7 @@ bool ndef_parse_record(
         } else if(strncmp("application/vnd.wfa.wsc", type, type_len) == 0) {
             return ndef_parse_wifi(ndef, pos, len);
         }
-        // Dump data without parsing
+        // Dump data sans parsing
         furi_string_cat(ndef->output, "Unknown\n");
         ndef_print(ndef, "Media Type", type, type_len, false);
         if(!ndef_dump(ndef, "Payload", pos, len, false)) return false;
@@ -653,7 +647,7 @@ bool ndef_parse_record(
     case NdefTnfUnchanged:
     case NdefTnfReserved:
     default:
-        // Dump data without parsing
+        // Dump data sans parsing
         furi_string_cat(ndef->output, "Unsupported\n");
         ndef_print(ndef, "Type name format", &tnf, 1, true);
         ndef_print(ndef, "Type", type, type_len, false);
@@ -662,8 +656,7 @@ bool ndef_parse_record(
     }
 }
 
-// NDEF message structure:
-// https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/protocols/nfc/index.html#ndef_message_and_record_format
+// Structure message NDEF Réf https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/protocols/nfc/index.html#ndef_message_and_record_format
 bool ndef_parse_message(Ndef* ndef, size_t pos, size_t len, size_t message_num, bool smart_poster) {
     size_t end = pos + len;
 
@@ -691,7 +684,7 @@ bool ndef_parse_message(Ndef* ndef, size_t pos, size_t len, size_t message_num, 
         uint8_t type_len;
         if(!ndef_get(ndef, pos++, 1, &type_len)) return false;
 
-        /* Longueur payload : 1 ou 4 octets */
+        /* Longueur payload, 1 ou 4 octets */
         uint32_t payload_len;
         if(flags_tnf.short_record) {
             uint8_t payload_len_short;
@@ -708,7 +701,7 @@ bool ndef_parse_message(Ndef* ndef, size_t pos, size_t len, size_t message_num, 
             if(!ndef_get(ndef, pos++, 1, &id_len)) return false;
         }
 
-        // Payload Type
+        // Type payload
         char type_buf[32]; /* Type maximal 32 caractères hors NUL */
         char* type = type_buf;
         bool type_was_allocated = false;
@@ -724,7 +717,7 @@ bool ndef_parse_message(Ndef* ndef, size_t pos, size_t len, size_t message_num, 
             pos += type_len;
         }
 
-        // Payload ID
+        // ID payload
         pos += id_len;
 
         if(smart_poster) {
@@ -754,8 +747,7 @@ bool ndef_parse_message(Ndef* ndef, size_t pos, size_t len, size_t message_num, 
     return pos == end && (last_record || record_num == 0);
 }
 
-// TLV structure:
-// https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nfc/doc/type_2_tag.html#data
+// Structure TLV Réf https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nfc/doc/type_2_tag.html#data
 size_t ndef_parse_tlv(Ndef* ndef, size_t pos, size_t len, size_t already_parsed) {
     size_t end = pos + len;
     size_t message_num = 0;
@@ -782,13 +774,13 @@ size_t ndef_parse_tlv(Ndef* ndef, size_t pos, size_t len, size_t already_parsed)
         case NdefTlvMemoryControl:
         case NdefTlvProprietary:
         case NdefTlvNdefMessage: {
-            // Calculate length
+            // Calcule longueur
             uint16_t len;
             uint8_t len_type;
             if(!ndef_get(ndef, pos++, 1, &len_type)) return 0;
-            if(len_type < 0xFF) { // 1 byte length
+            if(len_type < 0xFF) { // Longueur 1 octet
                 len = len_type;
-            } else { // 3 byte length (0xFF marker + 2 byte integer)
+            } else { // Longueur 3 octets, marker 0xFF + entier 2 octets
                 if(!ndef_get(ndef, pos, sizeof(len), &len)) return 0;
                 len = bit_lib_bytes_to_num_be((void*)&len, sizeof(len));
                 pos += sizeof(len);
@@ -809,19 +801,18 @@ size_t ndef_parse_tlv(Ndef* ndef, size_t pos, size_t len, size_t already_parsed)
         }
     }
 
-    /* Fin sans terminateur TLV ni erreur : succès */
+    /* Fin sans terminateur TLV ni err, succès */
 
     return message_num;
 }
 
 #if NDEF_PROTO != NDEF_PROTO_RAW
 
-// ---=== protocol entry-points ===---
+// Points d'entrée protocole
 
 #if NDEF_PROTO == NDEF_PROTO_UL
 
-// MF UL memory layout:
-// https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nfc/doc/type_2_tag.html#memory_layout
+// Layout mémoire MF UL Réf https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nfc/doc/type_2_tag.html#memory_layout
 static bool ndef_ul_parse(const NfcDevice* device, FuriString* parsed_data) {
     furi_assert(device);
     furi_assert(parsed_data);
@@ -841,13 +832,13 @@ static bool ndef_ul_parse(const NfcDevice* device, FuriString* parsed_data) {
     struct {
         uint8_t nfc_magic_number;
         uint8_t document_version_number;
-        uint8_t data_area_size; /* Taille utile / 8 ; mémoire utilisateur uniquement */
+        uint8_t data_area_size; /* Taille utile / 8, mémoire user uniquement */
         uint8_t read_write_access;
     }* cc = (void*)&data->page[3].data[0];
     if(cc->nfc_magic_number != 0xE1) return false;
     if(cc->document_version_number != 0x10) return false;
 
-    // Calculate usable data area
+    // Calcule zone data utilisable
     const uint8_t* start = &data->page[4].data[0];
     const uint8_t* end = start + (cc->data_area_size * 8);
     size_t max_size = mf_ultralight_get_pages_total(data->type) * MF_ULTRALIGHT_PAGE_SIZE;
@@ -879,12 +870,11 @@ static bool ndef_ul_parse(const NfcDevice* device, FuriString* parsed_data) {
 
 #elif NDEF_PROTO == NDEF_PROTO_MFC
 
-// MFC MAD datasheet:
-// https://www.nxp.com/docs/en/application-note/AN10787.pdf
+// Datasheet MFC MAD Réf https://www.nxp.com/docs/en/application-note/AN10787.pdf
 #define AID_SIZE (2)
 static const uint64_t mad_key = 0xA0A1A2A3A4A5;
 
-// https://learn.adafruit.com/adafruit-pn532-rfid-nfc/ndef#storing-ndef-messages-in-mifare-sectors-607778
+// Réf https://learn.adafruit.com/adafruit-pn532-rfid-nfc/ndef#storing-ndef-messages-in-mifare-sectors-607778
 static const uint8_t ndef_aid[AID_SIZE] = {0x03, 0xE1};
 
 static bool ndef_mfc_parse(const NfcDevice* device, FuriString* parsed_data) {
@@ -918,7 +908,7 @@ static bool ndef_mfc_parse(const NfcDevice* device, FuriString* parsed_data) {
         const uint64_t sector_key_a = bit_lib_bytes_to_num_be(
             sector_trailer->key_a.data, COUNT_OF(sector_trailer->key_a.data));
         if(sector_key_a != mad_key) continue;
-        // Find NDEF AIDs
+        // Trouve AIDs NDEF
         for(uint8_t aid_index = 0; aid_index < mads[mad].aid_count; aid_index++) {
             const uint8_t* aid = &data->block[block].data[2 + aid_index * AID_SIZE];
             if(memcmp(aid, ndef_aid, AID_SIZE) == 0) {
@@ -931,11 +921,11 @@ static bool ndef_mfc_parse(const NfcDevice* device, FuriString* parsed_data) {
 
     /* Data space exclut sector trailers et MAD2 */
     /* Borner parsing au contenu réel de la carte */
-    // First 32 sectors: 3 data blocks, 1 sector trailer.
+    // 32 premiers secteurs, 3 blocs data, 1 trailer
     /* Secteur 16 réservé à MAD2, à ignorer */
-    /* 32 premiers secteurs : 93 blocs data */
-    // Last 8 sectors: 15 data blocks, 1 sector trailer.
-    /* Huit derniers secteurs : 120 blocs data */
+    /* 32 premiers secteurs, 93 blocs data */
+    // 8 derniers secteurs, 15 blocs data, 1 trailer
+    /* 8 derniers secteurs, 120 blocs data */
     size_t data_size;
     if(sector_count > 32) {
         data_size = 93 + (sector_count - 32) * 15;
@@ -994,8 +984,7 @@ static bool ndef_mfc_parse(const NfcDevice* device, FuriString* parsed_data) {
 
 #elif NDEF_PROTO == NDEF_PROTO_SLIX
 
-// SLIX NDEF memory layout:
-// https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/nfc/7583/1/EEOL_2011FEB16_EMS_RFD_AN_01.pdf
+// Layout mémoire NDEF SLIX Réf https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/nfc/7583/1/EEOL_2011FEB16_EMS_RFD_AN_01.pdf
 static bool ndef_slix_parse(const NfcDevice* device, FuriString* parsed_data) {
     furi_assert(device);
     furi_assert(parsed_data);
@@ -1005,8 +994,8 @@ static bool ndef_slix_parse(const NfcDevice* device, FuriString* parsed_data) {
     const uint16_t block_count = iso15693_3_get_block_count(data);
     const uint8_t* blocks = simple_array_cget_data(data->block_data);
 
-    /* TODO(-nofl): identifier autres cartes NDEF ISO15693 */
-    /* TODO: supporter tags ISO15693 non-SLIX */
+    /* TODO(-nofl) identifier autres cartes NDEF ISO15693 */
+    /* TODO supporter tags ISO15693 non-SLIX */
     /* Parsing ISO15693 avec hypothèses layout SLIX */
     if(block_size != SLIX_BLOCK_SIZE) {
         return false;
@@ -1017,13 +1006,13 @@ static bool ndef_slix_parse(const NfcDevice* device, FuriString* parsed_data) {
         uint8_t nfc_magic_number;
         uint8_t read_write_access       : 4;
         uint8_t document_version_number : 4;
-        uint8_t data_area_size; // Total byte size / 8, includes block 0
+        uint8_t data_area_size; // Taille totale / 8, inclut bloc 0
         uint8_t mbread_ipread;
     }* cc = (void*)&blocks[0 * block_size];
     if(cc->nfc_magic_number != 0xE1) return false;
     if(cc->document_version_number != 0x4) return false;
 
-    // Calculate usable data area
+    // Calcule zone data utilisable
     const uint8_t* start = &blocks[1 * block_size];
     const uint8_t* end = blocks + (cc->data_area_size * 8);
     size_t max_size = block_count * block_size;
@@ -1093,7 +1082,7 @@ static bool ndef_t4t_parse(const NfcDevice* device, FuriString* parsed_data) {
 
 #endif
 
-// ---=== boilerplate ===---
+// Boilerplate
 
 /* Implémentation interface app/plugin */
 static const NfcSupportedCardsPlugin ndef_plugin = {
@@ -1121,7 +1110,7 @@ static const FlipperAppPluginDescriptor ndef_plugin_descriptor = {
     .entry_point = &ndef_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* ndef_plugin_ep(void) {
     return &ndef_plugin_descriptor;
 }

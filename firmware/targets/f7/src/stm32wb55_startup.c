@@ -3,7 +3,7 @@
 #include <stm32wbxx.h>
 #include <update_util/weave_boot_layout.h>
 
-/* CPU1 M4 démarre MSI4 MHz ; RCC LL HAL modifie clock */
+/* CPU1 M4 démarre en MSI 4 MHz, RCC LL HAL modifie la clock */
 
 uint32_t SystemCoreClock = 4000000UL;
 
@@ -29,7 +29,7 @@ const uint32_t MSIRangeTable[16UL] = {
     0UL,
     0UL,
     0UL,
-    0UL}; /* Valeurs0UL invalides */
+    0UL}; /* Valeurs 0UL invalides */
 
 /* Init MCU requise par convention ST HAL */
 void SystemInit(void) {
@@ -76,43 +76,43 @@ void Default_Handler(void) {
 }
 
 FURI_NAKED void Reset_Handler(void) {
-    /* Reset MCU : SP/MSP déjà sur _stack_end */
-    /* Depuis bootloader : réinitialiser SP vers _stack_end */
-    /* Loader Furi également, mais origine appel inconnue */
+    /* Reset MCU, SP/MSP déjà sur _stack_end */
+    /* Depuis bootloader, réinitialiser SP vers _stack_end */
+    /* Loader Furi aussi, mais origine de l'appel inconnue */
     asm volatile("ldr r0, =_stack_end");
     asm volatile("mov sp, r0");
 
-    // ST chip initialization routine
+    // Routine d'init chip ST
     SystemInit();
 
     memcpy((void*)&_sdata, &_sidata, &_edata - &_sdata);
 
-    // Wipe BSS
+    // Efface BSS
     memset((void*)&_sbss, 0x00, &_ebss - &_sbss);
 
-    // Core2 related quirks: wipe MB_MEM2 section
+    // Quirks Core2, efface la section MB_MEM2
     memset((void*)&_sMB_MEM2, 0x00, &_eMB_MEM2 - &_sMB_MEM2);
 
-    // libc init array
+    // Init array libc
     __libc_init_array();
 
-    // Our main
+    // Notre main
     main();
 
-    /* Retour main interdit ; capturer si présent */
+    /* Retour de main interdit, capturer si présent */
     furi_crash("WhyExit?");
 }
 
-/** ISR type */
+/** Type d'ISR */
 typedef void (*element_t)(void);
 
-/* Vecteurs init : stack end, quinze ISR non masquables, 63 masquables */
+/* Vecteurs init, stack end, 15 ISR non masquables, 63 masquables */
 
 PLACE_IN_SECTION(".isr_vector")
 const element_t reset_vector[] = {
-    /* Main stack top */
+    /* Sommet de la main stack */
     (element_t)&_stack_end,
-    /* 15 Unmaskable ISR */
+    /* 15 ISR non masquables */
     Reset_Handler,
     NMI_Handler,
     HardFault_Handler,
@@ -128,7 +128,7 @@ const element_t reset_vector[] = {
     NULL,
     PendSV_Handler,
     SysTick_Handler,
-    /* 63 Maskable ISR */
+    /* 63 ISR masquables */
     WWDG_IRQHandler,
     PVD_PVM_IRQHandler,
     TAMP_STAMP_LSECSS_IRQHandler,

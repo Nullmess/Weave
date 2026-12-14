@@ -3,10 +3,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Explicit restricted FAP ABI v1. No native SDK imports, constructors, FPU,
- * plugins, relocations or privileged callbacks. Code must be Thumb PIC. */
+/* ABI FAP restreinte v1, sans imports SDK natifs, Thumb PIC requis */
 #define WEAVE_FAP_ISO_MAGIC UINT32_C(0x31495657) /* WVI1 */
-#define WEAVE_FAP_ISO_MAGIC_V2 UINT32_C(0x32495657) /* WVI2: signed capability word after header */
+#define WEAVE_FAP_ISO_MAGIC_V2 UINT32_C(0x32495657) /* WVI2, mot de capacité signé après header */
 #include "../../applications/services/weave/weave_hardware_policy.h"
 #define WEAVE_FAP_ISO_MAX_CODE 16384U
 #define WEAVE_FAP_ISO_MAX_RO 4096U
@@ -19,9 +18,7 @@
 typedef struct {
     uint32_t magic, code_size, ro_size, data_size, entry_offset;
 } WeaveFapIsoHeader;
-/* R0 on entry points to this structure in the task's private RW region.
- * data is zeroed scratch, args is NUL terminated, ro may be empty.
- * Store result before completion; then loop without returning. */
+/* R0 = structure privée RW, stocker résultat avant completion */
 typedef struct {
     volatile uint32_t completion;
     volatile int32_t result;

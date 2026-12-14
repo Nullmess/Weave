@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-/* Accès stream interne réservé aux usages maîtrisés */
+/* Accès stream interne, usages maîtrisés */
 
 Stream* flipper_format_get_raw_stream(FlipperFormat* flipper_format);
 

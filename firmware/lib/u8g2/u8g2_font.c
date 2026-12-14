@@ -39,16 +39,16 @@
 
 #define U8G2_FONT_DATA_STRUCT_SIZE 23
 
-/* Offsets font : 0 glyph_cnt ; 1 bbx_mode */
+/* Offsets font = 0 glyph_cnt ; 1 bbx_mode */
 /* 2/3 bits RLE ; 4/5 width/height ; 6/7 x/y ; 8 delta_x */
 /* 9/10 max width/height ; 11/12 x/y offsets */
 /* 13/14 ascent A/descent g ; 15/16 ascent (/descent ) */
 /* 17/18 début A ; 19/20 début a ; 21/22 début Unicode */
-/* Positions 16 bits : octet fort puis faible */
-/* Modes : 0 proportionnel ; 1 hauteur commune ; 2 mono ; 3 multiple 8 */
-/* Mode t compact : hauteurs variables, transparent uniquement */
-/* Mode h : hauteur maximale selon suffixe r/f/n */
-/* Mode h : HEIGHT_MODE_ALL, transparent ou solid */
+/* Positions 16 bits octet fort puis faible */
+/* Modes = 0 proportionnel ; 1 hauteur commune ; 2 mono ; 3 multiple 8 */
+/* Mode t compact hauteurs variables transparent uniquement */
+/* Mode h = hauteur max selon suffixe r/f/n */
+/* Mode h = HEIGHT_MODE_ALL, transparent ou solid */
 
 /* Boîte minimale contenant la string */
 void u8g2_font_GetStrSize(const void* font, const char* s, u8g2_uint_t* width, u8g2_uint_t* height);
@@ -72,7 +72,7 @@ void u8g2_font_GetStrMinBox(
     u8g2_uint_t* width,
     u8g2_uint_t* height);
 
-/* Sans NOINLINE : code AVR plus compact */
+/* Sans NOINLINE code AVR plus compact */
 
 static uint8_t u8g2_font_get_byte(const uint8_t* font, uint8_t offset) {
     font += offset;
@@ -199,7 +199,7 @@ uint8_t u8g2_font_decode_get_unsigned_bits(u8g2_font_decode_t* f, uint8_t cnt) {
     return val;
 }
 
-/* Décodage signé centré sur zéro : bits-2^(cnt-1) */
+/* Décodage signé centré sur zéro bits-2^(cnt-1) */
 
 int8_t u8g2_font_decode_get_signed_bits(u8g2_font_decode_t* f, uint8_t cnt) {
     int8_t v, d;
@@ -251,7 +251,7 @@ u8g2_uint_t u8g2_add_vector_x(u8g2_uint_t dx, int8_t x, int8_t y, uint8_t dir) {
 
 #endif
 
-/* Dessin RLE : longueur quelconque, wrap aux bords du glyphe */
+/* Dessin RLE longueur quelconque wrap aux bords du glyphe */
 
 void u8g2_font_decode_len(u8g2_t* u8g2, uint8_t len, uint8_t is_foreground) {
     uint8_t cnt;
@@ -473,7 +473,7 @@ const uint8_t* u8g2_font_get_glyph_data(u8g2_t* u8g2, uint16_t encoding) {
         font += u8g2->font_info.start_pos_unicode;
         unicode_lookup_table = font;
 
-        /* Issue #596 : index Unicode pour début du glyphe */
+        /* Issue #596 = index Unicode début du glyphe */
         do {
             font += u8g2_font_get_word(unicode_lookup_table, 0);
             e = u8g2_font_get_word(unicode_lookup_table, 2);
@@ -609,11 +609,11 @@ u8g2_uint_t u8g2_DrawStr(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, const char*
     return u8g2_draw_string(u8g2, x, y, str);
 }
 
-/* UTF-8 : 1..6 octets selon le format historique */
-/* 0..7F : 0xxxxxxx ; 80..7FF : 110xxxxx + continuation */
-/* 800..FFFF : 1110xxxx ; 10000..1FFFFF : 11110xxx */
-/* Séquences historiques 5/6 octets : 111110xx/1111110x */
-/* Continuation : 10xxxxxx */
+/* UTF-8 = 1..6 octets selon format historique */
+/* UTF-8 0..7F 0xxxxxxx 80..7FF 110xxxxx + continuation */
+/* UTF-8 800..FFFF 1110xxxx 10000..1FFFFF 11110xxx */
+/* Séquences historiques 5/6 octets 111110xx 1111110x */
+/* Continuation = 10xxxxxx */
 
 u8g2_uint_t u8g2_DrawUTF8(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, const char* str) {
     u8g2->u8x8.next_cb = u8x8_utf8_next;
@@ -813,7 +813,7 @@ uint8_t u8g2_IsAllValidUTF8(u8g2_t* u8g2, const char* str) {
     return u8g2_is_all_valid(u8g2, str);
 }
 
-/* Largeur string encore approximative : inclut offset initial */
+/* Largeur string approx ; inclut offset initial */
 static u8g2_long_t u8g2_string_width(u8g2_t* u8g2, const char* str) U8G2_NOINLINE;
 static u8g2_long_t u8g2_string_width(u8g2_t* u8g2, const char* str) {
     uint16_t e;
@@ -836,12 +836,12 @@ static u8g2_long_t u8g2_string_width(u8g2_t* u8g2, const char* str) {
         }
     }
 
-    /* Issue #16 : ne pas ajuster largeur nulle */
+    /* Issue #16 = ne pas ajuster largeur nulle */
     if(u8g2->font_decode.glyph_width != 0) {
         w -= dx;
         w += u8g2->font_decode
                  .glyph_width; /* Largeur pixel, mise à jour par GetGlyphWidth */
-        /* Issue #46 : inclure offset x */
+        /* Issue #46 = inclure offset x */
         w += u8g2->glyph_x_offset; /* Mis à jour par u8g2_GetGlyphWidth */
     }
 
@@ -886,15 +886,15 @@ static u8g2_uint_t u8g2_calculate_exact_string_width(u8g2_t* u8g2, const char* s
 
     if(enc == 0x0ffff) return w;
 
-    /* Glyphe absent : paramètres cached nuls */
+    /* Glyphe absent = paramètres cached nuls */
     u8g2_GetGlyphHorizontalProperties(u8g2, enc, &gw, &ox, &dx);
 
-    /* strlen(s) == 1:       width = width(s[0]) */
-    /* strlen(s) == 2:       width = - offx(s[0]) + deltax(s[0]) + offx(s[1]) + width(s[1]) */
-    /* strlen(s) == 3:       width = - offx(s[0]) + deltax(s[0]) + deltax(s[1]) + offx(s[2]) + width(s[2]) */
+    /* strlen(s) == 1 largeur = width(s[0]) */
+    /* strlen(s) == 2 largeur = -offx(s[0]) + deltax(s[0]) + offx(s[1]) + width(s[1]) */
+    /* strlen(s) == 3 largeur = -offx(s[0]) + deltax(s[0]) + deltax(s[1]) + offx(s[2]) + width(s[2]) */
 
-    /* Strings multiples : offset x initial négatif */
-    /* String unique : compensation après boucle */
+    /* Strings multiples offset x initial négatif */
+    /* String unique compensation après boucle */
     w = -ox;
     for(;;) {
 
@@ -909,9 +909,9 @@ static u8g2_uint_t u8g2_calculate_exact_string_width(u8g2_t* u8g2, const char* s
         w += dx;
     }
 
-    /* Dernier espace : utiliser avance dx */
+    /* Dernier espace utiliser avance dx */
     if(enc != ' ') {
-        /* String unique : annuler offset x initial */
+        /* String unique annuler offset x initial */
         w += gw;
         w += ox;
     } else {
@@ -931,11 +931,11 @@ u8g2_uint_t u8g2_GetExactStrWidth(u8g2_t* u8g2, const char* s) {
     return u8g2_calculate_exact_string_width(u8g2, s);
 }
 
-/* UTF-8 : 1..6 octets selon le format historique */
-/* 0..7F : 0xxxxxxx ; 80..7FF : 110xxxxx + continuation */
-/* 800..FFFF : 1110xxxx ; 10000..1FFFFF : 11110xxx */
-/* Séquences historiques 5/6 octets : 111110xx/1111110x */
-/* Continuation : 10xxxxxx */
+/* UTF-8 = 1..6 octets selon format historique */
+/* UTF-8 0..7F 0xxxxxxx 80..7FF 110xxxxx + continuation */
+/* UTF-8 800..FFFF 1110xxxx 10000..1FFFFF 11110xxx */
+/* Séquences historiques 5/6 octets 111110xx 1111110x */
+/* Continuation = 10xxxxxx */
 
 u8g2_uint_t u8g2_GetUTF8Width(u8g2_t* u8g2, const char* str) {
     u8g2->u8x8.next_cb = u8x8_utf8_next;

@@ -2,10 +2,10 @@
 
 #include "../infrared_i.h"
 
-/* RC6 : https://www.mikrocontroller.net/articles/IRMP_-_english#RC6_.2B_RC6A */
-/* Préambule 2666/889 ; bits 444/888 ; silence 2666 */
-/* Start toujours 1 ; mode 000 ; toggle double durée */
-/* Adresse puis commande : 8 bits MSB chacune */
+/* RC6 Réf https://www.mikrocontroller.net/articles/IRMP_-_english#RC6_.2B_RC6A */
+/* Préambule 2666/889, bits 444/888, silence 2666 */
+/* Start toujours 1, mode 000, toggle double durée */
+/* Adresse puis commande, 8 bits MSB chacune */
 
 void* infrared_decoder_rc6_alloc(void);
 void infrared_decoder_rc6_reset(void* decoder);

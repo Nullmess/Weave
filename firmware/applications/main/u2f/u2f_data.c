@@ -16,10 +16,10 @@
 #define U2F_DATA_FILE_ENCRYPTION_KEY_SLOT_FACTORY 2
 #define U2F_DATA_FILE_ENCRYPTION_KEY_SLOT_UNIQUE  FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT
 
-#define U2F_CERT_STOCK 0 /* Certificat usine : clé privée chiffrée avec clé factory */
-#define U2F_CERT_USER  1 /* Certificat utilisateur : clé privée chiffrée avec clé unique */
+#define U2F_CERT_STOCK 0 /* Cert usine, clé privée chiffrée avec clé factory */
+#define U2F_CERT_USER  1 /* Cert user, clé privée chiffrée avec clé unique */
 #define U2F_CERT_USER_UNENCRYPTED \
-    2 /* Certificat utilisateur initialement clair, chiffré au premier chargement */
+    2 /* Cert user initialement clair, chiffré au 1er chargement */
 
 #define U2F_CERT_KEY_FILE_TYPE "Flipper U2F Certificate Key File"
 #define U2F_CERT_KEY_VERSION   1
@@ -133,7 +133,7 @@ static bool u2f_data_cert_key_encrypt(uint8_t* cert_key) {
 
     FURI_LOG_I(TAG, "Encrypting user cert key");
 
-    // Generate random IV
+    // Génère IV aléatoire
     furi_hal_random_fill_buf(iv, 16);
 
     if(!furi_hal_crypto_enclave_load_key(U2F_DATA_FILE_ENCRYPTION_KEY_SLOT_UNIQUE, iv)) {
@@ -381,7 +381,7 @@ bool u2f_data_cnt_read(uint32_t* cnt_val) {
                 break;
             }
             if(version == U2F_COUNTER_VERSION_OLD) {
-                /* Compteur ancien format avec bug endianness */
+                /* Compteur ancien format, bug endianness */
                 FURI_LOG_W(TAG, "Counter from old version");
                 old_counter = true;
             } else if(version != U2F_COUNTER_VERSION) {

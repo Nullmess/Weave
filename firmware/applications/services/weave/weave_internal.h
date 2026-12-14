@@ -3,7 +3,7 @@
 #include "weave.h"
 bool weave_network_release_owner(Weave* weave, const char* appid, uint32_t timeout_ms);
 void weave_network_finish_owner(Weave* weave, const char* appid);
-/* Internal lifecycle hooks. Not FAP imports. */
+/* Hooks de cycle de vie internes, pas d'imports FAP */
 const char* weave_caller_appid(void);
 bool weave_usb_release_app(const char* appid);
 void weave_usb_reap_orphan(void);

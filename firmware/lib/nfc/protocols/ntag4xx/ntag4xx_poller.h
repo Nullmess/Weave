@@ -21,7 +21,7 @@ typedef union {
 
 typedef struct {
     Ntag4xxPollerEventType type; /* Type d’événement émis */
-    Ntag4xxPollerEventData* data; /* Données propres à l’événement */
+    Ntag4xxPollerEventData* data; /* Données propres à l'événement */
 } Ntag4xxPollerEvent;
 
 #ifdef __cplusplus

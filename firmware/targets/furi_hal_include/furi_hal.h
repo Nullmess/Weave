@@ -50,9 +50,9 @@ void furi_hal_deinit_early(void);
 /* Appel obligatoire après init_early */
 void furi_hal_init(void);
 
-/* Jump sans reset : main thread uniquement, kernel arrêté */
+/* Jump sans reset, main thread seul, kernel arrêté */
 /* Périphériques inactifs et aucune interrupt pending requis */
-/* Address référence le System Vector du nouveau firmware */
+/* Address réfère au System Vector du nouveau firmware */
 void furi_hal_switch(void* address);
 
 #ifdef __cplusplus

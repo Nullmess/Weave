@@ -26,7 +26,7 @@ Canvas* canvas_init(void) {
     canvas->orientation = CanvasOrientationHorizontal;
 
     u8g2_InitDisplay(&canvas->fb);
-    // Wake up display
+    // Réveille écran
     u8g2_SetPowerSave(&canvas->fb, 0);
 
     canvas_clear(canvas);
@@ -67,7 +67,7 @@ void canvas_commit(Canvas* canvas) {
     furi_check(canvas);
     u8g2_SendBuffer(&canvas->fb);
 
-    // Iterate over callbacks
+    // Itère sur callbacks
     canvas_lock(canvas);
     for
         M_EACH(p, canvas->canvas_callback_pair, CanvasCallbackPairArray_t) {

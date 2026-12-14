@@ -1,7 +1,4 @@
-/**
- * @file widget_element_i.h
- * GUI: internal Widget Element API
- */
+/** API interne Widget Element GUI */
 
 #pragma once
 

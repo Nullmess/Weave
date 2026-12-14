@@ -1,7 +1,7 @@
-/* Timings/layout issus du firmware Proxmark3 */
+/* Timings/layout issus firmware Proxmark3 */
 
-// https://github.com/RfidResearchGroup/proxmark3/blob/1c52152d30f7744c0336633317ea6640dbcdc796/client/src/cmdlfsecurakey.c
-/* Formats hors 26/32 bits exclus contre faux positifs */
+// Réf https://github.com/RfidResearchGroup/proxmark3/blob/1c52152d30f7744c0336633317ea6640dbcdc796/client/src/cmdlfsecurakey.c
+/* Formats hors 26/32 bits exclus (faux positifs) */
 
 #include <furi.h>
 #include <toolbox/protocols/protocol.h>
@@ -19,15 +19,15 @@
 #define SECURAKEY_RKKTH_ENCODED_FULL_SIZE_BYTE (8)
 
 #define SECURAKEY_DECODED_DATA_SIZE_BITS  (48)
-/* RKKT : facility 16 bits, carte 16 bits, checksums 16 bits */
-// RKKTH: 16-bit zero padding, 32-bit card number
+/* RKKT, facility 16 bits, carte 16 bits, checksums 16 bits */
+// RKKTH, padding zéro 16 bits, carte 32 bits
 #define SECURAKEY_DECODED_DATA_SIZE_BYTES (SECURAKEY_DECODED_DATA_SIZE_BITS / 8)
 #define LFRFID_FREQUENCY                  (125000)
 #define SECURAKEY_CLOCK_PER_BIT           (40) // RF/40
 #define SECURAKEY_READ_LONG_TIME \
-    (1000000 / (LFRFID_FREQUENCY / SECURAKEY_CLOCK_PER_BIT)) // 1000000 micro sec / sec
+    (1000000 / (LFRFID_FREQUENCY / SECURAKEY_CLOCK_PER_BIT)) // 1000000 micro sec par sec
 #define SECURAKEY_READ_SHORT_TIME  (SECURAKEY_READ_LONG_TIME / 2)
-#define SECURAKEY_READ_JITTER_TIME (SECURAKEY_READ_SHORT_TIME * 40 / 100) // 40% jitter tolerance
+#define SECURAKEY_READ_JITTER_TIME (SECURAKEY_READ_SHORT_TIME * 40 / 100) // Tolérance jitter 40%
 #define SECURAKEY_READ_SHORT_TIME_LOW \
     (SECURAKEY_READ_SHORT_TIME -      \
      SECURAKEY_READ_JITTER_TIME) /* Paramètres de décodage Manchester */
@@ -90,8 +90,8 @@ static void protocol_securakey_decode(ProtocolSecurakey* protocol) {
     // preamble     ??bitlen   reserved  EPfffffff   fffffffc   cccccccc   cccccccOP  CS?        CS2?
     // 0111111111 0 01100000 0 00000000 0 10000100 0 11001010 0 01011011 0 01010110 0 00010110 0 11100000 0 00000000 0 0000
 
-    /* RKKTH-02 : layout encodé parfois observé */
-    /* Format plaintext : préambule et numéro carte présumé 32 bits */
+    /* RKKTH-02, layout encodé parfois observé */
+    /* Format plaintext, préambule et carte présumé 32 bits */
     // preamble     unknown    unknown    cccccccc   cccccccc   cccccccc   cccccccc
     // 0          1            2           3           4           5           6
     // 0123456789 0 12345678 9 01234567 8 90123456 7 89012345 6 78901234 5 67890123
@@ -110,7 +110,7 @@ static void protocol_securakey_decode(ProtocolSecurakey* protocol) {
         if(bit_lib_get_bits(protocol->RKKT_encoded_data, 13, 6) == 26) {
             FURI_LOG_D(TAG, "26-bit RKKT detected");
             protocol->bit_format = 26;
-            /* Deux zéros initiaux conservés pour parsing, 00011010=011010 */
+            /* Deux zéros initiaux gardés pour parsing, 00011010=011010 */
             // get facility number (f)
             bit_lib_copy_bits(protocol->data, 8, 1, protocol->RKKT_encoded_data, 36);
 
@@ -118,7 +118,7 @@ static void protocol_securakey_decode(ProtocolSecurakey* protocol) {
         } else if(bit_lib_get_bits(protocol->RKKT_encoded_data, 13, 6) == 32) {
             FURI_LOG_D(TAG, "32-bit RKKT detected");
             protocol->bit_format = 32;
-            /* Deux zéros padding conservés ; sinon offset copie 7 au lieu de 8 */
+            /* Deux zéros padding gardés, sinon copie offset 7 au lieu de 8 */
             bit_lib_copy_bits(protocol->data, 2, 7, protocol->RKKT_encoded_data, 30);
 
             bit_lib_copy_bits(protocol->data, 9, 7, protocol->RKKT_encoded_data, 38);
@@ -129,23 +129,19 @@ static void protocol_securakey_decode(ProtocolSecurakey* protocol) {
         bit_lib_copy_bits(protocol->data, 17, 8, protocol->RKKT_encoded_data, 47);
         bit_lib_copy_bits(protocol->data, 25, 7, protocol->RKKT_encoded_data, 56);
 
-        /* Checksum incertain ; conserver sa valeur */
+        /* Checksum incertain, garder sa valeur */
         // CS1
         bit_lib_copy_bits(protocol->data, 32, 8, protocol->RKKT_encoded_data, 65);
         // CS2
         bit_lib_copy_bits(protocol->data, 40, 8, protocol->RKKT_encoded_data, 74);
     }
 
-    /* Layout décodé : pp désigne padding zéro */
-    // 26-bit format (1-bit EP,  8-bit facility number, 16-bit card number, 1-bit OP)
-    // pppppppp ffffffff cccccccc cccccccc CS1      CS2
-    // 00000000 00011011 00011111 00110001 00001111 01100000
+    /* Layout décodé, pp = padding zéro */
+    // Format 26 bits, EP, facility 8, carte 16, OP
 
-    // 32-bit format (1-bit EP, 14-bit facility number, 16-bit card number, 1-bit OP)
-    // ppffffff ffffffff cccccccc cccccccc CS1      CS2
-    // 00000010 01100101 00101101 10101011 00010110 11100000
+    // Format 32 bits, EP, facility 14, carte 16, OP
 
-    /* Format plaintext : préambule et numéro carte présumé 32 bits */
+    /* Format plaintext, préambule et carte présumé 32 bits */
     // pppppppp pppppppp cccccccc cccccccc cccccccc cccccccc
     // 00000000 00000000 00101011 00011101 00000100 01001010
 }
@@ -224,7 +220,7 @@ bool protocol_securakey_encoder_start(ProtocolSecurakey* protocol) {
     if(bit_lib_get_bits_16(protocol->data, 0, 16) == 0) {
         /* Préambule au début de RKKT_encoded_data */
         bit_lib_set_bits(protocol->RKKTH_encoded_data, 0, 0b01111111, 8);
-        bit_lib_set_bits(protocol->RKKTH_encoded_data, 8, 0b110, 3); //preamble cont.
+        bit_lib_set_bits(protocol->RKKTH_encoded_data, 8, 0b110, 3); // Préambule suite
         // write card number (c)
         bit_lib_copy_bits(protocol->RKKTH_encoded_data, 29, 8, protocol->data, 16);
         /* Spacers déjà nuls via memset */
@@ -234,7 +230,7 @@ bool protocol_securakey_encoder_start(ProtocolSecurakey* protocol) {
     } else {
         /* Préambule au début de RKKT_encoded_data */
         bit_lib_set_bits(protocol->RKKT_encoded_data, 0, 0b01111111, 8);
-        bit_lib_set_bits(protocol->RKKT_encoded_data, 8, 0b11001, 5); //preamble cont.
+        bit_lib_set_bits(protocol->RKKT_encoded_data, 8, 0b11001, 5); // Préambule suite
         if(bit_lib_get_bits(protocol->data, 0, 8) == 0) {
             protocol->bit_format = 26;
             // set bit length
@@ -323,7 +319,7 @@ bool protocol_securakey_write_data(ProtocolSecurakey* protocol, void* data) {
             request->t5577.block[0] =
                 (LFRFID_T5577_MODULATION_MANCHESTER | LFRFID_T5577_BITRATE_RF_40 |
                  (2
-                  << LFRFID_T5577_MAXBLOCK_SHIFT)); /* 64 bits encodés : 2 blocs de 32 bits */
+                  << LFRFID_T5577_MAXBLOCK_SHIFT)); /* 64 bits encodés, 2 blocs de 32 bits */
             request->t5577.block[1] = bit_lib_get_bits_32(protocol->RKKTH_encoded_data, 0, 32);
             request->t5577.block[2] = bit_lib_get_bits_32(protocol->RKKTH_encoded_data, 32, 32);
             request->t5577.blocks_to_write = 3;
@@ -334,7 +330,7 @@ bool protocol_securakey_write_data(ProtocolSecurakey* protocol, void* data) {
             request->t5577.block[0] =
                 (LFRFID_T5577_MODULATION_MANCHESTER | LFRFID_T5577_BITRATE_RF_40 |
                  (3
-                  << LFRFID_T5577_MAXBLOCK_SHIFT)); /* 96 bits encodés : 3 blocs de 32 bits */
+                  << LFRFID_T5577_MAXBLOCK_SHIFT)); /* 96 bits encodés, 3 blocs de 32 bits */
             request->t5577.block[1] = bit_lib_get_bits_32(protocol->RKKT_encoded_data, 0, 32);
             request->t5577.block[2] = bit_lib_get_bits_32(protocol->RKKT_encoded_data, 32, 32);
             request->t5577.block[3] = bit_lib_get_bits_32(protocol->RKKT_encoded_data, 64, 32);

@@ -54,7 +54,7 @@ typedef enum {
 
     DesktopEnclaveExit,
 
-    // Global events
+    // Events globaux
     DesktopGlobalPowerMenuOpen,
     DesktopGlobalPowerMenuClose,
     DesktopGlobalPowerMenuSleep,

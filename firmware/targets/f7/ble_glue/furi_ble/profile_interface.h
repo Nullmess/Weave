@@ -10,9 +10,9 @@ extern "C" {
 
 typedef struct FuriHalBleProfileTemplate FuriHalBleProfileTemplate;
 
-/* Structure obligatoirement premier champ des profils concrets */
+/* Structure doit être le 1er champ des profils concrets */
 typedef struct {
-    /* Config profil obligatoire pour vérifier appartenance instance */
+    /* Config profil requise pour vérifier l'appartenance */
 
     const FuriHalBleProfileTemplate* config;
 } FuriHalBleProfileBase;

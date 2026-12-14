@@ -37,10 +37,10 @@ void ffi_set_float(struct ffi_arg* arg, float v) {
     arg->v.f = v;
 }
 
-/* FFI : ARM 4 registres 32 bits ; Xtensa call0 : 6 */
-/* Alignement double/uint64 réduit arguments permis à deux */
+/* FFI, ARM 4 registres 32 bits, Xtensa call0 6 */
+/* Alignement double/uint64 réduit args permis à deux */
 
-/* x86_64 : registres distincts pour entiers et flottants */
+/* x86_64, registres distincts entiers/flottants */
 
 typedef ffi_word_t (*w4w_t)(ffi_word_t, ffi_word_t, ffi_word_t, ffi_word_t);
 typedef ffi_word_t (*w5w_t)(ffi_word_t, ffi_word_t, ffi_word_t, ffi_word_t, ffi_word_t);
@@ -146,7 +146,7 @@ int ffi_call_mjs(ffi_fn_t* func, int nargs, struct ffi_arg* res, struct ffi_arg*
         ffi_word_t r;
         if(doubles == 0) {
             if(floats == 0) {
-                /* Sans float/double : six arguments word maximum */
+                /* Sans float/double, six args word max */
 
                 if(nargs <= 4) {
                     w4w_t f = (w4w_t)func;
@@ -264,7 +264,7 @@ int ffi_call_mjs(ffi_fn_t* func, int nargs, struct ffi_arg* res, struct ffi_arg*
         ffi_word_t r;
         if(doubles == 0) {
             if(floats == 0) {
-                /* Sans float/double : six arguments word maximum */
+                /* Sans float/double, six args word max */
 
                 if(nargs <= 4) {
                     b4w_t f = (b4w_t)func;
@@ -381,7 +381,7 @@ int ffi_call_mjs(ffi_fn_t* func, int nargs, struct ffi_arg* res, struct ffi_arg*
     case FFI_CTYPE_DOUBLE: {
         double r;
         if(doubles == 0) {
-            /* Sans double : six arguments word maximum */
+            /* Sans double, six args word max */
 
             if(nargs <= 4) {
                 d4w_t f = (d4w_t)func;
@@ -448,7 +448,7 @@ int ffi_call_mjs(ffi_fn_t* func, int nargs, struct ffi_arg* res, struct ffi_arg*
     case FFI_CTYPE_FLOAT: {
         double r;
         if(floats == 0) {
-            /* Sans float : six arguments word maximum */
+            /* Sans float, six args word max */
 
             if(nargs <= 4) {
                 f4w_t f = (f4w_t)func;

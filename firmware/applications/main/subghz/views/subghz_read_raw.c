@@ -431,12 +431,12 @@ bool subghz_read_raw_input(InputEvent* event, void* context) {
                     model->status = SubGhzReadRAWStatusIDLE;
                     break;
                 case SubGhzReadRAWStatusLoadKeyIDLE:
-                    //Exit
+                    // Quitter
                     instance->callback(SubGhzCustomEventViewReadRAWBack, instance->context);
                     break;
 
                 default:
-                    //Exit
+                    // Quitter
                     instance->callback(SubGhzCustomEventViewReadRAWBack, instance->context);
                     break;
                 }
@@ -453,7 +453,7 @@ bool subghz_read_raw_input(InputEvent* event, void* context) {
                 } else if(
                     (model->status == SubGhzReadRAWStatusIDLE) ||
                     (model->status == SubGhzReadRAWStatusLoadKeyIDLE)) {
-                    //Erase
+                    // Effacer
                     model->status = SubGhzReadRAWStatusStart;
                     model->rssi_history_end = false;
                     model->ind_write = 0;
@@ -472,7 +472,7 @@ bool subghz_read_raw_input(InputEvent* event, void* context) {
 
                     instance->callback(SubGhzCustomEventViewReadRAWSave, instance->context);
                 } else if(model->status == SubGhzReadRAWStatusLoadKeyIDLE) {
-                    //More
+                    // Plus
                     instance->callback(SubGhzCustomEventViewReadRAWMore, instance->context);
                 }
             },
@@ -483,7 +483,7 @@ bool subghz_read_raw_input(InputEvent* event, void* context) {
             SubGhzReadRAWModel * model,
             {
                 if(model->status == SubGhzReadRAWStatusStart) {
-                    //Record
+                    // Enregistrer
                     instance->callback(SubGhzCustomEventViewReadRAWREC, instance->context);
                     model->status = SubGhzReadRAWStatusREC;
                     model->ind_write = 0;

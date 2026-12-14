@@ -28,7 +28,7 @@ static const uint8_t default_config_ntag_i2c[] = {0x01, 0x00, 0xF8, 0x48, 0x08, 
 static void nfc_generate_mf_ul_uid(uint8_t* uid) {
     uid[0] = NXP_MANUFACTURER_ID;
     furi_hal_random_fill_buf(&uid[1], 6);
-    uid[3] |= 0x01; // To avoid forbidden 0x88 value
+    uid[3] |= 0x01; // Évite valeur interdite 0x88
     /* Nibble haut observé 8, génération inconnue */
     uid[6] &= 0x0F;
     uid[6] |= 0x80;
@@ -139,7 +139,7 @@ static void nfc_generate_ntag203(NfcDevice* nfc_device) {
     mfu_data->type = MfUltralightTypeNTAG203;
     mfu_data->pages_total = 42;
     mfu_data->pages_read = 42;
-    mfu_data->page[2].data[1] = 0x48; // Internal byte
+    mfu_data->page[2].data[1] = 0x48; // Byte interne
     memcpy(&mfu_data->page[3], default_data_ntag203, sizeof(MfUltralightPage)); //-V1086
 
     nfc_device_set_data(nfc_device, NfcProtocolMfUltralight, mfu_data);
@@ -149,7 +149,7 @@ static void nfc_generate_ntag203(NfcDevice* nfc_device) {
 static void nfc_generate_ntag21x_common(MfUltralightData* mfu_data, uint8_t num_pages) {
     nfc_generate_mf_ul_with_config_common(mfu_data, num_pages);
     memcpy(&mfu_data->version, version_bytes_ntag21x, sizeof(MfUltralightVersion));
-    mfu_data->page[2].data[1] = 0x48; // Internal byte
+    mfu_data->page[2].data[1] = 0x48; // Byte interne
     // Capability container
     mfu_data->page[3].data[0] = 0xE1;
     mfu_data->page[3].data[1] = 0x10;
@@ -311,7 +311,7 @@ static void nfc_generate_ntag_i2c_plus_2k(NfcDevice* nfc_device) {
 static void nfc_generate_mf_classic_uid(uint8_t* uid, uint8_t length) {
     uid[0] = NXP_MANUFACTURER_ID;
     furi_hal_random_fill_buf(&uid[1], length - 1);
-    uid[3] |= 0x01; // To avoid forbidden 0x88 value
+    uid[3] |= 0x01; // Évite valeur interdite 0x88
 }
 
 static void
@@ -338,12 +338,12 @@ static void
 }
 
 static void nfc_generate_mf_classic_sector_trailer(MfClassicData* data, uint8_t block) {
-    /* Factory : toutes clés FFFFFFFFFFFF, octets 6..8 FF0780 */
+    /* Factory, toutes clés FFFFFFFFFFFF, octets 6..8 FF0780 */
     MfClassicSectorTrailer* sec_tr = (MfClassicSectorTrailer*)data->block[block].data;
     sec_tr->access_bits.data[0] = 0xFF;
     sec_tr->access_bits.data[1] = 0x07;
     sec_tr->access_bits.data[2] = 0x80;
-    sec_tr->access_bits.data[3] = 0x69; // Nice
+    sec_tr->access_bits.data[3] = 0x69; // Sympa
 
     for(int i = 0; i < 6; i++) {
         sec_tr->key_a.data[i] = 0xFF;
@@ -363,7 +363,7 @@ static void nfc_generate_mf_classic_block_0(
     uint8_t sak,
     uint8_t atqa0,
     uint8_t atqa1) {
-    /* Bloc 16 octets ; UID quatre ou sept octets */
+    /* Bloc 16 octets, UID 4 ou 7 octets */
     furi_assert(uid_len == 4 || uid_len == 7);
     furi_assert(block);
 

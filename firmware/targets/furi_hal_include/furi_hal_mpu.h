@@ -9,10 +9,10 @@ extern "C" {
 #endif
 
 typedef enum {
-    FuriHalMpuRegionNULL = 0x00, /* Région 0 : protection contre NULL dereference */
-    FuriHalMpuRegionMainStack = 0x01, /* Région 1 : protection Main Stack */
+    FuriHalMpuRegionNULL = 0x00, /* Région 0, protection contre déréférencement NULL */
+    FuriHalMpuRegionMainStack = 0x01, /* Région 1, protection main stack */
     FuriHalMpuRegionThreadStack =
-        0x02, /* Région 2 : protection stack du thread RTOS courant */
+        0x02, /* Région 2, protection stack du thread RTOS courant */
     FuriHalMpuRegion3 = 0x03,
     FuriHalMpuRegion4 = 0x04,
     FuriHalMpuRegion5 = 0x05,

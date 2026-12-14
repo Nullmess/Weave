@@ -27,14 +27,14 @@ struct DesktopMainView {
     void* context;
 };
 
-/* A horizontal three-tile launcher fits the 128x64 display. */
+/* Launcher horizontal 3 tuiles tient dans 128x64 */
 #define WEAVE_LAUNCHER_COUNT 3U
 
 static const char* const weave_launcher_labels[WEAVE_LAUNCHER_COUNT] = {
     "Apps", "Files", "Settings",
 };
 
-/* Mini 3x5 digits inside the battery frame; no fonts outside the icon. */
+/* Chiffres mini 3x5 dans cadre batterie, pas de font hors icône */
 static const uint8_t weave_battery_digits[11][5] = {
     {7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7},
     {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1}, {7, 4, 7, 1, 7},
@@ -46,7 +46,7 @@ static void weave_battery_draw(Canvas* canvas, uint32_t battery) {
     char value[5];
     if(battery > 100) battery = 100;
     snprintf(value, sizeof(value), "%lu%%", (unsigned long)battery);
-    /* Slim 18x8 battery; keep clear of the sky and clock baseline. */
+    /* Batterie 18x8, garder distance du ciel et baseline horloge */
     canvas_draw_frame(canvas, 107, 1, 18, 8);
     canvas_draw_box(canvas, 125, 3, 2, 4);
     uint8_t count = 0;
@@ -64,13 +64,11 @@ static void weave_battery_draw(Canvas* canvas, uint32_t battery) {
     }
 }
 
-/* Animated 1-bit sea. 24 frames per dive: the dolphin enters the water,
- * disappears below the surface, resurfaces and then leaps to the right. The
- * water mask is applied after the sprite so immersion is pixel-accurate. */
+/* Mer 1-bit animée, 24 frames par plongeon, masque eau après sprite */
 static void weave_ocean_draw(Canvas* canvas, uint32_t tick) {
     static const uint8_t waterline[16] = {58, 58, 57, 57, 58, 59, 59, 58,
                                           58, 58, 57, 57, 58, 59, 59, 58};
-    /* Top-left sprite Y, not its centre. Values 65+ hide it under water. */
+    /* Y du coin haut-gauche sprite, 65+ = caché sous l'eau */
     static const int8_t jump_y[24] = {
         65, 65, 65, 64, 61, 58, 54, 50, 47, 45, 44, 44,
         44, 45, 47, 50, 54, 58, 61, 64, 65, 65, 65, 65,
@@ -83,8 +81,7 @@ static void weave_ocean_draw(Canvas* canvas, uint32_t tick) {
     if(jump_y[phase] < 64) {
         canvas_draw_icon(canvas, x, jump_y[phase], dolphin);
     }
-    /* The sea occludes the sprite, frame by frame, rather than allowing it
-     * to float on top of the surface even when it should be submerged. */
+    /* Mer occulte le sprite frame par frame, pas flottant sur la surface */
     canvas_set_color(canvas, ColorWhite);
     uint32_t offset = (tick * 2U) % COUNT_OF(waterline);
     for(int32_t px = 0; px < 128; px++) {
@@ -97,7 +94,7 @@ static void weave_ocean_draw(Canvas* canvas, uint32_t tick) {
         uint32_t idx = (px + COUNT_OF(waterline) - offset) % COUNT_OF(waterline);
         canvas_draw_dot(canvas, px, waterline[idx]);
     }
-    /* Short splash only at the moment the head leaves/re-enters the water. */
+    /* Éclaboussure courte seulement quand la tête sort/entre */
     if(phase == 5 || phase == 6 || phase == 17 || phase == 18) {
         int32_t splash_x = x + (phase < 12 ? 2 : 19);
         if(splash_x >= 0 && splash_x < 128) {
@@ -109,7 +106,7 @@ static void weave_ocean_draw(Canvas* canvas, uint32_t tick) {
 
 static void weave_sun_draw(Canvas* canvas, int32_t x, int32_t y, uint32_t tick) {
     canvas_draw_disc(canvas, x, y, 3);
-    /* Rays alternate a single pixel, a subtle sparkle rather than blinking. */
+    /* Rayons alternent 1 pixel, scintillement discret sans clignoter */
     uint8_t radius = tick % 4 < 2 ? 6 : 5;
     canvas_draw_dot(canvas, x - radius, y);
     canvas_draw_dot(canvas, x + radius, y);
@@ -132,7 +129,7 @@ static void weave_moon_draw(Canvas* canvas, int32_t x, int32_t y) {
 }
 
 static void weave_cloud_draw(Canvas* canvas, int32_t x, int32_t y) {
-    /* Hollow 17x6 cloud avoids large black patches on a 128x64 LCD. */
+    /* Nuage creux 17x6, évite grandes taches noires sur LCD 128x64 */
     canvas_draw_line(canvas, x + 1, y + 5, x + 16, y + 5);
     canvas_draw_line(canvas, x, y + 3, x, y + 4);
     canvas_draw_line(canvas, x + 1, y + 2, x + 4, y + 2);
@@ -143,10 +140,7 @@ static void weave_cloud_draw(Canvas* canvas, int32_t x, int32_t y) {
     canvas_draw_line(canvas, x + 16, y + 3, x + 16, y + 4);
 }
 
-/* DateTime comes from the Flipper's RTC, i.e. its configured local time.
- * No network/timezone service or floating-point maths are needed. Sunrise
- * and sunset are illustrative fixed times (07:00 and 19:00 local), not GPS
- * or astronomical calculations. Twilight gradually exchanges clouds/stars. */
+/* DateTime = RTC local Flipper, pas de réseau ni float, aube/coucher fixes 07h/19h */
 static void weave_sky_draw(Canvas* canvas, const DateTime* dt, uint32_t tick) {
     uint32_t minutes = (uint32_t)dt->hour * 60U + dt->minute;
     const uint32_t sunrise = 7U * 60U;
@@ -156,13 +150,12 @@ static void weave_sky_draw(Canvas* canvas, const DateTime* dt, uint32_t tick) {
         (minutes >= sunset ? minutes - sunset : minutes + 1440U - sunset);
     uint32_t duration = 720U;
     int32_t x = 13 + (int32_t)(elapsed * 88U / duration);
-    /* Parabolic path from left horizon to zenith to right horizon. */
+    /* Trajectoire parabolique horizon gauche, zénith, horizon droit */
     uint32_t height = elapsed * (duration - elapsed) * 11U /
                       (360U * 360U);
     int32_t y = 17 - (int32_t)height;
 
-    /* Approximate 45-minute dawn and dusk: progressively remove stars
-     * and introduce clouds, rather than suddenly swapping the whole sky. */
+    /* Aube/crépuscule ~45 min, retire étoiles et ajoute nuages progressivement */
     uint32_t daylight = day ? 4U : 0U;
     uint32_t from_sunrise = minutes > sunrise ? minutes - sunrise : sunrise - minutes;
     uint32_t from_sunset = minutes > sunset ? minutes - sunset : sunset - minutes;
@@ -174,7 +167,7 @@ static void weave_sky_draw(Canvas* canvas, const DateTime* dt, uint32_t tick) {
                                         2U - 2U * from_sunset / 45U;
     }
 
-    /* Day clouds travel at independent speeds; always stay above the date. */
+    /* Nuages jour à vitesses indép, toujours au-dessus de la date */
     static const uint8_t cloud_start[3] = {7, 53, 96};
     for(uint32_t i = 0; i < 3; i++) {
         if(i >= daylight) continue;
@@ -182,7 +175,7 @@ static void weave_sky_draw(Canvas* canvas, const DateTime* dt, uint32_t tick) {
         if(cx > 0 && cx < 110) weave_cloud_draw(canvas, cx, i % 2 ? 11 : 5);
     }
 
-    /* Sparse, twinkling stars on the upper edge of the screen at night. */
+    /* Étoiles clairsemées scintillantes en haut de l'écran la nuit */
     static const uint8_t star_x[6] = {7, 29, 43, 80, 95, 116};
     static const uint8_t star_y[6] = {6, 14, 5, 13, 3, 17};
     for(uint32_t i = 0; i < 6U - (daylight * 6U / 4U); i++) {
@@ -215,7 +208,7 @@ static void weave_clock_draw(Canvas* canvas, uint32_t tick) {
     weave_ocean_draw(canvas, tick);
 }
 
-/* Compact launcher pictograms with 1px strokes. */
+/* Pictogrammes compacts, traits 1 px */
 static void weave_launcher_icon(Canvas* canvas, uint32_t index, int32_t cx, int32_t cy) {
     if(index == 0) {
         canvas_draw_icon(canvas, cx - 7, cy - 7, &A_Plugins_14);
@@ -230,7 +223,7 @@ static void weave_launcher_draw(Canvas* canvas, const WeaveMainModel* model) {
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str_aligned(canvas, 64, 10, AlignCenter, AlignBottom, "Menu");
-    /* 3 x 40px tiles, with 2px spacing. The icons share one vertical axis. */
+    /* 3 tuiles 40 px, espacement 2 px, icônes même axe vertical */
     for(uint32_t index = 0; index < WEAVE_LAUNCHER_COUNT; index++) {
         const int32_t x = 2 + (int32_t)index * 42;
         const int32_t cx = x + 20;

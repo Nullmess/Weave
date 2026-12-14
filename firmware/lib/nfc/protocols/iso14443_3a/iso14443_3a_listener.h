@@ -26,16 +26,16 @@ typedef struct {
     Iso14443_3aListenerEventData* data;
 } Iso14443_3aListenerEvent;
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 Iso14443_3aError
     iso14443_3a_listener_tx(Iso14443_3aListener* instance, const BitBuffer* tx_buffer);
 
-/* Usage uniquement dans callback ; parité fournie dans tx_buffer */
+/* Usage callback seulement, parité fournie dans tx_buffer */
 Iso14443_3aError iso14443_3a_listener_tx_with_custom_parity(
     Iso14443_3aListener* instance,
     const BitBuffer* tx_buffer);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 Iso14443_3aError iso14443_3a_listener_send_standard_frame(
     Iso14443_3aListener* instance,
     const BitBuffer* tx_buffer);

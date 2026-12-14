@@ -47,7 +47,7 @@ bool iso_3166_get_two_letter(Storage* storage, uint16_t country_code, FuriString
         if(furi_string_size(line) < 2) {
             furi_string_free(line);
             FURI_LOG_E("Lfrifd:Iso_3166", "Not enough data for two-letter code");
-            return false; /* Données insuffisantes pour code deux lettres */
+            return false; /* Données insuffisantes pour code 2 lettres */
         }
         // AFAFGAfghanistan
         furi_string_left(line, 2); // AF
@@ -68,7 +68,7 @@ bool iso_3166_get_three_letter(
         if(furi_string_size(line) < 5) {
             furi_string_free(line);
             FURI_LOG_E("Lfrifd:Iso_3166", "Not enough data for three-letter code");
-            return false; /* Données insuffisantes pour code trois lettres */
+            return false; /* Données insuffisantes pour code 3 lettres */
         }
         // AFAFGAfghanistan
         furi_string_left(line, 5); // AFAFG

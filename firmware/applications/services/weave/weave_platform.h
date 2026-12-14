@@ -1,7 +1,4 @@
-/** Generic platform feature discovery, independent of application protocols.
- * Capability bits describe implemented interfaces, not hardware availability.
- * State bits are a point-in-time snapshot; acquisition can still return BUSY.
- */
+/** Discovery features ; capacités = interfaces implémentées, pas le matériel */
 #pragma once
 #include "weave.h"
 #ifdef __cplusplus
@@ -17,7 +14,7 @@ extern "C" {
 #define WEAVE_CAP_KEYSTORE (1UL << 6)
 #define WEAVE_CAP_VAULT_RECOVERY (1UL << 7)
 #define WEAVE_CAP_BLE_GATT (1UL << 8)
-/* Strong security features are reserved, not advertised by this firmware. */
+/* Features de sécurité fortes réservées, non annoncées par ce firmware */
 #define WEAVE_CAP_HARDWARE_ANTI_ROLLBACK (1UL << 9)
 #define WEAVE_CAP_MEMORY_ISOLATION (1UL << 10)
 #define WEAVE_CAP_NFC_ISODEP (1UL << 11)

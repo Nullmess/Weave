@@ -90,7 +90,7 @@ static ViewPort* bt_pin_code_view_port_alloc(Bt* bt) {
 static void bt_pin_code_show(Bt* bt, uint32_t pin_code) {
     bt->pin_code = pin_code;
     if(!bt->pin_code_view_port) {
-        // Pin code view port
+        // Viewport code PIN
         bt->pin_code_view_port = bt_pin_code_view_port_alloc(bt);
         gui_add_view_port(bt->gui, bt->pin_code_view_port, GuiLayerFullscreen);
     }
@@ -157,7 +157,7 @@ Bt* bt_alloc(void) {
     bt->max_packet_size = BLE_PROFILE_SERIAL_PACKET_SIZE_MAX;
     bt->current_profile = NULL;
     bt->weave_lease = false;
-    // Keys storage
+    // Stockage des clés
     bt->keys_storage = bt_keys_storage_alloc(BT_KEYS_STORAGE_PATH);
 
     bt->message_queue = furi_message_queue_alloc(8, sizeof(BtMessage));
@@ -181,7 +181,7 @@ Bt* bt_alloc(void) {
     bt->rpc = furi_record_open(RECORD_RPC);
     bt->rpc_event = furi_event_flag_alloc();
 
-    // API evnent
+    // Event API
     bt->api_event = furi_event_flag_alloc();
 
     return bt;
@@ -222,7 +222,7 @@ static void bt_rpc_send_bytes_callback(void* context, uint8_t* bytes, size_t byt
     Bt* bt = context;
 
     if(furi_event_flag_get(bt->rpc_event) & BT_RPC_EVENT_DISCONNECTED) {
-        /* Déconnexion déjà active : arrêter envoi */
+        /* Déconnexion déjà active, arrête envoi */
         return;
     }
     furi_event_flag_clear(bt->rpc_event, BT_RPC_EVENT_ALL & (~BT_RPC_EVENT_DISCONNECTED));
@@ -242,7 +242,7 @@ static void bt_rpc_send_bytes_callback(void* context, uint8_t* bytes, size_t byt
         if(event_flag & BT_RPC_EVENT_DISCONNECTED) {
             break;
         } else {
-            // If we didn't get BT_RPC_EVENT_DISCONNECTED, then clear everything else
+            // Si pas de BT_RPC_EVENT_DISCONNECTED, tout nettoyer
             furi_event_flag_clear(bt->rpc_event, BT_RPC_EVENT_ALL & (~BT_RPC_EVENT_DISCONNECTED));
         }
     }
@@ -269,10 +269,10 @@ static bool bt_on_gap_event_callback(GapEvent event, void* context) {
         weave_ble_profile_gap(event);
 #endif
     if(event.type == GapEventTypeConnected) {
-        // Update status bar
+        // Met à jour status bar
         bt->status = BtStatusConnected;
         do_update_status = true;
-        /* Effacer flag DISCONNECTED potentiellement hérité de session précédente */
+        /* Efface flag DISCONNECTED hérité de session précédente */
         furi_event_flag_clear(bt->rpc_event, BT_RPC_EVENT_DISCONNECTED);
 
         if(current_profile_is_serial) {
@@ -295,7 +295,7 @@ static bool bt_on_gap_event_callback(GapEvent event, void* context) {
                 FURI_LOG_W(TAG, "RPC is busy, failed to open new session");
             }
         }
-        // Update battery level
+        // Met à jour niveau batterie
         PowerInfo info;
         power_get_info(bt->power, &info);
         BtMessage message = {.type = BtMessageTypeUpdateStatus};
@@ -525,7 +525,7 @@ static void bt_handle_get_settings(Bt* bt, BtMessage* message) {
 
 static void bt_handle_set_settings(Bt* bt, BtMessage* message) {
     bt->bt_settings = *message->data.csettings;
-    // Don't allow an obsolete settings client to persist Bluetooth OFF.
+    // Empêche un client settings obsolète de garder Bluetooth OFF
     bt->bt_settings.enabled = true;
     bt_apply_settings(bt);
     bt_settings_save(&bt->bt_settings);
@@ -537,9 +537,7 @@ static void bt_handle_reload_keys_settings(Bt* bt) {
     bt_load_settings(bt);
 }
 
-/* BLE picks its advertisement name when the serial profile starts.
- * Preload the SD-backed Weave override before that point. Otherwise BT can
- * continue advertising the factory name after the hostname was changed. */
+/* BLE choisit son nom au start serial, précharge override SD Weave avant */
 extern void furi_hal_version_set_custom_name(const char* name);
 
 static void bt_restore_weave_hostname(Storage* storage) {
@@ -570,8 +568,7 @@ static void bt_init_keys_settings(Bt* bt) {
     if(storage_sd_status(storage) != FSE_OK) {
         FURI_LOG_D(TAG, "SD Card not ready, skipping settings");
 
-        // Internal storage may be unavailable without an SD card. Still start
-        // BLE advertising on a functioning radio and retry settings on mount.
+        // Storage interne peut manquer sans SD, BLE démarre quand même, retry au mount
         bt->bt_settings.enabled = true;
         bt_start_application(bt);
         if(bt->current_profile) {
@@ -618,19 +615,19 @@ int32_t bt_srv(void* p) {
             (void*)message.lock,
             (void*)message.result);
         if(message.type == BtMessageTypeUpdateStatus) {
-            // Update view ports
+            // Met à jour viewports
             bt_statusbar_update(bt);
             bt_pin_code_hide(bt);
             if(bt->status_changed_cb) {
                 bt->status_changed_cb(bt->status, bt->status_changed_ctx);
             }
         } else if(message.type == BtMessageTypeUpdateBatteryLevel) {
-            // Update battery level
+            // Met à jour niveau batterie
             furi_hal_bt_update_battery_level(message.data.battery_level);
         } else if(message.type == BtMessageTypeUpdatePowerState) {
             furi_hal_bt_update_power_state(message.data.power_state_charging);
         } else if(message.type == BtMessageTypePinCodeShow) {
-            // Display PIN code
+            // Affiche code PIN
             bt_pin_code_show(bt, message.data.pin_code);
         } else if(message.type == BtMessageTypeKeysStorageUpdated) {
             bt_keys_storage_update(

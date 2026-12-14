@@ -25,7 +25,7 @@ void mbedtls_platform_zeroize(void* p, size_t n) {
     volatile uint8_t* out = p;
     while(n--) *out++ = 0;
 }
-/* ARM EABI compiler-generated memory operations. */
+/* Opérations mémoire générées par le compilo ARM EABI */
 void __aeabi_memcpy(void* d, const void* s, size_t n) { memcpy(d,s,n); }
 void __aeabi_memcpy4(void* d, const void* s, size_t n) { memcpy(d,s,n); }
 void __aeabi_memcpy8(void* d, const void* s, size_t n) { memcpy(d,s,n); }

@@ -1,7 +1,4 @@
-/**
- * @file empty_screen.h
- * GUI: EmptyScreen view module API
- */
+/** API module EmptyScreen GUI */
 
 #pragma once
 
@@ -11,7 +8,7 @@
 extern "C" {
 #endif
 
-/** Empty screen anonymous structure */
+/** Struct EmptyScreen anonyme */
 typedef struct EmptyScreen EmptyScreen;
 
 EmptyScreen* empty_screen_alloc(void);

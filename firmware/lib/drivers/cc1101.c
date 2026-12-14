@@ -9,7 +9,7 @@ static bool
 
     while(furi_hal_gpio_read(handle->miso)) {
         if(furi_hal_cortex_timer_is_expired(timer)) {
-            //timeout
+            // timeout
             return false;
         }
     }
@@ -127,7 +127,7 @@ CC1101Status cc1101_flush_tx(const FuriHalSpiBusHandle* handle) {
 uint32_t cc1101_set_frequency(const FuriHalSpiBusHandle* handle, uint32_t value) {
     uint64_t real_value = (uint64_t)value * CC1101_FDIV / CC1101_QUARTZ;
 
-    // Sanity check
+    // Contrôle de cohérence
     assert((real_value & CC1101_FMASK) == real_value);
 
     cc1101_write_reg(handle, CC1101_FREQ2, (real_value >> 16) & 0xFF);

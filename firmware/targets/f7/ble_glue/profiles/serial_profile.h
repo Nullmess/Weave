@@ -15,13 +15,13 @@ typedef enum {
     FuriHalBtSerialRpcStatusActive,
 } FuriHalBtSerialRpcStatus;
 
-/** Serial service callback type */
+/** Type de callback du service serial */
 typedef SerialServiceEventCallback FuriHalBtSerialCallback;
 
-/** Serial profile descriptor */
+/** Descriptor du profil serial */
 extern const FuriHalBleProfileTemplate* const ble_profile_serial;
 
-/* Transmission BLE ; true si réussie */
+/* Transmission BLE, true si réussie */
 
 bool ble_profile_serial_tx(FuriHalBleProfileBase* profile, uint8_t* data, uint16_t size);
 

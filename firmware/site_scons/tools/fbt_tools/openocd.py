@@ -5,7 +5,7 @@ from SCons.Defaults import Touch
 
 __OPENOCD_BIN = "openocd"
 
-# TODO: FL-3663: passer les arguments en listes
+# TODO FL-3663 passer les args en listes
 _oocd_action = Action(
     "${OPENOCD} ${OPENOCD_OPTS} ${OPENOCD_COMMAND}",
     "${OPENOCDCOMSTR}",

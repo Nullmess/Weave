@@ -9,7 +9,7 @@
 volatile bool furi_hal_debug_gdb_session_active = false;
 
 void furi_hal_debug_enable(void) {
-    // Low power mode debug
+    // Debug mode low power
     LL_DBGMCU_EnableDBGSleepMode();
     LL_DBGMCU_EnableDBGStopMode();
     LL_DBGMCU_EnableDBGStandbyMode();
@@ -26,7 +26,7 @@ void furi_hal_debug_enable(void) {
 }
 
 void furi_hal_debug_disable(void) {
-    // Low power mode debug
+    // Debug mode low power
     LL_DBGMCU_DisableDBGSleepMode();
     LL_DBGMCU_DisableDBGStopMode();
     LL_DBGMCU_DisableDBGStandbyMode();

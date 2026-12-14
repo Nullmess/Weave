@@ -8,9 +8,7 @@ extern "C" {
 
 DICT_DEF2(AddressCache, int, M_DEFAULT_OPLIST, Elf32_Addr, M_DEFAULT_OPLIST) //-V1048
 
-/**
- * Callable elf entry type
- */
+/** Type entrée ELF appelable */
 typedef int32_t(entry_t)(void*);
 
 typedef struct ELFSection ELFSection;
@@ -31,7 +29,7 @@ DICT_DEF2(ELFSectionDict, const char*, M_CSTR_OPLIST, ELFSection, M_POD_OPLIST)
 
 struct ELFFile {
     uint32_t file_size;
-    /* Per-block hashes bound to a caller-supplied full-file SHA-256. */
+    /* Hashes par bloc liés au SHA-256 fichier complet fourni */
     uint8_t* verification;
     uint32_t verified_block;
     bool verification_failed;

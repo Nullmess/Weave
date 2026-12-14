@@ -53,10 +53,9 @@ static void loader_cli_open(FuriString* args, Loader* loader) {
             break;
         }
 
-        /* Arguments chemins avec espaces : formats quotés et non quotés */
-        //   loader open subghz "/ext/subghz/Some File.sub"  (quoted — preferred)
-        //   loader open subghz /ext/subghz/Some File.sub    (unquoted remainder)
-        /* Quotes littérales empêchent ouverture storage ; issue #4248 */
+        /* Args chemins avec espaces, formats quotés et non quotés */
+        // Ex loader open subghz "/ext/subghz/Some File.sub" (quoted) ou sans quotes
+        /* Quotes littérales empêchent ouverture storage, issue #4248 */
         if(furi_string_size(args) > 0) {
             if(furi_string_get_char(args, 0) == '\"') {
                 if(!args_read_probably_quoted_string_and_trim(args, app_args)) {

@@ -31,7 +31,7 @@ static FATFS* pfs = NULL;
 static bool flipper_update_mount_sd(void) {
     for(int i = 0; i < furi_hal_sd_max_mount_retry_count(); ++i) {
         if(furi_hal_sd_init((i % 2) == 0) != FuriStatusOk) {
-            /* Prochaine tentative sans reset carte : attendre stabilisation */
+            /* Prochaine tentative sans reset carte, attendre stabilisation */
             furi_delay_ms(1000);
             continue;
         }
@@ -44,7 +44,7 @@ static bool flipper_update_mount_sd(void) {
 }
 
 static bool flipper_update_init(void) {
-    /* TODO FL-3504: configurer périphériques manquants */
+    /* TODO FL-3504 configurer périphériques manquants */
     furi_hal_bus_enable(FuriHalBusHSEM);
     furi_hal_bus_enable(FuriHalBusIPCC);
     furi_hal_bus_enable(FuriHalBusRNG);
@@ -70,9 +70,7 @@ static bool flipper_update_init(void) {
     return false;
 }
 
-/* A CRC is only an accidental-corruption check, not an authentication check.
- * Read exactly the opened file's bounded size, never a whole 64KiB chunk
- * into an allocation sized for a smaller file. Reject short reads and errors. */
+/* CRC = anti-corruption, pas authentification, lire taille exacte, rejeter reads courts */
 static bool boot_read_exact(FIL* file, uint8_t* out, size_t size) {
     while(size) {
         const UINT wanted = size > 4096U ? 4096U : (UINT)size;
@@ -84,8 +82,7 @@ static bool boot_read_exact(FIL* file, uint8_t* out, size_t size) {
     return true;
 }
 
-/* The RAM updater is linked at SRAM1_BASE and uses the firmware's stack top.
- * A bad vector or an image overlapping the active stack must never be jumped to. */
+/* Updater RAM lié à SRAM1_BASE, jamais sauter vers vecteur invalide ou stack chevauchée */
 static bool boot_stage_layout_valid(const uint8_t* img, size_t size,
                                     uint32_t base, uint32_t stack_top, uint32_t stack_size) {
     if(!img || size < 10U || stack_top <= base || stack_size >= stack_top - base ||
@@ -137,14 +134,12 @@ static bool flipper_update_load_stage(const FuriString* work_dir, UpdateManifest
     }
     if(f_close(&file) != FR_OK) valid = false;
 #ifdef WEAVE_BOOT_OTP_AUTHENTICATION
-    /* Hash the exact RAM buffer that will execute, not a second SD read. */
-    /* The stock boot stack is only 1 KiB. Refuse until an approved linker
-     * profile reserves more stack and its peak usage has been measured. */
+    /* Hash le buffer RAM exact qui va s'exécuter, pas une 2e lecture SD */
+    /* Stack boot stock de 1 KiB, refuser tant qu'un profil linker n'a pas réservé plus de stack */
     if(valid) valid = stack_size >= 8192U && weave_boot_digest_matches(stage_digest, img, (size_t)length);
 #endif
     if(valid) {
-        /* The destination reuses the running firmware's data area. No further
-         * filesystem/heap access is safe after this copy. */
+        /* Destination = zone data du firmware en cours, plus d'accès FS/heap après cette copie */
         __disable_irq();
         memmove((void*)(uintptr_t)base, img, (size_t)length);
         LL_SYSCFG_SetRemapMemory(LL_SYSCFG_REMAP_SRAM);
@@ -251,7 +246,7 @@ void flipper_boot_update_exec(void) {
             break;
         }
 
-        /* Repeat the checks at boot: SD files may have changed since prepare. */
+        /* Refaire les vérifs au boot, fichiers SD peuvent avoir changé depuis prepare */
         const uint8_t target = furi_hal_version_get_hw_target();
         if(manifest->manifest_version < UPDATE_OPERATION_MIN_MANIFEST_VERSION ||
            (target && target != manifest->target)) {

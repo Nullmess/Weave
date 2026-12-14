@@ -78,7 +78,7 @@ static bool protocol_pyramid_can_be_decoded(uint8_t* data) {
     uint8_t calc_checksum = bit_lib_crc8(checksum_data, 13, 0x31, 0x00, true, true, 0x00);
     if(checksum != calc_checksum) return false;
 
-    // Remove parity
+    // Retire parité
     bit_lib_remove_bit_every_nth(data, 8, 15 * 8, 8);
 
     int j;
@@ -167,7 +167,7 @@ static void protocol_pyramid_encode(ProtocolPyramid* protocol) {
 
     bit_lib_add_parity(pre, 8, protocol->encoded_data, 8, 102, 8, 1);
 
-    // Add checksum
+    // Ajouter checksum
     uint8_t checksum_buffer[13];
     for(uint8_t i = 0; i < 13; i++)
         checksum_buffer[i] = bit_lib_get_bits(protocol->encoded_data, 16 + (i * 8), 8);
@@ -188,7 +188,7 @@ LevelDuration protocol_pyramid_encoder_yield(ProtocolPyramid* protocol) {
     bool level = 0;
     uint32_t duration = 0;
 
-    /* Pulse nul : niveau haut, sinon bas */
+    /* Pulse nul, niveau haut sinon bas */
     if(protocol->encoder.pulse == 0) {
 
         uint8_t bit = bit_lib_get_bit(protocol->encoded_data, protocol->encoder.encoded_index);
@@ -200,7 +200,7 @@ LevelDuration protocol_pyramid_encoder_yield(ProtocolPyramid* protocol) {
             bit_lib_increment_index(protocol->encoder.encoded_index, PYRAMID_ENCODED_BIT_SIZE);
         }
 
-        /* Durée divisée par deux pour sortie haut/bas */
+        /* Durée divisée par 2 pour sortie haut/bas */
         duration = duration / 2;
         protocol->encoder.pulse = duration;
         level = true;

@@ -1,4 +1,4 @@
-/* Widget/Submenu : changement via actions, Back pour sortie */
+/* Widget/Submenu, changement via actions, Back pour sortie */
 
 #include <gui/gui.h>
 #include <gui/view_dispatcher.h>
@@ -93,7 +93,7 @@ static ExampleViewDispatcherApp* example_view_dispatcher_app_alloc() {
     app->view_dispatcher = view_dispatcher_alloc();
 
     view_dispatcher_attach_to_gui(app->view_dispatcher, gui, ViewDispatcherTypeFullscreen);
-    /* Enregistrement seul des vues : aucun affichage */
+    /* Enregistrement des vues seul, aucun affichage */
     /* Index unique requis pour chaque vue */
     view_dispatcher_add_view(app->view_dispatcher, ViewIndexWidget, widget_get_view(app->widget));
     view_dispatcher_add_view(

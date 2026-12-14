@@ -3,8 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Private authenticated CPU1 update format. The exact table is pinned by the
- * provisioned OTP journal. No trust is derived from a mutable SD signature. */
+/* Format CPU1 privé authentifié ; table figée par journal OTP, pas de confiance via SD */
 #define WEAVE_BOOT_TABLE_NAME "weave.boot"
 #define WEAVE_BOOT_HEADER_SIZE 76U
 #define WEAVE_BOOT_PAGE_SIZE 4096U

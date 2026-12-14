@@ -23,11 +23,11 @@ static void power_draw_battery_callback(Canvas* canvas, void* context) {
         canvas_draw_box(canvas, 2, 2, (power->info.charge + 4) / 5, 4);
 
         if(power->info.voltage_battery_charge_limit < 4.2f) {
-            /* Limite voltage charge modifiée : motif croix */
+            /* Limite tension charge modifiée, motif croix */
             canvas_invert_color(canvas);
             uint8_t battery_bar_width = (power->info.charge + 4) / 5;
             bool cross_odd = false;
-            /* Commencer un pixel après origine x barre batterie */
+            /* Commence 1 px après origine x barre batterie */
             for(uint8_t x = 3; x <= battery_bar_width; x++) {
                 /* Croix depuis centre barre batterie */
                 /* y = 2 + inset(1) + alternance(1) */
@@ -40,7 +40,7 @@ static void power_draw_battery_callback(Canvas* canvas, void* context) {
         if(power->state == PowerStateCharging) {
             canvas_set_bitmap_mode(canvas, 1);
             canvas_set_color(canvas, ColorWhite);
-            /* -1 overflow uint8 place rendu hors zone */
+            /* -1 overflow uint8, place rendu hors zone */
             canvas_draw_icon(canvas, 8, -1, &I_Charging_lightning_mask_9x10);
             canvas_set_color(canvas, ColorBlack);
             canvas_draw_icon(canvas, 8, -1, &I_Charging_lightning_9x10);
@@ -134,7 +134,7 @@ static void power_check_low_battery(Power* power) {
         }
         power->battery_low = false;
     }
-    /* Batterie faible : update puis poweroff après timeout */
+    /* Batterie faible, update puis poweroff après timeout */
     if(power->battery_low) {
         PowerOffResponse response = power_off_get_response(power->view_power_off);
         if(response == PowerOffResponseDefault) {
@@ -260,11 +260,11 @@ static void power_tick_callback(void* context) {
     power_check_charging_state(power);
 
     power_check_battery_level_change(power);
-    // Update battery view port
+    // Update battery viewport
     if(need_refresh) {
         view_port_update(power->battery_view_port);
     }
-    /* Défaut OTG : désactiver */
+    /* Défaut OTG désactiver */
     if(furi_hal_power_check_otg_fault()) {
         FURI_LOG_E(TAG, "OTG fault detected, disabling OTG");
         furi_hal_power_disable_otg();
@@ -283,7 +283,7 @@ static Power* power_alloc(void) {
     Power* power = malloc(sizeof(Power));
     // Pubsub
     power->event_pubsub = furi_pubsub_alloc();
-    // State initialization
+    // Init state
     power->power_off_timeout = POWER_OFF_TIMEOUT_S;
     power->show_battery_low_warning = true;
 
@@ -294,10 +294,10 @@ static Power* power_alloc(void) {
     power->view_power_unplug_usb = power_unplug_usb_alloc();
 
     view_holder_attach_to_gui(power->view_holder, gui);
-    // Battery view port
+    // Battery viewport
     power->battery_view_port = power_battery_view_port_alloc(power);
     gui_add_view_port(gui, power->battery_view_port, GuiLayerStatusBarRight);
-    /* WEAVE affiche la batterie en pourcentage sur son accueil. */
+    /* WEAVE affiche batterie en % sur son accueil */
     view_port_enabled_set(power->battery_view_port, false);
     // Event loop
     power->event_loop = furi_event_loop_alloc();

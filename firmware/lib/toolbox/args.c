@@ -71,7 +71,7 @@ bool args_read_probably_quoted_string_and_trim(FuriString* args, FuriString* wor
     if(furi_string_size(args) > 1 && furi_string_get_char(args, 0) == '\"') {
         size_t second_quote_pos = furi_string_search_char(args, '\"', 1);
 
-        /* Quote manquante : search_char renvoie FURI_STRING_FAILURE */
+        /* Quote manquante = search_char renvoie FURI_STRING_FAILURE */
         if(second_quote_pos == FURI_STRING_FAILURE) {
             return false;
         }

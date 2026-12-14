@@ -42,7 +42,7 @@ ENV.AppendUnique(
         "-Wa,-gdwarf-sections",
         "-fsingle-precision-constant",
         "-fno-math-errno",
-        # Fichiers .su : consommation stack
+        # Fichiers .su, conso stack
 
         "-g",
     ],

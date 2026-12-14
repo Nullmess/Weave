@@ -49,7 +49,7 @@ class SymbolManager:
         self.api = ApiEntries()
         self.name_hashes = set()
 
-    # Hash du nom : doublons interdits
+    # Hash du nom, doublons interdits
     def _name_check(self, name: str):
         name_hash = gnu_sym_hash(name)
         if name_hash in self.name_hashes:

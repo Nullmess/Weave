@@ -12,12 +12,12 @@ typedef enum {
     Type4TagPollerEventTypeRequestMode,
     Type4TagPollerEventTypeReadSuccess,
     Type4TagPollerEventTypeReadFailed,
-    Type4TagPollerEventTypeWriteSuccess, /**< Poller wrote card successfully. */
+    Type4TagPollerEventTypeWriteSuccess, /**< Poller a écrit carte avec succès */
     Type4TagPollerEventTypeWriteFailed,
 } Type4TagPollerEventType;
 
 typedef enum {
-    Type4TagPollerModeRead, /* Mode défaut : lecture seule */
+    Type4TagPollerModeRead, /* Mode défaut, lecture seule */
     Type4TagPollerModeWrite, /* Écrire carte sauvegardée vers autre carte */
 } Type4TagPollerMode;
 
@@ -30,12 +30,12 @@ typedef struct {
 
 typedef union {
     Type4TagError error;
-    Type4TagPollerEventDataRequestMode poller_mode; /**< Poller mode context. */
+    Type4TagPollerEventDataRequestMode poller_mode; /**< Contexte mode poller */
 } Type4TagPollerEventData;
 
 typedef struct {
     Type4TagPollerEventType type; /* Type d’événement émis */
-    Type4TagPollerEventData* data; /* Données propres à l’événement */
+    Type4TagPollerEventData* data; /* Données propres à l'événement */
 } Type4TagPollerEvent;
 
 #ifdef __cplusplus

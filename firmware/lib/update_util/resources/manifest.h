@@ -28,10 +28,7 @@ typedef struct ResourceManifestReader ResourceManifestReader;
 
 ResourceManifestReader* resource_manifest_reader_alloc(Storage* storage);
 
-/**
- * @brief Release resource manifest reader
- * @param resource_manifest allocated object
- */
+/** Libère le reader de manifest */
 void resource_manifest_reader_free(ResourceManifestReader* resource_manifest);
 
 /* Initialiser itération ; true si fichier ouvert */

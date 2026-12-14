@@ -35,14 +35,14 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** User-controlled foreground connection service. Never treats a transport open as a WV1 handshake. */
+/** Service de connexion 1er plan contrôlé par l'user ; ouverture transport ≠ handshake WV1 */
 public final class WeaveService extends Service {
     static final String PREFS = "weave_companion";
     static final String KEY_ENABLED = "enabled";
     static final String KEY_BOOT = "boot";
     static final String KEY_GATEWAY = "gateway";
-    /** Over Bluetooth, probe the Flipper SD far less so Flipper apps keep their RAM. */
-    // Clé historique conservée : le réglage existant reste valable.
+    /** En BT, sonder la SD du Flipper bien moins souvent pour que les apps gardent leur RAM */
+    // Clé historique gardée ; le réglage existant reste valable
     static final String KEY_LIGHT = "light_ble";
     static final String KEY_MODE = "mode";
     static final String KEY_ACTIVE = "active";
@@ -173,7 +173,7 @@ public final class WeaveService extends Service {
     private String pendingInstallPath;
     private volatile boolean bleConfirmed;
 
-    // Le service possède le job, quel que soit le transport ou l'écran Android.
+    // Le service possède le job, peu importe transport ou écran Android
     private static final class FirmwareJob {
         WeaveFirmwarePackage.Prepared packageFiles;
         final String version, deviceKey, token;
@@ -201,7 +201,7 @@ public final class WeaveService extends Service {
                 job.epoch == firmwareConnectionEpoch && job.deviceKey.equals(ble.connectedDeviceKey()) &&
                 (job.uid == null || job.uid.equals(ble.deviceUid()));
     }
-    // Ne pas couper une transaction multi-RPC déjà engagée (FAP, rename, batch).
+    // Ne pas couper une transaction multi-RPC engagée (FAP, rename, batch)
     private boolean firmwareConflictingTransaction() {
         return shopNetworkBusy || shopTransferActive || shopVerifying || pendingShopFap != null ||
                 pendingInstallPath != null || activeCatalogJob != null || deletingBatch ||
@@ -317,7 +317,7 @@ public final class WeaveService extends Service {
         event.putExtra("phase", phase).putExtra("percent", Math.max(0, Math.min(100, percent)));
         if (message != null) event.putExtra("message", message);
         if (firmwareJob != null) event.putExtra("version", firmwareJob.version);
-        // État partagé avec l'Activity, même après recréation de son écran.
+        // État partagé avec l'Activity, même après recréation de l'écran
         prefs.edit().putString("firmware_update_phase", phase).putInt("firmware_update_percent", percent)
                 .putString("firmware_update_message", message == null ? "" : message).apply();
         sendBroadcast(event);
@@ -344,7 +344,7 @@ public final class WeaveService extends Service {
         handler.post(shopProcess);
     }
     private void startFirmwareDownloadInstall(String expectedVersion, String flipperToken) {
-        if (firmwareJob != null) return; // Double tap idempotent.
+        if (firmwareJob != null) return; // Double tap idempotent
         String error = null;
         if (!FirmwareUpdatePolicy.validVersion(expectedVersion)) error = "Invalid firmware version";
         else if (!bleConfirmed || ble == null || !ble.isRpcReady() || ble.connectedDeviceKey() == null)
@@ -398,7 +398,7 @@ public final class WeaveService extends Service {
         });
     }
     private void startFirmwareInstall(Intent intent) {
-        // Aucun chemin non vérifié depuis un ancien cache TGZ.
+        // Aucun chemin non vérifié venant d'un vieux cache TGZ
         startFirmwareDownloadInstall(intent == null ? null : intent.getStringExtra("version"), null);
     }
     private boolean handleFirmwareOperation(String operation, boolean success, String message) {
@@ -438,9 +438,7 @@ public final class WeaveService extends Service {
     private static final String REMOTE_INSTALL_READY = "/ext/.weave/shop.remote.ready";
     private static final String REMOTE_INSTALL_HOME = "/ext/.weave/shop.remote.home";
     private static final String SHOP_LAST_REQUEST = "last_native_shop_request";
-    /* One-shot acknowledgments must not become permanent files on the SD.
-     * Drain only when the file is no longer needed and no RPC transfer is active.
-     * Pending files are overwritten by the next operation if the link drops. */
+    /* ACK one-shot jamais permanents sur SD ; vider si inutile et pas de transfert RPC */
     private final ArrayDeque<String> shopAckCleanup = new ArrayDeque<>();
     private boolean shopAckCleanupRunning;
     private String shopAckCleanupDevice;
@@ -502,7 +500,7 @@ public final class WeaveService extends Service {
     private long shopLastReportTime;
     private long shopPhaseStartTime;
     private String shopPhase = "";
-    /* Pendant un transfert, aucune commande GUI ne doit modifier un ecran non diffuse. */
+    /* Pendant un transfert, aucune commande GUI ne doit modifier un écran non diffusé */
     private boolean remoteInputLocked() {
         return firmwareActive() || pendingFirmwareReply != null || inFlightFirmwareReply != null ||
                 shopNetworkBusy || shopTransferActive || shopVerifying || pendingShopFap != null ||
@@ -511,8 +509,7 @@ public final class WeaveService extends Service {
                         "installing".equals(shopPhase)));
     }
     private String shopVerifiedPath;
-    // Catalog downloads belong to this foreground service, never an Activity or screen.
-    // Persist pending jobs to survive activity recreation and a service process restart.
+    // DL catalogue au FGS, pas à une Activity ; jobs persistés (recréation, restart)
     private static final int MAX_CATALOG_QUEUE = 32;
     private static final class CatalogJob {
         final String id, category, title, version, archiveId;
@@ -541,14 +538,14 @@ public final class WeaveService extends Service {
     private String activeCatalogStagePath;
     private String activeCatalogBackupPath;
     private boolean activeCatalogHadExisting;
-    // A single on-device updater screen for phone-origin and Flipper-origin jobs.
+    // Un seul écran de mise à jour sur device pour jobs d'origine téléphone et Flipper
     private String activeCatalogScreenToken;
     private boolean activeCatalogScreenStarted;
     private boolean activeCatalogScreenRequestSent;
     private boolean activeCatalogDownloadStarted;
     private long activeCatalogScreenDeadline;
 
-    // A missing/busy native viewer must never cancel a valid FAP download.
+    // Un viewer natif absent ou occupé ne doit jamais annuler un DL FAP valide
     private boolean activeCatalogScreenUnavailable;
     private int lastRemoteDownloadPercent = -10;
     private String pendingRemoteInstallFinal;
@@ -612,7 +609,7 @@ public final class WeaveService extends Service {
             } else handler.postDelayed(this, 900);
         }
     };
-    /** Poll the Flipper's native-view acknowledgment, not the App.Start RPC result. */
+    /** Poll l'ACK de vue native du Flipper, pas le résultat RPC App.Start */
     private final Runnable checkRemoteInstallReady = new Runnable() {
         @Override public void run() {
             handler.removeCallbacks(this);
@@ -641,9 +638,7 @@ public final class WeaveService extends Service {
         } else handler.postDelayed(checkRemoteInstallReady, 450);
     }
 
-    /* The upload and inventory can already be complete while the Flipper is
-     * still rendering its 0..100% native animation. Keep Android's horizontal
-     * bar indeterminate until a TOKEN-MATCHED close marker is received. */
+    /* Upload fini mais animation Flipper en cours ; barre indéterminée jusqu'au marker token */
     private final Runnable checkRemoteInstallHome = new Runnable() {
         @Override public void run() {
             handler.removeCallbacks(this);
@@ -656,11 +651,11 @@ public final class WeaveService extends Service {
                     handler.postDelayed(this, 350);
                     return;
                 }
-                // Recover from a lost or disconnected read callback.
+                // Récupérer d'un callback de lecture perdu ou déconnecté
                 remoteInstallHomePollInFlight = false;
             }
             if (now > remoteInstallHomeDeadline) {
-                // The FAP was verified, but we cannot claim the native viewer closed.
+                // FAP vérifié, mais on ne peut pas affirmer que la vue native est fermée
                 activeCatalogScreenStarted = false;
                 activeCatalogScreenToken = null;
                 finishCatalogJob(false, "FAP verified but Flipper home was not confirmed");
@@ -682,8 +677,7 @@ public final class WeaveService extends Service {
         String token = bytes == null ? "" :
                 new String(bytes, java.nio.charset.StandardCharsets.US_ASCII).trim();
         if (token.equals(activeCatalogScreenToken)) {
-            // Token was emitted AFTER the GUI event loop finished, not when
-            // the upload RPC or inventory completed. The desktop is resuming.
+            // Token émis après fin de la boucle GUI, pas après upload/inventaire
             pendingRemoteInstallFinal = null;
             activeCatalogScreenStarted = false;
             activeCatalogScreenToken = null;
@@ -693,8 +687,7 @@ public final class WeaveService extends Service {
         } else handler.postDelayed(checkRemoteInstallHome, 450);
     }
 
-    /* Flipper-originated Shop installs use the same 100%/home handshake.
-     * Do not mark Android done just because RPC verified the saved file. */
+    /* Installs Shop Flipper ; même handshake 100 %/home ; RPC OK ≠ Android fini */
     private final Runnable checkNativeShopHome = new Runnable() {
         @Override public void run() {
             handler.removeCallbacks(this);
@@ -717,8 +710,7 @@ public final class WeaveService extends Service {
                 sendBroadcast(new Intent(EVENT_SHOP_PROGRESS).setPackage(getPackageName())
                         .putExtra("phase", failed ? "failed" : "unconfirmed")
                         .putExtra("percent", -1));
-                // The installation's result is not proof that the native UI
-                // closed; do not silently launch another GUI over a stuck view.
+                // Résultat d'install ≠ UI native fermée ; pas de 2e GUI par-dessus une vue bloquée
                 return;
             }
             if (bleConfirmed && ble != null && ble.isIdleForShop()) {
@@ -742,8 +734,7 @@ public final class WeaveService extends Service {
             shopEta = 0;
             final String id = completedToken.substring(0, completedToken.indexOf('|'));
             if (failed) {
-                // Do not retain a terminal failure as a permanent banner on
-                // the app details. The actual cause remains in the diagnostics log.
+                // Pas de bannière d'échec permanente sur la fiche ; cause ds le journal diag
                 prefs.edit().remove(KEY_SHOP_JOB).apply();
             } else try {
                 org.json.JSONObject job = new org.json.JSONObject(
@@ -785,8 +776,7 @@ public final class WeaveService extends Service {
                 if (!id.matches("[A-Za-z0-9_-]{2,100}") || !category.matches("[A-Za-z0-9_-]{2,30}")) continue;
                 CatalogJob job = new CatalogJob(id, category, item.optString("title", id),
                         item.optString("version", ""), item.optString("archiveId", ""));
-                // A dead process cannot resume a BLE stream: restart the job from the
-                // original verified catalog binary, never assume the upload succeeded.
+                // Process mort ne reprend pas un flux BLE ; relancer depuis le binaire vérifié
                 catalogQueue.addLast(job);
             }
         } catch (org.json.JSONException ignored) { }
@@ -797,8 +787,7 @@ public final class WeaveService extends Service {
         for (CatalogJob job : catalogQueue) {
             try { snapshot.put(job.json()); } catch (org.json.JSONException ignored) { }
         }
-        // Persist structural transitions synchronously so a fresh Activity sees them.
-        // Progress updates can be asynchronous: frequent disk commits cause UI stutter.
+        // Transitions persistées en synchrone ; progress asynchrone (commits fréquents = saccades)
         SharedPreferences.Editor editor = prefs.edit().putString(KEY_CATALOG_QUEUE, snapshot.toString());
         if ("progress".equals(change)) editor.apply();
         else editor.commit();
@@ -833,7 +822,7 @@ public final class WeaveService extends Service {
         persistCatalogQueue("queued", id);
         handler.post(drainCatalogQueue);
     }
-    // L'upload utilise un fichier staging, sans ecraser la FAP installée.
+    // L'upload utilise un fichier staging, sans écraser la FAP installée
     private void cancelQueuedCatalogApp(String id) {
         if (id == null) return;
         if (activeCatalogJob != null && catalogKey(activeCatalogJob.id).equals(catalogKey(id))) {
@@ -852,7 +841,7 @@ public final class WeaveService extends Service {
                 return;
             }
             if ("backing_up".equals(job.phase)) {
-                // Attendre le Rename en cours, puis restaurer la FAP d'origine.
+                // Attendre le rename en cours, puis restaurer la FAP d'origine
                 persistCatalogQueue("cancelling", job.id);
                 return;
             }
@@ -919,8 +908,7 @@ public final class WeaveService extends Service {
             if (!catalogQueue.isEmpty()) handler.postDelayed(drainCatalogQueue, 1500);
             return;
         }
-        // A phone-queued app must never steal the local native Shop view while
-        // that Shop is downloading, uploading, verifying, or animating home.
+        // Appli du téléphone ne vole jamais la vue Shop native pendant un job en cours
         if (nativeShopHomeToken != null || shopNetworkBusy || shopTransferActive ||
                 shopVerifying || (shopRequestToken != null &&
                 ("downloading".equals(shopPhase) || "installing".equals(shopPhase))) ) {
@@ -929,15 +917,14 @@ public final class WeaveService extends Service {
         }
         if (activeCatalogJob != null &&
                 !"awaiting_home".equals(activeCatalogJob.phase)) return;
-        // Several callbacks may try to drain the queue. A hard cooldown (not
-        // just one delayed post) protects the on-device 100% animation.
+        // Plusieurs callbacks vident la file ; cooldown dur protège l'animation 100 %
         long nativeAnimationRemaining = remoteInstallViewerReadyAt -
                 android.os.SystemClock.elapsedRealtime();
         if (nativeAnimationRemaining > 0) {
             handler.postDelayed(drainCatalogQueue, nativeAnimationRemaining);
             return;
         }
-        // Finish the native screen before allowing a second app to take it over.
+        // Finir l'écran natif avant qu'une 2e appli ne le prenne
         if (pendingRemoteInstallFinal != null) {
             if (bleConfirmed && ble != null && ble.isIdleForShop()) {
                 ble.uploadFile(SHOP_RESULT, pendingRemoteInstallFinal.getBytes(
@@ -962,8 +949,7 @@ public final class WeaveService extends Service {
             handler.post(checkRemoteInstallHome);
             return;
         }
-        // Remove the previous session's one-shot acknowledgments BEFORE
-        // starting another install, so cleanup cannot erase a new ACK.
+        // Supprimer les ACK de la session précédente AVANT la nouvelle install
         if (shopAckCleanupRunning || !shopAckCleanup.isEmpty()) {
             handler.post(drainShopAckCleanup);
             if (!catalogQueue.isEmpty()) handler.postDelayed(drainCatalogQueue, 500);
@@ -975,15 +961,15 @@ public final class WeaveService extends Service {
                 ble.delete(catalogPartialCleanup.peekFirst(), false);
             } else if (!catalogCleanupRunning && catalogQueue.isEmpty())
                 handler.postDelayed(drainCatalogQueue, 1000);
-            // Un cleanup SD en attente ne doit jamais bloquer un nouveau download HTTP.
+            // Un cleanup SD en attente ne bloque jamais un nouveau DL HTTP
         }
         if (catalogQueue.isEmpty()) return;
-        // Do not start an 18s native-screen deadline while the device is offline.
+        // Ne pas lancer une deadline écran natif de 18 s si le device est hors ligne
         if (!bleConfirmed || ble == null) {
             handler.postDelayed(drainCatalogQueue, 900);
             return;
         }
-        // Start the phone HTTP download only after a real native-view ACK.
+        // Lancer le DL HTTP du téléphone seulement après un vrai ACK de vue native
         activeCatalogJob = catalogQueue.peekFirst();
         activeCatalogScreenToken = "phone-" + System.currentTimeMillis() + "-" +
                 Long.toHexString(android.os.SystemClock.elapsedRealtime());
@@ -1033,8 +1019,7 @@ public final class WeaveService extends Service {
                 finishCatalogJob(false, error == null ? "No valid official FAP build available" : error);
                 return;
             }
-            // The download phase reaches 100% on Android while the real Flipper
-            // keeps showing its infinite spinner. The installer phase begins next.
+            // DL à 100 % sur Android, spinner Flipper encore actif ; installeur ensuite
             expected.percent = 100;
             persistCatalogQueue("progress", expected.id);
             handler.postDelayed(() -> {
@@ -1048,7 +1033,7 @@ public final class WeaveService extends Service {
                     if (verified == null || verified.isEmpty())
                         verified = paths.optString(catalogKey(expected.title), null);
                 } catch (org.json.JSONException ignored) { }
-                // Une mise a jour conserve le chemin existant, avec un staging distinct.
+                // Une mise à jour garde le chemin existant, avec un staging distinct
                 activeCatalogHadExisting = verified != null &&
                         verified.matches("/ext/apps/(?:[A-Za-z0-9_. -]+/)*[A-Za-z0-9_. -]+\\.fap") &&
                         !verified.contains("..");
@@ -1058,8 +1043,7 @@ public final class WeaveService extends Service {
                 activeCatalogStagePath = activeCatalogPath + ".weave-part";
                 activeCatalogBackupPath = activeCatalogPath + ".weave-old";
                 expected.phase = "waiting";
-                // Preserve the completed HTTP 100% in the job history;
-                // Android renders an indeterminate bar until native home ACK.
+                // Garder le 100 % HTTP dans l'historique ; barre indéterminée jusqu'à l'ACK home natif
                 expected.percent = 100;
                 persistCatalogQueue("waiting", expected.id);
                 handler.post(attemptCatalogUpload);
@@ -1087,7 +1071,7 @@ public final class WeaveService extends Service {
                 handler.postDelayed(this, 850);
                 return;
             }
-            // L'inventaire peut arriver pendant le HTTP download : resoudre la cible ici.
+            // L'inventaire peut arriver pendant le DL HTTP ; résoudre la cible ici
             try {
                 org.json.JSONObject paths = new org.json.JSONObject(prefs.getString(KEY_INVENTORY_PATHS, "{}"));
                 String found = paths.optString(catalogKey(activeCatalogJob.id), null);
@@ -1108,15 +1092,14 @@ public final class WeaveService extends Service {
             }
             activeCatalogJob.phase = "preparing";
             persistCatalogQueue("preparing", activeCatalogJob.id);
-            // Keep the native infinite ring during the entire FAP upload.
-            // The verified `done` status alone starts the on-device bar.
+            // Anneau natif infini pendant l'upload ; seul `done` vérifié lance la barre
             if (activeCatalogScreenStarted) {
                 String initial = activeCatalogScreenToken + "|installing|0|-|" +
                         activeCatalogBytes.length + "|" + activeCatalogStagePath;
                 ble.uploadFile(SHOP_RESULT, initial.getBytes(
                         java.nio.charset.StandardCharsets.US_ASCII), "Remote Install Initial");
             } else {
-                // Never transfer a FAP while the Flipper cannot display phase 1.
+                // Ne jamais transférer un FAP si le Flipper ne peut pas afficher la phase 1
                 finishCatalogJob(false, "Flipper native installation screen was not confirmed");
             }
         }
@@ -1125,8 +1108,7 @@ public final class WeaveService extends Service {
         if (activeCatalogJob == null) return;
         if (success && activeCatalogScreenStarted && activeCatalogScreenToken != null &&
                 !"awaiting_home".equals(activeCatalogJob.phase)) {
-            // Inventory verified the final FAP; send DONE to start the native
-            // cosmetic bar, but keep the Android job active until native close.
+            // Inventaire vérifié ; DONE lance la barre native, job actif jusqu'à fermeture
             pendingRemoteInstallFinal = activeCatalogScreenToken + "|done|-|-|-|" + activeCatalogPath;
             remoteInstallFinalQueuedAt = android.os.SystemClock.elapsedRealtime();
             remoteInstallHomeDeadline = remoteInstallFinalQueuedAt + 45000L;
@@ -1139,7 +1121,7 @@ public final class WeaveService extends Service {
         handler.removeCallbacks(checkRemoteInstallHome);
         remoteInstallHomePollInFlight = false;
         CatalogJob finished = activeCatalogJob;
-        // The companion reports success ONLY after the inventory verified the final FAP.
+        // Le companion ne signale le succès qu'après vérif du FAP final par l'inventaire
         if (activeCatalogScreenStarted && activeCatalogScreenToken != null) {
             pendingRemoteInstallFinal = activeCatalogScreenToken + "|" +
                     (success ? "done" : "failed") + "|-|-|-|" +
@@ -1171,12 +1153,11 @@ public final class WeaveService extends Service {
         activeCatalogHadExisting = false;
         if (!success && hadStartedUpload) scheduleCatalogPartialCleanup(staging);
         if (success && backup != null && bleConfirmed) {
-            // Nettoyer l'ancien binaire apres confirmation du nouvel inventaire.
+            // Nettoyer l'ancien binaire après confirmation du nouvel inventaire
             scheduleCatalogPartialCleanup(backup);
         }
         if (success) {
-            // Record the published version ONLY after a successful RPC inventory
-            // verification, and only for the verified path that was actually written.
+            // Version publiée enregistrée seulement après vérif RPC, pour le chemin écrit
             if (verifiedPath != null && verifiedPath.startsWith("/ext/apps/") &&
                     finished.version != null && !finished.version.isEmpty()) {
                 try {
@@ -1260,7 +1241,7 @@ public final class WeaveService extends Service {
             if(pendingInput() != null && (!bleConfirmed || !prefs.getBoolean(KEY_GATEWAY, false) ||
                     android.os.SystemClock.uptimeMillis() - pendingInputAt > INPUT_TIMEOUT_MS))
                 expireRemoteInput();
-            // Un heartbeat ne doit pas bloquer un input ni saturer le RPC GUI.
+            // Un heartbeat ne bloque pas un input ni ne sature le RPC GUI
             long now = android.os.SystemClock.uptimeMillis();
             boolean heartbeatDue = lastNetworkHeartbeatQueuedAt == 0 ||
                     now - lastNetworkHeartbeatQueuedAt >= NETWORK_HEARTBEAT_INTERVAL_MS;
@@ -1276,8 +1257,7 @@ public final class WeaveService extends Service {
                         NetworkMailbox.heartbeat(type, networkSequence++ & 0xffffffffL), null);
                 lastNetworkHeartbeatQueuedAt = now;
             }
-            /* Watch-enabled sockets may deliver data without a matching FAP
-             * RECV request. Keep the event mailbox single-flight. */
+            /* Sockets surveillées livrent sans RECV FAP ; mailbox événements single-flight */
             if(prefs.getBoolean(KEY_GATEWAY,false) && bleConfirmed && ble != null &&
                     !networkEventPending && !networkEventPolling && !networkRequestBusy &&
                     ringTransferActive==null && ringTransfers.isEmpty() &&
@@ -1302,8 +1282,7 @@ public final class WeaveService extends Service {
                     });
                 });
             }
-            // No periodic heartbeat transmission when the gateway is disabled.
-            // Check less often until an active BLE gateway needs the scheduler.
+            // Pas de heartbeat si gateway désactivée ; vérifier moins souvent
             handler.postDelayed(this,
                     prefs.getBoolean(KEY_GATEWAY, false) && bleConfirmed ? 1400 : 3200);
         }
@@ -1334,8 +1313,7 @@ public final class WeaveService extends Service {
                 networkRequestBusy = false;
                 if(!stopping && bleConfirmed && prefs.getBoolean(KEY_GATEWAY, false)) {
                     queueRingtoneTransfer("Net Reply", NetworkMailbox.RESPONSE, reply, null);
-                    // This marker is queued after, and can only be uploaded once
-                    // the complete response has been acknowledged by Storage RPC.
+                    // Marker en file après la réponse complète, uploadé après ACK Storage RPC
                     queueRingtoneTransfer("Net Ready", NetworkMailbox.READY,
                             NetworkMailbox.ready(request.id), null);
                 }
@@ -1345,7 +1323,7 @@ public final class WeaveService extends Service {
     private void queueRingtoneTransfer(String operation, String path, byte[] data,
                                         String previewName) {
         if(data == null) return;
-        // Latest-value wins for live text. Never queue one SD write per keystroke.
+        // La dernière valeur gagne pour le texte live ; jamais une écriture SD par frappe
         if("Text Preview".equals(operation) || "Text Input".equals(operation)) {
             ringTransfers.removeIf(job -> "Text Preview".equals(job.operation));
         }
@@ -1414,7 +1392,7 @@ public final class WeaveService extends Service {
     }
     private static final String FIND_FLIPPER_FILE = "/ext/.weave/find-flipper.req";
     private static final String FIND_DEVICE_FILE = "/ext/.weave/find-device.req";
-    // Réglage partagé avec le Flipper et le desktop : "1" ou "0".
+    // Réglage partagé avec Flipper et bureau, valeur 1 ou 0
     private static final String LIGHT_MODE_FILE = "/ext/.weave/light-mode";
     private static final String LIGHT_MODE_SYNC = "Light Mode Sync";
     private boolean lightWritePending, lightReadPending;
@@ -1422,8 +1400,7 @@ public final class WeaveService extends Service {
     private static final String TEXT_INPUT_REPLY = "/ext/.weave/text-input.reply";
     private String lastTextInputToken;
     private String completedRemoteTextToken;
-    // The request file is the *last event*, not a live state flag. Its contents
-    // survive Android service restarts and may be hours or days old.
+    // Fichier requête = dernier événement, pas un flag live ; peut être vieux
     private static final String KEY_FIND_DEVICE_LAST_REQUEST_PREFIX = "find_device_last_request_v2_";
     private boolean findDeviceInitialReadComplete;
     private String findDeviceConnectedKey;
@@ -1476,8 +1453,8 @@ public final class WeaveService extends Service {
     static volatile WeaveService current;
     private RemoteInput.Prompt pendingInput;
     private long pendingInputAt;
-    private static final long INPUT_TIMEOUT_MS = 170000L; // the Flipper gives up at 180 s
-    /** Drop an unanswered prompt: link lost, gateway off or the Flipper timed out. */
+    private static final long INPUT_TIMEOUT_MS = 170000L; // Le Flipper abandonne à 180 s
+    /** Abandonner un prompt sans réponse ; lien perdu, gateway off ou timeout Flipper */
     private void expireRemoteInput() {
         synchronized(this) {
             if(pendingInput == null) return;
@@ -1488,10 +1465,9 @@ public final class WeaveService extends Service {
         if(manager != null) manager.cancel(INPUT_NOTIFICATION_ID);
         sendBroadcast(new Intent(EVENT_REMOTE_INPUT).setPackage(getPackageName()));
     }
-    /** The prompt a Flipper app is waiting on, or null. */
+    /** Le prompt attendu par une appli Flipper, ou null */
     synchronized RemoteInput.Prompt pendingInput() { return pendingInput; }
-    /** Called by the UI: text null means cancelled. The text is sealed here and
-     * only the ciphertext is sent to the Flipper. */
+    /** Appelé par l'UI ; null = annulé ; texte scellé ici, seul le chiffré part */
     void completeRemoteInput(String id, String text) {
         final RemoteInput.Prompt prompt;
         synchronized(this) {
@@ -1501,7 +1477,7 @@ public final class WeaveService extends Service {
         byte[] data = null;
         try { if(text != null) data = RemoteInput.seal(prompt, text); }
         catch(Exception ignored) { }
-        if(text != null && data == null) return; // invalid text: keep the prompt open
+        if(text != null && data == null) return; // Texte invalide, garder le prompt ouvert
         synchronized(this) { pendingInput = null; }
         NotificationManager manager = getSystemService(NotificationManager.class);
         if(manager != null) manager.cancel(INPUT_NOTIFICATION_ID);
@@ -1531,8 +1507,7 @@ public final class WeaveService extends Service {
     }
     static final String EVENT_FIND_DEVICE = "io.github.nullmess.weave.FIND_DEVICE_STATE";
     private void soundFindDevice() {
-        // Do not briefly cancel an active alarm: that would dismiss the UI
-        // and dispatch a delayed Stop just as a second request arrives.
+        // Ne pas annuler brièvement une alarme active (Stop retardé risqué)
         if(prefs.getBoolean(KEY_FIND_RINGING, false)) return;
         stopDeviceRingNow();
         try {
@@ -1545,7 +1520,7 @@ public final class WeaveService extends Service {
         } catch(RuntimeException ignored) { previousAlarmVolume = -1; }
         try {
             findTone = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
-            // Each pulse ends; the worker renews it until the user explicitly stops.
+            // Chaque pulse finit ; le worker le renouvelle jusqu'à un stop explicite de l'user
             Vibrator vibrator = (Vibrator)getSystemService(VIBRATOR_SERVICE);
             if(vibrator != null && vibrator.hasVibrator()) {
                 if(Build.VERSION.SDK_INT >= 26)
@@ -1567,8 +1542,7 @@ public final class WeaveService extends Service {
                 .putExtra("show_find_device", true);
         PendingIntent open = PendingIntent.getActivity(this, 419, openIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        /* Stop action opens the same single-button modal as tapping the
-         * notification itself. Dismissing that modal also stops the ring. */
+        /* Action Stop = même modal 1 bouton que le tap notif ; fermer arrête la sonnerie */
         PendingIntent stop = PendingIntent.getActivity(this, 420, openIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, FIND_CHANNEL_ID)
@@ -1656,7 +1630,7 @@ public final class WeaveService extends Service {
         lastFirmwareInstallNonce = fields[2];
         startFirmwareDownloadInstall(fields[1], fields[0]);
     }
-    // Le fichier du Flipper fait foi ; absent, il reçoit le réglage local.
+    // Le fichier du Flipper fait foi ; absent, il reçoit le réglage local
     private void onLightModeRead(byte[] bytes, String error) {
         if (!bleConfirmed || ble == null) return;
         String value = bytes != null ? new String(bytes, java.nio.charset.StandardCharsets.US_ASCII).trim() : "";
@@ -1673,13 +1647,12 @@ public final class WeaveService extends Service {
         if (!bleConfirmed || ble == null) return;
         String deviceKey = ble.connectedDeviceKey();
         if (deviceKey == null || deviceKey.isEmpty()) return;
-        // Do not associate requests from a different Flipper with this session.
+        // Ne pas associer les requêtes d'un autre Flipper à cette session
         if (!deviceKey.equals(findDeviceConnectedKey)) {
             findDeviceConnectedKey = deviceKey;
             findDeviceInitialReadComplete = false;
         }
-        // A failed RPC or a disconnect is not a usable initial snapshot.
-        // A legitimate "file does not exist" reply *is* a usable empty snapshot.
+        // RPC raté ≠ snapshot initial ; « fichier absent » = snapshot vide valable
         boolean readable = bytes != null;
         boolean missing = error != null && error.startsWith("Flipper file read error ");
         if (!readable && !missing) return;
@@ -1688,23 +1661,18 @@ public final class WeaveService extends Service {
         String key = KEY_FIND_DEVICE_LAST_REQUEST_PREFIX + deviceKey;
         String previouslyProcessed = prefs.getString(key, "");
         if (!findDeviceInitialReadComplete) {
-            // First snapshot after enabling/reconnecting is a baseline, NEVER an
-            // instruction to ring. A stale .req must not trigger Find my Device
-            // just because Service Weave was enabled.
+            // 1er snapshot = référence, jamais un ordre de sonner (.req périmé ignoré)
             findDeviceInitialReadComplete = true;
             if (valid && !token.equals(previouslyProcessed))
                 prefs.edit().putString(key, token).apply();
             return;
         }
-        // Only a NEW Flipper button press changes the token. Remember it before
-        // making noise, so even process death/reconnect cannot replay it.
+        // Seul un NOUVEL appui change le token ; mémorisé avant le bruit, anti-replay
         if (!valid || token.equals(previouslyProcessed)) return;
         prefs.edit().putString(key, token).apply();
         soundFindDevice();
         setStatus("Flipper requested Find my Device");
-        // Deliberately leave the token on SD. Deleting inside fileData() used to
-        // fail: BleLink still holds readId until after this callback returns.
-        // Keeping the last token avoids a delete/write race with a new request.
+        // Token laissé sur SD exprès ; suppression dans fileData() échouait (readId)
     }
     private void onRemoteTextInputRead(byte[] bytes, String error) {
         if(bytes == null) {
@@ -1733,9 +1701,7 @@ public final class WeaveService extends Service {
         sendBroadcast(new Intent(EVENT_TEXT_INPUT).setPackage(getPackageName())
                 .putExtra("visible", true));
     }
-    /* One shared, fair RPC scheduler: individual 850ms/1250ms polling loops
-     * previously raced on BleLink.readId and could starve the keyboard forever.
-     * Alternate TextInput and FindDevice; keep firmware release checks alive. */
+    /* Ordonnanceur RPC partagé et équitable ; alterne TextInput et FindDevice */
     private int bridgeProbeIndex;
     private long lastLightExtraAt;
     private int lightExtraIndex;
@@ -1745,25 +1711,19 @@ public final class WeaveService extends Service {
     private final Runnable bridgePoll = new Runnable() {
         @Override public void run() {
             if(stopping) return;
-            // Les RPC de fond s'effacent pendant les inputs GUI.
+            // Les RPC de fond se mettent en pause pendant les inputs GUI
             long sinceInput = android.os.SystemClock.uptimeMillis() - lastRemoteInputAt;
             long now = android.os.SystemClock.uptimeMillis();
-            // Keep the BLE RPC path for physical button presses and live GUI
-            // frames. Slow noninteractive SD mailbox probes when mirroring, and
-            // hold them briefly after a gamepad press to prevent read traffic
-            // competing with the next input/frame pair.
+            // Chemin RPC BLE gardé pour appuis et trames ; sondes SD lentes, pause après gamepad
             boolean mirroring = prefs.getBoolean("screen_requested", false);
-            // Once the native keyboard is active, notice its closure promptly.
-            // Keep the normal backoff otherwise so GUI frames do not starve.
+            // Clavier natif actif ; détecter sa fermeture vite ; sinon backoff normal
             long minimumProbeGap = lastTextInputToken != null ?
                     (mirroring ? 1300L : 750L) : (mirroring ? 2300L : 750L);
             long userQuietTime = mirroring ? 2200L : 1200L;
-            // Light mode: every background read opens SD files and RPC buffers on the
-            // Flipper. Keep only the keyboard/input mailboxes lively; check the
-            // rest rarely, over Bluetooth and USB alike.
+            // Light mode ; garder seulement clavier et input actifs, le reste rarement
             final boolean light = prefs.getBoolean(KEY_LIGHT, true) && ble != null && !mirroring;
             if(light && lastTextInputToken == null) minimumProbeGap = Math.max(minimumProbeGap, 2000L);
-            // Les deux mailboxes FW ont un créneau propre, même avec le CLI ou le gateway actifs.
+            // Les 2 mailboxes FW ont un créneau propre, même avec CLI ou gateway actifs
             if (lightWritePending && !firmwareActive() && bleConfirmed && ble != null && ble.isIdleForShop() &&
                     !firmwareConflictingTransaction()) {
                 lightWritePending = false;
@@ -1803,8 +1763,7 @@ public final class WeaveService extends Service {
                 lastBridgeProbeAt = now;
                 ble.readFile(path);
             }
-            // The global keyboard/finder bridge stays alive in every tab,
-            // but an offline Flipper does not need a 650ms UI-thread wakeup.
+            // Pont clavier/finder actif partout ; Flipper hors ligne ne réveille pas l'UI (650 ms)
             handler.postDelayed(this, bleConfirmed && ble != null ? 650 : 2200);
         }
     };
@@ -1832,15 +1791,13 @@ public final class WeaveService extends Service {
                 .remove(KEY_TEXT_LIMIT).apply();
         sendBroadcast(new Intent(EVENT_TEXT_INPUT).setPackage(getPackageName())
                 .putExtra("visible", false));
-        // Keep the last token so the same active input never reopens the modal.
+        // Garder le dernier token pour qu'une même saisie active ne rouvre jamais la modal
     }
     private final Runnable shopProcess = new Runnable() {
         @Override public void run() {
             handler.removeCallbacks(this);
             if (stopping) return;
-            // A queued phone install must not starve an active Flipper-origin
-            // result (especially FAILED). The phone queue is already held by
-            // drainCatalogQueueNow until this native job has closed.
+            // Install téléphone en file ne doit pas affamer un résultat Flipper actif (FAILED)
             if (activeCatalogJob != null || pendingRemoteInstallFinal != null) {
                 handler.postDelayed(this, 650);
                 return;
@@ -1912,8 +1869,7 @@ public final class WeaveService extends Service {
             if (stopping || !bleCliActive || bleCliReady) return;
             if (!bleConfirmed || !ble.isRpcReady()) return;
             if (ble.isIdleForShop()) {
-                // Start the real shell with a harmless built-in command. The firmware
-                // creates /ext/.weave/cli.out only after accepting this request.
+                // Shell réel lancé avec une cmd intégrée inoffensive ; cli.out créé après acceptation
                 ble.uploadFile(CLI_IN, "help\r\n".getBytes(
                         java.nio.charset.StandardCharsets.UTF_8), "BLE CLI");
             } else if (++bleCliStartAttempts <= 30) {
@@ -2102,8 +2058,7 @@ public final class WeaveService extends Service {
         @Override public void run() {
             if (stopping || !prefs.getBoolean(KEY_ENABLED, false) || !usb.isReady()) return;
             if (bleConfirmed && (firmwareActive() || !ble.isIdleForShop())) {
-                // Never interrupt a queued FAP upload, CLI session, or pending
-                // operation merely because a USB cable was plugged in.
+                // Ne jamais interrompre upload, CLI ou opé en attente à cause d'un câble USB
                 handler.postDelayed(this, 400);
                 return;
             }
@@ -2126,7 +2081,7 @@ public final class WeaveService extends Service {
                 return;
             }
             long now = System.currentTimeMillis();
-            // USB detach/attach est signale par BroadcastReceiver: poll de secours lent.
+            // Détachement/attachement USB signalé par BroadcastReceiver ; poll de secours lent
             if (usbConfirmed && now - lastUsbStatusPoll >= 30000L) {
                 lastUsbStatusPoll = now;
                 if (usb.discover().stream().noneMatch(usb::isSameDevice)) {
@@ -2136,7 +2091,7 @@ public final class WeaveService extends Service {
                 }
             }
             String mode = prefs.getString(KEY_MODE, "Auto");
-            // Pas d'enumeration USB toutes les 3 s sur le thread UI pendant le BLE.
+            // Pas d'énumération USB toutes les 3 s sur le thread UI pendant le BLE
             long usbProbeInterval = bleConfirmed ? 30000L : 6000L;
             if (!usbConfirmed && !usb.isOpen() && !"Bluetooth".equals(mode) &&
                     now - lastUsbAttempt >= usbProbeInterval) {
@@ -2155,8 +2110,7 @@ public final class WeaveService extends Service {
                     }
                 } else if (!ble.isConnecting() && bleBackoff.permits(
                         android.os.SystemClock.uptimeMillis())) {
-                    // Reconnect directly to a bonded Flipper even if a .fap is open.
-                    // Unpaired discovery stays less frequent to limit battery use.
+                    // Reconnexion directe si appairé, même avec .fap ouvert ; découverte moins fréquente
                     BluetoothDevice paired = ble.pairedFlipper();
                     long retryInterval = paired != null ? 6500 : 20000;
                     if (now - lastBleScan >= retryInterval) {
@@ -2184,7 +2138,7 @@ public final class WeaveService extends Service {
         if (FirmwareUpdatePolicy.activePhase(previousFirmwarePhase))
             prefs.edit().putString("firmware_update_phase", "error")
                     .putString("firmware_update_message", "Firmware update interrupted; check installed version").apply();
-        // A previous Android process cannot leave a valid audible alarm behind.
+        // Un process Android précédent ne doit pas laisser une alarme sonore valide derrière
         prefs.edit().putBoolean(KEY_FIND_RINGING, false).apply();
         restoreCatalogCleanup();
         restoreCatalogQueue();
@@ -2234,11 +2188,11 @@ public final class WeaveService extends Service {
                 if (!connected) {
                     if (firmwareJob != null && "rebooting".equals(firmwareJob.phase)) {
                         firmwareJob.disconnectedForReboot = true;
-                        // Libère le transport pour permettre la reconnexion, pas les RPC de fond.
+                        // Libère le transport pour la reconnexion, pas les RPC de fond
                         ble.setFirmwarePriority(false);
                     } else if (firmwareJob != null) finishFirmwareJob(false, "Connection lost during firmware transfer");
                 }
-                // Une nouvelle session invalide les anciens tokens, y compris BLE -> USB.
+                // Une nouvelle session invalide les anciens tokens, y compris BLE vers USB
                 pendingFirmwareReply = null;
                 inFlightFirmwareReply = null;
                 if (!firmwareActive() || !connected) ble.setFirmwarePriority(false);
@@ -2248,7 +2202,7 @@ public final class WeaveService extends Service {
                 lastFirmwareCheckDevice = null;
                 lastFirmwareProbeAt = 0;
                 handler.removeCallbacks(firmwareReplyPump);
-                // Diagnostic: compter les pertes radio, pas les transferts USB.
+                // Diag, compter les pertes radio, pas les transferts USB
                 if (!connected && priorBluetoothLink && !ble.isUsbActive())
                     prefs.edit().putInt(KEY_BLE_DROPS,
                             prefs.getInt(KEY_BLE_DROPS, 0) + 1).apply();
@@ -2263,8 +2217,7 @@ public final class WeaveService extends Service {
                 bleConfirmed = connected;
                 if (connected) bleBackoff.ready();
                 usbConfirmed = connected && ble.isUsbActive();
-                // Each BLE session must first observe the existing request file
-                // without executing it. Only subsequent, changed tokens ring.
+                // Chaque session BLE observe le fichier requête sans l'exécuter d'abord
                 findDeviceInitialReadComplete = false;
                 findDeviceConnectedKey = connected ? ble.connectedDeviceKey() : null;
                 if (!connected) {
@@ -2276,7 +2229,7 @@ public final class WeaveService extends Service {
                     if (activeCatalogJob != null && activeCatalogJob.cancelRequested) {
                         finishCatalogJob(false, "Cancelled");
                     } else if (activeCatalogJob != null) {
-                        // Roll back an interrupted transfer, do not claim completion.
+                        // Annuler un transfert coupé, ne pas revendiquer la fin
                         handler.removeCallbacks(catalogVerifyTimeout);
                         handler.removeCallbacks(attemptCatalogUpload);
                         activeCatalogJob.phase = "queued";
@@ -2310,7 +2263,7 @@ public final class WeaveService extends Service {
                 .putString(KEY_INVENTORY_STATUS, "unavailable").apply();
                 } else {
                     prefs.edit().remove(KEY_INVENTORY).putString(KEY_INVENTORY_STATUS, "loading").apply();
-                    // Restore only a firmware API that was previously verified on this exact Flipper.
+                    // Restaurer seulement une API firmware déjà vérifiée sur ce Flipper exact
                     String deviceKey = ble.connectedDeviceKey();
                     if (deviceKey != null) prefs.edit().putString(KEY_CATALOG_ACTIVE_DEVICE, deviceKey).apply();
                     String cachedKey = prefs.getString(KEY_LAST_API_DEVICE, null);
@@ -2355,17 +2308,16 @@ public final class WeaveService extends Service {
                     }
                     if (activeCatalogJob != null && "verifying".equals(activeCatalogJob.phase)) {
                         boolean found = paths.containsKey(catalogKey(activeCatalogJob.id));
-                        // Updates to a renamed/aliased FAP reuse the original verified
-                        // path: verifying the exact destination is authoritative.
+                        // MAJ d'un FAP renommé réutilise le chemin vérifié ; destination exacte fait foi
                         if (!found && activeCatalogPath != null)
                             found = paths.containsValue(activeCatalogPath);
-                        // Paths may contain unnormalized aliases from custom firmware builds.
+                        // Chemins pouvant contenir des alias non normalisés (builds firmware perso)
                         if (!found) for (String alias : paths.keySet())
                             if (catalogKey(alias).equals(catalogKey(activeCatalogJob.id))) { found = true; break; }
                         finishCatalogJob(found, found ? null : "Flipper did not list the installed app");
                     }
                 } else {
-                    // Failure to list apps does not invalidate the firmware's separately verified API.
+                    // Échec de listing des apps n'invalide pas l'API firmware vérifiée à part
                     prefs.edit().remove(KEY_INVENTORY).remove(KEY_INVENTORY_PATHS)
                             .putString(KEY_INVENTORY_STATUS, "unavailable").apply();
                     if (message != null) setStatus(message);
@@ -2424,7 +2376,7 @@ public final class WeaveService extends Service {
                 if (FAP_INDEX_RESULT.equals(path)) { onFapIndex(bytes); return; }
                 if (NetworkMailbox.REQUEST.equals(path)) {handleNetworkRequest(bytes); return;}
                 if (NetworkMailbox.EVENT_READY.equals(path)) {
-                    /* Missing marker means that firmware consumed the event. */
+                    /* Marker absent = le firmware a consommé l'événement */
                     if(bytes==null||bytes.length==0)networkEventPending=false;
                     return;
                 }
@@ -2512,7 +2464,7 @@ public final class WeaveService extends Service {
                 sendBroadcast(reply);
             }
             @Override public void screen(byte[] framebuffer) {
-                // Coalescing: ne pas perdre la derniere frame apres un input.
+                // Coalescing, ne pas perdre la dernière trame après un input
                 if (framebuffer == null || framebuffer.length != 1024 ||
                         prefs == null || !prefs.getBoolean("screen_requested", false)) return;
                 pendingScreenFrame = framebuffer;
@@ -2528,8 +2480,7 @@ public final class WeaveService extends Service {
                 }
                 if (shopAckCleanupRunning && "Delete".equals(operation)) {
                     shopAckCleanupRunning = false;
-                    // Removal is best-effort. On an RPC error the next session
-                    // overwrites this one-shot token; do not block the queue.
+                    // Suppression best-effort ; erreur RPC = écrasé par la session suivante
                     shopAckCleanup.pollFirst();
                     handler.postDelayed(drainShopAckCleanup, 250);
                     handler.postDelayed(drainCatalogQueue, 250);
@@ -2569,8 +2520,7 @@ public final class WeaveService extends Service {
                 }
                 if ("Remote Install Screen".equals(operation)) {
                     if (activeCatalogJob == null) return;
-                    // If Weave Apps was already open, its native watcher can
-                    // still accept the marker although Loader reports busy.
+                    // Weave Apps déjà ouvert ; son watcher accepte le marker même si Loader busy
                     if (!success) setStatus("Flipper app launch: " +
                             (message == null ? "unavailable" : message) +
                             "; checking whether the native screen opened");
@@ -2592,13 +2542,11 @@ public final class WeaveService extends Service {
                     return;
                 }
                 if ("Remote Install Final".equals(operation)) {
-                    // Retry boundedly on a transient failure, unless this is no longer
-                    // the same device/session. Do not overwrite a newer job's status.
+                    // Retry borné sur échec transitoire ; ne pas écraser un job plus récent
                     if (success || android.os.SystemClock.elapsedRealtime() -
                             remoteInstallFinalQueuedAt > 30000L)
                         pendingRemoteInstallFinal = null;
-                    // No fixed 3.8-second guess: wait until the native UI has
-                    // completed its bar and acknowledged that it has closed.
+                    // Pas de délai fixe de 3,8 s ; attendre l'ACK de fermeture de l'UI native
                     if (success && activeCatalogJob != null &&
                             "awaiting_home".equals(activeCatalogJob.phase))
                         handler.postDelayed(checkRemoteInstallHome, 450);
@@ -2731,8 +2679,7 @@ public final class WeaveService extends Service {
                             final String tail = shopStatusInFlight.substring(shopRequestToken.length()+1);
                             if(tail.startsWith("done|") || tail.startsWith("failed|")) {
                                 prefs.edit().putString(SHOP_LAST_REQUEST, shopRequestToken).apply();
-                                // A failed native install also closes its view
-                                // and sends HOME. Poll both outcomes.
+                                // Une install native ratée ferme aussi sa vue et envoie HOME ; poll les 2 issues
                                 if (nativeShopHomeToken != null)
                                     handler.postDelayed(checkNativeShopHome, 500);
                             }
@@ -2750,7 +2697,7 @@ public final class WeaveService extends Service {
                 if (message != null) event.putExtra("message", message);
                 sendBroadcast(event);
                 if (success && ("Install".equals(operation) || "Delete".equals(operation))) {
-                    // The inventory is the source of truth, including externally removed FAPs.
+                    // L'inventaire fait foi, y compris pour les FAP retirés de l'extérieur
                     handler.postDelayed(() -> ble.requestInventory(), 250);
                 }
                 if (success && ("Install".equals(operation) || "Delete".equals(operation)
@@ -2766,7 +2713,7 @@ public final class WeaveService extends Service {
                     broadcastFirmwareUpdate("uploading", value, null);
                 }
                 if ("Shop Install".equals(operation) && shopTransferActive && shopRequestToken != null) {
-                    // BLE RPC reports bytes acknowledged. Preserve 100% for inventory verification.
+                    // RPC BLE renvoie les octets acquittés ; garder 100 % pour la vérif inventaire
                     int bounded = Math.min(99, Math.max(0, percent));
                     long elapsed = android.os.SystemClock.elapsedRealtime() - shopPhaseStartTime;
                     long eta = bounded > 1 && elapsed > 0 ?
@@ -2827,7 +2774,7 @@ public final class WeaveService extends Service {
         }
         handler.postDelayed(bridgePoll, 900);
         handler.postDelayed(networkHeartbeat, 1400);
-        // Offline ringtone library: do not poll legacy GitHub search/fetch requests.
+        // Bibliothèque de sonneries hors ligne ; ne pas poller les requêtes GitHub legacy
         prefs.edit().putBoolean(KEY_ACTIVE, false).putBoolean(KEY_CONNECTED, false)
                 .putBoolean(KEY_WV1, false).remove(KEY_TRANSPORT)
                 .remove(KEY_BATTERY).remove(KEY_FIRMWARE).remove(KEY_DEVICE_NAME)
@@ -2874,14 +2821,14 @@ public final class WeaveService extends Service {
                     final String code;
                     if("call".equals(alert)) {
                         if(!bleConfirmed) return START_STICKY;
-                        // One logical call => one start token, used again for stop.
+                        // 1 appel logique = 1 token de start, réutilisé pour stop
                         String existing = prefs.getString("active_call_alert_token", "");
                         if(!existing.isEmpty()) {
                             try {
                                 if(System.currentTimeMillis()-Long.parseLong(existing) < 180000L)
                                     return START_STICKY;
                             } catch(NumberFormatException ignored) { }
-                            // A dead service must not block future calls forever.
+                            // Un service mort ne doit pas bloquer les appels futurs indéfiniment
                             prefs.edit().remove("active_call_alert_token").apply();
                         }
                         token = Long.toString(System.currentTimeMillis());
@@ -2898,8 +2845,7 @@ public final class WeaveService extends Service {
                         code = "S|";
                     }
                     if("E|".equals(code)) {
-                        // If its start has not been transmitted yet, cancel it;
-                        // otherwise transfer this matching stop event in order.
+                        // Start pas encore envoyé = annulé ; sinon envoyer le stop correspondant, dans l'ordre
                         java.util.Iterator<RingTransfer> pending = ringTransfers.iterator();
                         boolean cancelledStart = false;
                         while(pending.hasNext()) {
@@ -2938,8 +2884,7 @@ public final class WeaveService extends Service {
             attemptUsb();
         } else if (ACTION_REFRESH_DEVICE_VERSION.equals(action)) {
             if (firmwareActive()) return START_STICKY;
-            // Settings' update check must NOT depend on scanning, BLE permissions,
-            // or whether the transport happens to be USB rather than Bluetooth.
+            // Check MAJ Réglages indép. du scan, des permissions BLE et du transport
             if (bleConfirmed && ble != null && ble.isRpcReady()) {
                 prefs.edit().remove(KEY_FIRMWARE).apply();
                 ble.refreshDeviceInfo();
@@ -2950,7 +2895,7 @@ public final class WeaveService extends Service {
         } else if (ACTION_SCAN.equals(action)) {
             if (firmwareActive()) return START_STICKY;
             if (ble.isConnected()) {
-                // Reading RPC device info also works over USB without BLE permissions.
+                // Lire les infos device RPC marche aussi en USB, sans permissions BLE
                 if (!ble.isUsbActive() && hasBlePermission()) ble.refreshInformation();
                 ble.refreshDeviceInfo();
             } else if (hasBlePermission()) {
@@ -2974,18 +2919,17 @@ public final class WeaveService extends Service {
             else if (!remoteInputLocked()) {
                 prefs.edit().putString(KEY_INVENTORY_STATUS, "loading").apply();
                 ble.requestInventory();
-            } // The next completed transfer automatically refreshes verified inventory.
+            } // Le prochain transfert terminé rafraîchit automatiquement l'inventaire vérifié
 
         } else if (ACTION_CONNECT_BLE.equals(action)) {
             if (firmwareActive()) return START_STICKY;
             connectBle();
         } else if (ACTION_START_SCREEN.equals(action)) {
-            // The Activity may have moved away before this Intent was handled.
+            // L'Activity a pu partir avant que cet Intent soit traité
             if (prefs.getBoolean("screen_requested", false) && !remoteInputLocked())
                 ble.startScreen();
         } else if (ACTION_RECOVER_SCREEN.equals(action)) {
-            // The user explicitly requested a fresh Home framebuffer. Restart
-            // only GUI streaming, never the firmware or an active FAP transfer.
+            // Framebuffer Home frais demandé ; relancer le flux GUI seul, jamais firmware/FAP
             if (prefs.getBoolean("screen_requested", false) &&
                     !remoteInputLocked() && ble != null && ble.isConnected()) {
                 handler.removeCallbacks(deliverScreenFrame);
@@ -2994,14 +2938,12 @@ public final class WeaveService extends Service {
                 ble.recoverScreen();
             }
         } else if (ACTION_STOP_SCREEN.equals(action)) {
-            // Drop a coalesced frame queued before the page was hidden.
+            // Jeter une trame fusionnée mise en file avant que la page soit cachée
             handler.removeCallbacks(deliverScreenFrame);
             pendingScreenFrame = null;
             screenDeliveryScheduled = false;
             ble.stopScreen();
-            // Fast Home -> other tab -> Home switches may already have been
-            // processed before this stale STOP action. Reconcile the latest
-            // desired state without waiting for another navigation event.
+            // STOP périmé après passages rapides Home/onglets ; réconcilier l'état voulu
             if (prefs.getBoolean("screen_requested", false) && !remoteInputLocked())
                 ble.startScreen();
         } else if (ACTION_PRESS_KEY.equals(action)) {
@@ -3017,7 +2959,7 @@ public final class WeaveService extends Service {
             if (intent != null) {
                 int key = intent.getIntExtra("key", -1);
                 int type = intent.getIntExtra("type", -1);
-                /* RELEASE peut terminer une touche appuyee juste avant le lock. */
+                /* RELEASE peut terminer une touche appuyée juste avant le lock */
                 if (key >= 0 && key <= 5 && type >= 0 && type <= 4 &&
                         (!remoteInputLocked() || type == 1)) {
                     lastRemoteInputAt = android.os.SystemClock.uptimeMillis();
@@ -3032,7 +2974,7 @@ public final class WeaveService extends Service {
                 setStatus("Flipper entering DFU. Connect USB to qFlipper for recovery.");
             }
         } else if (ACTION_FIND_FLIPPER.equals(action)) {
-            // Les commandes Finder ne sont plus perdues quand le RPC est occupe.
+            // Les commandes Finder ne sont plus perdues quand le RPC est occupé
             if (pendingFindFlipperToken == null) {
                 pendingFindFlipperToken = Long.toString(System.currentTimeMillis());
                 findFlipperDeadline = android.os.SystemClock.uptimeMillis() + 30000;
@@ -3197,7 +3139,7 @@ public final class WeaveService extends Service {
         return START_STICKY;
     }
 
-    /** Persist and broadcast the same job state for Activity and notification. */
+    /** Persister et diffuser le même état de job pour Activity et notif */
     private void shopProgress(String phase, int percent, long eta, long total, String target) {
         if(shopRequestToken == null || stopping) return;
         percent = percent < 0 ? -1 : Math.min(
@@ -3222,8 +3164,7 @@ public final class WeaveService extends Service {
                 .putExtra("phase", visiblePhase).putExtra("percent", visiblePercent)
                 .putExtra("eta", eta));
         showShopNotification(visiblePhase, visiblePercent, eta);
-        // The Flipper can only read statuses when Storage RPC is idle. Keep
-        // the latest state; while uploading it measures actual SD file growth.
+        // Statuts lus seulement RPC libre ; pendant upload, mesure la croissance SD réelle
         if(!"installing".equals(phase) || (!shopTransferActive && !shopVerifying)) {
             String pct = percent < 0 ? "-" : Integer.toString(percent);
             String seconds = eta < 0 ? "-" : Long.toString(Math.min(eta, 35999));
@@ -3235,7 +3176,7 @@ public final class WeaveService extends Service {
         }
     }
 
-    /** Use only directory names visible in the native Installed FAPs browser. */
+    /** Utiliser seulement les noms de dossiers visibles dans le navigateur natif Installed FAPs */
     private static String shopCanonicalCategory(String category) {
         String key = category == null ? "" : category.toLowerCase(java.util.Locale.ROOT).trim();
         if (key.contains("usb")) return "USB";
@@ -3251,7 +3192,7 @@ public final class WeaveService extends Service {
         return "Other";
     }
 
-    /** The device sends an ID+token marker; this foreground service owns the job. */
+    /** Le device envoie un marker ID+token ; ce service 1er plan possède le job */
     private void handleShopRequest(String request) {
         if(request == null || !request.matches("[A-Za-z0-9_-]{2,80}\\|[0-9]{1,12}-[0-9]{1,12}")) return;
         if(request.equals(shopRequestToken) ||
@@ -3305,16 +3246,14 @@ public final class WeaveService extends Service {
                 String category = shopCanonicalCategory(app.category);
                 pendingShopPath = "/ext/apps/" + category + "/" + alias + ".fap";
                 shopVerifiedPath = pendingShopPath;
-                // Android reaches 100% for HTTP first; Flipper keeps its ring
-                // until the install phase is explicitly announced.
+                // Android à 100 % HTTP d'abord ; anneau Flipper jusqu'à annonce de la phase install
                 shopProgress("downloading", 100, 0, 0, null);
                 handler.postDelayed(() -> {
                     if (stopping || !requestToken.equals(shopRequestToken) ||
                             !targetDevice.equals(ble.connectedDeviceKey())) return;
                     pendingShopFap = data;
                     shopPhaseStartTime = android.os.SystemClock.elapsedRealtime();
-                    // Give the Flipper the exact target before occupying BLE RPC
-                    // with the FAP upload, then animate its physical install bar.
+                    // Donner la cible exacte au Flipper avant l'upload BLE, puis barre d'install
                     shopProgress("installing", 0, -1, data.length, pendingShopPath);
                 }, 240);
             });
@@ -3324,8 +3263,7 @@ public final class WeaveService extends Service {
     private void shopReport(String state, String reason) {
         if(shopRequestToken == null) return;
         if("done".equals(state) || "failed".equals(state)) {
-            // Both terminal outcomes must wait for the Flipper to close its
-            // native animation/error view. Never leave a failed request orphaned.
+            // Les 2 issues attendent la fermeture native ; pas de requête ratée orpheline
             nativeShopHomeToken = shopRequestToken;
             nativeShopHomeOutcome = state;
             nativeShopHomeDeadline = android.os.SystemClock.elapsedRealtime() + 150000L;
@@ -3427,8 +3365,7 @@ public final class WeaveService extends Service {
         if(manager != null) manager.cancel(SHOP_NOTIFICATION_ID);
     }
 
-    /** A separate system notification remains visible when the Activity is backgrounded.
-     * The connection is already kept alive by this existing foreground service. */
+    /** Notif système séparée visible en fond ; connexion déjà tenue par le FGS */
     private void showShopNotification(String phase, int percent, long eta) {
         NotificationManager manager = getSystemService(NotificationManager.class);
         if(manager == null) return;

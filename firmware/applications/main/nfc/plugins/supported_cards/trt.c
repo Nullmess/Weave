@@ -1,6 +1,4 @@
-// Flipper Zero parser for for Tianjin Railway Transit (TRT)
-// https://en.wikipedia.org/wiki/Tianjin_Metro
-// Reverse engineering and parser development by @Torron (Github: @zinongli)
+// Parser TRT Tianjin - @Torron (Github @zinongli) - Réf https://en.wikipedia.org/wiki/Tianjin_Metro
 
 #include "nfc_supported_card_plugin.h"
 #include <flipper_application.h>
@@ -41,7 +39,7 @@ static bool trt_parse(const NfcDevice* device, FuriString* parsed_data) {
         if(latest_sale_record != (latest_sale_full_record & 0xFFFFF))
             break;
         if((latest_sale_record == 0) || (latest_sale_full_record == 0))
-            break; // prevent false positive
+            break; // Évite faux positif
 
         // Parse date
         // yyy yyyymmmm dddddhhh hhnnnnnn
@@ -88,7 +86,7 @@ static const FlipperAppPluginDescriptor trt_plugin_descriptor = {
     .entry_point = &trt_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* trt_plugin_ep(void) {
     return &trt_plugin_descriptor;
 }

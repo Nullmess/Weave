@@ -1,7 +1,4 @@
-/**
- * @file furi_hal_ibutton.h
- * iButton HAL API
- */
+/** API HAL iButton */
 
 #pragma once
 
@@ -21,10 +18,7 @@ void furi_hal_ibutton_emulate_start(
     FuriHalIbuttonEmulateCallback callback,
     void* context);
 
-/**
- * Update emulation timer period
- * @param period new timer period
- */
+/** Maj période du timer d'émulation (period) */
 void furi_hal_ibutton_emulate_set_next(uint32_t period);
 
 void furi_hal_ibutton_emulate_stop(void);
@@ -37,10 +31,7 @@ void furi_hal_ibutton_pin_configure(void);
 
 void furi_hal_ibutton_pin_reset(void);
 
-/**
- * iButton write pin
- * @param state true / false
- */
+/** Écrit le pin iButton (state) */
 void furi_hal_ibutton_pin_write(const bool state);
 
 #ifdef __cplusplus

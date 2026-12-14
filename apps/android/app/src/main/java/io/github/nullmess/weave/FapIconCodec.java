@@ -1,6 +1,6 @@
 package io.github.nullmess.weave;
 
-/** Lit les icônes FXBM 10x10 des manifestes FAP (XBM brut ou heatshrink). */
+/** Lit icônes FXBM 10x10 des manifestes FAP (XBM brut ou heatshrink) */
 final class FapIconCodec {
     private static final int WIDTH = 10;
     private static final int HEIGHT = 10;
@@ -38,7 +38,7 @@ final class FapIconCodec {
         return nonEmpty ? pixels : null;
     }
 
-    // Heatshrink 8/4, MSB-first : 1=literal, 0=backref (distance + 1, length + 1).
+    // Heatshrink 8/4, MSB-first ; 1 = literal, 0 = backref (distance + 1, longueur + 1)
     private static byte[] expandHeatshrink(byte[] input, int start, int length) {
         byte[] output = new byte[RAW_BYTES];
         int bit = 0;

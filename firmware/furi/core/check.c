@@ -28,8 +28,8 @@ PLACE_IN_SECTION("MB_MEM2") uint32_t __furi_check_registers[13] = {0};
                  :                                      \
                  : "memory");
 
-/* Utiliser uniquement avec GET_MESSAGE_AND_STORE_REGISTERS */
-/* Debugger présent : bkpt ; sinon boucle infinie */
+/* Usage seulement avec GET_MESSAGE_AND_STORE_REGISTERS */
+/* Debugger présent, bkpt, sinon boucle infinie */
 #define RESTORE_REGISTERS_AND_HALT_MCU(debug)           \
     register bool r0 asm("r0") = debug;                 \
     asm volatile("cbnz  r0, with_debugger%=         \n" \
@@ -155,7 +155,7 @@ FURI_NORETURN void __furi_crash_implementation(void) {
     __furi_print_bt_stack_info();
 
     /* Détection debug via DAP */
-    // https://developer.arm.com/documentation/ddi0403/d/Debug-Architecture/ARMv7-M-Debug/Debug-register-support-in-the-SCS/Debug-Halting-Control-and-Status-Register--DHCSR?lang=en
+    // Réf https://developer.arm.com/documentation/ddi0403/d/Debug-Architecture/ARMv7-M-Debug/Debug-register-support-in-the-SCS/Debug-Halting-Control-and-Status-Register--DHCSR?lang=en
     bool debug = CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk;
 #ifdef FURI_NDEBUG
     if(debug) {
@@ -197,7 +197,7 @@ FURI_NORETURN void __furi_halt_implementation(void) {
     furi_log_puts("\033[0m\r\n");
 
     /* Détection debug via DAP */
-    // https://developer.arm.com/documentation/ddi0403/d/Debug-Architecture/ARMv7-M-Debug/Debug-register-support-in-the-SCS/Debug-Halting-Control-and-Status-Register--DHCSR?lang=en
+    // Réf https://developer.arm.com/documentation/ddi0403/d/Debug-Architecture/ARMv7-M-Debug/Debug-register-support-in-the-SCS/Debug-Halting-Control-and-Status-Register--DHCSR?lang=en
     bool debug = CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk;
     RESTORE_REGISTERS_AND_HALT_MCU(debug);
 

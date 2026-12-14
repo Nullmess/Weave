@@ -1,4 +1,4 @@
-/* Timer périodique : décompte 10..0 ; timers multiples possibles */
+/* Timer périodique, décompte 10..0 ; timers multiples possibles */
 #include <furi.h>
 
 #define TAG "ExampleEventLoopTimer"
@@ -37,7 +37,7 @@ static EventLoopTimerApp* event_loop_timer_app_alloc(void) {
     app->event_loop = furi_event_loop_alloc();
 
     /* Timer lié au contexte de l’event loop */
-    /* Timer périodique : redémarrage automatique après expiration */
+    /* Timer périodique, redémarrage auto après expiration */
     app->timer = furi_event_loop_timer_alloc(
         app->event_loop, event_loop_timer_callback, FuriEventLoopTimerTypePeriodic, app);
 

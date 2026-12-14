@@ -2,9 +2,7 @@
 
 #include <furi.h>
 
-/**
- * UART channels
- */
+/** Canaux UART */
 typedef enum {
     FuriHalSerialIdUsart,
     FuriHalSerialIdLpuart,
@@ -19,7 +17,7 @@ typedef enum {
     FuriHalSerialDirectionMax,
 } FuriHalSerialDirection;
 
-/* Bits data hors start/stop/parité ; 6 nécessite parité, 9 sans parité */
+/* Bits data hors start/stop/parité, 6 nécessite parité, 9 sans parité */
 
 typedef enum {
     FuriHalSerialDataBits6,
@@ -38,7 +36,7 @@ typedef enum {
     FuriHalSerialParityMax,
 } FuriHalSerialParity;
 
-/* LPUART stop bits entiers1/2 uniquement */
+/* Stop bits LPUART entiers 1/2 uniquement */
 
 typedef enum {
     FuriHalSerialStopBits0_5,

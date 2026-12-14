@@ -31,8 +31,8 @@ static const IconDefinition builtin_icons[] = {
 
 /* Icon exige array frames et CompressHeader */
 /* Allocation variable unique inclut données décompressées */
-/* Array un élément pointe plus loin dans même struct */
-/* FXBM non compressé : byte is_compressed suffit */
+/* Array 1 élément pointe plus loin dans même struct */
+/* FXBM non compressé, byte is_compressed suffit */
 typedef struct FURI_PACKED {
     Icon icon;
     uint8_t* frames[1];

@@ -1,7 +1,4 @@
-/**
- * @file widget_element_i.h
- * GUI: internal Widget Element API
- */
+/** API interne Widget Element GUI */
 
 #pragma once
 
@@ -23,10 +20,10 @@ struct WidgetElement {
     void (*draw)(Canvas* canvas, WidgetElement* element);
     bool (*input)(InputEvent* event, WidgetElement* element);
 
-    // free callback
+    // Callback free
     void (*free)(WidgetElement* element);
 
-    // generic model holder
+    // Holder model générique
     void* model;
     FuriMutex* model_mutex;
 

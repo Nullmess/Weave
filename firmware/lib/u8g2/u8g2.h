@@ -59,37 +59,37 @@
 
 #include "u8x8.h"
 
-/* Mode 16 bits requis au-delà de 240 pixels par axe */
+/* Mode 16 bits requis au-delà de 240 px par axe */
 
 #define U8G2_16BIT
 
-/* Mode dynamique : allocation statique interne désactivée */
-/* Assigner le buffer via u8g2_SetBufferPtr avant tout affichage */
-/* Augmenter la stack de u8g2_GetBufferSize octets */
+/* Mode dynamique = allocation statique désactivée */
+/* Assigner buffer via u8g2_SetBufferPtr avant affichage */
+/* Augmenter stack de u8g2_GetBufferSize octets */
 
-/* Options : https://github.com/olikraus/u8g2/wiki/u8g2optimization */
+/* Options Réf https://github.com/olikraus/u8g2/wiki/u8g2optimization */
 
-/* HVLine : accélération texte, environ 40 octets flash AVR supplémentaires */
+/* HVLine = accél texte, ~40 octets flash AVR en plus */
 
 #define U8G2_WITH_HVLINE_SPEED_OPTIMIZATION
 
 /* Intersection précoce accélère FirstPage/NextPage */
 /* Clipping reste contrôlé par U8G2_WITH_CLIPPING */
-/* Full framebuffer : option supprimable si éléments généralement visibles */
+/* Full framebuffer = option supprimable si éléments visibles */
 
 #define U8G2_WITH_INTERSECTION
 
-/* Clip window limite tout dessin ; environ 200 octets flash AVR */
+/* Clip window limite le dessin ; ~200 octets flash AVR */
 
 #define U8G2_WITH_CLIP_WINDOW_SUPPORT
 
-/* Sans cette option : texte horizontal uniquement ; économie ~600 octets AVR */
+/* Ss cette option = texte horizontal seul ; économie ~600 octets AVR */
 
 #define U8G2_WITH_FONT_ROTATION
 
-/* Unicode BMP : 65536 glyphes, strings C en UTF-8 */
-/* Sans Unicode : 256 glyphes, ISO-8859-1/CP1252 */
-/* Arduino print refuse UTF-8 ; u8x8 reste indépendant */
+/* Unicode BMP = 65536 glyphes, strings C en UTF-8 */
+/* Ss Unicode = 256 glyphes, ISO-8859-1/CP1252 */
+/* Arduino print refuse UTF-8 ; u8x8 indépendant */
 
 #define U8G2_WITH_UNICODE
 
@@ -101,7 +101,7 @@
 
 #define U8G2_FONT_SECTION(name) U8X8_FONT_SECTION(name)
 
-/* U8G2_USE_LARGE_FONTS : fonts >32K */
+/* U8G2_USE_LARGE_FONTS = fonts >32K */
 /* MCU avec support des grands tableaux requis */
 #if defined(unix) || defined(__arm__) || defined(__arc__) || defined(ESP8266) || \
     defined(ESP_PLATFORM)
@@ -253,10 +253,10 @@ struct u8g2_struct {
 
 #ifdef U8G2_WITH_CLIP_WINDOW_SUPPORT
 
-    u8g2_uint_t clip_x0; /* Clip window : gauche incluse */
-    u8g2_uint_t clip_x1; /* Clip window : droite exclue */
-    u8g2_uint_t clip_y0; /* Clip window : haut inclus */
-    u8g2_uint_t clip_y1; /* Clip window : bas exclu */
+    u8g2_uint_t clip_x0; /* Clip window = gauche incluse */
+    u8g2_uint_t clip_x1; /* Clip window = droite exclue */
+    u8g2_uint_t clip_y0; /* Clip window = haut inclus */
+    u8g2_uint_t clip_y1; /* Clip window = bas exclu */
 #endif
 
     const uint8_t* font;
@@ -281,7 +281,7 @@ struct u8g2_struct {
     uint8_t draw_color; /* 0 efface ; 1 active ; restauré après glyphes */
     /* draw_color utilisable directement par API utilisateur */
 
-    /* TODO: renommer is_buffer_auto_clear */
+    /* TODO renommer is_buffer_auto_clear */
     uint8_t
         is_auto_page_clear; /* 0 désactive clear automatique dans FirstPage/NextPage */
 };
@@ -293,7 +293,7 @@ struct u8g2_struct {
 #define u8g2_SetUserPtr(u8g2, p) ((u8g2_GetU8x8(u8g2))->user_ptr = (p))
 #endif
 
-/* TODO: renommer SetBufferAutoClear */
+/* TODO renommer SetBufferAutoClear */
 #define u8g2_SetAutoPageClear(u8g2, mode) ((u8g2)->is_auto_page_clear = (mode))
 
 #define u8g2_SetupDisplay(u8g2, display_cb, cad_cb, byte_cb, gpio_and_delay_cb) \
@@ -335,8 +335,8 @@ extern const u8g2_cb_t u8g2_cb_mirror;
 #define U8G2_R2     (&u8g2_cb_r2)
 #define U8G2_R3     (&u8g2_cb_r3)
 #define U8G2_MIRROR (&u8g2_cb_mirror)
-/* Buffer : tile_buf_height*largeur_display octets */
-/* Callback HVLine : vertical_top_lsb ou horizontal_right_lsb */
+/* Buffer = tile_buf_height*largeur_display octets */
+/* Callback HVLine = vertical_top_lsb ou horizontal_right_lsb */
 /* Rotation U8G2_R0..U8G2_R3 */
 
 void u8g2_SetMaxClipWindow(u8g2_t* u8g2);
@@ -363,7 +363,7 @@ void u8g2_Setup_null(
     u8x8_msg_cb byte_cb,
     u8x8_msg_cb gpio_and_delay_cb);
 
-/* u8g2_d_memory.c generated code start */
+/* Début code généré u8g2_d_memory.c */
 uint8_t* u8g2_m_16_4_1(uint8_t* page_cnt);
 uint8_t* u8g2_m_16_4_2(uint8_t* page_cnt);
 uint8_t* u8g2_m_16_4_f(uint8_t* page_cnt);
@@ -497,9 +497,9 @@ uint8_t* u8g2_m_48_30_1(uint8_t* page_cnt);
 uint8_t* u8g2_m_48_30_2(uint8_t* page_cnt);
 uint8_t* u8g2_m_48_30_f(uint8_t* page_cnt);
 
-/* u8g2_d_memory.c generated code end */
+/* Fin code généré u8g2_d_memory.c */
 
-/* u8g2_d_setup.c generated code start */
+/* Début code généré u8g2_d_setup.c */
 void u8g2_Setup_ssd1305_128x32_noname_1(
     u8g2_t* u8g2,
     const u8g2_cb_t* rotation,
@@ -3466,7 +3466,7 @@ void u8g2_Setup_a2printer_384x240_f(
     u8x8_msg_cb byte_cb,
     u8x8_msg_cb gpio_and_delay_cb);
 
-/* u8g2_d_setup.c generated code end */
+/* Fin code généré u8g2_d_setup.c */
 
 void u8g2_SendBuffer(u8g2_t* u8g2);
 void u8g2_ClearBuffer(u8g2_t* u8g2);
@@ -3485,7 +3485,7 @@ uint8_t u8g2_NextPage(u8g2_t* u8g2);
 #define u8g2_GetBufferTileHeight(u8g2)  ((u8g2)->tile_buf_height)
 #define u8g2_GetBufferTileWidth(u8g2)   (u8g2_GetU8x8(u8g2)->display_info->tile_width)
 /* Valide uniquement après u8g2_FirstPage */
-/* CurrTileRow désigne la rangée du buffer ; issue #370 */
+/* CurrTileRow = rangée du buffer ; issue #370 */
 #define u8g2_GetPageCurrTileRow(u8g2)   ((u8g2)->tile_curr_row)
 #define u8g2_GetBufferCurrTileRow(u8g2) ((u8g2)->tile_curr_row)
 
@@ -3499,7 +3499,7 @@ void u8g2_WriteBufferPBM2(u8g2_t* u8g2, void (*out)(const char* s));
 void u8g2_WriteBufferXBM2(u8g2_t* u8g2, void (*out)(const char* s));
 
 /* x/y locaux au buffer ; len en pixels, non nul */
-/* dir : 0 horizontal ; 1 vertical ; clipping déjà effectué */
+/* dir = 0 horizontal ; 1 vertical ; clipping déjà fait */
 
 /* SSD13xx, UC17xx, UC16xx */
 void u8g2_ll_hvline_vertical_top_lsb(
@@ -3519,7 +3519,7 @@ void u8g2_ll_hvline_horizontal_right_lsb(
 /* DrawHVLine sans test IsIntersection */
 void u8g2_DrawHVLine(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, u8g2_uint_t len, uint8_t dir);
 
-/* Ces trois fonctions testent U8G2_WITH_INTERSECTION */
+/* Ces 3 fonctions testent U8G2_WITH_INTERSECTION */
 void u8g2_DrawHLine(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, u8g2_uint_t len);
 void u8g2_DrawVLine(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y, u8g2_uint_t len);
 void u8g2_DrawPixel(u8g2_t* u8g2, u8g2_uint_t x, u8g2_uint_t y);

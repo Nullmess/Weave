@@ -6,10 +6,7 @@ import argparse
 import subprocess
 
 
-# COMMIT_HASH, COMMIT_MSG, BRANCH_NAME
-# PULL_ID et PULL_NAME : variables environnement optionnelles
-# Source éventuelle : site_scons/tools/get_env.py
-# Autres paramètres via arguments CLI
+# Vars env optionnelles, source site_scons/tools/get_env.py
 
 
 class AnalyseRequest:

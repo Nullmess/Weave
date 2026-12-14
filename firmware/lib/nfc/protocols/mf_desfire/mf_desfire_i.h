@@ -16,7 +16,7 @@ extern const SimpleArrayConfig mf_desfire_file_settings_array_config;
 extern const SimpleArrayConfig mf_desfire_file_data_array_config;
 extern const SimpleArrayConfig mf_desfire_application_array_config;
 
-// Parse internal MfDesfire structures
+// Parse structures internes MfDesfire
 
 bool mf_desfire_version_parse(MfDesfireVersion* data, const BitBuffer* buf);
 
@@ -47,7 +47,7 @@ void mf_desfire_file_data_reset(MfDesfireFileData* data);
 
 void mf_desfire_application_reset(MfDesfireApplication* data);
 
-// Copy internal MfDesfire structures
+// Copie structures internes MfDesfire
 
 void mf_desfire_file_data_copy(MfDesfireFileData* data, const MfDesfireFileData* other);
 

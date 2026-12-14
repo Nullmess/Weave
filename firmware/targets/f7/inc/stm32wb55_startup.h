@@ -13,7 +13,7 @@ void Default_Handler(void);
 
 #define DEFAULT FURI_DEFAULT("Default_Handler")
 
-/* 15 Unmask-able ISR */
+/* 15 ISR non masquables */
 DEFAULT void NMI_Handler(void);
 DEFAULT void HardFault_Handler(void);
 DEFAULT void MemManage_Handler(void);
@@ -24,7 +24,7 @@ DEFAULT void DebugMon_Handler(void);
 DEFAULT void PendSV_Handler(void);
 DEFAULT void SysTick_Handler(void);
 
-/* 63 Mask-able ISR */
+/* 63 ISR masquables */
 DEFAULT void WWDG_IRQHandler(void);
 DEFAULT void PVD_PVM_IRQHandler(void);
 DEFAULT void TAMP_STAMP_LSECSS_IRQHandler(void);

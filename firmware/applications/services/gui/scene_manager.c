@@ -214,7 +214,7 @@ bool scene_manager_search_and_switch_to_another_scene(
         SceneManagerIdStack_next(scene_it);
 
         SceneManagerIdStack_pop_until(scene_manager->scene_id_stack, scene_it);
-        // Add next scene
+        // Ajoute scène suivante
         SceneManagerIdStack_push_back(scene_manager->scene_id_stack, scene_id);
 
         scene_manager->scene_handlers->on_exit_handlers[cur_scene_id](scene_manager->context);

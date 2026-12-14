@@ -1,4 +1,4 @@
-/* Transport NFC : config/timings ; création automatique via protocol stack */
+/* Transport NFC, config/timings, création auto via protocol stack */
 #pragma once
 
 #include <toolbox/bit_buffer.h>
@@ -9,7 +9,7 @@ extern "C" {
 
 typedef struct Nfc Nfc;
 
-/* Événements disponibles variables selon technologie/hardware */
+/* Events dispo selon technologie/hardware */
 typedef enum {
     NfcEventTypeUserAbort,
     NfcEventTypeFieldOn,
@@ -33,7 +33,7 @@ typedef struct {
     NfcEventData data;
 } NfcEvent;
 
-/* Retour callback : commande déterminant l’action suivante */
+/* Retour callback, commande déterminant l'action suivante */
 typedef enum {
     NfcCommandContinue,
     NfcCommandReset,
@@ -41,7 +41,7 @@ typedef enum {
     NfcCommandSleep,
 } NfcCommand;
 
-/* Event par valeur ; retour commande à exécuter */
+/* Event par valeur, retour commande à exécuter */
 typedef NfcCommand (*NfcEventCallback)(NfcEvent event, void* context);
 
 /* Mode listener non supporté par toutes les technologies */
@@ -69,10 +69,10 @@ typedef enum {
     NfcErrorDataFormat, /* Format données incorrect ou inconnu */
 } NfcError;
 
-/* Allocation verrouille exclusivement NFC HAL jusqu’à libération */
+/* Alloc verrouille NFC HAL jusqu'à libération */
 Nfc* nfc_alloc(void);
 
-/* Libération release le verrou NFC HAL */
+/* Libération relâche le verrou NFC HAL */
 void nfc_free(Nfc* instance);
 
 /* Mode listener non supporté par toutes les technologies */
@@ -87,7 +87,7 @@ void nfc_set_fdt_listen_fc(Nfc* instance, uint32_t fdt_listen_fc);
 /* Mask RX time en cycles carrier */
 void nfc_set_mask_receive_time_fc(Nfc* instance, uint32_t mask_rx_time_fc);
 
-/* Délai minimal entre poll frames consécutives en µs */
+/* Délai min entre poll frames consécutives, µs */
 void nfc_set_fdt_poll_poll_us(Nfc* instance, uint32_t fdt_poll_poll_us);
 
 /* Guard time en µs */
@@ -96,18 +96,18 @@ void nfc_set_guard_time_us(Nfc* instance, uint32_t guard_time_us);
 /* Nfc_config du mode/technologie requis avant start */
 void nfc_start(Nfc* instance, NfcEventCallback callback, void* context);
 
-/* Arrêt autorisé uniquement si instance active */
+/* Arrêt seulement si instance active */
 void nfc_stop(Nfc* instance);
 
-/* Usage uniquement dans le callback ; fwt en cycles carrier */
-/* Trames bit/byte sans start/stop spécifiques, ajoutés par HAL */
+/* Usage callback seulement, fwt en cycles carrier */
+/* Trames bit/byte sans start/stop, ajoutés par HAL */
 NfcError
     nfc_poller_trx(Nfc* instance, const BitBuffer* tx_buffer, BitBuffer* rx_buffer, uint32_t fwt);
 
-/* Usage uniquement dans callback ; start/stop spécifiques gérés par HAL */
+/* Usage callback seulement, start/stop gérés par HAL */
 NfcError nfc_listener_tx(Nfc* instance, const BitBuffer* tx_buffer);
 
-/* APIs spécifiques : protocoles partiellement implémentés par hardware */
+/* APIs spécifiques, protocoles partiellement implémentés par hardware */
 
 typedef enum {
     NfcIso14443aShortFrameSensReq,
@@ -128,7 +128,7 @@ NfcError nfc_iso14443a_poller_trx_sdd_frame(
     BitBuffer* rx_buffer,
     uint32_t fwt);
 
-/* Parité fournie par le caller ; fwt en cycles carrier */
+/* Parité fournie par le caller, fwt en cycles carrier */
 NfcError nfc_iso14443a_poller_trx_custom_parity(
     Nfc* instance,
     const BitBuffer* tx_buffer,
@@ -138,7 +138,7 @@ NfcError nfc_iso14443a_poller_trx_custom_parity(
 /* Parité fournie par le caller */
 NfcError nfc_iso14443a_listener_tx_custom_parity(Nfc* instance, const BitBuffer* tx_buffer);
 
-/* UID en bytes ; longueur compatible protocole requise */
+/* UID en bytes, longueur compatible protocole requise */
 NfcError nfc_iso14443a_listener_set_col_res_data(
     Nfc* instance,
     uint8_t* uid,
@@ -146,7 +146,7 @@ NfcError nfc_iso14443a_listener_set_col_res_data(
     uint8_t* atqa,
     uint8_t sak);
 
-/* IDm/PMm en bytes ; sys_code issu de SYS_C */
+/* IDm/PMm en bytes, sys_code issu de SYS_C */
 NfcError nfc_felica_listener_set_sensf_res_data(
     Nfc* instance,
     const uint8_t* idm,
@@ -157,7 +157,7 @@ NfcError nfc_felica_listener_set_sensf_res_data(
 
 NfcError nfc_iso15693_listener_tx_sof(Nfc* instance);
 
-/* Collision FeliCa : bloque TX jusqu’au slot [0,15], lancer immédiatement */
+/* Collision FeliCa, bloque TX jusqu'au slot [0,15], lancer direct */
 void nfc_felica_listener_timer_anticol_start(Nfc* instance, uint8_t target_time_slot);
 
 void nfc_felica_listener_timer_anticol_stop(Nfc* instance);

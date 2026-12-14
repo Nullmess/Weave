@@ -12,7 +12,7 @@ extern "C" {
 #include "weave_boot_policy.h"
 #endif
 
-/* Sans préfixe ext : SD montée comme racine au startup */
+/* Sans préfixe ext SD montée comme racine au startup */
 #define UPDATE_MANIFEST_DEFAULT_NAME      "update.fuf"
 #define UPDATE_MANIFEST_POINTER_FILE_NAME ".fupdate"
 

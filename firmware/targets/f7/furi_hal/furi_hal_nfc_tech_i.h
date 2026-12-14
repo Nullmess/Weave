@@ -1,4 +1,4 @@
-/* Header interne exclu des API publiques ; ajout technologie ici */
+/* Header interne, ajout de techno ici */
 
 #pragma once
 
@@ -11,12 +11,12 @@ extern "C" {
 
 typedef FuriHalNfcError (*FuriHalNfcChipConfig)(const FuriHalSpiBusHandle* handle);
 
-/* Framing/timing protocolaire ; tx_bits en bits */
+/* Framing/timing protocolaire, tx_bits en bits */
 
 typedef FuriHalNfcError (
     *FuriHalNfcTx)(const FuriHalSpiBusHandle* handle, const uint8_t* tx_data, size_t tx_bits);
 
-/* Framing/timing protocolaire ; capacité octets, longueur reçue bits */
+/* Framing/timing protocolaire, capacité octets, longueur reçue bits */
 
 typedef FuriHalNfcError (*FuriHalNfcRx)(
     const FuriHalSpiBusHandle* handle,
@@ -24,19 +24,19 @@ typedef FuriHalNfcError (*FuriHalNfcRx)(
     size_t rx_data_size,
     size_t* rx_bits);
 
-/* timeout_ms en millisecondes ; retour bitmask events */
+/* timeout_ms en ms, retour bitmask events */
 
 typedef FuriHalNfcEvent (*FuriHalNfcWaitEvent)(uint32_t timeout_ms);
 
-/* Passive target : Sleep/Halt */
+/* Passive target, Sleep/Halt */
 
 typedef FuriHalNfcError (*FuriHalNfcSleep)(const FuriHalSpiBusHandle* handle);
 
-/* Passive target : Sense/Idle */
+/* Passive target, Sense/Idle */
 
 typedef FuriHalNfcError (*FuriHalNfcIdle)(const FuriHalSpiBusHandle* handle);
 
-/* Compensation soustraite au timer : positive réduit timeout, négative augmente */
+/* Compensation soustraite au timer, positive réduit le timeout, négative l'augmente */
 
 typedef struct {
     int32_t fdt; /* Compensation FDT en cycles carrier */
@@ -52,13 +52,13 @@ typedef struct {
     FuriHalNfcRx rx;
 } FuriHalNfcTechPollerBase;
 
-/* Compensation listener selon mêmes règles que poller */
+/* Compensation listener, mêmes règles que poller */
 
 typedef struct {
     int32_t fdt; /* Compensation FDT en cycles carrier */
 } FuriHalNfcListenerCompensation;
 
-/* Technologie sans listener : remplir structure de zéros */
+/* Techno sans listener, structure remplie de zéros */
 
 typedef struct {
     FuriHalNfcListenerCompensation compensation;
@@ -87,7 +87,7 @@ extern const FuriHalNfcTechBase furi_hal_nfc_iso15693;
 extern const FuriHalNfcTechBase furi_hal_nfc_felica;
 /* Déclarer les nouvelles technologies ici */
 
-/* Ajouter toute nouvelle technologie au tableau dans furi_hal_nfc.c */
+/* Ajouter la techno au tableau de furi_hal_nfc.c */
 
 extern const FuriHalNfcTechBase* const furi_hal_nfc_tech[];
 

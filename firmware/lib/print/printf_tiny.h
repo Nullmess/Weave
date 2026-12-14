@@ -44,16 +44,16 @@ extern "C" {
 
 void _putchar(char character);
 
-/* API printf remplacée par macros/functions suffixées underscore ; _putchar requis */
+/* API printf remplacée par macros/functions suffixées underscore, _putchar requis */
 
 int printf_(const char* format, ...) _ATTRIBUTE((__format__(__printf__, 1, 2)));
 
-/* Buffer suffisamment grand obligatoire ; préférer snprintf/vsnprintf */
+/* Buffer suffisamment grand obligatoire, préférer snprintf/vsnprintf */
 
 int sprintf_(char* buffer, const char* format, ...) _ATTRIBUTE((__format__(__printf__, 2, 3)));
 
-/* count inclut NUL ; retour taille requise hors NUL */
-/* Retour >=count : troncature ; complet si 0<=ret<count */
+/* count inclut NUL, retour taille requise hors NUL */
+/* Retour >=count troncature, complet si 0<=ret<count */
 
 int snprintf_(char* buffer, size_t count, const char* format, ...)
     _ATTRIBUTE((__format__(__printf__, 3, 4)));
@@ -63,7 +63,7 @@ int vsnprintf_(char* buffer, size_t count, const char* format, va_list va);
 
 int vprintf_(const char* format, va_list va);
 
-/* Callback out(character,arg) ; retour caractères envoyés hors NUL */
+/* Callback out(character,arg), retour caractères envoyés hors NUL */
 
 int fctprintf(void (*out)(char character, void* arg), void* arg, const char* format, ...)
     _ATTRIBUTE((__format__(__printf__, 3, 4)));

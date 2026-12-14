@@ -144,8 +144,8 @@ void dolphin_state_on_deed(DolphinState* dolphin_state, DolphinDeed deed) {
         dolphin_state->data.icounter_daily_limit[app] += deed_weight;
     }
 
-    /* Butthurt : -1 par tranche de quinze deeds, première dès un */
-    /* Aucun deed : inchangé ; maximum -4 par jour */
+    /* Butthurt, -1 par tranche de 15 deeds, 1re dès un */
+    /* Aucun deed, inchangé, max -4 par jour */
 
     uint8_t butthurt_icounter_level_old = dolphin_state->data.butthurt_daily_limit / 15 +
                                           !!(dolphin_state->data.butthurt_daily_limit % 15);

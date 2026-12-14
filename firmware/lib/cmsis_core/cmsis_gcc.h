@@ -1,9 +1,4 @@
-/**************************************************************************//**
- * @file     cmsis_gcc.h
- * @brief    CMSIS compiler GCC header file
- * @version  V5.4.2
- * @date     17. December 2022
- ******************************************************************************/
+/** Header CMSIS compiler GCC */
 /*
  * Copyright (c) 2009-2021 Arm Limited. All rights reserved.
  *
@@ -197,7 +192,7 @@ __STATIC_FORCEINLINE void __TZ_set_STACKSEAL_S (uint32_t* stackTop) {
 }
 #endif
 
-/* Thumb1 : contrainte l, r0-r7 ; Thumb2 : contrainte r */
+/* Thumb1 contrainte l, r0-r7, Thumb2 contrainte r */
 #if defined (__thumb__) && !defined (__thumb2__)
 #define __CMSIS_GCC_OUT_REG(r) "=l" (r)
 #define __CMSIS_GCC_RW_REG(r) "+l" (r)
@@ -210,28 +205,28 @@ __STATIC_FORCEINLINE void __TZ_set_STACKSEAL_S (uint32_t* stackTop) {
 
 #define __NOP()                             __ASM volatile ("nop")
 
-/* WFI : suspension jusqu’à interrupt */
+/* WFI, suspension jusqu'à interrupt */
 #define __WFI()                             __ASM volatile ("wfi":::"memory")
 
-/* WFE : veille jusqu’à événement */
+/* WFE, veille jusqu'à événement */
 #define __WFE()                             __ASM volatile ("wfe":::"memory")
 
-/* SEV : signalement événement au CPU */
+/* SEV, signale événement au CPU */
 #define __SEV()                             __ASM volatile ("sev")
 
-/* ISB : pipeline vidé avant instructions suivantes */
+/* ISB, pipeline vidé avant instructions suivantes */
 __STATIC_FORCEINLINE void __ISB(void)
 {
   __ASM volatile ("isb 0xF":::"memory");
 }
 
-/* DSB : attente achèvement des accès mémoire */
+/* DSB, attente fin des accès mémoire */
 __STATIC_FORCEINLINE void __DSB(void)
 {
   __ASM volatile ("dsb 0xF":::"memory");
 }
 
-/* DMB : ordre mémoire sans attendre achèvement */
+/* DMB, ordre mémoire sans attendre fin */
 __STATIC_FORCEINLINE void __DMB(void)
 {
   __ASM volatile ("dmb 0xF":::"memory");
@@ -283,7 +278,7 @@ __STATIC_FORCEINLINE uint32_t __ROR(uint32_t op1, uint32_t op2)
   return (op1 >> op2) | (op1 << (32U - op2));
 }
 
-/* Breakpoint : valeur ignorée par le CPU */
+/* Breakpoint, valeur ignorée par le CPU */
 #define __BKPT(value)                       __ASM volatile ("bkpt "#value)
 
 /* Inversion ordre des bits */
@@ -313,7 +308,7 @@ __STATIC_FORCEINLINE uint32_t __RBIT(uint32_t value)
 /* Comptage des zéros de poids fort */
 __STATIC_FORCEINLINE uint8_t __CLZ(uint32_t value)
 {
-  /* __builtin_clz(0) indéfini : traiter zéro explicitement */
+  /* __builtin_clz(0) indéfini, traiter zéro à part */
   if (value == 0U)
   {
     return 32U;
@@ -333,7 +328,7 @@ __STATIC_FORCEINLINE uint8_t __LDREXB(volatile uint8_t *addr)
 #if (__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 8)
    __ASM volatile ("ldrexb %0, %1" : "=r" (result) : "Q" (*addr) );
 #else
-    /* GCC <4.8 : contrainte Q incompatible avec assembler */
+    /* GCC <4.8, contrainte Q incompatible avec assembler */
    __ASM volatile ("ldrexb %0, [%1]" : "=r" (result) : "r" (addr) : "memory" );
 #endif
    return ((uint8_t) result);    /* Cast explicite requis */
@@ -347,7 +342,7 @@ __STATIC_FORCEINLINE uint16_t __LDREXH(volatile uint16_t *addr)
 #if (__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 8)
    __ASM volatile ("ldrexh %0, %1" : "=r" (result) : "Q" (*addr) );
 #else
-    /* GCC <4.8 : contrainte Q incompatible avec assembler */
+    /* GCC <4.8, contrainte Q incompatible avec assembler */
    __ASM volatile ("ldrexh %0, [%1]" : "=r" (result) : "r" (addr) : "memory" );
 #endif
    return ((uint16_t) result);    /* Cast explicite requis */
@@ -362,7 +357,7 @@ __STATIC_FORCEINLINE uint32_t __LDREXW(volatile uint32_t *addr)
    return(result);
 }
 
-/* Écriture exclusive 8 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 8 bits, 0 succès, 1 échec */
 __STATIC_FORCEINLINE uint32_t __STREXB(uint8_t value, volatile uint8_t *addr)
 {
    uint32_t result;
@@ -371,7 +366,7 @@ __STATIC_FORCEINLINE uint32_t __STREXB(uint8_t value, volatile uint8_t *addr)
    return(result);
 }
 
-/* Écriture exclusive 16 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 16 bits, 0 succès, 1 échec */
 __STATIC_FORCEINLINE uint32_t __STREXH(uint16_t value, volatile uint16_t *addr)
 {
    uint32_t result;
@@ -380,7 +375,7 @@ __STATIC_FORCEINLINE uint32_t __STREXH(uint16_t value, volatile uint16_t *addr)
    return(result);
 }
 
-/* Écriture exclusive 32 bits ; 0 succès, 1 échec */
+/* Écriture exclusive 32 bits, 0 succès, 1 échec */
 __STATIC_FORCEINLINE uint32_t __STREXW(uint32_t value, volatile uint32_t *addr)
 {
    uint32_t result;
@@ -400,7 +395,7 @@ __STATIC_FORCEINLINE void __CLREX(void)
 #if ((defined (__ARM_ARCH_7M__      ) && (__ARM_ARCH_7M__      == 1)) || \
      (defined (__ARM_ARCH_7EM__     ) && (__ARM_ARCH_7EM__     == 1)) || \
      (defined (__ARM_ARCH_8M_MAIN__ ) && (__ARM_ARCH_8M_MAIN__ == 1))    )
-/* Saturation signée : sat dans [1,32] */
+/* Saturation signée, sat dans [1,32] */
 #define __SSAT(ARG1, ARG2) \
 __extension__ \
 ({                          \
@@ -409,7 +404,7 @@ __extension__ \
   __RES; \
  })
 
-/* Saturation non signée : sat dans [0,31] */
+/* Saturation non signée, sat dans [0,31] */
 #define __USAT(ARG1, ARG2) \
 __extension__ \
 ({                          \
@@ -418,7 +413,7 @@ __extension__ \
   __RES; \
  })
 
-/* Rotation droite : carry injecté à gauche */
+/* Rotation droite, carry injecté à gauche */
 __STATIC_FORCEINLINE uint32_t __RRX(uint32_t value)
 {
   uint32_t result;
@@ -435,7 +430,7 @@ __STATIC_FORCEINLINE uint8_t __LDRBT(volatile uint8_t *ptr)
 #if (__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 8)
    __ASM volatile ("ldrbt %0, %1" : "=r" (result) : "Q" (*ptr) );
 #else
-    /* GCC <4.8 : contrainte Q incompatible avec assembler */
+    /* GCC <4.8, contrainte Q incompatible avec assembler */
    __ASM volatile ("ldrbt %0, [%1]" : "=r" (result) : "r" (ptr) : "memory" );
 #endif
    return ((uint8_t) result);    /* Cast explicite requis */
@@ -449,7 +444,7 @@ __STATIC_FORCEINLINE uint16_t __LDRHT(volatile uint16_t *ptr)
 #if (__GNUC__ > 4) || (__GNUC__ == 4 && __GNUC_MINOR__ >= 8)
    __ASM volatile ("ldrht %0, %1" : "=r" (result) : "Q" (*ptr) );
 #else
-    /* GCC <4.8 : contrainte Q incompatible avec assembler */
+    /* GCC <4.8, contrainte Q incompatible avec assembler */
    __ASM volatile ("ldrht %0, [%1]" : "=r" (result) : "r" (ptr) : "memory" );
 #endif
    return ((uint16_t) result);    /* Cast explicite requis */
@@ -484,7 +479,7 @@ __STATIC_FORCEINLINE void __STRT(uint32_t value, volatile uint32_t *ptr)
 
 #else
 
-/* Saturation signée : sat dans [1,32] */
+/* Saturation signée, sat dans [1,32] */
 __STATIC_FORCEINLINE int32_t __SSAT(int32_t val, uint32_t sat)
 {
   if ((sat >= 1U) && (sat <= 32U))
@@ -503,7 +498,7 @@ __STATIC_FORCEINLINE int32_t __SSAT(int32_t val, uint32_t sat)
   return val;
 }
 
-/* Saturation non signée : sat dans [0,31] */
+/* Saturation non signée, sat dans [0,31] */
 __STATIC_FORCEINLINE uint32_t __USAT(int32_t val, uint32_t sat)
 {
   if (sat <= 31U)
@@ -597,7 +592,7 @@ __STATIC_FORCEINLINE uint32_t __LDAEX(volatile uint32_t *ptr)
    return(result);
 }
 
-/* Écriture exclusive release 8 bits ; 0 succès, 1 échec */
+/* Écriture exclusive release 8 bits, 0 succès, 1 échec */
 __STATIC_FORCEINLINE uint32_t __STLEXB(uint8_t value, volatile uint8_t *ptr)
 {
    uint32_t result;
@@ -606,7 +601,7 @@ __STATIC_FORCEINLINE uint32_t __STLEXB(uint8_t value, volatile uint8_t *ptr)
    return(result);
 }
 
-/* Écriture exclusive release 16 bits ; 0 succès, 1 échec */
+/* Écriture exclusive release 16 bits, 0 succès, 1 échec */
 __STATIC_FORCEINLINE uint32_t __STLEXH(uint16_t value, volatile uint16_t *ptr)
 {
    uint32_t result;
@@ -615,7 +610,7 @@ __STATIC_FORCEINLINE uint32_t __STLEXH(uint16_t value, volatile uint16_t *ptr)
    return(result);
 }
 
-/* Écriture exclusive release 32 bits ; 0 succès, 1 échec */
+/* Écriture exclusive release 32 bits, 0 succès, 1 échec */
 __STATIC_FORCEINLINE uint32_t __STLEX(uint32_t value, volatile uint32_t *ptr)
 {
    uint32_t result;
@@ -626,13 +621,13 @@ __STATIC_FORCEINLINE uint32_t __STLEX(uint32_t value, volatile uint32_t *ptr)
 
 #endif
 
-/* PRIMASK effacé ; mode privilégié requis */
+/* PRIMASK effacé, mode privilégié requis */
 __STATIC_FORCEINLINE void __enable_irq(void)
 {
   __ASM volatile ("cpsie i" : : : "memory");
 }
 
-/* PRIMASK activé ; mode privilégié requis */
+/* PRIMASK activé, mode privilégié requis */
 __STATIC_FORCEINLINE void __disable_irq(void)
 {
   __ASM volatile ("cpsid i" : : : "memory");
@@ -812,13 +807,13 @@ __STATIC_FORCEINLINE void __TZ_set_PRIMASK_NS(uint32_t priMask)
 #if ((defined (__ARM_ARCH_7M__      ) && (__ARM_ARCH_7M__      == 1)) || \
      (defined (__ARM_ARCH_7EM__     ) && (__ARM_ARCH_7EM__     == 1)) || \
      (defined (__ARM_ARCH_8M_MAIN__ ) && (__ARM_ARCH_8M_MAIN__ == 1))    )
-/* FAULTMASK effacé ; mode privilégié requis */
+/* FAULTMASK effacé, mode privilégié requis */
 __STATIC_FORCEINLINE void __enable_fault_irq(void)
 {
   __ASM volatile ("cpsie f" : : : "memory");
 }
 
-/* FAULTMASK activé ; mode privilégié requis */
+/* FAULTMASK activé, mode privilégié requis */
 __STATIC_FORCEINLINE void __disable_fault_irq(void)
 {
   __ASM volatile ("cpsid f" : : : "memory");
@@ -1016,7 +1011,7 @@ __STATIC_FORCEINLINE uint32_t __get_FPSCR(void)
 #if __has_builtin(__builtin_arm_get_fpscr)
 /* Réactiver builtin après correction GCC */
 
-  /* Correction GCC : https://gcc.gnu.org/ml/gcc-patches/2017-04/msg00443.html */
+  /* Correction GCC, gcc.gnu.org/ml/gcc-patches/2017-04/msg00443.html */
   return __builtin_arm_get_fpscr();
 #else
   uint32_t result;
@@ -1036,7 +1031,7 @@ __STATIC_FORCEINLINE void __set_FPSCR(uint32_t fpscr)
 #if __has_builtin(__builtin_arm_set_fpscr)
 /* Réactiver builtin après correction GCC */
 
-  /* Correction GCC : https://gcc.gnu.org/ml/gcc-patches/2017-04/msg00443.html */
+  /* Correction GCC, gcc.gnu.org/ml/gcc-patches/2017-04/msg00443.html */
   __builtin_arm_set_fpscr(fpscr);
 #else
   __ASM volatile ("VMSR fpscr, %0" : : "r" (fpscr) : "vfpcc", "memory");

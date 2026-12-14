@@ -13,7 +13,7 @@ extern void* pvPortTryMalloc(size_t size, size_t reserve);
 bool dfu_file_validate_crc(File* dfuf, const DfuPageTaskProgressCb progress_cb, void* context) {
     uint32_t file_crc = crc32_calc_file(dfuf, progress_cb, context);
 
-    /* CRC DFU final inversé ; CRC32 fichier entier attendu FFFFFFFF */
+    /* CRC DFU final inversé ; CRC32 fichier entier = FFFFFFFF */
 
     return file_crc == VALID_WHOLE_FILE_CRC;
 }
@@ -68,14 +68,11 @@ uint8_t dfu_file_validate_headers(File* dfuf, const DfuValidationParams* referen
         return 0;
     }
 
-    /* Only the CPU1 flash target (alternate setting zero) is supported by
-     * the on-device updater. Our package generator emits one such target. */
+    /* Seul target flash CPU1 (alt setting 0) supporté */
     return dfu_prefix.bTargets == 1U ? 1U : 0U;
 }
 
-/* Validate the complete target before invoking any erase/program callback.
- * The address callback takes an inclusive address; check the entire last
- * flash page, including the erased padding after a partial final page. */
+/* Valider le target complet avant tout callback erase/program */
 static bool dfu_walk(const DfuUpdateTask* task, File* file, uint32_t end, uint8_t* block
 #ifdef WEAVE_BOOT_OTP_AUTHENTICATION
     , const WeaveBootTable* table, bool write
@@ -94,7 +91,7 @@ static bool dfu_walk(const DfuUpdateTask* task, File* file, uint32_t end, uint8_
     if(!page_size || page_size > UINT16_MAX || (page_size & (page_size - 1U))) return false;
     uint32_t next_address = 0;
 #ifdef WEAVE_BOOT_OTP_AUTHENTICATION
-    /* The authorized image is a single contiguous CPU1 element at flash base. */
+    /* Image autorisée = élément CPU1 contigu à flash base */
     if(table && (page_size != WEAVE_BOOT_PAGE_SIZE || target.dwNbElements != 1U)) return false;
 #endif
     for(uint32_t i = 0; i < target.dwNbElements; ++i) {
@@ -168,8 +165,7 @@ static bool dfu_process(const DfuUpdateTask* task, File* dfuf, const uint8_t n_t
     uint8_t* block = pvPortTryMalloc(furi_hal_flash_get_page_size(), 1024U);
     if(!block) return false;
 #ifdef WEAVE_BOOT_OTP_AUTHENTICATION
-    /* Authenticate the entire image before the first erase. Authenticate the
-     * same RAM bytes again immediately before each flash callback. */
+    /* Authentifier toute l'image avant le 1er erase */
     const bool ok = table && dfu_walk(task, dfuf, end, block, table, false) &&
         dfu_walk(task, dfuf, end, block, table, true);
 #else
@@ -181,7 +177,7 @@ static bool dfu_process(const DfuUpdateTask* task, File* dfuf, const uint8_t n_t
 
 bool dfu_file_process_targets(const DfuUpdateTask* task, File* file, uint8_t targets) {
 #ifdef WEAVE_BOOT_OTP_AUTHENTICATION
-    /* No alternate unsigned DFU entry in this profile. */
+    /* Pas d'entrée DFU non signée dans ce profil */
     (void)task; (void)file; (void)targets;
     return false;
 #else

@@ -1,4 +1,4 @@
-/* Generic crypto wrappers: no resident context or new worker. */
+/* Wrappers crypto génériques, pas de contexte résident ni worker */
 #include "weave_security.h"
 #include "weave_crypto_cancel.h"
 #include <mbedtls/aes.h>
@@ -118,7 +118,7 @@ static bool read_private(
     WeaveCurve curve, mbedtls_ecp_group* group, mbedtls_mpi* d,
     const uint8_t* key, size_t n) {
     if(curve == WeaveCurveX25519) {
-        /* RFC 7748 scalar decoding (clamping). */
+        /* Décodage scalaire RFC 7748 (clamping) */
         uint8_t scalar[32];
         memcpy(scalar, key, sizeof(scalar));
         scalar[0] &= 248;

@@ -48,10 +48,10 @@ bool cs_varint_decode(const uint8_t *buf, size_t buf_size, uint64_t *num,
 
   do {
     if (i == buf_size || i == (8 * sizeof(*num) / 7 + 1)) return false;
-    /* Varint little endian : 7 bits data, MSB continuation */
+    /* Varint little endian, 7 bits data, MSB continuation */
 
     n |= ((uint64_t)(buf[i] & 0x7f)) << shift;
-    /* Incrément avant vérification limite et bit continuation */
+    /* Incrément avant vérif limite et bit continuation */
 
     i++;
     shift += 7;

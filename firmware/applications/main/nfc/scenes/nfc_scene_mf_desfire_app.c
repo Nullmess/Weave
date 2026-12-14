@@ -4,7 +4,7 @@
 
 enum SubmenuIndex {
     SubmenuIndexAppInfo,
-    SubmenuIndexDynamic, // dynamic indexes start here
+    SubmenuIndexDynamic, // Idx dynamiques commencent ici
 };
 
 static void nfc_scene_mf_desfire_app_submenu_callback(void* context, uint32_t index) {

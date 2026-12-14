@@ -1,5 +1,4 @@
-/* Privileged coordinator only. The SVC path copies messages but never calls
- * these blocking APIs. Native authorization and ownership remain in force. */
+/* Coordinateur privilégié seulement, le chemin SVC copie sans appels bloquants */
 #ifdef WEAVE_RESTRICTED_FAP
 #include "weave_deferred.h"
 #include "weave_security.h"
@@ -29,7 +28,7 @@ bool weave_deferred_local_finish(void) {
     if(nfc_active && weave_nfc_release(&nfc_owner)==WeaveNfcOk) nfc_active=false;
     return !usb_active && !ble_active && !nfc_active;
 }
-/* Every slice is validated against the exact wire length before use. */
+/* Chaque slice validée contre la longueur exacte avant usage */
 typedef struct { WeaveLocalArgs h; const uint8_t *a,*b,*c,*d; } Args;
 static bool decode(Args* x,const uint8_t* in,size_t n) {
     if(!in || n<sizeof(x->h)) return false;
@@ -53,7 +52,7 @@ static uint32_t crypto(uint32_t op,const Args* x,uint8_t* o,size_t* n) {
     case WeaveCryptoRandom:
         if(h.a||h.b||h.c||h.d||h.flags||!h.arg||h.arg>*n) return WEAVE_LOCAL_INVALID;
         z=h.arg; ok=weave_security_random(o,z); break;
-    case WeaveCryptoAesCbc: /* arg=0 decrypt/1 encrypt; a=key,b=IV,c=data */
+    case WeaveCryptoAesCbc: /* arg=0 decrypt/1 encrypt, a=key,b=IV,c=data */
         if(h.arg>1||h.flags||h.b!=16||h.d||!h.c||h.c>*n) return WEAVE_LOCAL_INVALID;
         z=h.c; ok=weave_security_aes_cbc(h.arg,a,h.a,b,c,h.c,o,z); break;
     case WeaveCryptoAead: /* a=key,b=nonce,c=AAD,d=data[||tag] */
@@ -62,7 +61,7 @@ static uint32_t crypto(uint32_t op,const Args* x,uint8_t* o,size_t* n) {
             ok=weave_security_aead_encrypt(a,b,c,h.c,d,h.d,o,o+h.d); }
         else { if(h.d<16) return WEAVE_LOCAL_INVALID; z=h.d-16; if(z>*n) return WEAVE_LOCAL_INVALID;
             ok=weave_security_aead_decrypt(a,b,c,h.c,d,z,d+z,o); } break;
-    case WeaveCryptoPbkdf2: /* arg=iterations, flags=output size */
+    case WeaveCryptoPbkdf2: /* arg=iterations, flags=taille sortie */
         if(h.arg<10000||h.arg>150000||!h.flags||h.flags>64||h.c||h.d) return WEAVE_LOCAL_INVALID;
         z=h.flags; ok=weave_security_pbkdf2_sha256(a,h.a,b,h.b,h.arg,o,z); break;
     case WeaveCryptoEcGenerate:

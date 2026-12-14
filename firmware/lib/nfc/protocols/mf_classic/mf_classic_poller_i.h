@@ -58,10 +58,10 @@ extern const size_t mf_classic_backdoor_keys_count;
 
 typedef struct {
     uint32_t cuid; // Card UID
-    uint8_t key_idx; // Key index
+    uint8_t key_idx; // Idx clé
     uint32_t nt; // Nonce
-    uint32_t nt_enc; // Encrypted nonce
-    uint8_t par; // Parity
+    uint32_t nt_enc; // Nonce chiffré
+    uint8_t par; // Parité
     uint16_t dist; // Distance
 } MfClassicNestedNonce;
 
@@ -83,7 +83,7 @@ typedef enum {
     MfClassicPollerStateRequestReadSector,
     MfClassicPollerStateReadSectorBlocks,
 
-    // Dict attack states
+    // États dict attack
     MfClassicPollerStateNextSector,
     MfClassicPollerStateAnalyzeBackdoor,
     MfClassicPollerStateBackdoorReadSector,
@@ -99,7 +99,7 @@ typedef enum {
     MfClassicPollerStateSuccess,
     MfClassicPollerStateFail,
 
-    // Enhanced dictionary attack states
+    // États dict attack améliorée
     MfClassicPollerStateNestedAnalyzePRNG,
     MfClassicPollerStateNestedCalibrate,
     MfClassicPollerStateNestedCollectNt,
@@ -126,12 +126,12 @@ typedef struct {
     uint8_t current_sector;
     MfClassicKey current_key;
     MfClassicKeyType current_key_type;
-    MfClassicKeyType requested_key_type; /* Type clé demandé à l’application en mode CUID */
+    MfClassicKeyType requested_key_type; /* Type clé demandé à l'app en mode CUID */
     bool auth_passed;
     uint16_t current_block;
     uint8_t reuse_key_sector;
     MfClassicBackdoor backdoor;
-    MfClassicPollerMode mode; // Current attack mode
+    MfClassicPollerMode mode; // Mode attaque courant
     /* Dict attack améliorée et collecte nested nonce */
     bool enhanced_dict;
     MfClassicNestedPhase nested_phase;
@@ -152,7 +152,7 @@ typedef struct {
     KeysDict* mf_classic_user_dict;
     // Hardnested
     uint8_t nt_enc_msb
-        [32]; /* MSB uniques : bitmap 256 bits, 32 octets */
+        [32]; /* MSB uniques, bitmap 256 bits, 32 octets */
     uint16_t msb_par_sum; /* Somme parités par MSB unique */
     uint16_t msb_count; /* Nombre de MSB distincts observés */
 } MfClassicPollerDictAttackContext;

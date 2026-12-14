@@ -39,7 +39,7 @@ const char* ibutton_protocols_get_name(iButtonProtocols* protocols, iButtonProto
 
 uint32_t ibutton_protocols_get_features(iButtonProtocols* protocols, iButtonProtocolId id);
 
-/* Clé destination préalablement allouée requise */
+/* Clé destination allouée requise */
 
 bool ibutton_protocols_read(iButtonProtocols* protocols, iButtonKey* key);
 
@@ -60,7 +60,7 @@ bool ibutton_protocols_save(
     const iButtonKey* key,
     const char* file_name);
 
-/* Clé destination allouée ; chemin absolu complet */
+/* Clé destination allouée, chemin absolu complet */
 
 bool ibutton_protocols_load(iButtonProtocols* protocols, iButtonKey* key, const char* file_name);
 

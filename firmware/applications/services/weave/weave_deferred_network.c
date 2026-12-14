@@ -4,8 +4,7 @@
 #include "weave_permissions.h"
 #include <furi.h>
 
-/* Only the privileged coordinator can acquire this record or call the native
- * network API. A stable private context scopes sessions and callbacks to it. */
+/* Seul coordinateur privilégié peut acquérir record et appeler API réseau native */
 static Weave* network;
 static uint8_t owner;
 static void reply(const WeaveResponse* r,void* context) {
@@ -21,8 +20,7 @@ bool weave_deferred_network_prepare(uint32_t capabilities) {
 uint32_t weave_deferred_network_start(uint32_t operation,const WeaveDeferredNetRequest* r) {
     const bool http=operation==WEAVE_MPU_CALL_NET_HTTP;
     if(!r || (!http && operation!=WEAVE_MPU_CALL_NET_SOCKET)) return WeaveStatusInvalid;
-    /* User consent is obtained before launching the isolated task; don't
-     * enter a consent dialog from the request-processing loop. */
+    /* Consent user avant lancement task isolée, pas de dialog dans la boucle de requêtes */
     if(!weave_permission_has(http?WeavePermissionHttp:WeavePermissionSocket)) return WeaveStatusDenied;
     if(!network) network=furi_record_open(RECORD_WEAVE);
     if(!network) return WeaveStatusOffline;

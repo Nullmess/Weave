@@ -64,10 +64,8 @@ static bool protocol_awid_can_be_decoded(uint8_t* data) {
     // 00000001 000 1 110 1 101 1 011 1 101 1 010 0 000 1 000 1 010 0 001 0 110 1 100 0 000 1 000 1
     /* Preamble puis groupes bbb/o, bbw/o, fff/o, ffc/o, ccc/o, wxx/o */
     //          |---26 bit---|    |-----117----||-------------142-------------|
-    /* b : format/longueur ; o : parité impaire des 3 bits précédents */
-    // f = facility code, c = card number
-    // w = wiegand parity
-    // (26 bit format shown)
+    /* b = format/longueur, o = parité impaire des 3 bits précédents */
+    // f = facility code, c = card number, w = wiegand parity (format 26 bits)
 
     do {
 
@@ -156,10 +154,8 @@ void protocol_awid_render_data(ProtocolAwid* protocol, FuriString* result) {
     // 00011010 1 01110101 0000000010001110 1 000000000000000000000000000000000
     // bbbbbbbb w ffffffff cccccccccccccccc w xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
     // |26 bit|   |-117--| |-----142------|
-    /* b : format/longueur ; o : parité impaire des 3 bits précédents */
-    // f = facility code, c = card number
-    // w = wiegand parity
-    // (26 bit format shown)
+    /* b = format/longueur, o = parité impaire des 3 bits précédents */
+    // f = facility code, c = card number, w = wiegand parity (format 26 bits)
 
     uint8_t* decoded_data = protocol->data;
     uint8_t format_length = decoded_data[0];
@@ -216,7 +212,7 @@ bool protocol_awid_write_data(ProtocolAwid* protocol, void* data) {
     LFRFIDWriteRequest* request = (LFRFIDWriteRequest*)data;
     bool result = false;
 
-    // Fix incorrect length byte
+    // Fix length byte incorrect
     if(protocol->data[0] != 26 && protocol->data[0] != 50 && protocol->data[0] != 37 &&
        protocol->data[0] != 34 && protocol->data[0] != 36) {
         protocol->data[0] = 26;

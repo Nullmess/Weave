@@ -2,14 +2,14 @@
 #include "furi_hal_nfc_tech_i.h"
 
 static FuriHalNfcError furi_hal_nfc_iso14443b_common_init(const FuriHalSpiBusHandle* handle) {
-    // Common NFC-B settings, 106kbps
+    // Réglages NFC-B communs, 106 kbps
 
-    // 1st stage zero = 60kHz, 3rd stage zero = 200 kHz
+    // 1er zéro à 60 kHz, 3e zéro à 200 kHz
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF1, ST25R3916_REG_RX_CONF1_h200);
 
     // AGC Ratio 6
     /* AGC RESET recommandé ISO14443-B */
-    // AGC operation during complete receive period
+    // AGC actif pendant toute la réception
     /* Squelch 6/3 recommandé pour ISO14443-B */
     /* Squelch automatique après fin TX */
     st25r3916_write_reg(
@@ -19,28 +19,26 @@ static FuriHalNfcError furi_hal_nfc_iso14443b_common_init(const FuriHalSpiBusHan
             ST25R3916_REG_RX_CONF2_agc_m | ST25R3916_REG_RX_CONF2_agc_en |
             ST25R3916_REG_RX_CONF2_pulz_61 | ST25R3916_REG_RX_CONF2_sqm_dyn);
 
-    /* HF : gain maximal AM/PM */
+    /* HF, gain max AM/PM */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF3, 0x00);
     /* AM/PM sans réduction gain */
     st25r3916_write_reg(handle, ST25R3916_REG_RX_CONF4, 0x00);
 
-    // Subcarrier end detector enabled
-    // Subcarrier end detection level = 66%
-    // BPSK start 33 pilot pulses
+    // Détecteur fin subcarrier actif, niveau 66%, BPSK start 33 pilot pulses
     /* Somme AM/PM avant digitizing */
     st25r3916_write_reg(
         handle,
         ST25R3916_REG_CORR_CONF1,
         ST25R3916_REG_CORR_CONF1_corr_s0 | ST25R3916_REG_CORR_CONF1_corr_s1 |
             ST25R3916_REG_CORR_CONF1_corr_s3 | ST25R3916_REG_CORR_CONF1_corr_s4);
-    // Sleep mode disable, 424kHz mode off
+    // Sleep mode off, mode 424 kHz off
     st25r3916_write_reg(handle, ST25R3916_REG_CORR_CONF2, 0x00);
 
     return FuriHalNfcErrorNone;
 }
 
 static FuriHalNfcError furi_hal_nfc_iso14443b_poller_init(const FuriHalSpiBusHandle* handle) {
-    /* ISO14443B : modulation AM */
+    /* ISO14443B, modulation AM */
     st25r3916_change_reg_bits(
         handle,
         ST25R3916_REG_MODE,
@@ -54,15 +52,13 @@ static FuriHalNfcError furi_hal_nfc_iso14443b_poller_init(const FuriHalSpiBusHan
         ST25R3916_REG_TX_DRIVER_am_mod_mask,
         ST25R3916_REG_TX_DRIVER_am_mod_10percent);
 
-    // Use regulator AM, resistive AM disabled
+    // Régulateur AM, AM résistive désactivée
     st25r3916_clear_reg_bits(
         handle,
         ST25R3916_REG_AUX_MOD,
         ST25R3916_REG_AUX_MOD_dis_reg_am | ST25R3916_REG_AUX_MOD_res_am);
 
-    // EGT = 0 etu
-    // SOF = 10 etu LOW + 2 etu HIGH
-    // EOF = 10 etu
+    // EGT = 0 etu, SOF = 10 etu LOW + 2 etu HIGH, EOF = 10 etu
     st25r3916_change_reg_bits(
         handle,
         ST25R3916_REG_ISO14443B_1,
@@ -71,8 +67,7 @@ static FuriHalNfcError furi_hal_nfc_iso14443b_poller_init(const FuriHalSpiBusHan
         (0U << ST25R3916_REG_ISO14443B_1_egt_shift) | ST25R3916_REG_ISO14443B_1_sof_0_10etu |
             ST25R3916_REG_ISO14443B_1_sof_1_2etu | ST25R3916_REG_ISO14443B_1_eof_10etu);
 
-    // TR1 = 80 / fs
-    // B' mode off (no_sof & no_eof = 0)
+    // TR1 = 80 / fs B' mode off (no_sof & no_eof = 0)
     st25r3916_change_reg_bits(
         handle,
         ST25R3916_REG_ISO14443B_2,

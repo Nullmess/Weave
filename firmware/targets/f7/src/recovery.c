@@ -37,7 +37,7 @@ void flipper_boot_recovery_draw_splash(Canvas* canvas) {
 void flipper_boot_recovery_exec(void) {
     Canvas* canvas = canvas_init();
 
-    // Show recovery splashscreen
+    // Affiche l'écran recovery
     flipper_boot_recovery_draw_splash(canvas);
 
     size_t counter = COUNTER_VALUE;

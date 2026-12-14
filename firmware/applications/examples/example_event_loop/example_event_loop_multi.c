@@ -1,4 +1,4 @@
-/* Deux event loops threadées : stream, timers et messages */
+/* Deux event loops threadées ; stream, timers et messages */
 /* Back long démarre décompte ; OK long annule/réinitialise */
 /* Worker génère données aléatoires puis notifie le main thread */
 
@@ -34,7 +34,7 @@ typedef struct {
     uint32_t exit_countdown_value;
 } EventLoopMultiApp;
 
-/* Lecture du stream buffer : redémarrage du worker timer */
+/* Lecture du stream buffer, redémarre le worker timer */
 static void
     event_loop_multi_app_stream_buffer_worker_callback(FuriEventLoopObject* object, void* context) {
     furi_assert(context);
@@ -47,7 +47,7 @@ static void
     furi_event_loop_timer_start(worker->timer, WORKER_DATA_INTERVAL_MS);
 }
 
-/* Timer one-shot : aucun redémarrage automatique */
+/* Timer one-shot, pas de redémarrage auto */
 
 static void event_loop_multi_app_worker_timer_callback(void* context) {
     furi_assert(context);
@@ -67,7 +67,7 @@ static EventLoopMultiAppWorker*
 
     worker->event_loop = furi_event_loop_alloc();
 
-    /* One-shot : aucun redémarrage automatique à expiration */
+    /* One-shot, pas de redémarrage auto à expiration */
     worker->timer = furi_event_loop_timer_alloc(
         worker->event_loop,
         event_loop_multi_app_worker_timer_callback,
@@ -110,7 +110,7 @@ static int32_t event_loop_multi_app_worker_thread(void* context) {
     furi_assert(context);
     EventLoopMultiApp* app = context;
 
-    /* Event loop créée obligatoirement dans son thread d’exécution */
+    /* Event loop créée dans son thread d’exécution, obligatoire */
     /* Création/libération worker dans le worker thread */
     EventLoopMultiAppWorker* worker = event_loop_multi_app_worker_alloc(app->stream_buffer);
     event_loop_multi_app_worker_run(worker);

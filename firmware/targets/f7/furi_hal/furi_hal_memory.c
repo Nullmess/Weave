@@ -36,9 +36,9 @@ void furi_hal_memory_init(void) {
     uint32_t snbrsa = (FLASH->SRRVR & FLASH_SRRVR_SNBRSA_Msk) >> FLASH_SRRVR_SNBRSA_Pos;
 
     /* SNBRSA incorrect pour stack >1.13 et <1.17.2+ */
-    /* Radio core démarré mais pas prêt : estimation */
+    /* Radio core démarré mais pas prêt, estimation */
     /* Valide seulement pour BLE light stack */
-    /* 0D incorrect ; 0B correct depuis1.17.2+ */
+    /* 0D incorrect, 0B correct depuis 1.17.2+ */
     /* Retirer deux pages pour disposition mémoire réelle */
     if(snbrsa > 0x0B) {
         FURI_LOG_E(TAG, "SNBRSA workaround");

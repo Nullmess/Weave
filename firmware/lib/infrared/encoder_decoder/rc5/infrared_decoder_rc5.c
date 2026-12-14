@@ -18,10 +18,7 @@ bool infrared_decoder_rc5_interpret(InfraredCommonDecoder* decoder) {
 
     bool result = false;
     uint32_t* data = (void*)&decoder->data[0];
-    /* Manchester (inverse):
-     *      0->1 : 1
-     *      1->0 : 0
-     */
+    /* Manchester inverse, 0->1 = 1, 1->0 = 0 */
     decoder->data[0] = ~decoder->data[0];
     decoder->data[1] = ~decoder->data[1];
 

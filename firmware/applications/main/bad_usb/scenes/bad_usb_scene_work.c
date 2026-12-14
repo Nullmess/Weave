@@ -54,14 +54,14 @@ void bad_usb_scene_work_on_enter(void* context) {
 
     bad_usb_view_set_interface(app->bad_usb_view, app->interface);
 
-    // - load ID/BLE_ID/BT_ID config if present
-    /* Auto-config limitée au premier chargement pour préserver choix utilisateur */
+    // Charge cfg ID/BLE_ID/BT_ID si présente
+    /* Auto-cfg au 1er chargement seulement, préserve choix user */
     bool first_script_load = scene_manager_get_scene_state(app->scene_manager, BadUsbSceneWork);
     if(first_script_load) {
         memcpy(&app->script_hid_cfg, &app->user_hid_cfg, sizeof(app->script_hid_cfg));
         scene_manager_set_scene_state(app->scene_manager, BadUsbSceneWork, false);
     }
-    /* Pointeurs requis : ID/BLE_ID/BT_ID peuvent modifier interface/config */
+    /* Ptr requis, ID/BLE_ID/BT_ID peuvent modifier interface/cfg */
     app->bad_usb_script = bad_usb_script_open(
         app->file_path, &app->interface, &app->script_hid_cfg, first_script_load);
     bad_usb_script_set_keyboard_layout(app->bad_usb_script, app->keyboard_layout);

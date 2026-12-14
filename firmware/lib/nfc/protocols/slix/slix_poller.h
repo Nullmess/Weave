@@ -11,46 +11,44 @@ extern "C" {
 typedef struct SlixPoller SlixPoller;
 
 typedef enum {
-    SlixPollerEventTypeError, /**< An error occured while reading card. */
+    SlixPollerEventTypeError, /**< Erreur lecture carte */
     SlixPollerEventTypePrivacyUnlockRequest,
     SlixPollerEventTypeReady,
 } SlixPollerEventType;
 
-/**
- * @brief Slix poller privacy unlock context data.
- */
+/** Données contexte unlock privacy poller SLIX */
 typedef struct {
-    SlixPassword password; /**< Privacy password. */
+    SlixPassword password; /**< Password privacy */
     bool password_set; /* Flag password configuré */
 } SlixPollerEventDataPrivacyUnlockContext;
 
 typedef union {
     SlixError error;
-    SlixPollerEventDataPrivacyUnlockContext privacy_password; /**< Privacy unlock event context. */
+    SlixPollerEventDataPrivacyUnlockContext privacy_password; /**< Contexte event unlock privacy */
 } SlixPollerEventData;
 
 typedef struct {
     SlixPollerEventType type; /* Type d’événement émis */
-    SlixPollerEventData* data; /* Données propres à l’événement */
+    SlixPollerEventData* data; /* Données propres à l'événement */
 } SlixPollerEvent;
 
-/* Usage uniquement dans callback ; fwt en cycles carrier */
+/* Usage callback seulement, fwt en cycles carrier */
 SlixError slix_poller_send_frame(
     SlixPoller* instance,
     const BitBuffer* tx_data,
     BitBuffer* rx_data,
     uint32_t fwt);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 SlixError slix_poller_get_nxp_system_info(SlixPoller* instance, SlixSystemInfo* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 SlixError slix_poller_read_signature(SlixPoller* instance, SlixSignature* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 SlixError slix_poller_get_random_number(SlixPoller* instance, SlixRandomNumber* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 SlixError slix_poller_set_password(
     SlixPoller* instance,
     SlixPasswordType type,

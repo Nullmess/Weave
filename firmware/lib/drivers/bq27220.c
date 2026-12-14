@@ -9,25 +9,25 @@
 
 #define BQ27220_ID (0x0220u)
 
-/* Délai entre écritures Subclass/MAC ; échec vers 120 µs */
+/* Délai entre écritures Subclass/MAC, échec vers 120 µs */
 #define BQ27220_MAC_WRITE_DELAY_US (250u)
 
-/* Chargement MAC : délai ~500 µs insuffisant */
+/* Chargement MAC, délai ~500 µs insuffisant */
 #define BQ27220_SELECT_DELAY_US (1000u)
 
-/* Délai entre contrôles ; échec vers 2500 µs */
+/* Délai entre contrôles, échec vers 2500 µs */
 #define BQ27220_MAGIC_DELAY_US (5000u)
 
 /* Délai avant relecture configuration écrite */
 #define BQ27220_CONFIG_DELAY_US (10000u)
 
-/* Attente application config obligatoire ; sinon DM invalide */
+/* Attente application config obligatoire, sinon DM invalide */
 #define BQ27220_CONFIG_APPLY_US (2000000u)
 
-/* Timeout opérations usuelles */
+/* Timeout ops usuelles */
 #define BQ27220_TIMEOUT_COMMON_US (2000000u)
 
-/* Timeout reset ; durée habituelle environ 2 s */
+/* Timeout reset, durée habituelle ~2 s */
 #define BQ27220_TIMEOUT_RESET_US (4000000u)
 
 /** Timeout cycle interval  */
@@ -102,8 +102,8 @@ static bool bq27220_parameter_check(
         }
 
         if(update) {
-            /* Procédure datasheet de mise à jour mémoire incorrecte : */
-            // https://e2e.ti.com/support/power-management-group/power-management/f/power-management-forum/719878/bq27220-technical-reference-manual-sluubd4-is-missing-extended-data-commands-chapter
+            /* Procédure datasheet de maj mémoire incorrecte */
+            // Réf https://e2e.ti.com/support/power-management-group/power-management/f/power-management-forum/719878/bq27220-technical-reference-manual-sluubd4-is-missing-extended-data-commands-chapter
 
             /* Adresse et données vers 0x3E+ auto-incrémenté */
             if(!bq27220_write(handle, CommandSelectSubclass, buffer, size + 2)) {
@@ -114,11 +114,11 @@ static bool bq27220_parameter_check(
             /* Attente obligatoire avant écriture */
             furi_delay_us(BQ27220_MAC_WRITE_DELAY_US);
 
-            /* Checksum : 0xFF-(somme adresse+données) OR 0xFF */
+            /* Checksum, 0xFF-(somme adresse+données) OR 0xFF */
             uint8_t checksum = bq27220_get_checksum(buffer, size + 2);
-            /* Checksum vers 0x60 ; longueur adresse+data+checksum+length vers 0x61 */
+            /* Checksum vers 0x60, longueur vers 0x61 */
             buffer[0] = checksum;
-            // 2 bytes address, `size` bytes data, 1 byte check sum, 1 byte length
+            // 2 bytes address, size bytes data, 1 byte checksum, 1 byte length
             buffer[1] = 2 + size + 1 + 1;
             if(!bq27220_write(handle, CommandMACDataSum, buffer, 2)) {
                 FURI_LOG_E(TAG, "CRC write failed");
@@ -133,7 +133,7 @@ static bool bq27220_parameter_check(
                 break;
             }
 
-            // bqstudio uses 15ms wait delay here
+            // bqstudio utilise 15 ms ici
             furi_delay_us(BQ27220_SELECT_DELAY_US);
 
             if(!bq27220_read_reg(handle, CommandMACData, old_data, size)) {
@@ -141,7 +141,7 @@ static bool bq27220_parameter_check(
                 break;
             }
 
-            /* bqstudio : burst read continue sans argument, espacés ~5 ms */
+            /* bqstudio, burst read continue sans arg, espacés ~5 ms */
             furi_delay_us(BQ27220_SELECT_DELAY_US);
 
             if(*(uint32_t*)&(old_data[0]) != *(uint32_t*)&(buffer[2])) {
@@ -196,7 +196,7 @@ static bool bq27220_data_memory_check(
         BQ27220_DEBUG_LOG("Cycles left: %lu", timeout);
     }
 
-    // Process data memory records
+    // Traite records data memory
     bool result = true;
     while(data_memory->type != BQ27220DMTypeEnd) {
         if(data_memory->type == BQ27220DMTypeWait) {
@@ -237,7 +237,7 @@ static bool bq27220_data_memory_check(
         data_memory++;
     }
 
-    // Finalize configuration update
+    // Finalise config update
     if(update && result) {
         bq27220_control(handle, Control_EXIT_CFG_UPDATE_REINIT);
 
@@ -271,14 +271,13 @@ bool bq27220_init(const FuriHalI2cBusHandle* handle, const BQ27220DMData* data_m
     bool reset_and_provisioning_required = false;
 
     do {
-        // Request device number(chip PN)
+        // Requête numéro device (chip PN)
         BQ27220_DEBUG_LOG("Checking device ID");
         if(!bq27220_control(handle, Control_DEVICE_NUMBER)) {
             FURI_LOG_E(TAG, "ID: Device is not responding");
             break;
         };
-        // Enterprise wait(MAC read fails if less than 500us)
-        // bqstudio uses ~15ms
+        // Enterprise wait, MAC read échoue si <500us, bqstudio ~15 ms
         furi_delay_us(BQ27220_SELECT_DELAY_US);
         /* Données ID depuis scratch space MAC */
         uint16_t data = bq27220_read_word(handle, CommandMACData);
@@ -338,7 +337,7 @@ bool bq27220_init(const FuriHalI2cBusHandle* handle, const BQ27220DMData* data_m
                 break;
             }
 
-            // Update memory
+            // Maj mémoire
             FURI_LOG_W(TAG, "Updating data memory");
             bq27220_data_memory_check(handle, data_memory, true);
             if(!bq27220_data_memory_check(handle, data_memory, false)) {
@@ -480,7 +479,7 @@ bool bq27220_full_access(const FuriHalI2cBusHandle* handle) {
         }
         BQ27220_DEBUG_LOG("Cycles left: %lu", timeout);
 
-        // Already full access
+        // Déjà full access
         if(operation_status.SEC == Bq27220OperationStatusSecFull) {
             result = true;
             break;

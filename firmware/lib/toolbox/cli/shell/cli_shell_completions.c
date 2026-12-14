@@ -147,7 +147,7 @@ void cli_shell_completions_render(
             return;
         }
 
-        // show completions menu (full re-render)
+        // Affiche menu completions (re-render complet)
         printf("\n\r");
         size_t position = 0;
         for
@@ -176,7 +176,7 @@ void cli_shell_completions_render(
         completions->is_displaying = true;
 
     } else if(action == CliShellCompletionsActionClose) {
-        // clear completions menu
+        // Efface menu completions
         printf(
             ANSI_CURSOR_HOR_POS("%zu") ANSI_ERASE_DISPLAY(ANSI_ERASE_FROM_CURSOR_TO_END)
                 ANSI_CURSOR_HOR_POS("%zu"),
@@ -189,7 +189,7 @@ void cli_shell_completions_render(
         action == CliShellCompletionsActionLeft || action == CliShellCompletionsActionRight) {
         if(CommandCompletions_empty_p(completions->variants)) return;
 
-        // move selection
+        // Déplace sélection
         size_t completions_size = CommandCompletions_size(completions->variants);
         size_t old_selection = completions->selected;
         int n_columns = (completions_size >= COMPLETION_COLUMNS) ? COMPLETION_COLUMNS :
@@ -283,14 +283,14 @@ void cli_shell_completions_render(
     fflush(stdout);
 }
 
-// Input handlers
+// Handlers d'entrée
 
 static bool hide_if_open_and_continue_handling(CliKeyCombo combo, void* context) {
     UNUSED(combo);
     CliShellCompletions* completions = context;
     if(completions->is_displaying)
         cli_shell_completions_render(completions, CliShellCompletionsActionClose);
-    return false; // process other home events
+    return false; // Traite autres events home
 }
 
 static bool key_combo_cr(CliKeyCombo combo, void* context) {

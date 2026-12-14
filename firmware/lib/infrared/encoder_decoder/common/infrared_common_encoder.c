@@ -51,7 +51,7 @@ InfraredStatus infrared_common_encode_manchester(
     if(even_timing)
         ++encoder->bits_encoded;
     else if(*level && (encoder->bits_encoded + 1 == encoder->bits_to_encode))
-        ++encoder->bits_encoded; /* don't encode last space */
+        ++encoder->bits_encoded; /* Ne pas encoder dernier space */
 
     return InfraredStatusOk;
 }
@@ -143,7 +143,7 @@ void* infrared_common_encoder_alloc(const InfraredCommonProtocolSpec* protocol) 
             (protocol->timings.bit1_space == protocol->timings.bit0_space));
     }
 
-    /* databit_len[0] obligatoirement taille décodable maximale */
+    /* databit_len[0] = taille décodable max */
     for(size_t i = 1; i < COUNT_OF(protocol->databit_len); ++i) {
         furi_assert(protocol->databit_len[i] <= protocol->databit_len[0]);
     }

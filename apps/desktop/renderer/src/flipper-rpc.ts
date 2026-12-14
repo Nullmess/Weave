@@ -1,4 +1,4 @@
-/** Flipper Zero's length-prefixed PB.Main RPC, shared wire format with Android's FlipperRpc. */
+/** RPC PB.Main préfixé en longueur du Flipper Zero ; format wire partagé avec Android */
 export const RPC = {
   LIST: 7, LIST_REPLY: 8, READ: 9, READ_REPLY: 10, WRITE: 11,
   DELETE: 12, MKDIR: 13, APP_START: 16, GUI_START: 20, GUI_STOP: 21,

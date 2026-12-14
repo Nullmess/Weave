@@ -196,16 +196,16 @@ void subghz_protocol_decoder_kinggates_stylo_4k_feed(void* context, bool level, 
     }
 }
 
-/* Décodage via rainbow table au chemin complet */
+/* Décodage rainbow table, chemin complet */
 static void subghz_protocol_kinggates_stylo_4k_remote_controller(
     SubGhzBlockGeneric* instance,
     uint64_t data,
     SubGhzKeystore* keystore) {
     /* Sync 9500 µs, 12*(400/400), puis 2200/800 */
     /* Bit1 400/1100 µs ; bit0 1100/400 µs */
-    /* Frame89 bits LSB : serial/button/constants/hop */
-    /* Deux octets toujours zéro ; encryption Keeloq Simple Learning */
-    /* Exemple : 1C9037F0C80000 CE280BA00 ; decrypt EC270B9C */
+    /* Frame 89 bits LSB = serial/button/constants/hop */
+    /* 2 octets toujours 0 ; encryption Keeloq Simple Learning */
+    /* Exemple = 1C9037F0C80000 CE280BA00 ; decrypt EC270B9C */
 
     uint32_t hop = subghz_protocol_blocks_reverse_key(data >> 4, 32);
     uint64_t fix = subghz_protocol_blocks_reverse_key(instance->data, 53);

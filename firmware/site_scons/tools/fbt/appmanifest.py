@@ -7,7 +7,7 @@ from typing import Callable, ClassVar, List, Optional, Tuple, Union
 try:
     from fbt.util import resolve_real_dir_node
 except ImportError:
-    # Hors SCons : SCons.Node indisponible
+    # Hors SCons, SCons.Node indisponible
     def resolve_real_dir_node(node):
         return node
 
@@ -113,7 +113,7 @@ class FlipperApplication:
                 f"Invalid appid '{self.appid}'. Must match regex '{self.APP_ID_REGEX}'"
             )
 
-        # Versions float rejetées : zéros finaux perdus, 1.10→1.1
+        # Float rejeté, zéros finaux perdus (1.10 vers 1.1)
 
 
 
@@ -272,7 +272,7 @@ class AppBuildset:
         FlipperAppType.STARTUP,
     )
     EXTERNAL_APP_TYPES_MAP = {
-        # AppType→bool : toujours déployer ou respecter sélection
+        # AppType vers bool, toujours déployer ou respecter sélection
         FlipperAppType.EXTERNAL: True,
         FlipperAppType.PLUGIN: True,
         FlipperAppType.DEBUG: True,

@@ -12,7 +12,7 @@ extern "C" {
 
 bool flipper_format_stream_write_eol(Stream* stream);
 
-/* Depuis curseur : début valeur trouvée ou EOF */
+/* Depuis curseur, début valeur trouvée ou EOF */
 
 bool flipper_format_stream_seek_to_key(Stream* stream, const char* key, bool strict_mode);
 

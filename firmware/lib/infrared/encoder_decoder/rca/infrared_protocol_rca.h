@@ -2,9 +2,9 @@
 
 #include "../infrared_i.h"
 
-/* RCA : https://www.sbprojects.net/knowledge/ir/rca.php */
-/* Préambule 4000/4000 ; 24 bits ; période 8000 */
-/* Répétition : préambule 4000/4000 */
+/* RCA Réf https://www.sbprojects.net/knowledge/ir/rca.php */
+/* Préambule 4000/4000, 24 bits, période 8000 */
+/* Répétition, préambule 4000/4000 */
 
 void* infrared_decoder_rca_alloc(void);
 void infrared_decoder_rca_reset(void* decoder);

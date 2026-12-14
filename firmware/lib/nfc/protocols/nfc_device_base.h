@@ -7,11 +7,11 @@ extern "C" {
 #endif
 
 typedef enum {
-    NfcDeviceNameTypeFull, /**< Display full(verbose) name. */
-    NfcDeviceNameTypeShort, /**< Display shortened name. */
+    NfcDeviceNameTypeFull, /**< Nom complet (verbose) */
+    NfcDeviceNameTypeShort, /**< Nom court */
 } NfcDeviceNameType;
 
-/* Type opaque des données NFC spécifiques au protocole */
+/* Type opaque données NFC spécifiques au protocole */
 
 typedef void NfcDeviceData;
 

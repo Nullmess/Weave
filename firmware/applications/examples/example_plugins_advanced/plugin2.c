@@ -12,7 +12,7 @@ static void advanced_plugin2_method1(int arg1) {
 }
 
 static void advanced_plugin2_method2(void) {
-    /* Accumulator stocké dans l’application hôte */
+    /* Accumulateur stocké dans l'appli hôte */
     FURI_LOG_I("TEST", "Plugin 2, accumulator: %lu", app_api_accumulator_get());
 }
 
@@ -30,7 +30,7 @@ static const FlipperAppPluginDescriptor advanced_plugin2_descriptor = {
     .entry_point = &advanced_plugin2,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* advanced_plugin2_ep(void) {
     return &advanced_plugin2_descriptor;
 }

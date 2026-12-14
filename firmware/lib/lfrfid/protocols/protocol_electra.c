@@ -184,7 +184,7 @@ static bool electra_can_be_decoded(
     const ElectraDecodedData* base_data = (ElectraDecodedData*)encoded_base_data;
     const ElectraDecodedData* epilogue = (ElectraDecodedData*)encoded_epilogue_data;
 
-    // check electra epilogue. if em4100 header - break
+    // check electra epilogue, si header em4100 break
     if((*epilogue & EM_ENCODED_DATA_HEADER) == EM_ENCODED_DATA_HEADER) return false;
 
     if((*base_data & EM_HEADER_AND_STOP_MASK) != EM_HEADER_AND_STOP_DATA) return false;
@@ -268,7 +268,7 @@ bool protocol_electra_decoder_feed(ProtocolElectra* proto, bool level, uint32_t 
             proto->decoder_manchester_state, event, &proto->decoder_manchester_state, &data);
 
         if(data_ok) {
-            /* Base EM4100 64 bits + epilogue Electra 64 bits ; MSB epilogue carry base */
+            /* Base EM4100 64 bits + epilogue Electra 64 bits, MSB epilogue carry base */
 
             bool carry = proto->encoded_epilogue >> 63 & 0b1;
 
@@ -341,7 +341,7 @@ bool protocol_electra_encoder_start(ProtocolElectra* proto) {
     proto->encoded_epilogue <<= 8;
     proto->encoded_epilogue |= (proto->data[ELECTRA_DECODED_DATA_EPILOGUE_START_POS + 1]);
 
-    //fill bytes 2-7 by epilogue filler
+    // Fill bytes 2-7 par epilogue filler
     for(uint8_t i = 2; i < ELECTRA_ENCODED_EPILOGUE_SIZE; i++) {
         proto->encoded_epilogue <<= 8;
         proto->encoded_epilogue |= proto->data[ELECTRA_DECODED_DATA_EPILOGUE_START_POS + 2];

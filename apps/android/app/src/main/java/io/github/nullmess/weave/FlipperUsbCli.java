@@ -10,7 +10,7 @@ import android.hardware.usb.UsbManager;
 
 import java.nio.charset.StandardCharsets;
 
-/** The native Flipper CLI is USB CDC ACM, not the protobuf BLE RPC channel. */
+/** CLI native Flipper = USB CDC ACM, pas le canal RPC protobuf BLE */
 final class FlipperUsbCli implements AutoCloseable {
     interface Callbacks { void status(String message); void data(String text); }
     private final UsbManager usb;

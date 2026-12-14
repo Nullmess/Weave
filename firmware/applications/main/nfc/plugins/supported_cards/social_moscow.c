@@ -295,7 +295,7 @@ static const FlipperAppPluginDescriptor social_moscow_plugin_descriptor = {
     .entry_point = &social_moscow_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* social_moscow_plugin_ep() {
     return &social_moscow_plugin_descriptor;
 }

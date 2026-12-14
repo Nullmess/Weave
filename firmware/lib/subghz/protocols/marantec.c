@@ -178,16 +178,12 @@ uint8_t subghz_protocol_marantec_crc8(uint8_t* data, size_t len) {
 /* Décodage des données reçues */
 static void subghz_protocol_marantec_remote_controller(SubGhzBlockGeneric* instance) {
     /* Échantillons clé */
-    // 1307EDF6486C5 = 000 100110000 01111110110111110110 0100 10000110 11000101
-    // 1303EFAFD8683 = 000 100110000 00111110111110101111 1101 10000110 10000011
+    // Exemples Marantec trames hex et binaire
 
     /* Depuis unit tests */
     // 1300710DF869F
 
-    // const serial button serial crc
-    // 130   7EDF6  4      86     C5
-    // 130   3EFAF  D      86     83
-    // 130   0710D  F      86     9F
+    // Exemples Marantec champs const serial button crc
 
     instance->btn = (instance->data >> 16) & 0xF;
     instance->serial = ((instance->data >> 12) & 0xFFFFFF00) | ((instance->data >> 8) & 0xFF);
@@ -277,7 +273,7 @@ void subghz_protocol_decoder_marantec_feed(void* context, bool level, volatile u
     case MarantecDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_marantec_const.te_long * 5) <
                         subghz_protocol_marantec_const.te_delta * 8)) {
-            //Found header marantec
+            // Header marantec trouvé
             instance->decoder.parser_step = MarantecDecoderStepDecoderData;
             instance->decoder.decode_data = 1;
             instance->decoder.decode_count_bit = 1;

@@ -7,7 +7,7 @@
 typedef struct {
     StrBuffer str_buffer;
 
-    /* Children en array JS pour gestion mémoire mJS */
+    /* Children en array JS, gestion mémoire mJS */
     struct mjs* mjs;
     mjs_val_t children;
     VariableItemList* list;

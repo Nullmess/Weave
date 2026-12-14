@@ -19,9 +19,9 @@ struct FuriMessageQueue {
     uint8_t buffer[];
 };
 
-/* Container obligatoirement premier membre */
+/* Container en premier membre obligatoire */
 static_assert(offsetof(FuriMessageQueue, container) == 0);
-/* Buffer obligatoirement dernier membre */
+/* Buffer en dernier membre obligatoire */
 static_assert(offsetof(FuriMessageQueue, buffer) == sizeof(FuriMessageQueue));
 
 FuriMessageQueue* furi_message_queue_alloc(uint32_t msg_count, uint32_t msg_size) {
@@ -29,7 +29,7 @@ FuriMessageQueue* furi_message_queue_alloc(uint32_t msg_count, uint32_t msg_size
 
     FuriMessageQueue* instance = malloc(sizeof(FuriMessageQueue) + msg_count * msg_size);
 
-    /* Container queue obligatoirement premier membre */
+    /* Container queue en premier membre obligatoire */
 
     /* Cast compatible vers StaticQueue_t ou QueueHandle_t */
     furi_check(

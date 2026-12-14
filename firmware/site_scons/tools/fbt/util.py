@@ -12,7 +12,7 @@ from SCons.Subst import quote_spaces
 WINPATHSEP_RE = re.compile(r"\\([^\"'\\]|$)")
 
 
-# Suffixe ~ exclu : backups éditeurs
+# Suffixe ~ exclu, backups éditeurs
 GLOB_FILE_EXCLUSION = ["*~"]
 
 # Variables système transmises aux processus enfants

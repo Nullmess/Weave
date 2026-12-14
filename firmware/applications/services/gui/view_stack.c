@@ -34,7 +34,7 @@ static void view_stack_enter(void* context) {
     ViewStack* view_stack = context;
     ViewStackModel* model = view_get_model(view_stack->view);
 
-    /* Vue partagée par ViewStacks : réassigner update_callback_context */
+    /* Vue partagée par ViewStacks, réassigner update_callback_context */
     for(int i = 0; i < MAX_VIEWS; ++i) {
         if(model->views[i]) {
             view_set_update_callback_context(model->views[i], view_stack->view);
@@ -147,7 +147,7 @@ void view_stack_remove_view(ViewStack* view_stack, View* view) {
     furi_assert(view_stack);
     furi_assert(view);
 
-    /* Retrait dynamique protégé par locking model */
+    /* Retrait dynamique protégé par lock model */
 
     bool result = false;
     ViewStackModel* model = view_get_model(view_stack->view);

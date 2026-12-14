@@ -144,7 +144,7 @@ static const FlipperAppPluginDescriptor umarsh_plugin_descriptor = {
     .entry_point = &umarsh_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* umarsh_plugin_ep(void) {
     return &umarsh_plugin_descriptor;
 }

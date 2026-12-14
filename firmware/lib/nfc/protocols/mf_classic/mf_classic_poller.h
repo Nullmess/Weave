@@ -19,64 +19,56 @@ typedef enum {
 
     MfClassicPollerEventTypeRequestKey, /* Poller demande clé authentification secteur */
     MfClassicPollerEventTypeNextSector, /* Secteur suivant pendant attaque dictionnaire */
-    MfClassicPollerEventTypeDataUpdate, /**< Poller updates data. */
-    MfClassicPollerEventTypeFoundKeyA, /**< Poller found key A. */
-    MfClassicPollerEventTypeFoundKeyB, /**< Poller found key B. */
-    MfClassicPollerEventTypeKeyAttackStart, /**< Poller starts key attack. */
-    MfClassicPollerEventTypeKeyAttackStop, /**< Poller stops key attack. */
+    MfClassicPollerEventTypeDataUpdate, /**< Poller met à jour data */
+    MfClassicPollerEventTypeFoundKeyA, /**< Poller a trouvé clé A */
+    MfClassicPollerEventTypeFoundKeyB, /**< Poller a trouvé clé B */
+    MfClassicPollerEventTypeKeyAttackStart, /**< Poller démarre attaque clé */
+    MfClassicPollerEventTypeKeyAttackStop, /**< Poller arrête attaque clé */
     MfClassicPollerEventTypeKeyAttackNextSector, /* Secteur suivant pendant attaque clé */
 
-    MfClassicPollerEventTypeCardDetected, /**< Poller detected card. */
-    MfClassicPollerEventTypeCardLost, /**< Poller lost card. */
-    MfClassicPollerEventTypeSuccess, /**< Poller succeeded. */
-    MfClassicPollerEventTypeFail, /**< Poller failed. */
+    MfClassicPollerEventTypeCardDetected, /**< Poller a détecté carte */
+    MfClassicPollerEventTypeCardLost, /**< Poller a perdu carte */
+    MfClassicPollerEventTypeSuccess, /**< Poller a réussi */
+    MfClassicPollerEventTypeFail, /**< Poller a échoué */
 } MfClassicPollerEventType;
 
-/**
- * @brief MfClassic poller mode.
- */
+/** Mode poller MfClassic */
 typedef enum {
-    MfClassicPollerModeRead, /**< Poller reading mode. */
-    MfClassicPollerModeWrite, /**< Poller writing mode. */
-    MfClassicPollerModeDictAttackStandard, /**< Poller dictionary attack mode. */
-    MfClassicPollerModeDictAttackCUID, /**< Poller CUID dictionary attack mode. */
-    MfClassicPollerModeDictAttackEnhanced, /**< Poller enhanced dictionary attack mode. */
+    MfClassicPollerModeRead, /**< Mode lecture poller */
+    MfClassicPollerModeWrite, /**< Mode écriture poller */
+    MfClassicPollerModeDictAttackStandard, /**< Mode dict attack poller */
+    MfClassicPollerModeDictAttackCUID, /**< Mode dict attack CUID poller */
+    MfClassicPollerModeDictAttackEnhanced, /**< Mode dict attack améliorée poller */
 } MfClassicPollerMode;
 
-/**
- * @brief MfClassic poller nested attack phase.
- */
+/** Phase attaque nested poller MfClassic */
 typedef enum {
     MfClassicNestedPhaseNone, /* Aucune attaque nested effectuée */
     MfClassicNestedPhaseAnalyzePRNG, /* Analyse nonces pour identifier PRNG faible */
     MfClassicNestedPhaseDictAttack, /* Recherche clés compatibles PRNG/parité des nonces */
     MfClassicNestedPhaseDictAttackVerify, /* Validation clé par authentification secteur */
     MfClassicNestedPhaseDictAttackResume, /* Reprise nested depuis dernière clé invalide */
-    MfClassicNestedPhaseCalibrate, /* Calcul nonce plaintext ultérieur ; PRNG faible uniquement */
+    MfClassicNestedPhaseCalibrate, /* Calcul nonce plaintext ultérieur, PRNG faible seulement */
     MfClassicNestedPhaseRecalibrate, /* Collecte nonce plaintext pour attaque nested static encrypted */
     MfClassicNestedPhaseCollectNtEnc, /* Journaliser nonces nested pour récupération clés */
-    MfClassicNestedPhaseFinished, /**< Nested attack has finished */
+    MfClassicNestedPhaseFinished, /**< Attaque nested terminée */
 } MfClassicNestedPhase;
 
-/**
- * @brief MfClassic pseudorandom number generator (PRNG) type.
- */
+/** Type PRNG MfClassic */
 typedef enum {
     MfClassicPrngTypeUnknown, /* Tag non testé */
     MfClassicPrngTypeNoTag, /* Aucun tag détecté pendant test */
-    MfClassicPrngTypeWeak, // Weak PRNG, standard Nested
-    MfClassicPrngTypeHard, // Hard PRNG, Hardnested
+    MfClassicPrngTypeWeak, // PRNG faible, Nested standard
+    MfClassicPrngTypeHard, // PRNG dur, Hardnested
 } MfClassicPrngType;
 
-/**
- * @brief MfClassic authentication backdoor type.
- */
+/** Type backdoor auth MfClassic */
 typedef enum {
     MfClassicBackdoorUnknown, /* Tag non testé */
     MfClassicBackdoorNone, /* Aucune backdoor observée */
-    MfClassicBackdoorAuth1, /* Tag répond à backdoor authentification V1 */
-    MfClassicBackdoorAuth2, /* Backdoor V2 ; parfois chiffrement statique */
-    MfClassicBackdoorAuth3, /* Backdoor V3 ; nonce chiffré statique */
+    MfClassicBackdoorAuth1, /* Tag répond à backdoor auth V1 */
+    MfClassicBackdoorAuth2, /* Backdoor V2, parfois chiffrement statique */
+    MfClassicBackdoorAuth3, /* Backdoor V3, nonce chiffré statique */
 } MfClassicBackdoor;
 
 /* À remplir sur event RequestMode */
@@ -89,7 +81,7 @@ typedef struct {
 /* Rempli par poller sur event NextSector */
 
 typedef struct {
-    uint8_t current_sector; /**< Current sector number. */
+    uint8_t current_sector; /**< Numéro secteur courant */
 } MfClassicPollerEventDataDictAttackNextSector;
 
 /* Rempli par poller sur event DataUpdate */
@@ -97,10 +89,10 @@ typedef struct {
 typedef struct {
     uint8_t sectors_read;
     uint8_t keys_found;
-    uint8_t current_sector; /**< Current sector number. */
-    MfClassicNestedPhase nested_phase; /**< Nested attack phase. */
+    uint8_t current_sector; /**< Numéro secteur courant */
+    MfClassicNestedPhase nested_phase; /**< Phase attaque nested */
     MfClassicPrngType prng_type; /* PRNG faible ou robuste */
-    MfClassicBackdoor backdoor; /**< Backdoor type. */
+    MfClassicBackdoor backdoor; /**< Type backdoor */
     uint16_t nested_target_key; /* Clé cible pour attaque nested */
     uint16_t
         msb_count; /* Nombre de MSB distincts en attaque Hardnested */
@@ -142,28 +134,28 @@ typedef struct {
 /* Rempli par poller sur event KeyAttackNextSector */
 
 typedef struct {
-    uint8_t current_sector; /**< Current sector number. */
+    uint8_t current_sector; /**< Numéro secteur courant */
 } MfClassicPollerEventKeyAttackData;
 
 typedef union {
     MfClassicError error; /* Code erreur sur event MfClassicPollerEventTypeFail */
-    MfClassicPollerEventDataRequestMode poller_mode; /**< Poller mode context. */
-    MfClassicPollerEventDataDictAttackNextSector next_sector_data; /**< Next sector context. */
-    MfClassicPollerEventDataKeyRequest key_request_data; /**< Key request context. */
-    MfClassicPollerEventDataUpdate data_update; /**< Data update context. */
+    MfClassicPollerEventDataRequestMode poller_mode; /**< Contexte mode poller */
+    MfClassicPollerEventDataDictAttackNextSector next_sector_data; /**< Contexte next sector */
+    MfClassicPollerEventDataKeyRequest key_request_data; /**< Contexte key request */
+    MfClassicPollerEventDataUpdate data_update; /**< Contexte data update */
     MfClassicPollerEventDataReadSectorRequest
         read_sector_request_data;
-    MfClassicPollerEventKeyAttackData key_attack_data; /**< Key attack context. */
-    MfClassicPollerEventDataSectorTrailerRequest sec_tr_data; /**< Sector trailer request context. */
+    MfClassicPollerEventKeyAttackData key_attack_data; /**< Contexte key attack */
+    MfClassicPollerEventDataSectorTrailerRequest sec_tr_data; /**< Contexte sector trailer request */
     MfClassicPollerEventDataWriteBlockRequest write_block_data;
 } MfClassicPollerEventData;
 
 typedef struct {
-    MfClassicPollerEventType type; /**< Event type. */
-    MfClassicPollerEventData* data; /* Données propres à l’événement */
+    MfClassicPollerEventType type; /**< Type event */
+    MfClassicPollerEventData* data; /* Données propres à l'événement */
 } MfClassicPollerEvent;
 
-/* Usage uniquement dans callback ; backdoor_auth active auth backdoor */
+/* Usage callback seulement, backdoor_auth active auth backdoor */
 MfClassicError mf_classic_poller_get_nt(
     MfClassicPoller* instance,
     uint8_t block_num,
@@ -171,7 +163,7 @@ MfClassicError mf_classic_poller_get_nt(
     MfClassicNt* nt,
     bool backdoor_auth);
 
-/* Usage uniquement dans callback ; backdoor_auth active auth backdoor */
+/* Usage callback seulement, backdoor_auth active auth backdoor */
 MfClassicError mf_classic_poller_get_nt_nested(
     MfClassicPoller* instance,
     uint8_t block_num,
@@ -179,7 +171,7 @@ MfClassicError mf_classic_poller_get_nt_nested(
     MfClassicNt* nt,
     bool backdoor_auth);
 
-/* Usage uniquement dans callback ; initialise état crypto */
+/* Usage callback seulement, init état crypto */
 MfClassicError mf_classic_poller_auth(
     MfClassicPoller* instance,
     uint8_t block_num,
@@ -188,7 +180,7 @@ MfClassicError mf_classic_poller_auth(
     MfClassicAuthContext* data,
     bool backdoor_auth);
 
-/* Usage uniquement dans callback ; early_ret après nonce chiffré */
+/* Usage callback seulement, early_ret après nonce chiffré */
 MfClassicError mf_classic_poller_auth_nested(
     MfClassicPoller* instance,
     uint8_t block_num,
@@ -198,55 +190,55 @@ MfClassicError mf_classic_poller_auth_nested(
     bool backdoor_auth,
     bool early_ret);
 
-/* Usage uniquement dans callback ; Halt et reset état crypto */
+/* Usage callback seulement, Halt et reset état crypto */
 MfClassicError mf_classic_poller_halt(MfClassicPoller* instance);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfClassicError mf_classic_poller_read_block(
     MfClassicPoller* instance,
     uint8_t block_num,
     MfClassicBlock* data);
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 MfClassicError mf_classic_poller_write_block(
     MfClassicPoller* instance,
     uint8_t block_num,
     MfClassicBlock* data);
 
-/* Usage uniquement dans callback ; résultat dans bloc transfert interne */
-/* Value_transfer requis pour appliquer le résultat au tag */
+/* Usage callback seulement, résultat dans bloc transfert interne */
+/* Value_transfer requis pour appliquer résultat au tag */
 MfClassicError mf_classic_poller_value_cmd(
     MfClassicPoller* instance,
     uint8_t block_num,
     MfClassicValueCommand cmd,
     int32_t data);
 
-/* Usage uniquement dans callback ; bloc rempli par value_cmd */
+/* Usage callback seulement, bloc rempli par value_cmd */
 MfClassicError mf_classic_poller_value_transfer(MfClassicPoller* instance, uint8_t block_num);
 
-/* Usage uniquement dans callback ; fwt en cycles carrier */
+/* Usage callback seulement, fwt en cycles carrier */
 MfClassicError mf_classic_poller_send_standard_frame(
     MfClassicPoller* instance,
     const BitBuffer* tx_buffer,
     BitBuffer* rx_buffer,
     uint32_t fwt_fc);
 
-/* Usage uniquement dans callback ; fwt en cycles carrier */
+/* Usage callback seulement, fwt en cycles carrier */
 MfClassicError mf_classic_poller_send_frame(
     MfClassicPoller* instance,
     const BitBuffer* tx_buffer,
     BitBuffer* rx_buffer,
     uint32_t fwt_fc);
 
-/* Usage uniquement dans callback ; fwt en cycles carrier */
-/* TX : parité fournie ; RX : données et parité reçues */
+/* Usage callback seulement, fwt en cycles carrier */
+/* TX, parité fournie, RX, données et parité reçues */
 MfClassicError mf_classic_poller_send_custom_parity_frame(
     MfClassicPoller* instance,
     const BitBuffer* tx_buffer,
     BitBuffer* rx_buffer,
     uint32_t fwt_fc);
 
-/* Usage uniquement dans callback ; TX plaintext, RX déchiffré, fwt carrier */
+/* Usage callback seulement, TX plaintext, RX déchiffré, fwt carrier */
 MfClassicError mf_classic_poller_send_encrypted_frame(
     MfClassicPoller* instance,
     const BitBuffer* tx_buffer,

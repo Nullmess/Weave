@@ -58,7 +58,7 @@ static void u8g2_send_tile_row(u8g2_t* u8g2, uint8_t src_tile_row, uint8_t dest_
     u8x8_DrawTile(u8g2_GetU8x8(u8g2), 0, dest_tile_row, w, ptr);
 }
 
-/* SSD1606 : RefreshDisplay requis après écriture RAM */
+/* SSD1606 = RefreshDisplay requis après écriture RAM */
 
 static void u8g2_send_buffer(u8g2_t* u8g2) U8X8_NOINLINE;
 static void u8g2_send_buffer(u8g2_t* u8g2) {
@@ -115,7 +115,7 @@ uint8_t u8g2_NextPage(u8g2_t* u8g2) {
 }
 
 /* Full buffer uniquement ; aucune validation des arguments */
-/* Coordonnées tiles : pixels divisés par 8 */
+/* Coord tiles = pixels / 8 */
 /* Rotation/mirror ignorés ; support U8x8 requis */
 /* Sans refresh e-paper */
 

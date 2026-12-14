@@ -207,7 +207,7 @@ static const FlipperAppPluginDescriptor skylanders_plugin_descriptor = {
     .entry_point = &skylanders_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* skylanders_plugin_ep(void) {
     return &skylanders_plugin_descriptor;
 }

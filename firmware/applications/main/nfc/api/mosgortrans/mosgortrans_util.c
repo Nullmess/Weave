@@ -756,7 +756,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
         //remaining_trips
         furi_string_cat_printf(result, "Trips left: %d", data_block.remaining_trips);
         //trip_from
-        if(data_block.start_trip_date) { /* TODO (-nofl): supprimer élément inutilisé */
+        if(data_block.start_trip_date) { /* TODO (-nofl) supprimer élément inutilisé */
             DateTime card_start_trip_minutes_s = {0};
             from_minutes_to_datetime(
                 data_block.start_trip_date * 24 * 60 + data_block.start_trip_time,
@@ -804,7 +804,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
             card_valid_to_date_s.month,
             card_valid_to_date_s.year);
         //trip_from
-        if(data_block.start_trip_date) { /* TODO (-nofl): supprimer élément inutilisé */
+        if(data_block.start_trip_date) { /* TODO (-nofl) supprimer élément inutilisé */
             DateTime card_start_trip_minutes_s = {0};
             from_minutes_to_datetime(
                 data_block.start_trip_date * 24 * 60 + data_block.start_trip_time,
@@ -812,7 +812,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
                 1992);
         }
         //trip_switch
-        if(data_block.passage_5_minutes) { /* TODO (-nofl): supprimer élément inutilisé */
+        if(data_block.passage_5_minutes) { /* TODO (-nofl) supprimer élément inutilisé */
             DateTime card_start_switch_trip_minutes_s = {0};
             from_minutes_to_datetime(
                 data_block.start_trip_date * 24 * 60 + data_block.start_trip_time +
@@ -979,7 +979,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
         }
         //transport
         FuriString* transport = furi_string_alloc();
-        switch(data_block.transport_type) { /* TODO (-nofl): supprimer élément inutilisé */
+        switch(data_block.transport_type) { /* TODO (-nofl) supprimer élément inutilisé */
         case 1:
             furi_string_cat(transport, "Metro");
             break;
@@ -1108,7 +1108,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
             data_block.valid_from_date * 24 * 60 + data_block.valid_for_minutes -
                 data_block.start_trip_neg_minutes,
             &card_start_trip_minutes_s,
-            2016); /* TODO (-nofl): supprimer élément inutilisé */
+            2016); /* TODO (-nofl) supprimer élément inutilisé */
         //transport
         FuriString* transport = furi_string_alloc();
         parse_transport_type(&data_block, transport);
@@ -1181,8 +1181,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
                 card_start_change_trip_minutes_s.hour,
                 card_start_change_trip_minutes_s.minute);
         }
-        //transport
-        //validator
+        // Validateur transport
         if(data_block.validator) {
             furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
         }
@@ -1259,8 +1258,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
                 card_start_trip_m_minutes_s.hour,
                 card_start_trip_m_minutes_s.minute);
         }
-        //transport
-        //validator
+        // Validateur transport
         if(data_block.validator) {
             furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
         }

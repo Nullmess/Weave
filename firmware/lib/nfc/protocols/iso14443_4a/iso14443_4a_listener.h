@@ -14,7 +14,7 @@ typedef enum {
     Iso14443_4aListenerEventTypeHalted,
     Iso14443_4aListenerEventTypeFieldOff,
     Iso14443_4aListenerEventTypeReceivedData,
-    Iso14443_4aListenerEventTypeActivated, /* raw mode only */
+    Iso14443_4aListenerEventTypeActivated, /* Mode raw seulement */
 } Iso14443_4aListenerEventType;
 
 typedef struct {
@@ -26,7 +26,7 @@ typedef struct {
     Iso14443_4aListenerEventData* data;
 } Iso14443_4aListenerEvent;
 
-/* Usage uniquement dans le callback */
+/* Usage callback seulement */
 Iso14443_4aError
     iso14443_4a_listener_send_block(Iso14443_4aListener* instance, const BitBuffer* tx_buffer);
 

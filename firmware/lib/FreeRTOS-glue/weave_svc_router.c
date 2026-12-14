@@ -7,8 +7,7 @@
 static WeaveSvcPhase phase;
 static WeaveSvcDispatch user_dispatch;
 
-/* Called by the first traceTASK_SWITCHED_IN before the port starts tasks.
- * Later switches run in PendSV and cannot arm the bootstrap again. */
+/* Appelé au 1er traceTASK_SWITCHED_IN, pas réarmable ensuite */
 void weave_port_svc_switch(void) {
     const uint32_t exception = __get_IPSR();
     if(!exception && !(__get_CONTROL() & CONTROL_nPRIV_Msk) && phase == WeaveSvcCold)
@@ -25,8 +24,7 @@ bool weave_port_svc_set_dispatch(WeaveSvcDispatch dispatch) {
 }
 
 static bool bootstrap_instruction(uint32_t msp) {
-    /* Only the privileged, initial MSP frame is inspected here. Validate
-     * bounds before reading PC and the actual SVC #0 halfword. */
+    /* Seule frame MSP initiale inspectée, valider bornes avant lecture PC et SVC #0 */
     const uintptr_t end = (uintptr_t)&_stack_end;
     const uintptr_t start = end - (uintptr_t)&_stack_size;
     if((msp & 7U) || msp < start || (uint64_t)msp + 32U > end) return false;
@@ -34,8 +32,7 @@ static bool bootstrap_instruction(uint32_t msp) {
     const uint32_t pc = frame[6], xpsr = frame[7];
     if(!(xpsr & (1U << 24)) || (xpsr & 0x1ffU) || (pc & 1U) || pc < 2U) return false;
     if((xpsr & (1U << 9)) && (uint64_t)msp + 36U > end) return false;
-    /* Flash firmware and RAM updater are both supported. PC must be in
-     * executable firmware memory, not an arbitrary peripheral address. */
+    /* Flash fw et RAM updater supportés, PC en mémoire exécutable seulement */
     extern const char _etext;
     const uintptr_t text_end = (uintptr_t)&_etext;
     const uintptr_t text_start = text_end >= FLASH_BASE && text_end < FLASH_BASE + 0x100000U ?
@@ -44,9 +41,7 @@ static bool bootstrap_instruction(uint32_t msp) {
     return *(const uint16_t*)(uintptr_t)(pc - 2U) == UINT16_C(0xdf00);
 }
 
-/* Called from the naked vector entry with the original EXC_RETURN and stack
- * pointers captured before the handler pushes anything. Return 1 only to
- * tail-call the upstream bootstrap. The ordinary user path returns 0. */
+/* Appelé depuis vector naked, renvoie 1 pour tail-call bootstrap, 0 sinon */
 __attribute__((used, noinline)) uint32_t weave_port_svc_route_native(
     uint32_t control, uint32_t exc_return, uint32_t psp, uint32_t msp) {
     if(__get_IPSR() != 11U || !__get_PRIMASK()) furi_crash("SVC context");
@@ -58,8 +53,7 @@ __attribute__((used, noinline)) uint32_t weave_port_svc_route_native(
     furi_crash("Invalid SVC");
 }
 
-/* Do not patch the downloaded FreeRTOS dependency. Its SVC implementation
- * is renamed in FreeRTOSConfig.h; only the one-shot boot path can enter it. */
+/* Ne pas patcher FreeRTOS, SVC renommé dans FreeRTOSConfig.h */
 #if defined(__arm__) || defined(__thumb__)
 __attribute__((naked, used)) void SVC_Handler(void) {
     __asm volatile(

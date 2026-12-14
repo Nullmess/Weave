@@ -8,7 +8,7 @@
 #include "flipper_format_stream.h"
 #include "flipper_format_stream_i.h"
 
-/* Cast direct FlipperFormatOffset↔StreamOffset autorisé */
+/* Cast direct FlipperFormatOffset/StreamOffset autorisé */
 static_assert((size_t)FlipperFormatOffsetFromCurrent == (size_t)StreamOffsetFromCurrent);
 static_assert((size_t)FlipperFormatOffsetFromStart == (size_t)StreamOffsetFromStart);
 static_assert((size_t)FlipperFormatOffsetFromEnd == (size_t)StreamOffsetFromEnd);
@@ -139,7 +139,7 @@ size_t flipper_format_tell(FlipperFormat* flipper_format) {
 
 bool flipper_format_seek(FlipperFormat* flipper_format, int32_t offset, FlipperFormatOffset anchor) {
     furi_check(flipper_format);
-    /* Usage anchor garanti par static_asserts en tête fichier */
+    /* Usage anchor garanti par static_asserts en tête */
     return stream_seek(flipper_format->stream, offset, (StreamOffset)anchor);
 }
 

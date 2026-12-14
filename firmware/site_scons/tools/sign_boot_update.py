@@ -23,7 +23,7 @@ def digest(data):
 
 
 def firmware_image(dfu, base=BASE):
-    # Match the on-device authenticated single-element CPU1 DFU subset.
+    # Correspond au sous-ensemble DFU CPU1 authentifié sur device
     if len(dfu) < 11 + 274 + 8 + 8 + 16 or len(dfu) > 256 * PAGE + 309:
         raise ValueError("Invalid DFU length")
     if struct.unpack_from("<5sBIB", dfu) != (b"DfuSe", 1, len(dfu) - 16, 1):
@@ -89,11 +89,11 @@ def prepare(stage, dfu, version, scope, generation, key, record, first_stage=Fal
     directory = stage.resolve().parent
     outputs = {directory / "update.fuf": manifest, directory / "weave.boot": table, record.resolve(): signed + signature}
     if first_stage:
-        # This is the exact on-Flash table layout: length LE + signed bytes.
+        # Layout exact de la table en flash, longueur LE + octets signés
         outputs[directory / "weave-installed-table.bin"] = struct.pack("<I", len(table)) + table
     if len(outputs) != (4 if first_stage else 3) or record.resolve().parent == directory:
         raise ValueError("Keep the OTP authorization record outside the update directory")
-    # No silent overwrite; precheck all outputs and remove only files created by this run on failure.
+    # Pas d'écrasement silencieux, precheck des sorties, nettoie ses fichiers en échec
     if any(p.exists() or p.is_symlink() for p in outputs):
         raise ValueError("Output already exists; use an empty destination for the new authorization")
     created = []

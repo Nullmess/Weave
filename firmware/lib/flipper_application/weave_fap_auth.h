@@ -5,8 +5,7 @@
 #include <string.h>
 #include <monocypher-ed25519.h>
 
-/* Detached native-code authorization. This is not sandboxing: a signed FAP
- * retains native firmware privileges. The build owner's root must be trusted. */
+/* Autorisation détachée du code natif, pas un sandbox */
 #define WEAVE_FAP_AUTH_SIZE 104U
 #define WEAVE_FAP_AUTH_MESSAGE_SIZE 40U
 static inline int weave_fap_auth_hex_digit(char c) {

@@ -41,12 +41,12 @@ bool furi_hal_bt_is_gatt_gap_supported(void);
 
 bool furi_hal_bt_is_testing_supported(void);
 
-/* Profile NULL : utilisation du profile courant */
+/* Profile NULL, utilise le profile courant */
 bool furi_hal_bt_check_profile_type(
     FuriHalBleProfileBase* profile,
     const FuriHalBleProfileTemplate* profile_template);
 
-/* Params peut être NULL ; retour NULL si échec */
+/* Params peut être NULL, retour NULL si échec */
 FURI_WARN_UNUSED FuriHalBleProfileBase* furi_hal_bt_start_app(
     const FuriHalBleProfileTemplate* profile_template,
     FuriHalBleProfileParams params,
@@ -57,7 +57,7 @@ FURI_WARN_UNUSED FuriHalBleProfileBase* furi_hal_bt_start_app(
 /* Réinitialisation core2, également préparatoire aux modes stop */
 void furi_hal_bt_reinit(void);
 
-/* Redémarrage core2 ; params NULL permis ; retour NULL si échec */
+/* Redémarrage core2, params NULL permis, retour NULL si échec */
 FURI_WARN_UNUSED FuriHalBleProfileBase* furi_hal_bt_change_app(
     const FuriHalBleProfileTemplate* profile_template,
     FuriHalBleProfileParams profile_params,
@@ -118,10 +118,10 @@ uint32_t furi_hal_bt_get_transmitted_packets(void);
 
 bool furi_hal_bt_ensure_c2_mode(BleGlueC2Mode mode);
 
-/* Tous états ; len <= EXTRA_BEACON_MAX_DATA_SIZE */
+/* Tous états, len <= EXTRA_BEACON_MAX_DATA_SIZE */
 bool furi_hal_bt_extra_beacon_set_data(const uint8_t* data, uint8_t len);
 
-/* Buffer >= EXTRA_BEACON_MAX_DATA_SIZE ; retour longueur valide */
+/* Buffer >= EXTRA_BEACON_MAX_DATA_SIZE, retour longueur valide */
 uint8_t furi_hal_bt_extra_beacon_get_data(uint8_t* data);
 
 /* Retour true si succès */

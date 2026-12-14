@@ -4,8 +4,7 @@
 #include <stm32wbxx_ll_dma.h>
 
 #ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
-/* Internal CPU1 DMA policy. A lease spans the entire restricted execution,
- * including privileged broker work and task teardown. No CPU2 trust claim. */
+/* Politique DMA interne CPU1, lease sur toute l exécution restreinte */
 bool weave_dma_guard_acquire(uint32_t base, uint32_t size);
 bool weave_dma_guard_valid(uint32_t base, uint32_t size);
 bool weave_dma_guard_release(uint32_t base, uint32_t size);

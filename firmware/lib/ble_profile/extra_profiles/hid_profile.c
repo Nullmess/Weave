@@ -23,7 +23,7 @@ enum HidReportId {
     ReportIdMouse = 2,
     ReportIdConsumer = 3,
 };
-/* Report numbers : report ID avec offset 1 */
+/* Report numbers, report ID avec offset 1 */
 enum HidInputNumber {
     ReportNumberKeyboard = 0,
     ReportNumberMouse = 1,
@@ -47,9 +47,9 @@ typedef struct {
     uint16_t key[BLE_PROFILE_CONSUMER_MAX_KEYS];
 } FURI_PACKED FuriHalBtHidConsumerReport;
 
-// keyboard+mouse+consumer hid report
+// Report HID keyboard+mouse+consumer
 static const uint8_t ble_profile_hid_report_map_data[] = {
-    // Keyboard Report
+    // Report keyboard
     HID_USAGE_PAGE(HID_PAGE_DESKTOP),
     HID_USAGE(HID_DESKTOP_KEYBOARD),
     HID_COLLECTION(HID_APPLICATION_COLLECTION),
@@ -80,7 +80,7 @@ static const uint8_t ble_profile_hid_report_map_data[] = {
     HID_RI_USAGE_MAXIMUM(16, 255),
     HID_INPUT(HID_IOF_DATA | HID_IOF_ARRAY | HID_IOF_ABSOLUTE),
     HID_END_COLLECTION,
-    // Mouse Report
+    // Report souris
     HID_USAGE_PAGE(HID_PAGE_DESKTOP),
     HID_USAGE(HID_DESKTOP_MOUSE),
     HID_COLLECTION(HID_APPLICATION_COLLECTION),
@@ -109,7 +109,7 @@ static const uint8_t ble_profile_hid_report_map_data[] = {
     HID_INPUT(HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_RELATIVE),
     HID_END_COLLECTION,
     HID_END_COLLECTION,
-    // Consumer Report
+    // Report consumer
     HID_USAGE_PAGE(HID_PAGE_CONSUMER),
     HID_USAGE(HID_CONSUMER_CONTROL),
     HID_COLLECTION(HID_APPLICATION_COLLECTION),
@@ -148,17 +148,17 @@ static FuriHalBleProfileBase* ble_profile_hid_start(FuriHalBleProfileParams prof
     profile->dev_info_svc = ble_svc_dev_info_start();
     profile->hid_svc = ble_svc_hid_start();
 
-    // Configure HID Keyboard
+    // Configure HID keyboard
     profile->kb_report = malloc(sizeof(FuriHalBtHidKbReport));
     profile->mouse_report = malloc(sizeof(FuriHalBtHidMouseReport));
     profile->consumer_report = malloc(sizeof(FuriHalBtHidConsumerReport));
 
-    // Configure Report Map characteristic
+    // Configure characteristic Report Map
     ble_svc_hid_update_report_map(
         profile->hid_svc,
         ble_profile_hid_report_map_data,
         sizeof(ble_profile_hid_report_map_data));
-    // Configure HID Information characteristic
+    // Configure characteristic HID Information
     uint8_t hid_info_val[4] = {
         HID_INFO_BASE_USB_SPECIFICATION & 0x00ff,
         (HID_INFO_BASE_USB_SPECIFICATION & 0xff00) >> 8,
@@ -373,8 +373,8 @@ bool ble_profile_hid_mouse_scroll(FuriHalBleProfileBase* profile, int8_t delta) 
     return state;
 }
 
-/* AN5289 §4.7 : intervalle Flash >=25 ms +advertising, soit 30 ms */
-/* Sans flash controller : intervalle minimal réduit à 7.5 ms */
+/* AN5289 §4.7, intervalle Flash >=25 ms + advertising, soit 30 ms */
+/* Sans flash controller, intervalle min réduit à 7.5 ms */
 #define CONNECTION_INTERVAL_MIN (0x0006)
 /* Jusqu’à 45 ms */
 #define CONNECTION_INTERVAL_MAX (0x24)

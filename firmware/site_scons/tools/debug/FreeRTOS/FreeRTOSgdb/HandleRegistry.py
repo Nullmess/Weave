@@ -1,11 +1,6 @@
-# File: HandleRegistry.py
-# Author: Carl Allendorph
-# Date: 06NOV2014
+# HandleRegistry.py - Carl Allendorph - 06NOV2014
 
-# Description:
-#   THis file contains the implementation of a class for accessing the
-# handle registry. This contains a mapping of queue handles to
-# strings for labeling purposes.
+# Accès au registre des handles (queue vers label)
 
 import gdb
 from .Types import StdTypes

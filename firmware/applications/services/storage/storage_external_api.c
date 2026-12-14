@@ -426,7 +426,7 @@ bool storage_dir_exists(Storage* storage, const char* path) {
 
     return exist;
 }
-/****************** COMMON ******************/
+/** Commun */
 
 FS_Error storage_common_timestamp(Storage* storage, const char* path, uint32_t* timestamp) {
     furi_check(storage);
@@ -492,7 +492,7 @@ FS_Error storage_common_rename(Storage* storage, const char* old_path, const cha
                 break;
             }
 
-            /* Interdit : déplacement dossier dans lui-même ou descendant */
+            /* Interdit, déplacement dossier dans lui-même ou descendant */
             if(storage_common_is_subdir(storage, old_path, new_path)) {
                 error = FSE_INVALID_NAME;
                 break;

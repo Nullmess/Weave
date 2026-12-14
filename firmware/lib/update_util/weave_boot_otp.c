@@ -25,7 +25,7 @@ static bool boot_digest_authorized(const uint8_t digest[32]) {
     return weave_otp_anchor_verify_digest((const volatile uint8_t*)(uintptr_t)(OTP_AREA_BASE + WEAVE_BOOT_OTP_OFFSET),
         WEAVE_BOOT_OTP_SIZE, scope, root, digest) == WeaveTrustOk;
 }
-/* The preparation RPC can run on a small stack. Never run Ed25519 there. */
+/* RPC preparation sur petite stack ; jamais Ed25519 ici */
 extern void* pvPortTryMalloc(size_t size, size_t reserve);
 typedef struct {
     StaticTask_t tcb;
@@ -49,7 +49,7 @@ bool weave_boot_table_authorized(const WeaveBootTable* t) {
        !weave_boot_table_valid(t) || mbedtls_sha256(t->bytes, t->size, digest, 0) != 0) return false;
     const BaseType_t state = xTaskGetSchedulerState();
     if(state == taskSCHEDULER_NOT_STARTED) {
-        /* Only the boot thread on the explicitly enlarged MSP. */
+        /* Seulement le thread boot sur le MSP agrandi */
         return !(__get_CONTROL() & CONTROL_SPSEL_Msk) &&
             (uintptr_t)&_stack_size >= 8192U && boot_digest_authorized(digest);
     }

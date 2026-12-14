@@ -23,8 +23,7 @@ static const Icon* const weave_category_icons[WEAVE_FAP_CATEGORY_COUNT] = {
     &A_Plugins_14,
 };
 
-/* Compact rows center each stock icon in a 10x10 slot.
- * A catalog entry's remote category can contain aliases or mixed case. */
+/* Icône stock 10x10 centrée, catégorie distante peut avoir alias ou casse mixte */
 static const Icon* const weave_compact_category_icons[WEAVE_FAP_CATEGORY_COUNT] = {
     &I_badusb_10px,
     &I_Exp_module_connected_12x8,
@@ -111,7 +110,7 @@ void weave_packages_select(void* context, uint32_t action) {
     if(action > 3) return;
     app->mode = action == 2 ? WeavePackageMove :
         action == 3 ? WeavePackageRemove : WeavePackageBrowse;
-    /* Browsing starts with categories; Move and Uninstall keep a flat FAP list. */
+    /* Navigation par catégories, Move et Uninstall gardent liste plate */
     if(app->mode == WeavePackageBrowse) {
         app->category = 0;
         app->category_selected = 0;
@@ -123,8 +122,7 @@ void weave_packages_select(void* context, uint32_t action) {
 
 void weave_packages_categories(WeavePackageApp* app, bool destination) {
     if(!destination) {
-        /* The Installed FAPs view always starts at category level. Keep it in
-         * the same explicit list view as FAP entries, not the destination menu. */
+        /* Vue Installed FAPs démarre au niveau catégorie, même liste explicite que FAP */
         app->mode = WeavePackageBrowse;
         app->page = WeavePackagePageCategories;
         if(app->category_selected >= WEAVE_FAP_CATEGORY_COUNT) app->category_selected = 0;
@@ -165,7 +163,7 @@ void weave_packages_entry(void* context, uint32_t index) {
         weave_packages_uninstall(app);
         return;
     }
-    /* Selecting an installed app launches it immediately. */
+    /* Sélection d'une app installée = lancement immédiat */
     weave_packages_action(app, 0);
 }
 
@@ -173,7 +171,7 @@ void weave_packages_action(void* context, uint32_t action) {
     WeavePackageApp* app = context;
     if(action == 0) {
         Loader* loader = furi_record_open(RECORD_LOADER);
-        /* Detached launch owns a copy of the path, then the Apps UI exits. */
+        /* Launch détaché copie le chemin, puis l'UI Apps quitte */
         loader_start_detached_with_gui_error(loader, furi_string_get_cstr(app->path), NULL);
         furi_record_close(RECORD_LOADER);
         view_dispatcher_stop(app->dispatcher);

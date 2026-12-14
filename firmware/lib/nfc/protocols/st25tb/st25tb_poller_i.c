@@ -108,7 +108,7 @@ St25tbError st25tb_poller_select(St25tbPoller* instance, uint8_t* chip_id_ptr) {
         bit_buffer_reset(instance->tx_buffer);
         bit_buffer_reset(instance->rx_buffer);
 
-        /* Select Chip_ID : collisions supposées absentes */
+        /* Select Chip_ID, collisions supposées absentes */
         bit_buffer_append_byte(instance->tx_buffer, 0x0E);
         bit_buffer_append_byte(instance->tx_buffer, chip_id);
 
@@ -265,11 +265,11 @@ St25tbError
     do {
         ret = st25tb_poller_send_frame(
             instance, instance->tx_buffer, instance->rx_buffer, ST25TB_FDT_FC);
-        if(ret != St25tbErrorTimeout) { /* Pas ACK tag après write : timeout attendu */
+        if(ret != St25tbErrorTimeout) { /* Pas d'ACK tag après write, timeout attendu */
             break;
         }
 
-        furi_delay_ms(7); /* Programmation maximale 7 ms selon datasheet */
+        furi_delay_ms(7); /* Programmation max 7 ms selon datasheet */
 
         uint32_t block_check;
         ret = st25tb_poller_read_block(instance, &block_check, block_number);

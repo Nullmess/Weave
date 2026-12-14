@@ -25,23 +25,23 @@ enum ffi_sig_type {
 };
 
 struct mjs_ffi_sig {
-    /* NOTE(dfrank): première entrée pointeur requise pour bits GC */
+    /* NOTE(dfrank) première entrée pointeur requise pour bits GC */
     /* Signatures regroupées en arenas GC */
-    /* TODO(dfrank): supporter plusieurs paires callback/userdata */
+    /* TODO(dfrank) supporter plusieurs paires callback/userdata */
 
     struct mjs_ffi_sig* cb_sig;
 
-    /* Élément 0 : type retour ; NONE termine arguments ou désigne void */
+    /* Élément 0, type retour, NONE termine args ou désigne void */
 
     mjs_ffi_ctype_t val_types[MJS_CB_SIGNATURE_MAX_SIZE];
 
-    /* fn : dlsym ou implémentation callback selon is_callback */
+    /* fn, dlsym ou implémentation callback selon is_callback */
 
     ffi_fn_t* fn;
 
     int8_t args_cnt;
 
-    /* is_callback : fn désigne implémentation callback */
+    /* is_callback, fn désigne implémentation callback */
 
     unsigned is_callback : 1;
     unsigned is_valid : 1;
@@ -51,10 +51,10 @@ typedef struct mjs_ffi_sig mjs_ffi_sig_t;
 MJS_PRIVATE void mjs_ffi_sig_init(mjs_ffi_sig_t* sig);
 
 MJS_PRIVATE void mjs_ffi_sig_copy(mjs_ffi_sig_t* to, const mjs_ffi_sig_t* from);
-/* NOTE: sig lui-même n’est pas libéré */
+/* NOTE sig lui-même n'est pas libéré */
 MJS_PRIVATE void mjs_ffi_sig_free(mjs_ffi_sig_t* sig);
 
-/* Signature allouée dans arena GC, encapsulée en mjs_val_t */
+/* Signature allouée en arena GC, encapsulée en mjs_val_t */
 
 MJS_PRIVATE mjs_val_t mjs_mk_ffi_sig(struct mjs* mjs);
 

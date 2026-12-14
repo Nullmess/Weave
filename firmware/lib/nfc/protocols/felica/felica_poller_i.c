@@ -93,7 +93,7 @@ FelicaError felica_poller_polling(
     return error;
 }
 
-/* TODO: renommer preparer service avec suffixe ex */
+/* TODO renommer preparer service avec suffixe ex */
 static void felica_poller_prepare_tx_buffer(
     const FelicaPoller* instance,
     const uint8_t command,
@@ -297,7 +297,7 @@ FelicaError felica_poller_request_service(
     }
 
     size_t rx_len = bit_buffer_get_size_bytes(instance->rx_buffer);
-    // Response: length(1) + RC(1) + IDm(8) + n(1) + key_versions(2n) = 11 + 2n
+    // Response, length(1) + RC(1) + IDm(8) + n(1) + key_versions(2n) = 11 + 2n
     if(rx_len < (size_t)(11 + (size_t)code_count * 2)) {
         return FelicaErrorProtocol;
     }

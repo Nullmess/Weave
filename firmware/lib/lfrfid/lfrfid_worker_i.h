@@ -1,8 +1,4 @@
-/**
- * @file lfrfid_worker_i.h
- * 
- * lfrfid worker, internal definitions 
- */
+/** Worker LFRFID, définitions internes */
 
 #pragma once
 #include <furi.h>

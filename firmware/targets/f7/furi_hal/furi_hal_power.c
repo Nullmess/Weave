@@ -66,7 +66,7 @@ void furi_hal_power_init(void) {
     LL_C2_PWR_SetPowerMode(FURI_HAL_POWER_STOP_MODE);
 
 #if FURI_HAL_POWER_STOP_MODE == LL_PWR_MODE_STOP0
-    LL_RCC_HSI_EnableInStopMode(); /* Memory regulator doit fonctionner en STOP0 */
+    LL_RCC_HSI_EnableInStopMode(); /* Régulateur mémoire doit fonctionner en STOP0 */
 #endif
 
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
@@ -79,7 +79,7 @@ void furi_hal_power_init(void) {
             break;
         } else {
             /* Attendre stabilisation jauge */
-            /* Attente obligatoire ; sinon prochain init échoue unseal */
+            /* Attente obligatoire, sinon le prochain init échoue en unseal */
             furi_delay_us(4000000);
         }
         retry--;
@@ -91,8 +91,8 @@ void furi_hal_power_init(void) {
         if(furi_hal_power.charger_ok) {
             break;
         } else {
-            // Most likely I2C communication error
-            /* Deux secondes pour timeout des chips bus */
+            // Probablement une erreur de communication I2C
+            /* Deux secondes de timeout pour les chips bus */
             /* Timeout ici très anormal */
             furi_delay_us(2020202);
         }
@@ -184,7 +184,7 @@ static inline void furi_hal_power_suspend_aux_periphs(void) {
 }
 
 static inline void furi_hal_power_resume_aux_periphs(void) {
-    // Re-enable USART
+    // Réactive l'USART
     furi_hal_serial_control_resume();
 }
 
@@ -192,7 +192,7 @@ static inline void furi_hal_power_deep_sleep(void) {
     furi_hal_power_suspend_aux_periphs();
 
     if(!furi_hal_clock_switch_pll2hse()) {
-        // Hello core2 my old friend
+        // Salut core2, mon vieil ami
         return;
     }
 
@@ -201,7 +201,7 @@ static inline void furi_hal_power_deep_sleep(void) {
 
     if(!LL_HSEM_1StepLock(HSEM, CFG_HW_ENTRY_STOP_MODE_SEMID)) {
         if(LL_PWR_IsActiveFlag_C2DS() || LL_PWR_IsActiveFlag_C2SB()) {
-            // Release ENTRY_STOP_MODE semaphore
+            // Libère le sémaphore ENTRY_STOP_MODE
             LL_HSEM_ReleaseLock(HSEM, CFG_HW_ENTRY_STOP_MODE_SEMID, 0);
 
             /* Switch HSI obligatoire avant Stop Mode */
@@ -213,14 +213,14 @@ static inline void furi_hal_power_deep_sleep(void) {
         furi_hal_clock_switch_hse2hsi();
     }
 
-    /* Release RCC semaphore */
+    /* Libère le sémaphore RCC */
     LL_HSEM_ReleaseLock(HSEM, CFG_HW_RCC_SEMID, 0);
 
-    // Prepare deep sleep
+    // Prépare le deep sleep
     LL_LPM_EnableDeepSleep();
 
 #if defined(__CC_ARM)
-    // Force store operations
+    // Force les opérations store
     __force_stores();
 #endif
 
@@ -234,7 +234,7 @@ static inline void furi_hal_power_deep_sleep(void) {
 
     LL_LPM_EnableSleep();
 
-    /* Release ENTRY_STOP_MODE semaphore */
+    /* Libère le sémaphore ENTRY_STOP_MODE */
     LL_HSEM_ReleaseLock(HSEM, CFG_HW_ENTRY_STOP_MODE_SEMID, 0);
 
     while(LL_HSEM_1StepLock(HSEM, CFG_HW_RCC_SEMID))
@@ -301,17 +301,17 @@ void furi_hal_power_shutdown(void) {
 
     if(!LL_HSEM_1StepLock(HSEM, CFG_HW_ENTRY_STOP_MODE_SEMID)) {
         if(LL_PWR_IsActiveFlag_C2DS() || LL_PWR_IsActiveFlag_C2SB()) {
-            // Release ENTRY_STOP_MODE semaphore
+            // Libère le sémaphore ENTRY_STOP_MODE
             LL_HSEM_ReleaseLock(HSEM, CFG_HW_ENTRY_STOP_MODE_SEMID, 0);
         }
     }
 
-    // Prepare Wakeup pin
+    // Prépare la broche de wakeup
     LL_PWR_SetWakeUpPinPolarityLow(LL_PWR_WAKEUP_PIN2);
     LL_PWR_EnableWakeUpPin(LL_PWR_WAKEUP_PIN2);
     LL_C2_PWR_EnableWakeUpPin(LL_PWR_WAKEUP_PIN2);
 
-    /* Release RCC semaphore */
+    /* Libère le sémaphore RCC */
     LL_HSEM_ReleaseLock(HSEM, CFG_HW_RCC_SEMID, 0);
 
     LL_PWR_DisableBootC2();
@@ -324,7 +324,7 @@ void furi_hal_power_shutdown(void) {
 }
 
 void furi_hal_power_off(void) {
-    /* Workaround : arrêt avec 3V3 externe coupé stoppe LSE */
+    /* Workaround, arrêt 3V3 externe coupé stoppe LSE */
     furi_hal_rtc_prepare_for_shutdown();
     furi_hal_power_enable_external_3_3v();
     furi_hal_vibro_on(true);
@@ -373,7 +373,7 @@ float furi_hal_power_get_battery_charge_voltage_limit(void) {
 
 void furi_hal_power_set_battery_charge_voltage_limit(float voltage) {
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
-    /* Ajouter 0.0005 contre troncature float 4.016→4.015999794 */
+    /* Ajoute 0.0005 contre troncature float (4.016 vers 4.015999794) */
     bq25896_set_vreg_voltage(&furi_hal_i2c_handle_power, (uint16_t)(voltage * 1000.0f + 0.0005f));
     furi_hal_i2c_release(&furi_hal_i2c_handle_power);
 }
@@ -449,7 +449,7 @@ static float furi_hal_power_get_battery_temperature_internal(FuriHalPowerIC ic) 
     float ret = 0.0f;
 
     if(ic == FuriHalPowerICCharger) {
-        // Linear approximation, +/- 5 C
+        // Approximation linéaire, +/- 5 C
         ret = (71.0f - (float)bq25896_get_ntc_mpct(&furi_hal_i2c_handle_power) / 1000) / 0.6f;
     } else if(ic == FuriHalPowerICFuelGauge) {
         ret = ((float)bq27220_get_temperature(&furi_hal_i2c_handle_power) - 2731.0f) / 10.0f;
@@ -594,7 +594,7 @@ void furi_hal_power_debug_get(PropertyValueCallback out, void* context) {
 
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
 
-    // Power Debug version
+    // Version Power Debug
     property_value_out(&property_context, NULL, 2, "format", "major", "1");
     property_value_out(&property_context, NULL, 2, "format", "minor", "0");
 
@@ -650,7 +650,7 @@ void furi_hal_power_debug_get(PropertyValueCallback out, void* context) {
         property_value_out(
             &property_context, "%d", 2, "gauge", "cfgupdate", operation_status.CFGUPDATE);
 
-        // Battery status register, part 1
+        // Registre d'état batterie, partie 1
         property_value_out(&property_context, "%d", 2, "gauge", "chginh", battery_status.CHGINH);
         property_value_out(&property_context, "%d", 2, "gauge", "fc", battery_status.FC);
         property_value_out(&property_context, "%d", 2, "gauge", "otd", battery_status.OTD);
@@ -660,7 +660,7 @@ void furi_hal_power_debug_get(PropertyValueCallback out, void* context) {
         property_value_out(&property_context, "%d", 2, "gauge", "ocvcomp", battery_status.OCVCOMP);
         property_value_out(&property_context, "%d", 2, "gauge", "fd", battery_status.FD);
 
-        // Battery status register, part 2
+        // Registre d'état batterie, partie 2
         property_value_out(&property_context, "%d", 2, "gauge", "dsg", battery_status.DSG);
         property_value_out(&property_context, "%d", 2, "gauge", "sysdwn", battery_status.SYSDWN);
         property_value_out(&property_context, "%d", 2, "gauge", "tda", battery_status.TDA);

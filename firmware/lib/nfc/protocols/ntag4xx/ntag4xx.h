@@ -53,8 +53,8 @@ typedef struct {
 
     uint8_t uid[NTAG4XX_UID_SIZE];
     // [36b batch][5b fab key][7b prod week]
-    /* Fab key cinq octets : quatre fin batch, un prod week */
-    /* Endianness : ordre inversé dans la struct */
+    /* Fab key 5 octets, 4 fin batch, 1 prod week */
+    /* Endianness, ordre inversé dans la struct */
     uint8_t batch[NTAG4XX_BATCH_SIZE];
     struct {
         uint8_t fab_key_4b : NTAG4XX_FAB_KEY_SIZE_BITS_4;

@@ -85,11 +85,11 @@
 #ifndef U8X8_H
 #define U8X8_H
 
-/* Sans option : SetContrast retirée */
+/* Sans option SetContrast retirée */
 
 /* Ajoute un pointeur utilisateur à u8x8 */
 
-/* Sans option : SetFlipMode retirée */
+/* Sans option SetFlipMode retirée */
 
 /* Flip par défaut 0/1, indépendant de U8X8_WITH_FLIP_MODE */
 /* Mirror framebuffer indisponible sur certains écrans */
@@ -170,39 +170,39 @@ struct u8x8_tile_struct {
 
 struct u8x8_display_info_struct {
 
-    uint8_t chip_enable_level; /* UC1601: 0 */
+    uint8_t chip_enable_level; /* UC1601 0 */
     uint8_t chip_disable_level; /* Niveau opposé à chip_enable_level */
 
-    uint8_t post_chip_enable_wait_ns; /* UC1601: 5ns */
-    uint8_t pre_chip_disable_wait_ns; /* UC1601: 5ns */
-    uint8_t reset_pulse_width_ms; /* UC1601: 0.003ms --> 1ms */
-    uint8_t post_reset_wait_ms; /* UC1601: 6ms  */
+    uint8_t post_chip_enable_wait_ns; /* UC1601 5ns */
+    uint8_t pre_chip_disable_wait_ns; /* UC1601 5ns */
+    uint8_t reset_pulse_width_ms; /* UC1601 0.003ms vers 1ms */
+    uint8_t post_reset_wait_ms; /* UC1601 6ms */
 
     /* Attente SDA avant front SCK de capture */
-    /* Minimum : sck_pulse_width_ns */
-    uint8_t sda_setup_time_ns; /* UC1601: 12ns */
+    /* Minimum = sck_pulse_width_ns */
+    uint8_t sda_setup_time_ns; /* UC1601 12ns */
     /* Pulse clock ; cycle égal au double */
-    /* Fréquence max : 1/(2*sck_pulse_width_ns) */
-    /* AVR <70 : DIV2/8 MHz ; sinon DIV4/4 MHz */
-    uint8_t sck_pulse_width_ns; /* UC1701: 50ns */
+    /* Fréquence max 1/(2*sck_pulse_width_ns) */
+    /* AVR <70 = DIV2/8 MHz ; sinon DIV4/4 MHz */
+    uint8_t sck_pulse_width_ns; /* UC1701 50ns */
 
     uint32_t sck_clock_hz;
 
     /* bit0 spi_mode inverse l’ancien sck_takeover_edge */
 
-    /* Mode 0 : idle bas, sortie descendant, capture montant */
-    /* Mode 1 : idle bas, sortie montant, capture descendant */
-    /* Mode 2 : idle haut, sortie montant */
-    /* Mode 3 : idle haut, sortie descendant */
+    /* Mode 0 = idle bas, sortie descendant, capture montant */
+    /* Mode 1 = idle bas, sortie montant, capture descendant */
+    /* Mode 2 = idle haut, sortie montant */
+    /* Mode 3 = idle haut, sortie descendant */
     /* La plupart des écrans utilisent mode 1 */
     uint8_t spi_mode;
 
-    uint8_t i2c_bus_clock_100kHz; /* UC1601: 1000000000/275 = 37 *100k */
+    uint8_t i2c_bus_clock_100kHz; /* UC1601 1000000000/275 = 37 *100k */
 
     /* Attente après établissement des lignes data */
-    uint8_t data_setup_time_ns; /* UC1601: 30ns */
+    uint8_t data_setup_time_ns; /* UC1601 30ns */
     /* Durée pulse write enable */
-    uint8_t write_pulse_width_ns; /* UC1601: 40ns */
+    uint8_t write_pulse_width_ns; /* UC1601 40ns */
 
     uint8_t tile_width;
     uint8_t tile_height;
@@ -235,8 +235,8 @@ struct u8x8_display_info_struct {
 #define U8X8_PIN_DC    10
 #define U8X8_PIN_RESET 11
 
-#define U8X8_PIN_I2C_CLOCK 12 /* 1 entrée haute impédance ; 0 sortie basse */
-#define U8X8_PIN_I2C_DATA  13 /* 1 entrée haute impédance ; 0 sortie basse */
+#define U8X8_PIN_I2C_CLOCK 12 /* 1 = entrée haute impédance ; 0 = sortie basse */
+#define U8X8_PIN_I2C_DATA  13 /* 1 = entrée haute impédance ; 0 = sortie basse */
 
 #define U8X8_PIN_CS1 14 /* Chip select supplémentaire KS0108 */
 #define U8X8_PIN_CS2 15 /* Chip select supplémentaire KS0108 */
@@ -328,7 +328,7 @@ struct u8log_struct {
     void* aux_data;
     uint8_t width, height;
     u8log_cb cb;
-    uint8_t* screen_buffer; /* Taille requise : width*height octets */
+    uint8_t* screen_buffer; /* Taille requise width*height octets */
     uint8_t is_redraw_line_for_each_char;
     int8_t line_height_offset; /* Offset hauteur ligne, u8g2 uniquement */
 
@@ -336,17 +336,17 @@ struct u8log_struct {
     uint8_t redraw_line; /* Redraw ligne si is_redraw_line non nul */
     uint8_t is_redraw_line;
     uint8_t is_redraw_all;
-    uint8_t is_redraw_all_required_for_next_nl; /* Mode nl : redraw total */
+    uint8_t is_redraw_all_required_for_next_nl; /* Mode nl redraw total */
 };
 
 void u8x8_d_helper_display_setup_memory(u8x8_t* u8x8, const u8x8_display_info_t* display_info);
 void u8x8_d_helper_display_init(u8x8_t* u8g2);
 
-/* Setup : display_info puis default_x_offset, via helper */
+/* Setup = display_info puis default_x_offset, via helper */
 
 #define U8X8_MSG_DISPLAY_SETUP_MEMORY 9
 
-/* Init : directions GPIO et niveaux CAD ; reset écran */
+/* Init = directions GPIO et niveaux CAD ; reset écran */
 /* Écran initialisé sans activation ; sortie power save ensuite */
 
 #define U8X8_MSG_DISPLAY_INIT 10
@@ -359,16 +359,16 @@ void u8x8_d_helper_display_init(u8x8_t* u8g2);
 
 #define U8X8_MSG_DISPLAY_SET_FLIP_MODE 13
 
-/* Contraste arg_int : 0..255 */
+/* Contraste arg_int = 0..255 */
 #define U8X8_MSG_DISPLAY_SET_CONTRAST 14
 
-/* Tile : 8 octets, 8x8 pixels ; LSB haut, MSB bas */
+/* Tile = 8 octets, 8x8 pixels ; LSB haut, MSB bas */
 /* Octets de gauche à droite ; mémoire 8*cnt octets */
 /* arg_int répète la séquence cnt tiles horizontalement */
 
 #define U8X8_MSG_DISPLAY_DRAW_TILE 15
 
-/* SSD1606 : REFRESH rend visible le contenu RAM */
+/* SSD1606 = REFRESH rend visible le contenu RAM */
 
 #define U8X8_MSG_DISPLAY_REFRESH 16
 
@@ -387,11 +387,11 @@ void u8x8_Setup(
 
 uint8_t u8x8_DrawTile(u8x8_t* u8x8, uint8_t x, uint8_t y, uint8_t cnt, uint8_t* tile_ptr);
 
-/* Après SetupDefaults ; préférer Setup, qui appelle SetupMemory */
+/* Après SetupDefaults ; préférer Setup (appelle SetupMemory) */
 
 void u8x8_SetupMemory(u8x8_t* u8x8);
 
-/* Après Setup : init hardware en power save ; activer ensuite */
+/* Après Setup init hardware en power save activer ensuite */
 
 void u8x8_InitDisplay(u8x8_t* u8x8);
 
@@ -402,7 +402,7 @@ void u8x8_ClearDisplayWithTile(u8x8_t* u8x8, const uint8_t* buf) U8X8_NOINLINE;
 void u8x8_ClearDisplay(u8x8_t* u8x8); /* Incompatible u8g2 dans certains cas */
 void u8x8_FillDisplay(u8x8_t* u8x8);
 void u8x8_RefreshDisplay(
-    u8x8_t* u8x8); /* SSD1606 : rend RAM visible */
+    u8x8_t* u8x8); /* SSD1606 = rend RAM visible */
 void u8x8_ClearLine(u8x8_t* u8x8, uint8_t line);
 
 /* CAD_INIT appelle BYTE_INIT pour niveaux I/O par défaut */
@@ -410,13 +410,13 @@ void u8x8_ClearLine(u8x8_t* u8x8, uint8_t line);
 #define U8X8_MSG_CAD_INIT 20
 
 #define U8X8_MSG_CAD_SEND_CMD       21
-/* arg_int : octet commande */
+/* arg_int = octet commande */
 #define U8X8_MSG_CAD_SEND_ARG       22
-/* arg_int : octet argument */
+/* arg_int = octet argument */
 #define U8X8_MSG_CAD_SEND_DATA      23
-/* arg_int : niveau CS attendu après traitement */
+/* arg_int = niveau CS attendu après traitement */
 #define U8X8_MSG_CAD_START_TRANSFER 24
-/* arg_int : niveau CS attendu après traitement */
+/* arg_int = niveau CS attendu après traitement */
 #define U8X8_MSG_CAD_END_TRANSFER   25
 /* arg_int=0 désactive chip ; 1 active */
 
@@ -498,7 +498,7 @@ uint8_t u8x8_byte_ssd13xx_sw_i2c(
 uint8_t u8x8_byte_sw_i2c(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr);
 uint8_t u8x8_byte_sed1520(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr);
 
-/* GPIO_INIT : directions seulement ; niveaux fixés par BYTE/CAD_INIT */
+/* GPIO_INIT = directions seulement ; niveaux via BYTE/CAD_INIT */
 
 #define U8X8_MSG_GPIO_AND_DELAY_INIT 40
 
@@ -510,7 +510,7 @@ uint8_t u8x8_byte_sed1520(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_
 #define U8X8_MSG_DELAY_100NANO 43
 
 #define U8X8_MSG_DELAY_NANO 44
-/* Unité I2C : 5 µs à 100K ; 1.25 µs à 400K */
+/* Unité I2C = 5 µs à 100K ; 1.25 µs à 400K */
 #define U8X8_MSG_DELAY_I2C  45
 
 #define U8X8_MSG_GPIO(x) (64 + (x))

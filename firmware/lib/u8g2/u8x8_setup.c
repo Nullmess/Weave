@@ -54,9 +54,9 @@ static const u8x8_display_info_t u8x8_null_display_info = {
       0,
       0,
 
-    0, /* Demi-cycle 100 ns ; AVR <70 : 8 MHz, sinon 4 MHz */
+    0, /* Demi-cycle 100 ns ; AVR <70 = 8 MHz, sinon 4 MHz */
 
-    4000000UL, /* Arduino >=1.6.0 : SPI en Hz, 1e9/sck_pulse_width_ns */
+    4000000UL, /* Arduino >=1.6.0 = SPI en Hz, 1e9/sck_pulse_width_ns */
       0, /* Actif haut, front montant */
       4,
       0,

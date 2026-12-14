@@ -15,12 +15,7 @@
  * limitations under the License.
  */
 
-/*
- * Mbufs are mutable/growing memory buffers, like C++ strings.
- * Mbuf can append data to the end of a buffer or insert data into arbitrary
- * position in the middle of a buffer. The buffer grows automatically when
- * needed.
- */
+/* Mbuf = buffer mémoire extensible, append ou insert, grossit auto */
 
 #ifndef CS_COMMON_MBUF_H_
 #define CS_COMMON_MBUF_H_
@@ -54,11 +49,11 @@ void mbuf_init(struct mbuf *, size_t initial_capacity);
 
 void mbuf_free(struct mbuf *);
 
-/* Octets ajoutés ; 0 si mémoire insuffisante */
+/* Octets ajoutés, 0 si mémoire insuffisante */
 
 size_t mbuf_append(struct mbuf *, const void *data, size_t data_size);
 
-/* Data heap libérée même si échec ; 0 si mémoire insuffisante */
+/* Data heap libérée même si échec, 0 si mémoire insuffisante */
 
 size_t mbuf_append_and_free(struct mbuf *, void *data, size_t data_size);
 

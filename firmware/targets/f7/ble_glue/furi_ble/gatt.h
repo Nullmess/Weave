@@ -10,14 +10,14 @@ extern "C" {
 
 #include <ble/core/auto/ble_types.h>
 
-/* Création : data=NULL, callback fournit taille max pour aci_gatt_add_char */
-/* Update : callback reçoit contexte caractéristique */
-/* true transfère ownership data à appelant pour libération */
+/* Création data=NULL, callback donne taille max (aci_gatt_add_char) */
+/* Update, callback reçoit contexte caractéristique */
+/* true transfère ownership de data à l'appelant */
 
 typedef bool (
     *cbBleGattCharacteristicData)(const void* context, const uint8_t** data, uint16_t* data_len);
 
-/* Characteristic : données constantes ou issues callback */
+/* Caractéristique, données constantes ou issues d'un callback */
 typedef enum {
     FlipperGattCharacteristicDataFixed,
     FlipperGattCharacteristicDataCallback,
@@ -37,7 +37,7 @@ typedef struct {
     uint8_t is_variable;
 } BleGattCharacteristicDescriptorParams;
 
-/* Caractéristique : données directes ou callbacks */
+/* Caractéristique, données directes ou callbacks */
 typedef struct {
     const char* name;
     BleGattCharacteristicDescriptorParams* descriptor_params;
@@ -84,7 +84,7 @@ void ble_gatt_characteristic_delete(
     uint16_t svc_handle,
     BleGattCharacteristicInstance* char_instance);
 
-/* source NULL : fixed.ptr ou callback.context selon type data */
+/* source NULL, fixed.ptr ou callback.context selon type data */
 
 bool ble_gatt_characteristic_update(
     uint16_t svc_handle,

@@ -1,7 +1,4 @@
-/* WN2 transport backend, deliberately separate from Electron so it can be
- * unit-tested. The user enables the bridge; developer-selected endpoints are
- * validated for scheme/format. No UI host list or automatic HTTP redirects.
- */
+/* Backend WN2 séparé d'Electron (testable) ; endpoints validés, pas de redirection HTTP */
 import net from 'node:net';
 import dgram from 'node:dgram';
 
@@ -27,7 +24,7 @@ export class NetworkEngine {
         return u;
     }
     private endpoint(target:string):{host:string;port:number}{
-        /* Brackets are mandatory for IPv6 so that the port is unambiguous. */
+        /* Crochets obligatoires pour IPv6 pour un port non ambigu */
         const match=/^(?:\[([^\]\s|%]+)\]|([^:/\s|]+)):([0-9]{1,5})$/.exec(target);
         if(!match)throw Error('Invalid endpoint');
         const host=match[1]??match[2];
@@ -73,9 +70,7 @@ export class NetworkEngine {
         }
         return Buffer.concat(chunks,used);
     }
-    /* Best-effort unsolicited socket events. The renderer publishes one event
-     * at a time through the Storage RPC mailbox and waits for its ack marker
-     * to disappear before draining another buffered message. */
+    /* Événements socket best-effort, 1 à la fois ; attente de disparition du marker ack */
     nextEvent():{kind:'TCP'|'UDP'|'WS';session:number;data:Uint8Array}|null{
         for(const [session,s] of this.sessions){
             if(s.watch&&!s.dead&&s.queued>0)
@@ -156,8 +151,7 @@ export class NetworkEngine {
         }
         return respond();
     }
-    /* HTTPX: HX1, method length, method, header count, repeated
-     * (name length, value length LE16, name, value), entity bytes. */
+    /* HTTPX HX1, longueur méthode, méthode, nb headers, (nom, valeur LE16), corps */
     private decodeHttpX(payload:Uint8Array):{method:string;headers:Record<string,string>;body:Uint8Array}{
         const decoder=new TextDecoder('ascii',{fatal:true});
         if(payload.length<6||String.fromCharCode(...payload.subarray(0,3))!=='HX1')
@@ -193,8 +187,7 @@ export class NetworkEngine {
         const ctrl=new AbortController();
         const timer=setTimeout(()=>ctrl.abort(),60000);
         try {
-            // DOM BodyInit requires an ArrayBuffer-backed view (not SharedArrayBuffer).
-            // Copy incoming RPC bytes into that explicitly typed, fetch-safe buffer.
+            // BodyInit DOM exige ArrayBuffer (pas SharedArrayBuffer) ; copier les octets RPC
             const requestBody=body.length?new Uint8Array(new ArrayBuffer(body.byteLength)):undefined;
             if(requestBody)requestBody.set(body);
             const headers=new Headers({'User-Agent':'WeaveCompanion/3'});

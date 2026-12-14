@@ -34,7 +34,7 @@ struct dirent {
 #ifdef _WIN32
   char d_name[MAX_PATH];
 #else
-  /* TODO(rojer): PATH_MAX portable et raisonnable */
+  /* TODO(rojer) PATH_MAX portable et raisonnable */
   char d_name[256];
 #endif
 };

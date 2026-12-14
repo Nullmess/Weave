@@ -263,8 +263,7 @@ jobs:
           for file in "${files[@]}"; do test -s "$file"; done
           # Remplace les assets existants (clobber).
           gh release upload "$TARGET_TAG" "${files[@]}" --clobber
-          # Nettoyage des anciens assets Weave après upload.
-          # Pièces jointes et métadonnées conservées.
+          # Nettoyage anciens assets Weave après upload ; pièces jointes gardées
           while IFS= read -r asset; do
             if [[ "$asset" =~ ^Weave-[0-9]+\.[0-9]+\.[0-9]+-(firmware\.tgz|android\.apk|(windows|linux|macos|sdk)\.zip)$ ]]; then
               keep=false

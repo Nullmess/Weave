@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-/** Loading anonymous structure */
+/** Struct Loading anonyme */
 typedef struct Loading Loading;
 
 Loading* loading_alloc(void);

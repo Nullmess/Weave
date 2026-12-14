@@ -106,7 +106,7 @@ static bool protocol_gproxii_can_be_decoded(ProtocolGProxII* protocol) {
     // 10010000 11111011 10010001 10010000 10010000 10010000 10010000 00010000 10010000 - Reversed
     /* XOR octets 1..n avec octet 0 */
 
-    /* GProx II clé 26 bits, profil 16 bits sur frame 72 bits */
+    /* GProx II clé 26 bits, profil 16 bits, frame 72 bits */
     // 0          10          20        30          40         50          60        70
     // |          |           |         |           |          |           |         |
     // 01234567 890123 45 6789012345678901 2 34567890 1234567890123456 7 89012345678901
@@ -114,7 +114,7 @@ static bool protocol_gproxii_can_be_decoded(ProtocolGProxII* protocol) {
     // XORVALUE LLLLLL DD PPPPPPPPPPPPPPPP E FFFFFFFF CCCCCCCCCCCCCCCC O UUUUUUUUUUUUUU
     // 10010000 011010 11 0000000100000000 0 00000000 0000000000000001 0 00000000000000 - Profile: 256 FC: 0 Card: 1
 
-    /* GProx II clé 36 bits, profil 16 bits sur frame 72 bits */
+    /* GProx II clé 36 bits, profil 16 bits, frame 72 bits */
     // 0          10          20         30          40         50        60          70
     // |          |           |          |           |          |         |           |
     // 01234567 890123 45 67890123 45678901 2 34567890123456 78901234567890123456 7 8901
@@ -122,23 +122,22 @@ static bool protocol_gproxii_can_be_decoded(ProtocolGProxII* protocol) {
     // XORVALUE LLLLLL DD PPPPPPPP PPPPPPPP E UUUUUUFFFFFFFF UUUUCCCCCCCCCCCCCCCC O UUUU
     // 10111000 100100 10 00000001 00000000 0 00000000010100 00001000100010111000 1 0000 - Profile: 256 FC: 20 Card: 35000
 
-    // X = XOR Key, L = Message length, D = 2 bit check digits, P = Profile, E = Wiegand leading even parity
-    // F = Faclity code, C = Card number, O = Wiegand trailing odd parity, U = Unused bits
+    // X XOR, L longueur, D check, P profile, E/O parité Wiegand, F FC, C card, U inutilisé
 
     /* Préambule six bits 111110 */
     if(bit_lib_get_bits(protocol->data, 0, 6) != 0b111110) return false;
 
-    /* Après préambule, chaque cinquième bit parité zéro */
+    /* Après préambule, chaque 5e bit parité zéro */
     if(!bit_lib_test_parity(protocol->data, 6, GPROXII_ENCODED_BIT_SIZE, BitLibParityAlways0, 5)) {
         return false;
     }
 
     bit_lib_copy_bits(protocol->decoded_data, 0, GPROXII_ENCODED_BIT_SIZE, protocol->data, 6);
 
-    // Remove parity
+    // Retire parité
     bit_lib_remove_bit_every_nth(protocol->decoded_data, 0, GPROXII_ENCODED_BIT_SIZE, 5);
 
-    // Reverse bytes
+    // Inverse bytes
     for(int i = 0; i < 9; i++) {
         protocol->decoded_data[i] = bit_lib_reverse_8_fast(protocol->decoded_data[i]);
     }
@@ -163,7 +162,7 @@ static bool protocol_gproxii_can_be_decoded(ProtocolGProxII* protocol) {
         uint8_t odd_parity = bit_lib_get_bits(protocol->decoded_data, 67, 1);
         if(!wiegand_check(fc_and_card, even_parity, odd_parity, card_len)) return false;
     } else {
-        return false; /* Tailles hors 26/36 : type carte inconnu */
+        return false; /* Tailles hors 26/36, type carte inconnu */
     }
 
     return true;
@@ -173,7 +172,7 @@ bool protocol_gproxii_decoder_feed(ProtocolGProxII* protocol, bool level, uint32
     UNUSED(level);
     bool pushed = false;
 
-    // Bi-Phase Manchester decoding inverse. Short = 1, Long = 0
+    // Manchester bi-phase inverse, Short = 1, Long = 0
     if(duration >= GPROXII_SHORT_TIME_LOW && duration <= GPROXII_SHORT_TIME_HIGH) {
         if(protocol->last_short == false) {
             protocol->last_short = true;
@@ -215,7 +214,7 @@ LevelDuration protocol_gproxii_encoder_yield(ProtocolGProxII* protocol) {
 
     bool bit = bit_lib_get_bit(protocol->data, protocol->encoded_index);
 
-    // Bi-Phase Manchester encoder inverted
+    // Encodeur Manchester bi-phase inversé
     if(bit) {
         /* Deux pulses courts pour 1 */
         duration = GPROXII_SHORT_TIME / 8;
@@ -239,7 +238,7 @@ void protocol_gproxii_render_data(ProtocolGProxII* protocol, FuriString* result)
     int card_len = bit_lib_get_bits(protocol->decoded_data, 8, 6);
     int crc_code = bit_lib_get_bits(protocol->decoded_data, 14, 2);
 
-    if(card_len == 26) { // 26 Bit card
+    if(card_len == 26) { // Carte 26 bits
 
         furi_string_cat_printf(
             result,
@@ -254,7 +253,7 @@ void protocol_gproxii_render_data(ProtocolGProxII* protocol, FuriString* result)
             xor_code,
             crc_code,
             bit_lib_get_bits_16(protocol->decoded_data, 16, 16));
-    } else if(card_len == 36) { // 36 Bit card
+    } else if(card_len == 36) { // Carte 36 bits
 
         furi_string_cat_printf(
             result,

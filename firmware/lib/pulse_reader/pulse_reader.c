@@ -71,7 +71,7 @@ PulseReader* pulse_reader_alloc(const GpioPin* gpio, uint32_t size) {
     signal->dma_config_timer.MemoryOrM2MDstDataSize = LL_DMA_MDATAALIGN_WORD;
     signal->dma_config_timer.Mode = LL_DMA_MODE_CIRCULAR;
     signal->dma_config_timer.PeriphRequest =
-        LL_DMAMUX_REQ_GENERATOR0; /* executes LL_DMA_SetPeriphRequest */
+        LL_DMAMUX_REQ_GENERATOR0; /* Exécute LL_DMA_SetPeriphRequest */
     signal->dma_config_timer.Priority = LL_DMA_PRIORITY_VERYHIGH;
 
     signal->dma_config_gpio.Direction = LL_DMA_DIRECTION_PERIPH_TO_MEMORY;
@@ -81,7 +81,7 @@ PulseReader* pulse_reader_alloc(const GpioPin* gpio, uint32_t size) {
     signal->dma_config_gpio.MemoryOrM2MDstDataSize = LL_DMA_MDATAALIGN_WORD;
     signal->dma_config_gpio.Mode = LL_DMA_MODE_CIRCULAR;
     signal->dma_config_gpio.PeriphRequest =
-        LL_DMAMUX_REQ_GENERATOR0; /* executes LL_DMA_SetPeriphRequest */
+        LL_DMAMUX_REQ_GENERATOR0; /* Exécute LL_DMA_SetPeriphRequest */
     signal->dma_config_gpio.Priority = LL_DMA_PRIORITY_VERYHIGH;
 
     return signal;
@@ -149,7 +149,7 @@ void pulse_reader_start(PulseReader* signal) {
 
     furi_hal_bus_enable(FuriHalBusTIM2);
 
-    /* start counter */
+    /* Start counter */
     LL_TIM_SetCounterMode(TIM2, LL_TIM_COUNTERMODE_UP);
     LL_TIM_SetClockDivision(TIM2, LL_TIM_CLOCKDIVISION_DIV1);
     LL_TIM_SetPrescaler(TIM2, 0);
@@ -157,19 +157,19 @@ void pulse_reader_start(PulseReader* signal) {
     LL_TIM_SetCounter(TIM2, 0);
     LL_TIM_EnableCounter(TIM2);
 
-    /* generator 0 gets fed by EXTI_LINEn */
+    /* Generator 0 alimenté par EXTI_LINEn */
     LL_DMAMUX_SetRequestSignalID(
         NULL, LL_DMAMUX_REQ_GEN_0, GET_DMAMUX_EXTI_LINE(signal->gpio->pin));
     /* Trigger IRQ front montant */
     LL_DMAMUX_SetRequestGenPolarity(NULL, LL_DMAMUX_REQ_GEN_0, LL_DMAMUX_REQ_GEN_POL_RISING);
-    /* now enable request generation again */
+    /* Réactive request generation */
     LL_DMAMUX_EnableRequestGen(NULL, LL_DMAMUX_REQ_GEN_0);
 
     /* EXTI génératrice IRQ requise, sans ISR enregistrée */
     furi_hal_gpio_init_ex(
         signal->gpio, GpioModeInterruptRiseFall, signal->pull, GpioSpeedVeryHigh, GpioAltFnUnused);
 
-    /* capture current timer */
+    /* Capture timer courant */
     signal->pos = 0;
     signal->timer_value = TIM2->CNT;
     signal->gpio_mask = signal->gpio->pin;
@@ -186,7 +186,7 @@ uint32_t pulse_reader_receive(PulseReader* signal, int timeout_us) {
     uint32_t timeout_ticks = timeout_us * (F_TIM2 / 1000000);
 
     do {
-        /* Position écriture DMA depuis registre longueur restante */
+        /* Pos écriture DMA depuis reg longueur restante */
         uint32_t dma_pos =
             signal->size - (uint32_t)LL_DMA_GetDataLength(DMA1, signal->dma_channel);
 
@@ -196,7 +196,7 @@ uint32_t pulse_reader_receive(PulseReader* signal, int timeout_us) {
 
             signal->gpio_value = signal->gpio_buffer[signal->pos];
 
-            /* GPIO sans toggle : edge perdue */
+            /* GPIO sans toggle = edge perdue */
             if(((last_gpio_value ^ signal->gpio_value) & signal->gpio_mask) != signal->gpio_mask) {
                 signal->gpio_value ^= signal->gpio_mask;
                 return PULSE_READER_LOST_EDGE;
@@ -208,7 +208,7 @@ uint32_t pulse_reader_receive(PulseReader* signal, int timeout_us) {
 
             uint32_t delta_unit = 0;
 
-            /* probably larger values, so choose a wider data type */
+            /* Valeurs probablement plus grandes, type plus large */
             if(signal->unit_divider > 1) {
                 delta_unit = (uint32_t)((uint64_t)delta * (uint64_t)signal->unit_multiplier /
                                         signal->unit_divider);

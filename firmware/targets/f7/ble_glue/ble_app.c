@@ -42,7 +42,7 @@ static const SHCI_C2_CONFIG_Cmd_Param_t config_param = {
 };
 
 static const SHCI_C2_Ble_Init_Cmd_Packet_t ble_init_cmd_packet = {
-    .Header = {{0, 0, 0}}, // Header unused
+    .Header = {{0, 0, 0}}, // Header inutilisé
     .Param = {
         .pBleBufferAddress = 0, /* pBleBufferAddress inutilisé */
         .BleBufferSize = 0, /* BleBufferSize inutilisé */
@@ -66,13 +66,13 @@ static const SHCI_C2_Ble_Init_Cmd_Packet_t ble_init_cmd_packet = {
         .min_tx_power = 0,
         .max_tx_power = 0,
         .rx_model_config = 1,
-        /* New stack (13.3->15.0) */
+        /* Nouvelle stack (13.3 vers 15.0) */
         .max_adv_set_nbr = 1, /* Seulement si SHCI_C2_BLE_INIT_OPTIONS_EXT_ADV actif */
         .max_adv_data_len = 1650, /* Seulement si SHCI_C2_BLE_INIT_OPTIONS_EXT_ADV actif */
-        .tx_path_compens = 0, // RF TX Path Compensation, * 0.1 dB
-        .rx_path_compens = 0, // RF RX Path Compensation, * 0.1 dB
+        .tx_path_compens = 0, // Compensation TX RF, * 0.1 dB
+        .rx_path_compens = 0, // Compensation RX RF, * 0.1 dB
         .ble_core_version = SHCI_C2_BLE_INIT_BLE_CORE_5_4,
-        /*15.0->17.0*/
+        /* 15.0 vers 17.0 */
         .Options_extension = SHCI_C2_BLE_INIT_OPTIONS_ENHANCED_ATT_NOTSUPPORTED |
                              SHCI_C2_BLE_INIT_OPTIONS_APPEARANCE_READONLY,
     }};

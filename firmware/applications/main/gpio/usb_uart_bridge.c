@@ -5,7 +5,7 @@
 #include <furi_hal.h>
 #include <furi_hal_usb_cdc.h>
 
-/* TODO FL-3276: migrer vers nouvelle API USART */
+/* TODO FL-3276 migrer vers nouvelle API USART */
 #include <stm32wbxx_ll_lpuart.h>
 #include <stm32wbxx_ll_usart.h>
 
@@ -79,7 +79,7 @@ static const CdcCallbacks cdc_cb = {
     vcp_on_line_config,
 };
 
-/* USB UART worker */
+/* Worker USB UART */
 
 static int32_t usb_uart_tx_thread(void* context);
 
@@ -345,7 +345,7 @@ static int32_t usb_uart_tx_thread(void* context) {
     return 0;
 }
 
-/* VCP callbacks */
+/* Callbacks VCP */
 
 static void vcp_on_cdc_tx_complete(void* context) {
     UsbUartBridge* usb_uart = (UsbUartBridge*)context;

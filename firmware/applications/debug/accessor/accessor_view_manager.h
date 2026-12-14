@@ -31,7 +31,7 @@ private:
 
     void view_holder_back_callback(void* context);
 
-    // view elements
+    // Éléments de view
     Submenu* submenu;
     Popup* popup;
 };

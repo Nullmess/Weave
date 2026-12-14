@@ -148,7 +148,7 @@ class Main(App):
         ports: list[ListPortInfo] = cls._grep_ports(regexp)
 
         if len(ports) == 0:
-            # Port Blackmagic absent : traitement différé
+            # Port Blackmagic absent, traitement différé
             pass
         elif len(ports) > 1:
             raise Exception("More than one WiFi board found")

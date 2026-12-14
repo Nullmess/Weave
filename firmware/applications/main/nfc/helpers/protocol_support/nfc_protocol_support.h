@@ -1,9 +1,9 @@
-/* Support protocole : protocol_name.h/c et protocol_name_render.h/c */
-/* Features combinables par OR ; scènes implémentées selon features */
-/* Scène absente : placeholder nfc_protocol_support_gui_common obligatoire */
+/* Support protocole, protocol_name.h/c et _render.h/c */
+/* Features combinables par OR, scènes selon features */
+/* Scène absente, placeholder nfc_protocol_support_gui_common requis */
 /* Inclure header dans nfc_protocol_support_defs.c */
 /* Enregistrer dans nfc_protocol_support[] à index protocole */
-/* Scènes protocolaires séparées admises si abstraction insuffisante */
+/* Scènes protocolaires séparées si abstraction insuffisante */
 
 #pragma once
 

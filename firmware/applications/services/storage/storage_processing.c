@@ -69,7 +69,7 @@ static FS_Error storage_get_data(Storage* app, FuriString* path, StorageData** s
     StorageType type = storage_get_type_by_path(path);
 
     if(storage_type_is_valid(type)) {
-        /* Abandon /any : redirection vers /ext */
+        /* Abandon /any, redirection vers /ext */
         if(type == ST_ANY) {
             FURI_LOG_W(
                 TAG,
@@ -99,7 +99,7 @@ static void storage_path_trim_trailing_slashes(FuriString* path) {
     }
 }
 
-/******************* File Functions *******************/
+/** Fonctions fichier */
 
 bool storage_process_file_open(
     Storage* app,
@@ -261,7 +261,7 @@ static bool storage_process_file_eof(Storage* app, File* file) {
     return ret;
 }
 
-/******************* Dir Functions *******************/
+/** Fonctions dossier */
 
 bool storage_process_dir_open(Storage* app, File* file, FuriString* path) {
     bool ret = false;
@@ -328,7 +328,7 @@ bool storage_process_dir_rewind(Storage* app, File* file) {
     return ret;
 }
 
-/******************* Common FS Functions *******************/
+/** Fonctions FS communes */
 
 static FS_Error
     storage_process_common_timestamp(Storage* app, FuriString* path, uint32_t* timestamp) {
@@ -409,7 +409,7 @@ static bool
         const StorageType storage_type1 = storage_get_type_by_path(path1);
         const StorageType storage_type2 = storage_get_type_by_path(path2);
 
-        /* Storages distincts : chemins jamais équivalents */
+        /* Storages distincts, chemins jamais équivalents */
         if(storage_type1 != storage_type2) break;
 
         StorageData* storage;
@@ -427,7 +427,7 @@ static bool
 }
 
 /****************** Raw SD API ******************/
-/* TODO FL-3521: séparer linkage via API storage personnalisée */
+/* TODO FL-3521 séparer linkage via API storage perso */
 #include "storages/storage_ext.h"
 
 static FS_Error storage_process_sd_format(Storage* app) {
@@ -513,7 +513,7 @@ static FS_Error storage_process_sd_status(Storage* app) {
     return ret;
 }
 
-/******************** Aliases processing *******************/
+/** Traitement alias */
 
 void storage_process_alias(
     Storage* app,
@@ -566,13 +566,13 @@ void storage_process_alias(
     }
 }
 
-/****************** API calls processing ******************/
+/** Traitement appels API */
 
 void storage_process_message_internal(Storage* app, StorageMessage* message) {
     FuriString* path = NULL;
 
     switch(message->command) {
-    // File operations
+    // Opérations fichier
     case StorageCommandFileOpen:
         path = furi_string_alloc_set(message->data->fopen.path);
         storage_process_alias(app, path, message->data->fopen.thread_id, true);
@@ -628,7 +628,7 @@ void storage_process_message_internal(Storage* app, StorageMessage* message) {
         message->return_data->bool_value = storage_process_file_eof(app, message->data->file.file);
         break;
 
-    // Dir operations
+    // Opérations dossier
     case StorageCommandDirOpen:
         path = furi_string_alloc_set(message->data->dopen.path);
         storage_process_alias(app, path, message->data->dopen.thread_id, true);
@@ -652,7 +652,7 @@ void storage_process_message_internal(Storage* app, StorageMessage* message) {
             storage_process_dir_rewind(app, message->data->file.file);
         break;
 
-    // Common operations
+    // Opérations communes
     case StorageCommandCommonTimestamp:
         path = furi_string_alloc_set(message->data->ctimestamp.path);
         storage_process_alias(app, path, message->data->ctimestamp.thread_id, false);
@@ -696,17 +696,11 @@ void storage_process_message_internal(Storage* app, StorageMessage* message) {
         if(message->data->cequivpath.check_subdir) {
 
             /* Vérifier composants communs des chemins */
-            // example 1:
-            //   path1: "/ext/blah"      -> "/ext/blah/"      -> "/ext/blah/"
-            //   path2: "/ext/blah-blah" -> "/ect/blah-blah/" -> "/ext/blah-"
+            // Ex1 path1 /ext/blah, path2 /ext/blah-blah
             /* path2 hors sous-chemin path1 */
-            // example 2:
-            //   path1: "/ext/blah"      -> "/ext/blah/"      -> "/ext/blah/"
-            //   path2: "/ext/blah/blah" -> "/ect/blah/blah/" -> "/ext/blah/"
+            // Ex2 path1 /ext/blah, path2 /ext/blah/blah
             /* path2 sous-chemin path1 */
-            // example 3:
-            //   path1: "/ext/blah/blah" -> "/ect/blah/blah/" -> "/ext/blah/blah/"
-            //   path2: "/ext/blah"      -> "/ext/blah/"      -> "/ext/blah/"
+            // Ex3 path1 /ext/blah/blah, path2 /ext/blah
             /* path2 hors sous-chemin path1 */
             furi_string_push_back(path1, '/');
             furi_string_push_back(path2, '/');
@@ -719,7 +713,7 @@ void storage_process_message_internal(Storage* app, StorageMessage* message) {
         break;
     }
 
-    // SD operations
+    // Opérations SD
     case StorageCommandSDFormat:
         message->return_data->error_value = storage_process_sd_format(app);
         break;

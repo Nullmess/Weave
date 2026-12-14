@@ -16,7 +16,7 @@ typedef enum {
 } AllInOneLayoutType;
 
 static AllInOneLayoutType all_in_one_get_layout(const MfUltralightData* data) {
-    /* Type layout : nibble bas troisième octet page 5 */
+    /* Type layout, nibble bas 3e octet page 5 */
     const uint8_t layout_byte = data->page[5].data[2];
     const uint8_t layout_half_byte = data->page[5].data[2] & 0x0F;
 
@@ -57,18 +57,18 @@ static bool all_in_one_parse(const NfcDevice* device, FuriString* parsed_data) {
         const AllInOneLayoutType layout_type = all_in_one_get_layout(data);
 
         if(layout_type == AllInOneLayoutTypeA) {
-            /* Layout A : compteur trajets page 8, premier octet */
+            /* Layout A, compteur trajets page 8, 1er octet */
             ride_count = data->page[8].data[0];
         } else if(layout_type == AllInOneLayoutTypeD) {
-            /* Layout D : compteur trajets page 9, deuxième octet */
+            /* Layout D, compteur trajets page 9, 2e octet */
             ride_count = data->page[9].data[1];
         } else {
             FURI_LOG_I(TAG, "Unknown layout: %d", layout_type);
             ride_count = 137;
         }
 
-        /* Numéro 32 bits depuis nibble bas troisième octet page 4 */
-        /* Nibbles : bas octet 3, octets 4..6, haut octet 7 */
+        /* Numéro 32 bits, nibble bas 3e octet page 4 */
+        /* Nibbles, bas octet 3, octets 4..6, haut octet 7 */
         // // B8 17 A2 A4 BD becomes 81 7A 2A 4B
         const uint8_t* serial_data_lo = data->page[4].data;
         const uint8_t* serial_data_hi = data->page[5].data;
@@ -100,7 +100,7 @@ static const FlipperAppPluginDescriptor all_in_one_plugin_descriptor = {
     .entry_point = &all_in_one_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* all_in_one_plugin_ep(void) {
     return &all_in_one_plugin_descriptor;
 }

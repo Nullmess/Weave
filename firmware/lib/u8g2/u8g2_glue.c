@@ -55,28 +55,28 @@ uint8_t u8x8_hw_spi_stm32(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_
     return 1;
 }
 
-#define ST756X_CMD_ON_OFF           0b10101110 /* 0:0 display ON/OFF : dernier bit */
-#define ST756X_CMD_SET_LINE         0b01000000 /* 0:0 ligne initiale : six derniers bits */
-#define ST756X_CMD_SET_PAGE         0b10110000 /* 0:0 adresse page : quatre derniers bits */
-#define ST756X_CMD_SET_COLUMN_MSB   0b00010000 /* 0:0 colonne MSB : quatre derniers bits */
-#define ST756X_CMD_SET_COLUMN_LSB   0b00000000 /* 0:0 colonne LSB : quatre derniers bits */
-#define ST756X_CMD_SEG_DIRECTION    0b10100000 /* 0:0 inversion SEG : dernier bit */
-#define ST756X_CMD_INVERSE_DISPLAY  0b10100110 /* 0:0 inversion affichage : dernier bit */
-#define ST756X_CMD_ALL_PIXEL_ON     0b10100100 /* 0:0 tous pixels actifs : dernier bit */
-#define ST756X_CMD_BIAS_SELECT      0b10100010 /* 0:0 bias 1/9=0, 1/7=1 : dernier bit */
-#define ST756X_CMD_R_M_W            0b11100000 /* 0:0 mode Read Modify Write : lecture+0, écriture+1 */
-#define ST756X_CMD_END              0b11101110 /* 0:0 sortie Read Modify Write */
-#define ST756X_CMD_RESET            0b11100010 /* 0:0 reset logiciel */
-#define ST756X_CMD_COM_DIRECTION    0b11000000 /* 0:0 inversion COM : +0b1000 */
-#define ST756X_CMD_POWER_CONTROL    0b00101000 /* 0:0 power : trois derniers bits VB:VR:VF */
-#define ST756X_CMD_REGULATION_RATIO 0b00100000 /* 0:0 ratio résistance : trois derniers bits */
-#define ST756X_CMD_SET_EV           0b10000001 /* 0:0 volume électronique : cinq bits octet suivant */
+#define ST756X_CMD_ON_OFF           0b10101110 /* 0-0 display ON/OFF dernier bit */
+#define ST756X_CMD_SET_LINE         0b01000000 /* 0-0 ligne initiale six derniers bits */
+#define ST756X_CMD_SET_PAGE         0b10110000 /* 0-0 adresse page quatre derniers bits */
+#define ST756X_CMD_SET_COLUMN_MSB   0b00010000 /* 0-0 colonne MSB quatre derniers bits */
+#define ST756X_CMD_SET_COLUMN_LSB   0b00000000 /* 0-0 colonne LSB quatre derniers bits */
+#define ST756X_CMD_SEG_DIRECTION    0b10100000 /* 0-0 inversion SEG dernier bit */
+#define ST756X_CMD_INVERSE_DISPLAY  0b10100110 /* 0-0 inversion affichage dernier bit */
+#define ST756X_CMD_ALL_PIXEL_ON     0b10100100 /* 0-0 tous pixels actifs dernier bit */
+#define ST756X_CMD_BIAS_SELECT      0b10100010 /* 0-0 bias 1/9=0 1/7=1 dernier bit */
+#define ST756X_CMD_R_M_W            0b11100000 /* 0-0 mode Read Modify Write lecture+0 écriture+1 */
+#define ST756X_CMD_END              0b11101110 /* 0-0 sortie Read Modify Write */
+#define ST756X_CMD_RESET            0b11100010 /* 0-0 reset logiciel */
+#define ST756X_CMD_COM_DIRECTION    0b11000000 /* 0-0 inversion COM +0b1000 */
+#define ST756X_CMD_POWER_CONTROL    0b00101000 /* 0-0 power trois derniers bits VB VR VF */
+#define ST756X_CMD_REGULATION_RATIO 0b00100000 /* 0-0 ratio résistance trois derniers bits */
+#define ST756X_CMD_SET_EV           0b10000001 /* 0-0 volume électronique cinq bits octet suivant */
 #define ST756X_CMD_SET_BOOSTER \
-    0b11111000 /* 0:0 booster 4X=0/5X=1 : dernier bit octet suivant */
-#define ST756X_CMD_NOP 0b11100011 /* 0:0 sans opération */
+    0b11111000 /* 0-0 booster 4X=0 5X=1 dernier bit octet suivant */
+#define ST756X_CMD_NOP 0b11100011 /* 0-0 sans opération */
 
 static const uint8_t u8x8_d_st756x_powersave0_seq[] = {
-    U8X8_START_TRANSFER(), /* Activation chip ; délai intégré au start transfer */
+    U8X8_START_TRANSFER(), /* Activation chip ; délai inclus dans start transfer */
     U8X8_C(ST756X_CMD_ALL_PIXEL_ON | 0b0),
     U8X8_C(ST756X_CMD_ON_OFF | 0b1),
     U8X8_END_TRANSFER(),
@@ -84,7 +84,7 @@ static const uint8_t u8x8_d_st756x_powersave0_seq[] = {
 };
 
 static const uint8_t u8x8_d_st756x_powersave1_seq[] = {
-    U8X8_START_TRANSFER(), /* Activation chip ; délai intégré au start transfer */
+    U8X8_START_TRANSFER(), /* Activation chip ; délai inclus dans start transfer */
     U8X8_C(ST756X_CMD_ON_OFF | 0b0),
     U8X8_C(ST756X_CMD_ALL_PIXEL_ON | 0b1),
     U8X8_END_TRANSFER(),
@@ -92,7 +92,7 @@ static const uint8_t u8x8_d_st756x_powersave1_seq[] = {
 };
 
 static const uint8_t u8x8_d_st756x_flip0_seq[] = {
-    U8X8_START_TRANSFER(), /* Activation chip ; délai intégré au start transfer */
+    U8X8_START_TRANSFER(), /* Activation chip ; délai inclus dans start transfer */
     U8X8_C(0x0a1), /* segment remap a0/a1*/
     U8X8_C(0x0c0), /* c0 scan normal ; c8 inversé */
     U8X8_END_TRANSFER(),
@@ -100,7 +100,7 @@ static const uint8_t u8x8_d_st756x_flip0_seq[] = {
 };
 
 static const uint8_t u8x8_d_st756x_flip1_seq[] = {
-    U8X8_START_TRANSFER(), /* Activation chip ; délai intégré au start transfer */
+    U8X8_START_TRANSFER(), /* Activation chip ; délai inclus dans start transfer */
     U8X8_C(0x0a0), /* segment remap a0/a1*/
     U8X8_C(0x0c8), /* c0 scan normal ; c8 inversé */
     U8X8_END_TRANSFER(),
@@ -116,14 +116,14 @@ static const u8x8_display_info_t u8x8_st756x_128x64_display_info = {
     .post_reset_wait_ms = 1,
     .sda_setup_time_ns = 50, /* st7565 datasheet, table 26, tsds */
     .sck_pulse_width_ns =
-        120, /* Demi-cycle 100 ns ; AVR <70 : 8 MHz, sinon 4 MHz */
+        120, /* Demi-cycle 100 ns ; AVR <70 = 8 MHz, sinon 4 MHz */
     .sck_clock_hz =
-        4000000UL, /* Arduino >=1.6.0 : SPI en Hz, 1e9/sck_pulse_width_ns */
+        4000000UL, /* Arduino >=1.6.0 = SPI en Hz, 1e9/sck_pulse_width_ns */
     .spi_mode = 0, /* Actif haut, front montant */
     .i2c_bus_clock_100kHz = 4,
     .data_setup_time_ns = 40, /* st7565 datasheet, table 24, tds8 */
     .write_pulse_width_ns = 80, /* st7565 datasheet, table 24, tcclw */
-    .tile_width = 16, /* Largeur : 16*8=128 pixels */
+    .tile_width = 16, /* Largeur = 16*8=128 pixels */
     .tile_height = 8,
     .default_x_offset = 0,
     .flipmode_x_offset = 4,
@@ -148,7 +148,7 @@ uint8_t u8x8_d_st756x_common(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* a
         c = ((u8x8_tile_t*)arg_ptr)->cnt;
         c *= 8;
         ptr = ((u8x8_tile_t*)arg_ptr)->tile_ptr;
-        /* ST7565 : écriture hors écran interdite, attention flip mode */
+        /* ST7565 = écriture hors écran interdite, attention flip mode */
 
         if(c + x > 132u) {
             c = 132u;
@@ -173,7 +173,7 @@ uint8_t u8x8_d_st756x_common(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* a
     case U8X8_MSG_DISPLAY_SET_CONTRAST:
         u8x8_cad_StartTransfer(u8x8);
         u8x8_cad_SendCmd(u8x8, ST756X_CMD_SET_EV);
-        u8x8_cad_SendArg(u8x8, arg_int >> 2); /* ST7565 : 0..63 */
+        u8x8_cad_SendArg(u8x8, arg_int >> 2); /* ST7565 = 0..63 */
         u8x8_cad_EndTransfer(u8x8);
         break;
 #endif
@@ -190,7 +190,7 @@ void u8x8_d_st756x_init(u8x8_t* u8x8, uint8_t contrast, uint8_t regulation_ratio
     u8x8_cad_StartTransfer(u8x8);
 
     u8x8_cad_SendCmd(u8x8, ST756X_CMD_RESET);
-    /* Bias : 1/7=0b1 ; 1/9=0b0 */
+    /* Bias = 1/7=0b1 ; 1/9=0b0 */
     u8x8_cad_SendCmd(u8x8, ST756X_CMD_BIAS_SELECT | bias);
 
     u8x8_cad_SendCmd(u8x8, ST756X_CMD_SEG_DIRECTION);
@@ -232,12 +232,12 @@ uint8_t u8x8_d_st756x_flipper(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* 
             u8x8_d_helper_display_init(u8x8);
             FuriHalVersionDisplay display = furi_hal_version_get_hw_display();
             if(display == FuriHalVersionDisplayMgg) {
-                /* MGG v0+ ST7567 : EV=32 ; bias 1/9 */
+                /* MGG v0+ ST7567 = EV=32 ; bias 1/9 */
                 /* RR=V0/((1-(63-EV)/162)*2.1) ; V0=10 → ~5.88, code 0b110 */
 
                 u8x8_d_st756x_init(u8x8, CONTRAST_MGG, 0b110, false);
             } else {
-                /* ERC v1 ST7565 / v2 ST7567 : EV=33 ; bias 1/9 */
+                /* ERC v1 ST7565 / v2 ST7567 = EV=33 ; bias 1/9 */
                 /* RR=V0/((1-(63-EV)/162)*2.1) ; V0=9.3 → ~5.47, code 0b101 */
 
                 u8x8_d_st756x_init(u8x8, CONTRAST_ERC, 0b101, false);

@@ -31,7 +31,7 @@ appenv.AppendUnique(
         "-nostdlib",
     ],
     LINKFLAGS=[
-        # FAPs must link ordinary machine code from any fat LTO archives.
+        # FAP lient du code machine ordinaire (pas de LTO fat)
         "-fno-lto",
         "-Ur",
         "-Wl,-Ur",
@@ -108,8 +108,7 @@ sdk_source = appenv.ApiAmalgamator(
     # Dépendances SDK racine et fichiers générés
     (appenv["SDK_HEADERS"], appenv["FW_ASSETS_HEADERS"]),
 )
-# Inclure dépendances headers transitifs
-# Disponible à partir du deuxième build
+# Headers transitifs, dispo dès le 2e build
 Depends(sdk_source, appenv.ProcessSdkDepends(f"{amalgamated_api}.d"))
 
 appenv["SDK_DIR"] = appenv.Dir("${BUILD_DIR}/sdk_headers")

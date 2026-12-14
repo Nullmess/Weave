@@ -1,15 +1,14 @@
 ENTRY(Reset_Handler)
 
-/* Highest address of the user mode stack */
-_stack_end = 0x20030000;    /* end of RAM */
-/* Generate a link error if heap and stack don't fit into RAM */
+/* Adresse la plus haute de la stack user mode */
+_stack_end = 0x20030000;    /* Fin de RAM */
+/* Erreur de link si heap et stack ne tiennent pas en RAM */
 PROVIDE(_weave_exception_stack_size = 0x400);
-_stack_size = _weave_exception_stack_size; /* larger only for the experimental MPU build */
+_stack_size = _weave_exception_stack_size; /* Plus grand seulement pour le build MPU expérimental */
 
-/* The legacy image starts at zero; the first-stage build is explicitly
- * relocated by the build system. Never link a legacy image into its slot. */
+/* Image legacy à zéro, 1er stage relocalisé par le build, jamais legacy dans son slot */
 PROVIDE(_weave_app_base = 0x08000000);
-/* Reserve the actual CPU2/FUS slot, not the whole physical Flash. */
+/* Réserve le slot CPU2/FUS réel, pas toute la Flash */
 PROVIDE(_weave_cpu1_flash_end = 0x080D7000);
 MEMORY {
     FLASH (rx)  : ORIGIN = _weave_app_base, LENGTH = _weave_cpu1_flash_end - _weave_app_base
@@ -19,35 +18,35 @@ MEMORY {
 }
 
 SECTIONS {
-    /* The startup code goes first into FLASH */
+    /* Le code de startup va en premier dans FLASH */
     .isr_vector : {
         . = ALIGN(4);
-        KEEP(*(.isr_vector)) /* Startup code */
+        KEEP(*(.isr_vector)) /* Code de startup */
         . = ALIGN(4);
     } >FLASH
 
-    /* The program code and other data goes into FLASH */
+    /* Code programme et données vont en FLASH */
     .text : {
         . = ALIGN(4);
-        *lib*.a:*(.text .text.*) /* code from libraries before apps */
-        *(.text)           /* .text sections (code) */
-        *(.text*)          /* .text* sections (code) */
-        *(.glue_7)         /* glue arm to thumb code */
-        *(.glue_7t)        /* glue thumb to arm code */
+        *lib*.a:*(.text .text.*) /* Code des libs avant les apps */
+        *(.text)           /* .text (code) */
+        *(.text*)          /* .text* (code) */
+        *(.glue_7)         /* Glue ARM vers Thumb */
+        *(.glue_7t)        /* Glue Thumb vers ARM */
         *(.eh_frame)
 
         KEEP (*(.init))
         KEEP (*(.fini))
 
         . = ALIGN(4);
-        _etext = .;        /* define a global symbols at end of code */
+        _etext = .;        /* Symboles globaux en fin de code */
     } >FLASH
 
-    /* Constant data goes into FLASH */
+    /* Données constantes en FLASH */
     .rodata : {
         . = ALIGN(4);
-        *(.rodata)         /* .rodata sections (constants, strings, etc.) */
-        *(.rodata*)        /* .rodata* sections (constants, strings, etc.) */
+        *(.rodata)         /* .rodata (constantes, chaînes) */
+        *(.rodata*)        /* .rodata* (constantes, chaînes) */
         . = ALIGN(4);
     } >FLASH
 
@@ -76,38 +75,38 @@ SECTIONS {
         PROVIDE_HIDDEN (__fini_array_end = .);
     } >FLASH
 
-    /* used by the startup to initialize data */
+    /* Utilisé par le startup pour init data */
     _sidata = LOADADDR(.data);
 
-    /* Initialized data sections goes into RAM, load LMA copy after code */
+    /* Données initialisées en RAM, copie LMA après le code */
     .data : {
         . = ALIGN(4);
-        _sdata = .;        /* create a global symbol at data start */
-        *(.data)           /* .data sections */
-        *(.data*)          /* .data* sections */
+        _sdata = .;        /* Symbole global au début de data */
+        *(.data)           /* .data */
+        *(.data*)          /* .data* */
         *(*_DRIVER_CONTEXT)
 
         . = ALIGN(4);
-        _edata = .;        /* define a global symbol at data end */
+        _edata = .;        /* Symbole global à la fin de data */
     } >RAM1 AT> FLASH
 
-    /* Uninitialized data section */
+    /* Section de données non initialisées */
     . = ALIGN(4);
     .bss : {
-        /* This is used by the startup in order to initialize the .bss secion */
-        _sbss = .;         /* define a global symbol at bss start */
+        /* Utilisé par le startup pour init .bss */
+        _sbss = .;         /* Symbole global au début de bss */
         __bss_start__ = _sbss;
         *(.bss)
         *(.bss*)
         *(COMMON)
 
         . = ALIGN(4);
-        _ebss = .;         /* define a global symbol at bss end */
+        _ebss = .;         /* Symbole global à la fin de bss */
         __bss_end__ = _ebss;
     } >RAM1
 
-    /* User_heap_stack section, used to check that there is enough RAM left */
-    /* DSECT: https://software-dl.ti.com/ccs/esd/documents/sdto_cgt_linker_special_section_types.html */
+    /* Section User_heap_stack, vérifie qu'il reste assez de RAM */
+    /* DSECT, voir doc TI special section types */
     ._user_heap_stack(DSECT) : {
         . = ALIGN(8);
         __heap_start__ = .;
@@ -117,13 +116,13 @@ SECTIONS {
         . = ALIGN(8);
     } >RAM1
 
-    /* Free Flash space, that can be used for internal storage */
+    /* Espace Flash libre, pour stockage interne */
     .free_flash(DSECT) : {
         __free_flash_start__ = .;
         . = ORIGIN(FLASH) + LENGTH(FLASH);
     } >FLASH
 
-    /* Remove information from the standard libraries */
+    /* Retire les infos des libs standard */
     /DISCARD/ : {
         libc.a ( * )
         libm.a ( * )
@@ -138,9 +137,9 @@ SECTIONS {
     ._sram2a_free           : { . = ALIGN(4); __sram2a_free__ = .; } >RAM2A
     ._sram2b_start          : { . = ALIGN(4); __sram2b_start__ = .; } >RAM2B
 
-    /* Default debug-related rules from ld */
+    /* Règles debug par défaut de ld */
 
-    /* Stabs debugging sections.  */
+    /* Sections debug stabs */
     .stab          0 : { *(.stab) }
     .stabstr       0 : { *(.stabstr) }
     .stab.excl     0 : { *(.stab.excl) }
@@ -149,19 +148,17 @@ SECTIONS {
     .stab.indexstr 0 : { *(.stab.indexstr) }
     .comment       0 : { *(.comment) }
     .gnu.build.attributes : { *(.gnu.build.attributes .gnu.build.attributes.*) }
-    /* DWARF debug sections.
-        Symbols in the DWARF debugging sections are relative to the beginning
-        of the section so we begin them at 0.  */
-    /* DWARF 1.  */
+    /* Sections debug DWARF, symboles relatifs au début (base 0) */
+    /* DWARF 1 */
     .debug          0 : { *(.debug) }
     .line           0 : { *(.line) }
-    /* GNU DWARF 1 extensions.  */
+    /* Extensions GNU DWARF 1 */
     .debug_srcinfo  0 : { *(.debug_srcinfo) }
     .debug_sfnames  0 : { *(.debug_sfnames) }
-    /* DWARF 1.1 and DWARF 2.  */
+    /* DWARF 1.1 et 2 */
     .debug_aranges  0 : { *(.debug_aranges) }
     .debug_pubnames 0 : { *(.debug_pubnames) }
-    /* DWARF 2.  */
+    /* DWARF 2 */
     .debug_info     0 : { *(.debug_info .gnu.linkonce.wi.*) }
     .debug_abbrev   0 : { *(.debug_abbrev) }
     .debug_line     0 : { *(.debug_line .debug_line.* .debug_line_end) }
@@ -169,15 +166,15 @@ SECTIONS {
     .debug_str      0 : { *(.debug_str) }
     .debug_loc      0 : { *(.debug_loc) }
     .debug_macinfo  0 : { *(.debug_macinfo) }
-    /* SGI/MIPS DWARF 2 extensions.  */
+    /* Extensions SGI/MIPS DWARF 2 */
     .debug_weaknames 0 : { *(.debug_weaknames) }
     .debug_funcnames 0 : { *(.debug_funcnames) }
     .debug_typenames 0 : { *(.debug_typenames) }
     .debug_varnames  0 : { *(.debug_varnames) }
-    /* DWARF 3.  */
+    /* DWARF 3 */
     .debug_pubtypes 0 : { *(.debug_pubtypes) }
     .debug_ranges   0 : { *(.debug_ranges) }
-    /* DWARF 5.  */
+    /* DWARF 5 */
     .debug_addr     0 : { *(.debug_addr) }
     .debug_line_str 0 : { *(.debug_line_str) }
     .debug_loclists 0 : { *(.debug_loclists) }

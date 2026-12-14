@@ -2,9 +2,9 @@
 
 #include <string.h>
 
-/* Parser commun évite duplication des wrappers typés */
+/* Parser commun, évite wrappers typés dupliqués */
 
-/* uint64 absolu et signe séparé, limites positives/négatives distinctes */
+/* uint64 absolu + signe séparé, limites pos/neg distinctes */
 
 StrintParseError strint_to_uint64_internal(
     const char* str,
@@ -14,12 +14,12 @@ StrintParseError strint_to_uint64_internal(
     uint8_t base,
     uint64_t max_abs_negative,
     uint64_t max_positive) {
-    // skip whitespace
+    // Skip whitespace
     while(((*str >= '\t') && (*str <= '\r')) || *str == ' ') {
         str++;
     }
 
-    // read sign
+    // Lit signe
     bool negative = false;
     if(*str == '+' || *str == '-') {
         if(*str == '-') negative = true;
@@ -28,7 +28,7 @@ StrintParseError strint_to_uint64_internal(
     if(*str == '+' || *str == '-') return StrintParseSignError;
     if(max_abs_negative == 0 && negative) return StrintParseSignError;
 
-    // infer base
+    // Déduit base
     /* Base séparée pour accepter préfixes avec base explicite */
     uint8_t inferred_base = 0;
     if(strncasecmp(str, "0x", 2) == 0) {
@@ -45,7 +45,7 @@ StrintParseError strint_to_uint64_internal(
     }
     if(base == 0) base = inferred_base;
 
-    // read digits
+    // Lit chiffres
     uint64_t limit = negative ? max_abs_negative : max_positive;
     uint64_t mul_limit = limit / base;
     uint64_t result = 0;
@@ -77,7 +77,7 @@ StrintParseError strint_to_uint64_internal(
 
     if(read_total == 0) {
         if(inferred_base == 8) {
-            // there's just a single zero
+            // Un seul zéro
             result = 0;
         } else {
             return StrintParseAbsentError;
@@ -86,7 +86,7 @@ StrintParseError strint_to_uint64_internal(
 
     if(abs_out) *abs_out = result;
     if(negative_out) *negative_out = negative;
-    if(end) *end = (char*)str; // rabbit hole: https://c-faq.com/ansi/constmismatch.html
+    if(end) *end = (char*)str; // rabbit hole Réf https://c-faq.com/ansi/constmismatch.html
     return StrintParseNoError;
 }
 

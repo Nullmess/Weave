@@ -9,9 +9,7 @@
 
 #define INTERRUPT_QUEUE_LEN 16
 
-/**
- * Per-pin control structure
- */
+/** Struct contrôle par pin */
 typedef struct {
     const GpioPin* pin;
     bool had_interrupt;
@@ -25,18 +23,14 @@ typedef struct {
 ARRAY_DEF(ManagedPinsArray, JsGpioPinInst*, M_PTR_OPLIST); //-V575
 #define M_OPL_ManagedPinsArray_t() ARRAY_OPLIST(ManagedPinsArray)
 
-/**
- * Per-module instance control structure
- */
+/** Struct contrôle instance par module */
 typedef struct {
     FuriEventLoop* loop;
     ManagedPinsArray_t managed_pins;
     FuriHalAdcHandle* adc_handle;
 } JsGpioInst;
 
-/**
- * @brief Interrupt callback
- */
+/** Callback interruption */
 static void js_gpio_int_cb(void* arg) {
     furi_assert(arg);
     FuriSemaphore* semaphore = arg;
@@ -44,7 +38,7 @@ static void js_gpio_int_cb(void* arg) {
 }
 
 static void js_gpio_init(struct mjs* mjs) {
-    // direction variants
+    // Variantes direction
     typedef enum {
         JsGpioDirectionIn,
         JsGpioDirectionOut,
@@ -56,7 +50,7 @@ static void js_gpio_init(struct mjs* mjs) {
     static const JsValueDeclaration js_gpio_direction =
         JS_VALUE_ENUM(JsGpioDirection, js_gpio_direction_variants);
 
-    // inMode variants
+    // Variantes inMode
     typedef enum {
         JsGpioInModeAnalog = (0 << 0),
         JsGpioInModePlainDigital = (1 << 0),
@@ -72,7 +66,7 @@ static void js_gpio_init(struct mjs* mjs) {
     static const JsValueDeclaration js_gpio_in_mode =
         JS_VALUE_ENUM_W_DEFAULT(JsGpioInMode, js_gpio_in_mode_variants, JsGpioInModePlainDigital);
 
-    // outMode variants
+    // Variantes outMode
     typedef enum {
         JsGpioOutModePushPull,
         JsGpioOutModeOpenDrain,
@@ -84,7 +78,7 @@ static void js_gpio_init(struct mjs* mjs) {
     static const JsValueDeclaration js_gpio_out_mode =
         JS_VALUE_ENUM_W_DEFAULT(JsGpioOutMode, js_gpio_out_mode_variants, JsGpioOutModeOpenDrain);
 
-    // edge variants
+    // Variantes edge
     typedef enum {
         JsGpioEdgeRising = (0 << 2),
         JsGpioEdgeFalling = (1 << 2),
@@ -98,7 +92,7 @@ static void js_gpio_init(struct mjs* mjs) {
     static const JsValueDeclaration js_gpio_edge =
         JS_VALUE_ENUM_W_DEFAULT(JsGpioEdge, js_gpio_edge_variants, JsGpioEdgeRising);
 
-    // pull variants
+    // Variantes pull
     static const JsValueEnumVariant js_gpio_pull_variants[] = {
         {"up", GpioPullUp},
         {"down", GpioPullDown},
@@ -106,7 +100,7 @@ static void js_gpio_init(struct mjs* mjs) {
     static const JsValueDeclaration js_gpio_pull =
         JS_VALUE_ENUM_W_DEFAULT(GpioPull, js_gpio_pull_variants, GpioPullNo);
 
-    // complete mode object
+    // Objet mode complet
     static const JsValueObjectField js_gpio_mode_object_fields[] = {
         {"direction", &js_gpio_direction},
         {"inMode", &js_gpio_in_mode},
@@ -115,7 +109,7 @@ static void js_gpio_init(struct mjs* mjs) {
         {"pull", &js_gpio_pull},
     };
 
-    // function args
+    // Args de fonction
     static const JsValueDeclaration js_gpio_init_arg_list[] = {
         JS_VALUE_OBJECT_W_DEFAULTS(js_gpio_mode_object_fields),
     };
@@ -168,7 +162,7 @@ static void js_gpio_write(struct mjs* mjs) {
 }
 
 static void js_gpio_read(struct mjs* mjs) {
-    // get level
+    // Lit level
     JsGpioPinInst* manager_data = JS_GET_CONTEXT(mjs);
     bool value = furi_hal_gpio_read(manager_data->pin);
     mjs_return(mjs, mjs_mk_boolean(mjs, value));
@@ -179,7 +173,7 @@ static void js_gpio_read(struct mjs* mjs) {
 static void js_gpio_interrupt(struct mjs* mjs) {
     JsGpioPinInst* manager_data = JS_GET_CONTEXT(mjs);
 
-    // interrupt handling
+    // Gestion interruption
     if(!manager_data->had_interrupt) {
         furi_hal_gpio_add_int_callback(
             manager_data->pin, js_gpio_int_cb, manager_data->interrupt_semaphore);
@@ -187,7 +181,7 @@ static void js_gpio_interrupt(struct mjs* mjs) {
         manager_data->had_interrupt = true;
     }
 
-    // make contract
+    // Crée contract
     JsEventLoopContract* contract = malloc(sizeof(JsEventLoopContract));
     *contract = (JsEventLoopContract){
         .magic = JsForeignMagic_JsEventLoopContract,
@@ -202,7 +196,7 @@ static void js_gpio_interrupt(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_foreign(mjs, contract));
 }
 
-/* Mode analogique : voltage en mV */
+/* Mode analogique, voltage en mV */
 
 static void js_gpio_read_analog(struct mjs* mjs) {
     /* ADC 12 bits, maximum 2048 mV */
@@ -250,18 +244,7 @@ static void js_gpio_is_pwm_running(struct mjs* mjs) {
     mjs_return(mjs, mjs_mk_boolean(mjs, furi_hal_pwm_is_running(manager_data->pwm_output)));
 }
 
-/**
- * @brief Stops PWM
- * 
- * Example usage:
- * 
- * ```js
- * let gpio = require("gpio");
- * let pa4 = gpio.get("pa4");
- * pa4.pwmWrite(10000, 50);
- * pa4.pwmStop();
- * ```
- */
+/** Stop PWM */
 static void js_gpio_pwm_stop(struct mjs* mjs) {
     JsGpioPinInst* manager_data = JS_GET_CONTEXT(mjs);
     if(manager_data->pwm_output == FuriHalPwmOutputIdNone) {
@@ -317,7 +300,7 @@ static void js_gpio_get(struct mjs* mjs) {
     }
     mjs_return(mjs, manager);
 
-    // remember pin
+    // Mémorise la pin
     ManagedPinsArray_push_back(module->managed_pins, manager_data);
 }
 
@@ -344,7 +327,7 @@ static void js_gpio_destroy(void* inst) {
     furi_assert(inst);
     JsGpioInst* module = (JsGpioInst*)inst;
 
-    // reset pins
+    // Reset pins
     for
         M_EACH(item, module->managed_pins, ManagedPinsArray_t) {
             JsGpioPinInst* manager_data = *item;
@@ -366,7 +349,7 @@ static void js_gpio_destroy(void* inst) {
             free(manager_data);
         }
 
-    // free buffers
+    // Libère buffers
     furi_hal_adc_release(module->adc_handle);
     ManagedPinsArray_clear(module->managed_pins);
     free(module);

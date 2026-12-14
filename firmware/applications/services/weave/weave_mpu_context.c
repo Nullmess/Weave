@@ -17,7 +17,7 @@ bool weave_mpu_plan_layout(WeaveMpuRange arena, const uint32_t bytes[4], WeaveMp
         while(size < bytes[i]) size <<= 1;
         r[i].size = size;
     }
-    /* Largest-first placement limits alignment waste for power-of-two regions. */
+    /* Placement plus grand d'abord, limite le gaspillage d'alignement */
     for(unsigned i = 1; i < 4; ++i) {
         unsigned j = i, item = order[i];
         while(j && r[order[j-1]].size < r[item].size) {
@@ -62,8 +62,7 @@ static bool check_frame(const WeaveMpuLayout* layout, WeaveMpuRange arena,
     const WeaveMpuSvcContext* context, const WeaveMpuCallBackend* backend, CheckedFrame* out) {
     if(!context || !backend || !backend->copy_from || !backend->copy_to ||
        !weave_mpu_layout_valid(layout, arena)) return false;
-    /* EXC_RETURN is captured from the handler LR. The core registers start at
-     * PSP in both frame types; extended frames reserve another 18 words. */
+    /* EXC_RETURN capturé depuis LR handler, registres au PSP, frames étendues +18 mots */
     const bool extended = context->exc_return == WEAVE_MPU_EXC_RETURN_THREAD_PSP_FPU;
     if((!extended && context->exc_return != WEAVE_MPU_EXC_RETURN_THREAD_PSP) ||
        !(context->control & 1U) || (context->control & ~UINT32_C(7)) ||
@@ -76,7 +75,7 @@ static bool check_frame(const WeaveMpuLayout* layout, WeaveMpuRange arena,
        !backend->copy_from(backend->context, address, frame, sizeof(frame))) return false;
     const uint32_t pc = frame[6], xpsr = frame[7];
     const uint32_t frame_size = minimum + ((xpsr & (1U << 9)) ? 4U : 0U);
-    /* Thumb thread state, valid instruction and resume PC, full alignment pad. */
+    /* État thread Thumb, PC de reprise valide, pad d'alignement complet */
     if(!(xpsr & (1U << 24)) || (xpsr & 0x1ffU) || (pc & 1U) || pc < 2U ||
        !fits(layout->stack, address, frame_size) || !fits(layout->code, pc-2U, 4U)) return false;
     uint8_t instruction[2];
@@ -106,8 +105,7 @@ WeaveMpuSvcResult weave_mpu_svc_complete(const WeaveMpuLayout* layout, WeaveMpuR
     CheckedFrame frame;
     if(!check_frame(layout, arena, context, backend, &frame)) return WeaveMpuSvcInvalidFrame;
     const uint32_t result = dispatch_checked(layout, arena, &frame, backend) ? 1U : 0U;
-    /* The only frame write is this fixed-width return value, never a user
-     * selected address. The trusted handler keeps the task and frame pinned. */
+    /* Seule écriture = valeur de retour fixe, jamais une adresse choisie par user */
     if(!backend->copy_to(backend->context, frame.address, &result, sizeof(result)))
         return WeaveMpuSvcInvalidFrame;
     return result ? WeaveMpuSvcCompleted : WeaveMpuSvcRejected;

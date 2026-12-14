@@ -57,15 +57,15 @@ size_t furi_hal_flash_get_free_page_start_address(void);
 
 size_t furi_hal_flash_get_free_page_count(void);
 
-/* Section critique bloquante ; stalls exécution pendant erase */
+/* Section critique bloquante, stall pendant erase */
 
 void furi_hal_flash_erase(uint8_t page);
 
-/* Write64 : adresse alignée double word ; section critique bloquante */
+/* Write64, adresse alignée double word, section critique bloquante */
 
 void furi_hal_flash_write_dword(size_t address, uint64_t data);
 
-/* Adresse alignée page, longueur <=page ; section critique bloquante */
+/* Adresse alignée page, longueur <= page, section critique bloquante */
 
 void furi_hal_flash_program_page(const uint8_t page, const uint8_t* data, uint16_t length);
 
@@ -73,7 +73,7 @@ void furi_hal_flash_program_page(const uint8_t page, const uint8_t* data, uint16
 
 int16_t furi_hal_flash_get_page_number(size_t address);
 
-/* Index OB non complémenté ; section critique bloquante ; false si readonly */
+/* Index OB non complémenté, section critique bloquante, false si readonly */
 
 bool furi_hal_flash_ob_set_word(size_t word_idx, const uint32_t value);
 
@@ -81,7 +81,7 @@ bool furi_hal_flash_ob_set_word(size_t word_idx, const uint32_t value);
 
 void furi_hal_flash_ob_apply(void);
 
-/* OB bruts et complémentaires ; pointer en lecture seule */
+/* OB bruts et complémentaires, pointeur en lecture seule */
 
 const FuriHalFlashRawOptionByteData* furi_hal_flash_ob_get_raw_ptr(void);
 

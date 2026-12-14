@@ -1,5 +1,4 @@
-/* HAL libraries are built before application-specific SRV_* defines.
- * The updater does not use this profile. */
+/* HAL compilée avant les defines SRV_*, l'updater n'utilise pas ce profil */
 #ifndef FURI_RAM_EXEC
 #include <weave/weave_ble_profile.h>
 #include <weave/weave_ble_queue.h>
@@ -9,8 +8,7 @@
 #include <furi_ble/event_dispatcher.h>
 #include <furi_ble/gatt.h>
 #include <string.h>
-/* Static service-owned state: CPU2 events never retain an application pointer.
- * Broker serializes start/stop/update. Queue access is short and IRQ-safe. */
+/* État statique du service, events CPU2 sans ptr app, broker sérialise */
 typedef struct {
     FuriHalBleProfileBase base;
     WeaveBleConfig config;
@@ -50,7 +48,7 @@ static BleEventAckStatus on_event(void* packet, void* context) {
             const WeaveBleCharacteristic* c = &profile.config.characteristics[i];
             if(c->properties & (WEAVE_BLE_WRITE | WEAVE_BLE_WRITE_COMMAND)) {
                 const size_t n = event->Attr_Data_Length;
-                /* Reject partial or oversized writes rather than concatenate. */
+                /* Rejette écritures partielles ou trop grandes, pas de concaténation */
                 if(event->Offset || n > c->max_size)
                     weave_ble_queue_push(&profile.rx, i, NULL, 0);
                 else weave_ble_queue_push(&profile.rx, i, event->Attr_Data, n);
@@ -162,8 +160,7 @@ WeaveBleResult weave_ble_profile_update(uint32_t connection, uint8_t characteris
     { FURI_CRITICAL_ENTER(); state = profile.rx.state; handle = profile.connection_handle;
       FURI_CRITICAL_EXIT(); }
     const uint8_t properties = profile.config.characteristics[characteristic].properties;
-    /* Readable values persist in the controller's GATT database. Only public
-     * static metadata may be put in a READ characteristic. */
+    /* Valeurs lisibles persistent en GATT, seules métadonnées publiques en READ */
     if((properties & WEAVE_BLE_READ) && !state.connected && connection == 0) {
         return aci_gatt_update_char_value(profile.service, profile.handles[characteristic],
             0, (uint8_t)size, data) == BLE_STATUS_SUCCESS ? WeaveBleOk : WeaveBleBusy;

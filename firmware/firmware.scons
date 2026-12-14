@@ -52,8 +52,7 @@ env = ENV.Clone(
                 "NDEBUG",
                 "FURI_DEBUG" if ENV["LIB_DEBUG"] else "FURI_NDEBUG",
             ],
-            # Overrides possibles par nom de bibliothèque
-            # Overrides prioritaires sur Default
+            # Overrides par nom de lib, prioritaires sur Default
         },
         # furi_check doit respecter le mode build
         "furi": {
@@ -98,16 +97,14 @@ else:
     )
 env.AppendUnique(CPPDEFINES=["FW_CFG_${FIRMWARE_APP_SET}"])
 
-# Explicit production profile: one selector enables the complete restricted
-# loader and port together. Do not silently fall back to the native ABI.
+# Profil prod explicite, pas de fallback silencieux vers ABI natif
 from weave_mpu_profile import firmware_defines
 try:
     effective_defines = firmware_defines(
         env.get("CPPDEFINES", []), GetOption("extra_defines"), env["IS_BASE_FIRMWARE"])
 except ValueError as error:
     raise UserError(str(error)) from error
-# Both the Flash application and RAM recovery image must agree on the
-# versioned layout and authentication. The first-stage build is independent.
+# Flash app et image RAM doivent partager layout versionné et auth
 boot_flags = [d for d in effective_defines if isinstance(d, str) and
               d.split("=", 1)[0] == "WEAVE_BOOT_FIRST_STAGE"]
 if boot_flags:
@@ -122,7 +119,7 @@ env.ConfigureForTarget(env.subst("${TARGET_HW}"))
 
 Export("env")
 
-# SConscripts enfants : environnement et compilation
+# SConscripts enfants, env et compilation
 lib_targets = env.BuildModules(
     [
         "lib",
@@ -208,7 +205,7 @@ apps_c = fwenv.ApplicationsC(
     [Value(fwenv["APPS"]), Value(fwenv["LOADER_AUTOSTART"])],
 )
 
-# Modification manifest : régénérer apps.c
+# Manifest modifié, régénère apps.c
 for app_dir, _ in env["APPDIRS"]:
     app_dir_node = env.Dir("#").Dir(app_dir)
     fwenv.Depends(apps_c, app_dir_node.glob("*/application.fam"))
@@ -238,17 +235,14 @@ sources.extend(
 
 
 
-# Enable size-oriented LTO for the built-in application/service objects only
-# after the separate FAP environment and its SDK flags have been constructed.
-# Low-level HAL, RTOS and timing-critical libraries keep their normal flags.
+# LTO orienté taille pour apps/services intégrés, HAL/RTOS gardent flags normaux
 if fwenv["IS_BASE_FIRMWARE"] and fwenv["COMPACT"]:
     fwenv.AppendUnique(CCFLAGS=["-flto"])
     fwenv.AppendUnique(LINKFLAGS=["-Oz", "-flto"])
     if not fwenv["DEBUG"]:
         fwenv.AppendUnique(CPPDEFINES=["WEAVE_COMPACT_LOGS"])
 
-# Both the protected build and the older opt-in MPU smoke-test need the
-# larger exception stack; ordinary firmware keeps its existing RAM budget.
+# Build protégé et MPU smoke-test besoin d'un exception stack plus grand
 if fwenv["IS_BASE_FIRMWARE"] and any(
     isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_BOOT_OTP_AUTHENTICATION"
     for define in effective_defines
@@ -260,8 +254,7 @@ elif fwenv["IS_BASE_FIRMWARE"] and any(
 ):
     fwenv.AppendUnique(LINKFLAGS=["-Wl,--defsym=_weave_exception_stack_size=0x1000"])
 
-# The authenticated RAM updater now references SHA-256 and Ed25519 from
-# update_util. Put their archives after it as well for one-pass static linking.
+# RAM updater utilise SHA-256 et Ed25519, archives après lui pour link statique
 linker_dependencies = list(fwenv["TARGET_CFG"].linker_dependencies)
 if any(isinstance(define, str) and define.split("=", 1)[0] == "WEAVE_BOOT_OTP_AUTHENTICATION"
        for define in effective_defines):
@@ -345,7 +338,7 @@ AlwaysBuild(pvsreport)
 if should_gen_cdb_and_link_dir(fwenv, BUILD_TARGETS):
     fw_artifacts.append(fwcdb)
 
-    # Target phony : mettre à jour le lien même sans changement ELF
+    # Target phony, maj du lien même sans changement ELF
     link_dir_command = fwenv.PhonyTarget(
         fwenv.subst("${FIRMWARE_BUILD_CFG}_latest"),
         Action(

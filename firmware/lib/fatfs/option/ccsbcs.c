@@ -1,25 +1,6 @@
-/*------------------------------------------------------------------------*/
 /* Unicode - Local code bidirectional converter  (C)ChaN, 2015            */
 /* (SBCS code pages)                                                      */
-/*------------------------------------------------------------------------*/
-/*  437   U.S.
-/   720   Arabic
-/   737   Greek
-/   771   KBL
-/   775   Baltic
-/   850   Latin 1
-/   852   Latin 2
-/   855   Cyrillic
-/   857   Turkish
-/   860   Portuguese
-/   861   Icelandic
-/   862   Hebrew
-/   863   Canadian French
-/   864   Arabic
-/   865   Nordic
-/   866   Russian
-/   869   Greek 2
-*/
+/* Codepages 437 720 737 771 775 850 852 855 857 860 861 862 863 864 865 866 869 */
 
 #include "../ff.h"
 
@@ -267,9 +248,9 @@ const WCHAR Tbl[] = {	/* CP869(0x80-0xFF) vers Unicode */
 #error This file is not needed at current configuration. Remove from the project.
 #endif
 
-WCHAR ff_convert (	/* Caractère converti ; zéro si erreur */
+WCHAR ff_convert (	/* Caractère converti, zéro si erreur */
 	WCHAR	chr,	/* Code caractère à convertir */
-	UINT	dir		/* 0 Unicode vers OEM ; 1 OEM vers Unicode */
+	UINT	dir		/* 0 Unicode vers OEM, 1 OEM vers Unicode */
 )
 {
 	WCHAR c;

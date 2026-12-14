@@ -72,7 +72,7 @@ void compress_icon_decode(CompressIcon* instance, const uint8_t* icon_data, uint
     CompressHeader* header = (CompressHeader*)icon_data;
     if(header->is_compressed) {
         size_t decoded_size = 0;
-        /* Échec decode : vérifier capacité decode buffer */
+        /* Échec decode = vérifier capacité decode buffer */
         furi_check(compress_decode_internal(
             instance->decoder,
             icon_data,
@@ -175,7 +175,7 @@ static bool compress_encode_internal(
     }
 
     bool result = true;
-    /* Compression inefficace : header puis données originales */
+    /* Compression inefficace = header puis données originales */
     if(!encode_failed && (res_buff_size < data_in_size + 1)) {
         CompressHeader header = {
             .is_compressed = 0x01,
@@ -448,7 +448,7 @@ static bool compress_decode_stream_chunk(
     HSD_sink_res sink_res;
     HSD_poll_res poll_res;
 
-    /* Poll decoder puis sink input jusqu’à input épuisé ou output plein */
+    /* Poll decoder puis sink input jusqu’à épuisement ou output plein */
 
     bool failed = false;
     bool can_sink_more = true;
@@ -520,7 +520,7 @@ bool compress_stream_decoder_read(
 bool compress_stream_decoder_seek(CompressStreamDecoder* instance, size_t position) {
     furi_check(instance);
 
-    /* Input stream sans rewind : position demandée doit avancer */
+    /* Input stream sans rewind ; position doit avancer */
 
     furi_check(position >= instance->stream_position);
 

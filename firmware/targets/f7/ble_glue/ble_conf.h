@@ -2,7 +2,7 @@
 
 #include "app_conf.h"
 
-/* Dispatchers WPAN inutilisés : zéro callback client/service */
+/* Dispatchers WPAN inutilisés, zéro callback client/service */
 
 #define BLE_CFG_SVC_MAX_NBR_CB 0
 

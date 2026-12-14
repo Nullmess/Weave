@@ -6,11 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://datasheetspdf.com/pdf-file/532079/Aslic/AX5326-4/1
- *
- */
+/* Réf https://datasheetspdf.com/pdf-file/532079/Aslic/AX5326-4/1 */
 
 #define TAG "SubGhzProtocolSmc5326"
 

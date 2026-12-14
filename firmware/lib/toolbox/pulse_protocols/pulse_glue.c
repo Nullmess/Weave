@@ -26,17 +26,17 @@ bool pulse_glue_push(PulseGlue* pulse_glue, bool polarity, uint32_t length) {
     bool pop_ready = false;
     if(polarity) {
         if(pulse_glue->low_period == 0) {
-            // stage 1, accumulate hi period
+            // Stage 1, accumule période haute
             pulse_glue->hi_period += length;
         } else {
-            /* Stage3 : accumuler période high avant pop */
+            /* Stage 3 = accumule période high avant pop */
             pulse_glue->next_hi_period = length;
 
             pop_ready = true;
         }
     } else {
         if(pulse_glue->hi_period != 0) {
-            // stage 2, accumulate low period
+            // Stage 2, accumule période basse
             pulse_glue->low_period += length;
         }
     }

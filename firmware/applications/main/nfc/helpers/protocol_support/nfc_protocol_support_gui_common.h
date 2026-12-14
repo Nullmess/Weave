@@ -7,19 +7,17 @@
 #include "nfc/nfc_app.h"
 #include "nfc/nfc_app_i.h"
 
-/**
- * @brief Common submenu indices.
- */
+/** Indices submenu communs */
 enum {
     SubmenuIndexCommonSave,
-    SubmenuIndexCommonEmulate, /**< Emulate menu option. */
+    SubmenuIndexCommonEmulate, /**< Option menu Emulate */
     SubmenuIndexCommonWrite,
-    SubmenuIndexCommonEdit, /**< Edit menu option. */
-    SubmenuIndexCommonInfo, /**< Info menu option. */
-    SubmenuIndexCommonRename, /**< Rename menu option. */
-    SubmenuIndexCommonDelete, /**< Delete menu option. */
-    SubmenuIndexCommonRestore, /**< Restore menu option. */
-    SubmenuIndexCommonMax, /**< Special value, internal use. */
+    SubmenuIndexCommonEdit, /**< Option menu Edit */
+    SubmenuIndexCommonInfo, /**< Option menu Info */
+    SubmenuIndexCommonRename, /**< Option menu Rename */
+    SubmenuIndexCommonDelete, /**< Option menu Delete */
+    SubmenuIndexCommonRestore, /**< Option menu Restore */
+    SubmenuIndexCommonMax, /**< Valeur spéciale, usage interne */
 };
 
 void nfc_protocol_support_common_submenu_callback(void* context, uint32_t index);

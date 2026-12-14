@@ -1,4 +1,4 @@
-/** Browser-only preview bridge. Actual USB, device writes and system updates stay native. */
+/** Pont d'aperçu navigateur seul ; USB, écritures device et MAJ système restent natifs */
 if (!window.weave) {
   const nativeOnly = async (): Promise<never> => {throw Error('This action requires Weave desktop (python3 fbt.py app).');};
   const detached = () => () => {};

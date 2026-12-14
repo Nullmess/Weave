@@ -1,9 +1,6 @@
-# File: EventGroup.py
-# Author: Carl Allendorph
-# Date: 05NOV2014
+# EventGroup.py - Carl Allendorph - 05NOV2014
 
-# Description:
-#   This file contains the implementation of a Event Group Inspector
+# Inspecteur des event groups FreeRTOS
 
 
 import gdb

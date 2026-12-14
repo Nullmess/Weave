@@ -45,13 +45,13 @@ bool infrared_decoder_rc6_interpret(InfraredCommonDecoder* decoder) {
     return result;
 }
 
-/* RC6 : quatrième bit toggle double durée, décodage séparé avant Manchester */
+/* RC6, 4e bit toggle double durée, décodage séparé avant Manchester */
 
 InfraredStatus infrared_decoder_rc6_decode_manchester(
     InfraredCommonDecoder* decoder,
     bool level,
     uint32_t timing) {
-    // 4th bit lasts 2x times more
+    // 4th bit dure 2x plus
     InfraredStatus status = InfraredStatusError;
     uint32_t bit = decoder->protocol->timings.bit1_mark;
     uint32_t tolerance = decoder->protocol->timings.bit_tolerance;

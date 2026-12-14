@@ -118,7 +118,7 @@ bool ducky_altstring(BadUsbScript* bad_usb, const char* param) {
     while(param[i] != '\0') {
         if((param[i] < ' ') || (param[i] > '~')) {
             i++;
-            continue; // Skip non-printable chars
+            continue; // Ignorer les caractères non imprimables
         }
 
         char temp_str[4];
@@ -193,13 +193,13 @@ static int32_t ducky_parse_line(BadUsbScript* bad_usb, FuriString* line) {
     }
     FURI_LOG_D(WORKER_TAG, "line:%s", line_cstr);
 
-    // Ducky Lang Functions
+    // Fonctions du langage Ducky
     int32_t cmd_result = ducky_execute_cmd(bad_usb, line_cstr);
     if(cmd_result != SCRIPT_STATE_CMD_UNKNOWN) {
         return cmd_result;
     }
 
-    // Mouse Keys
+    // Touches souris
     uint16_t key = ducky_get_mouse_keycode_by_name(line_cstr);
     if(key != HID_MOUSE_INVALID) {
         bad_usb->hid->mouse_press(bad_usb->hid_inst, key);
@@ -218,7 +218,7 @@ static int32_t ducky_parse_line(BadUsbScript* bad_usb, FuriString* line) {
         if(next_char == ' ' || next_char == '-') line_cstr++;
     }
 
-    // Main key
+    // Touche principale
     char next_char = *line_cstr;
     key = modifiers | ducky_get_keycode(bad_usb, line_cstr, false);
 
@@ -260,7 +260,7 @@ static bool ducky_set_ble_id(BadUsbScript* bad_usb, const char* line) {
     BleProfileHidExtParams* ble_hid_cfg = &bad_usb->hid_cfg->ble;
 
     size_t line_len = strlen(line);
-    size_t mac_len = sizeof(ble_hid_cfg->mac) * 3; // 2 hex chars + separator per byte
+    size_t mac_len = sizeof(ble_hid_cfg->mac) * 3; // 2 car hex + séparateur par octet
     if(line_len < mac_len + 1) return false; /* MAC puis au moins un caractère de nom */
 
     for(size_t i = 0; i < sizeof(ble_hid_cfg->mac); i++) {
@@ -354,13 +354,13 @@ static int32_t ducky_script_execute_next(BadUsbScript* bad_usb, File* script_fil
     if(bad_usb->repeat_cnt > 0) {
         bad_usb->repeat_cnt--;
         delay_val = ducky_parse_line(bad_usb, bad_usb->line_prev);
-        if(delay_val == SCRIPT_STATE_NEXT_LINE) { // Empty line
+        if(delay_val == SCRIPT_STATE_NEXT_LINE) { // Ligne vide
             return 0;
         } else if(delay_val == SCRIPT_STATE_STRING_START) { /* String imprimée avec délais */
             return delay_val;
         } else if(delay_val == SCRIPT_STATE_WAIT_FOR_BTN) {
             return delay_val;
-        } else if(delay_val < 0) { // Script error
+        } else if(delay_val < 0) { // Erreur de script
             bad_usb->st.error_line = bad_usb->st.line_cur - 1;
             FURI_LOG_E(WORKER_TAG, "Unknown command at line %zu", bad_usb->st.line_cur - 1U);
             return SCRIPT_STATE_ERROR;
@@ -393,7 +393,7 @@ static int32_t ducky_script_execute_next(BadUsbScript* bad_usb, File* script_fil
                 bad_usb->buf_start = i + 1;
                 furi_string_trim(bad_usb->line);
                 delay_val = ducky_parse_line(bad_usb, bad_usb->line);
-                if(delay_val == SCRIPT_STATE_NEXT_LINE) { // Empty line
+                if(delay_val == SCRIPT_STATE_NEXT_LINE) { // Ligne vide
                     return 0;
                 } else if(delay_val == SCRIPT_STATE_STRING_START) { /* String imprimée avec délais */
                     return delay_val;
@@ -446,7 +446,7 @@ static int32_t bad_usb_worker(void* context) {
 
     while(1) {
         uint32_t start = furi_get_tick();
-        if(worker_state == BadUsbStateInit) { // State: initialization
+        if(worker_state == BadUsbStateInit) { // État initialisation
             start = 0;
             if(storage_file_open(
                    script_file,
@@ -460,11 +460,11 @@ static int32_t bad_usb_worker(void* context) {
                         worker_state = BadUsbStateNotConnected;
                     }
                 } else {
-                    worker_state = BadUsbStateScriptError; // Script preload error
+                    worker_state = BadUsbStateScriptError; // Erreur de préchargement du script
                 }
             } else {
                 FURI_LOG_E(WORKER_TAG, "File open error");
-                worker_state = BadUsbStateFileError; // File open error
+                worker_state = BadUsbStateFileError; // Erreur d'ouverture de fichier
             }
             bad_usb->st.state = worker_state;
 
@@ -533,19 +533,19 @@ static int32_t bad_usb_worker(void* context) {
                     FuriFlagWaitAny | FuriFlagNoClear,
                     1500);
                 if(flags == (unsigned)FuriFlagErrorTimeout) {
-                    // If nothing happened - start script execution
+                    // Si rien ne se passe, lance le script
                     worker_state = BadUsbStateRunning;
                     bad_usb->st.elapsed = 0;
                 } else if(flags & WorkerEvtStartStop) {
                     worker_state = BadUsbStateIdle;
                     furi_thread_flags_clear(WorkerEvtStartStop);
                 }
-            } else if(flags & WorkerEvtStartStop) { // Cancel scheduled execution
+            } else if(flags & WorkerEvtStartStop) { // Annule exécution planifiée
                 worker_state = BadUsbStateNotConnected;
             }
             bad_usb->st.state = worker_state;
 
-        } else if(worker_state == BadUsbStateRunning) { // State: running
+        } else if(worker_state == BadUsbStateRunning) { // État running
             uint16_t delay_cur = (delay_val > 100) ? (100) : (delay_val);
             uint32_t flags = furi_thread_flags_wait(
                 WorkerEvtEnd | WorkerEvtStartStop | WorkerEvtPauseResume | WorkerEvtDisconnect,
@@ -579,7 +579,7 @@ static int32_t bad_usb_worker(void* context) {
                 }
                 bad_usb->st.state = BadUsbStateRunning;
                 delay_val = ducky_script_execute_next(bad_usb, script_file);
-                if(delay_val == SCRIPT_STATE_ERROR) { // Script error
+                if(delay_val == SCRIPT_STATE_ERROR) { // Erreur de script
                     delay_val = 0;
                     worker_state = BadUsbStateScriptError;
                     bad_usb->st.state = worker_state;
@@ -597,9 +597,9 @@ static int32_t bad_usb_worker(void* context) {
                     worker_state = BadUsbStateStringDelay;
                 } else if(delay_val == SCRIPT_STATE_WAIT_FOR_BTN) {
                     worker_state = BadUsbStateWaitForBtn;
-                    bad_usb->st.state = BadUsbStateWaitForBtn; // Show long delays
+                    bad_usb->st.state = BadUsbStateWaitForBtn; // Affiche les longs délais
                 } else if(delay_val > 100) {
-                    bad_usb->st.state = BadUsbStateDelay; // Show long delays
+                    bad_usb->st.state = BadUsbStateDelay; // Affiche les longs délais
                     bad_usb->st.delay_remain = delay_val / 100;
                 }
             } else {
@@ -623,7 +623,7 @@ static int32_t bad_usb_worker(void* context) {
                 bad_usb->st.state = worker_state;
                 continue;
             }
-        } else if(worker_state == BadUsbStatePaused) { // State: Paused
+        } else if(worker_state == BadUsbStatePaused) { // État paused
             start = 0;
             uint32_t flags = bad_usb_flags_get(
                 WorkerEvtEnd | WorkerEvtStartStop | WorkerEvtPauseResume | WorkerEvtDisconnect,
@@ -648,10 +648,10 @@ static int32_t bad_usb_worker(void* context) {
                             bad_usb->st.state = BadUsbStateRunning;
                             delay_val = 0;
                         }
-                        worker_state = BadUsbStateRunning; // Resume
+                        worker_state = BadUsbStateRunning; // Reprendre
                     } else if(pause_state == BadUsbStateStringDelay) {
                         bad_usb->st.state = BadUsbStateRunning;
-                        worker_state = BadUsbStateStringDelay; // Resume
+                        worker_state = BadUsbStateStringDelay; // Reprendre
                     }
                 }
                 continue;
@@ -692,7 +692,7 @@ static int32_t bad_usb_worker(void* context) {
             }
         } else if(
             (worker_state == BadUsbStateFileError) ||
-            (worker_state == BadUsbStateScriptError)) { // State: error
+            (worker_state == BadUsbStateScriptError)) { // État error
             start = 0;
             uint32_t flags =
                 bad_usb_flags_get(WorkerEvtEnd, FuriWaitForever);

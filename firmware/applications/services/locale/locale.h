@@ -9,19 +9,19 @@ extern "C" {
 #endif
 
 typedef enum {
-    LocaleMeasurementUnitsMetric = 0, /**< Metric measurement units */
-    LocaleMeasurementUnitsImperial = 1, /**< Imperial measurement units */
+    LocaleMeasurementUnitsMetric = 0, /**< Unités métriques */
+    LocaleMeasurementUnitsImperial = 1, /**< Unités impériales */
 } LocaleMeasurementUnits;
 
 typedef enum {
-    LocaleTimeFormat24h = 0, /**< 24-hour format */
-    LocaleTimeFormat12h = 1, /**< 12-hour format */
+    LocaleTimeFormat24h = 0, /**< Format 24h */
+    LocaleTimeFormat12h = 1, /**< Format 12h */
 } LocaleTimeFormat;
 
 typedef enum {
-    LocaleDateFormatDMY = 0, /**< Day/Month/Year */
-    LocaleDateFormatMDY = 1, /**< Month/Day/Year */
-    LocaleDateFormatYMD = 2, /**< Year/Month/Day */
+    LocaleDateFormatDMY = 0, /**< Jour/Mois/Année */
+    LocaleDateFormatMDY = 1, /**< Mois/Jour/Année */
+    LocaleDateFormatYMD = 2, /**< Année/Mois/Jour */
 } LocaleDateFormat;
 
 LocaleMeasurementUnits locale_get_measurement_unit(void);

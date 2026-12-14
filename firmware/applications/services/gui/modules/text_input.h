@@ -1,7 +1,4 @@
-/**
- * @file text_input.h
- * GUI: TextInput keyboard view module API
- */
+/** API module TextInput GUI */
 
 #pragma once
 
@@ -12,7 +9,7 @@
 extern "C" {
 #endif
 
-/** Text input anonymous structure */
+/** Struct TextInput anonyme */
 typedef struct TextInput TextInput;
 typedef void (*TextInputCallback)(void* context);
 typedef bool (*TextInputValidatorCallback)(const char* text, FuriString* error, void* context);
@@ -27,8 +24,8 @@ void text_input_reset(TextInput* text_input);
 
 View* text_input_get_view(TextInput* text_input);
 
-/* Buffer appelant modifié ; longueur max buffer_size-1 */
-/* clear_default_text efface au premier OK */
+/* Buffer appelant modifié, longueur max buffer_size-1 */
+/* clear_default_text efface au 1er OK */
 
 void text_input_set_result_callback(
     TextInput* text_input,

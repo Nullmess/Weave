@@ -2,14 +2,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Private port ABI, for a prepared restricted task only. The regular FAP ABI
- * is not compatible with this path. The descriptor is privileged memory. */
+/* ABI port privé, tâche restreinte préparée seulement, descriptor privilégié */
 typedef struct {
     uint32_t stack_base, stack_size, code_base, code_size;
 } WeavePortBounds;
 
-/* Validate before PendSV writes any software-saved registers to the PSP.
- * This profile intentionally permits only basic, non-FPU exception frames. */
+/* Valider avant PendSV, profil sans FPU, frames basiques seulement */
 static inline bool weave_port_frame_range(WeavePortBounds b, uint32_t psp,
                                           uint32_t exc_return) {
     const uint64_t end = (uint64_t)b.stack_base + b.stack_size;
@@ -26,19 +24,18 @@ static inline bool weave_port_frame_contents(WeavePortBounds b, uint32_t psp,
 }
 
 #ifdef WEAVE_EXPERIMENTAL_MPU_TASKS
-/* Called by the privileged application owner while scheduling is suspended.
- * No native FAP may use this interface. No DMA exclusion is implied. */
+/* Owner privilégié, scheduling suspendu, FAP natif interdit, pas d'excl DMA */
 typedef struct {
     void* task;
     WeavePortBounds bounds;
     bool (*install)(bool quarantined);
     bool (*remove)(void);
-    uint32_t quarantine_pc; /* Kernel-installed Thumb B . in the RX region. */
+    uint32_t quarantine_pc; /* Thumb B . installé par kernel dans la région RX */
 } WeavePortMpuTask;
 bool weave_port_mpu_register(const WeavePortMpuTask* task);
 bool weave_port_mpu_unregister(void* task);
-/* Owner-only status; never stored in the writable application arena. */
+/* Statut owner seulement, jamais dans l'arena écrivable */
 bool weave_port_mpu_faulted(void* task);
-/* Masked MemManage entry: returns a new PSP, or zero for a fatal fault. */
+/* Entrée MemManage masquée, renvoie nouveau PSP, 0 si fault fatale */
 uint32_t weave_port_mpu_memmanage(uint32_t exc_return, uint32_t control);
 #endif

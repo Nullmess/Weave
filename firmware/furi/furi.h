@@ -24,7 +24,7 @@
 
 #include <furi_hal_gpio.h>
 
-/* Compatibilité : math.h exposé par les anciens HAL */
+/* Compat, math.h exposé par les anciens HAL */
 #include <math.h>
 
 #ifdef __cplusplus

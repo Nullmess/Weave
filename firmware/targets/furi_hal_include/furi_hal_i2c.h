@@ -13,9 +13,9 @@ extern "C" {
 typedef enum {
     /* START suivi de l’adresse */
     FuriHalI2cBeginStart,
-    /* RESTART : transaction précédente terminée par EndAwaitRestart */
+    /* RESTART, transaction précédente terminée par EndAwaitRestart */
     FuriHalI2cBeginRestart,
-    /* Reprise après EndPause ; même direction RX/TX requise */
+    /* Reprise après EndPause, même direction RX/TX requise */
     FuriHalI2cBeginResume,
 } FuriHalI2cBegin;
 
@@ -39,7 +39,7 @@ void furi_hal_i2c_acquire(const FuriHalI2cBusHandle* handle);
 /* Handle précédemment acquis via furi_hal_i2c_acquire */
 void furi_hal_i2c_release(const FuriHalI2cBusHandle* handle);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_tx(
     const FuriHalI2cBusHandle* handle,
     uint8_t address,
@@ -47,7 +47,7 @@ bool furi_hal_i2c_tx(
     size_t size,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_tx_ext(
     const FuriHalI2cBusHandle* handle,
     uint16_t address,
@@ -58,7 +58,7 @@ bool furi_hal_i2c_tx_ext(
     FuriHalI2cEnd end,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_rx(
     const FuriHalI2cBusHandle* handle,
     uint8_t address,
@@ -66,7 +66,7 @@ bool furi_hal_i2c_rx(
     size_t size,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_rx_ext(
     const FuriHalI2cBusHandle* handle,
     uint16_t address,
@@ -77,7 +77,7 @@ bool furi_hal_i2c_rx_ext(
     FuriHalI2cEnd end,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_trx(
     const FuriHalI2cBusHandle* handle,
     uint8_t address,
@@ -87,13 +87,13 @@ bool furi_hal_i2c_trx(
     size_t rx_size,
     uint32_t timeout);
 
-/* Timeout en ms ; true si device présent et prêt */
+/* Timeout en ms, true si device présent et prêt */
 bool furi_hal_i2c_is_device_ready(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_read_reg_8(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,
@@ -101,7 +101,7 @@ bool furi_hal_i2c_read_reg_8(
     uint8_t* data,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_read_reg_16(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,
@@ -109,7 +109,7 @@ bool furi_hal_i2c_read_reg_16(
     uint16_t* data,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_read_mem(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,
@@ -118,7 +118,7 @@ bool furi_hal_i2c_read_mem(
     size_t len,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_write_reg_8(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,
@@ -126,7 +126,7 @@ bool furi_hal_i2c_write_reg_8(
     uint8_t data,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_write_reg_16(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,
@@ -134,7 +134,7 @@ bool furi_hal_i2c_write_reg_16(
     uint16_t data,
     uint32_t timeout);
 
-/* Timeout en ms ; retour true si transfert réussi */
+/* Timeout en ms, retour true si transfert réussi */
 bool furi_hal_i2c_write_mem(
     const FuriHalI2cBusHandle* handle,
     uint8_t i2c_addr,

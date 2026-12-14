@@ -21,7 +21,7 @@ static Iso15693_3Error iso15693_3_poller_process_nfc_error(NfcError error) {
 
 static Iso15693_3Error iso15693_3_poller_filter_error(Iso15693_3Error error) {
     switch(error) {
-    /* Commande optionnelle non supportée/sans réponse : erreur non critique */
+    /* Commande optionnelle non supportée/sans réponse, erreur non critique */
 
     case Iso15693_3ErrorNotSupported:
     case Iso15693_3ErrorTimeout:
@@ -82,7 +82,7 @@ Iso15693_3Error iso15693_3_poller_activate(Iso15693_3Poller* instance, Iso15693_
     do {
         instance->state = Iso15693_3PollerStateColResInProgress;
 
-        // Inventory: Mandatory command
+        // Inventory, commande obligatoire
         ret = iso15693_3_poller_inventory(instance, data->uid);
         if(ret != Iso15693_3ErrorNone) {
             instance->state = Iso15693_3PollerStateColResFailed;
@@ -104,7 +104,7 @@ Iso15693_3Error iso15693_3_poller_activate(Iso15693_3Poller* instance, Iso15693_
                 data->block_data, system_info->block_count * system_info->block_size);
             simple_array_init(data->block_security, system_info->block_count);
 
-            /* Read blocks facultative */
+            /* Read blocks facultatif */
             ret = iso15693_3_poller_read_blocks(
                 instance,
                 simple_array_get_data(data->block_data),
@@ -115,7 +115,7 @@ Iso15693_3Error iso15693_3_poller_activate(Iso15693_3Poller* instance, Iso15693_
                 break;
             }
 
-            /* Get block security status facultative */
+            /* Get block security status facultatif */
             ret = iso15693_3_poller_get_blocks_security(
                 instance, simple_array_get_data(data->block_security), system_info->block_count);
             if(ret != Iso15693_3ErrorNone) {
@@ -259,7 +259,7 @@ Iso15693_3Error iso15693_3_poller_get_blocks_security(
 
         const uint8_t block_count_per_query =
             MIN(block_count - start_block_num, (uint16_t)ISO15693_3_POLLER_NUM_BLOCKS_PER_QUERY);
-        /* Octet block count égal au nombre demandé moins un */
+        /* Octet block count = nb demandé moins un */
         bit_buffer_append_byte(instance->tx_buffer, block_count_per_query - 1);
 
         ret = iso15693_3_poller_send_frame(

@@ -219,7 +219,7 @@ void subghz_protocol_decoder_linear_feed(void* context, bool level, uint32_t dur
     case LinearDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_linear_const.te_short * 42) <
                         subghz_protocol_linear_const.te_delta * 15)) {
-            //Found header Linear
+            // Header Linear trouvé
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
             instance->decoder.parser_step = LinearDecoderStepSaveDuration;
@@ -317,8 +317,8 @@ void subghz_protocol_decoder_linear_get_string(void* context, FuriString* output
     SubGhzProtocolDecoderLinear* instance = context;
 
     /* Bits historiquement inversés dans implémentation */
-    /* Conserver format pour compatibilité remotes sauvegardés */
-    /* Inversion seulement pour affichage valeurs correctes */
+    /* Conserve format pour compat remotes sauvegardés */
+    /* Inversion seulement pour affichage des valeurs */
     uint32_t code_found_lo = ~instance->generic.data & 0x00000000000003ff;
 
     uint64_t code_found_reverse = subghz_protocol_blocks_reverse_key(

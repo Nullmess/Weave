@@ -32,7 +32,7 @@ bool subghz_keystore_save(SubGhzKeystore* instance, const char* filename, uint8_
 
 SubGhzKeyArray_t* subghz_keystore_get_data(SubGhzKeystore* instance);
 
-/* RAW chiffré : IV de 16 bytes hex */
+/* RAW chiffré = IV de 16 bytes hex */
 bool subghz_keystore_raw_encrypted_save(
     const char* input_file_name,
     const char* output_file_name,

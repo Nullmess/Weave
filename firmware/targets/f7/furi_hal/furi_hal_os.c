@@ -27,7 +27,7 @@
 #define FURI_HAL_OS_EXTI_LINE_0_31    0
 #define FURI_HAL_OS_EXTI_LINE_32_63   1
 
-/* Petite constante arbitraire pour cohérence ticks */
+/* Petite constante arbitraire, cohérence des ticks */
 #define FURI_HAL_OS_EXTRA_CNT 3
 
 #ifndef FURI_HAL_OS_DEBUG_AWAKE_GPIO
@@ -88,7 +88,7 @@ static void furi_hal_os_nvic_dbg_trap(void) {
     for(int32_t i = WWDG_IRQn; i <= DMAMUX1_OVR_IRQn; i++) {
         if(NVIC_GetPendingIRQ(i)) {
             (void)i;
-            // Break here
+            // Break ici
             __NOP();
         }
     }
@@ -99,7 +99,7 @@ static void furi_hal_os_exti_dbg_trap(uint32_t exti, uint32_t val) {
         if(val & 1U) {
             (void)exti;
             (void)i;
-            // Break here
+            // Break ici
             __NOP();
         }
     }
@@ -156,7 +156,7 @@ static inline uint32_t furi_hal_os_sleep(TickType_t expected_idle_ticks) {
 
     furi_hal_idle_timer_reset();
 
-    // Resume ticks
+    // Reprise des ticks
     furi_hal_clock_resume_tick();
     return after_tick;
 }
@@ -167,10 +167,10 @@ void vPortSuppressTicksAndSleep(TickType_t expected_idle_ticks) {
         return;
     }
 
-    /* Compenser délai Core2 : réduire sommeil d’un tick */
+    /* Compense délai Core2, réduit le sommeil d'un tick */
     TickType_t unexpected_idle_ticks = expected_idle_ticks - 1;
 
-    /* Ticks bornés au maximum timer */
+    /* Ticks bornés au max du timer */
     if(unexpected_idle_ticks > FURI_HAL_OS_MAX_SLEEP) {
         unexpected_idle_ticks = FURI_HAL_OS_MAX_SLEEP;
     }
@@ -196,7 +196,7 @@ void vPortSuppressTicksAndSleep(TickType_t expected_idle_ticks) {
             vTaskStepTick(completed_ticks);
         }
     } while(0);
-    // Reenable IRQ
+    // Réactive les IRQ
     __enable_irq();
 }
 

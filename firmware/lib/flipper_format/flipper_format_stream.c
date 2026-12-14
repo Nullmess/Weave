@@ -48,14 +48,14 @@ static bool flipper_format_stream_read_valid_key(Stream* stream, FuriString* key
         for(size_t i = 0; i < was_read; i++) {
             uint8_t data = buffer[i];
             if(data == flipper_format_eoln) {
-                /* EOL : reset données, nouvelle accumulation et flag new_line */
+                /* EOL, reset données, flag new_line */
                 furi_string_reset(key);
                 accumulate = true;
                 new_line = true;
             } else if(data == flipper_format_eolr) {
                 // ignore
             } else if(data == flipper_format_comment && new_line) {
-                /* Comment marker uniquement au début de ligne */
+                /* Comment marker seulement en début de ligne */
 
                 accumulate = false;
                 new_line = false;
@@ -66,7 +66,7 @@ static bool flipper_format_stream_read_valid_key(Stream* stream, FuriString* key
                     accumulate = false;
                     new_line = false;
                 } else {
-                    /* Delimiter analysé uniquement pendant accumulation */
+                    /* Delimiter analysé seulement pendant accumulation */
                     if(accumulate) {
 
                         if(!stream_seek(stream, i - was_read, StreamOffsetFromCurrent)) {
@@ -386,7 +386,7 @@ bool flipper_format_stream_read_value_line(
                         char* end_char;
                         data[i] = strtof(furi_string_get_cstr(value), &end_char);
                         if(*end_char == 0) {
-                            // most likely ok
+                            // Probablement ok
                             scan_values = 1;
                         }
                     }; break;
@@ -492,22 +492,22 @@ bool flipper_format_stream_delete_key_and_write(
 
         if(!stream_rewind(stream)) break;
 
-        // find key
+        // Recherche key
         if(!flipper_format_stream_seek_to_key(stream, write_data->key, strict_mode)) break;
 
-        // get key start position
+        // Début position key
         size_t start_position = stream_tell(stream) - strlen(write_data->key);
         if(start_position >= 2) {
             start_position -= 2;
         } else {
-            // something wrong
+            // Quelque chose cloche
             break;
         }
 
-        // get value end position
+        // Fin position value
         if(!flipper_format_stream_seek_to_next_line(stream)) break;
         size_t end_position = stream_tell(stream);
-        // newline symbol
+        // Symbole newline
         if(end_position < size) {
             end_position += 1;
         }

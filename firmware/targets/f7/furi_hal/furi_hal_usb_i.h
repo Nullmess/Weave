@@ -4,7 +4,7 @@
 
 #define USB_EP0_SIZE 8
 
-/* String descriptors */
+/* Descriptors string */
 enum UsbDevDescStr {
     UsbDevLang = 0,
     UsbDevManuf = 1,

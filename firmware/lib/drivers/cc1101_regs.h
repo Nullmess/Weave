@@ -17,13 +17,13 @@ extern "C" {
 #define CC1101_READ  (1 << 7)
 #define CC1101_BURST (1 << 6)
 
-/* Registres courants : BURST/WRITE utilisables */
+/* Registres courants, BURST/WRITE utilisables */
 #define CC1101_IOCFG2   0x00
 #define CC1101_IOCFG1   0x01
 #define CC1101_IOCFG0   0x02
 #define CC1101_FIFOTHR  0x03
-#define CC1101_SYNC1    0x04 /* Sync word : octet haut */
-#define CC1101_SYNC0    0x05 /* Sync word : octet bas */
+#define CC1101_SYNC1    0x04 /* Sync word, octet haut */
+#define CC1101_SYNC0    0x05 /* Sync word, octet bas */
 #define CC1101_PKTLEN   0x06
 #define CC1101_PKTCTRL1 0x07
 #define CC1101_PKTCTRL0 0x08
@@ -31,9 +31,9 @@ extern "C" {
 #define CC1101_CHANNR   0x0A
 #define CC1101_FSCTRL1  0x0B
 #define CC1101_FSCTRL0  0x0C
-#define CC1101_FREQ2    0x0D /* Fréquence : octet haut */
-#define CC1101_FREQ1    0x0E /* Fréquence : octet médian */
-#define CC1101_FREQ0    0x0F /* Fréquence : octet bas */
+#define CC1101_FREQ2    0x0D /* Fréquence, octet haut */
+#define CC1101_FREQ1    0x0E /* Fréquence, octet médian */
+#define CC1101_FREQ0    0x0F /* Fréquence, octet bas */
 #define CC1101_MDMCFG4  0x10
 #define CC1101_MDMCFG3  0x11
 #define CC1101_MDMCFG2  0x12
@@ -48,8 +48,8 @@ extern "C" {
 #define CC1101_AGCCTRL2 0x1B
 #define CC1101_AGCCTRL1 0x1C
 #define CC1101_AGCCTRL0 0x1D
-#define CC1101_WOREVT1  0x1E /* Timeout event 0 : octet haut */
-#define CC1101_WOREVT0  0x1F /* Timeout event 0 : octet bas */
+#define CC1101_WOREVT1  0x1E /* Timeout event 0, octet haut */
+#define CC1101_WOREVT0  0x1F /* Timeout event 0, octet bas */
 #define CC1101_WORCTRL  0x20
 #define CC1101_FREND1   0x21
 #define CC1101_FREND0   0x22
@@ -66,17 +66,17 @@ extern "C" {
 #define CC1101_TEST1    0x2D
 #define CC1101_TEST0    0x2E
 
-/* Strobes : BURST indisponible ; WRITE ignoré */
+/* Strobes, BURST indispo, WRITE ignoré */
 #define CC1101_STROBE_SRES 0x30
 #define CC1101_STROBE_SFSTXON \
-    0x31 /* Calibration si FS_AUTOCAL=1 ; RX avec CCA attend avec synthétiseur actif */
+    0x31 /* Calibration si FS_AUTOCAL=1, RX avec CCA attend synthé actif */
 #define CC1101_STROBE_SXOFF 0x32
 #define CC1101_STROBE_SCAL \
     0x33 /* SCAL utilisable depuis IDLE sans désactiver FS_AUTOCAL */
 #define CC1101_STROBE_SRX \
-    0x34 /* Depuis IDLE : calibration si FS_AUTOCAL=1 */
+    0x34 /* Depuis IDLE, calibration si FS_AUTOCAL=1 */
 #define CC1101_STROBE_STX \
-    0x35 /* Depuis IDLE : calibration si AUTOCAL ; depuis RX/CCA : canal libre requis */
+    0x35 /* Depuis IDLE, calibration si AUTOCAL, depuis RX/CCA canal libre requis */
 #define CC1101_STROBE_SIDLE \
     0x36
 #define CC1101_STROBE_SWOR \
@@ -91,27 +91,27 @@ extern "C" {
 #define CC1101_STROBE_SNOP \
     0x3D /* NOP permet lecture status chip */
 
-/* Status : BURST requis, lecture un registre à la fois */
+/* Status, BURST requis, lecture un registre à la fois */
 #define CC1101_STATUS_PARTNUM    0x30
 #define CC1101_STATUS_VERSION    0x31
 #define CC1101_STATUS_FREQEST    0x32
-#define CC1101_STATUS_LQI        0x33 /* Bit 7 CRC ; bits 6..0 LQI */
+#define CC1101_STATUS_LQI        0x33 /* Bit 7 CRC, bits 6..0 LQI */
 #define CC1101_STATUS_RSSI       0x34
 #define CC1101_STATUS_MARCSTATE  0x35
-#define CC1101_STATUS_WORTIME1   0x36 /* WOR time : octet haut */
-#define CC1101_STATUS_WORTIME0   0x37 /* WOR time : octet bas */
+#define CC1101_STATUS_WORTIME1   0x36 /* WOR time, octet haut */
+#define CC1101_STATUS_WORTIME0   0x37 /* WOR time, octet bas */
 #define CC1101_STATUS_PKTSTATUS  0x38
 #define CC1101_STATUS_VCO_VC_DAC 0x39
 #define CC1101_STATUS_TXBYTES \
-    0x3A /* Bit 7 underflow ; bits 6..0 nombre octets */
+    0x3A /* Bit 7 underflow, bits 6..0 nb octets */
 #define CC1101_STATUS_RXBYTES \
-    0x3B /* Bit 7 overflow ; bits 6..0 nombre octets */
+    0x3B /* Bit 7 overflow, bits 6..0 nb octets */
 #define CC1101_STATUS_RCCTRL1_STATUS 0x3C
 #define CC1101_STATUS_RCCTRL0_STATUS 0x3D
 
-/* Registres spéciaux : BURST pour lecture/écriture */
+/* Registres spéciaux BURST pour lecture écriture */
 #define CC1101_PATABLE \
-    0x3E /* PATABLE : huit octets de contrôle PA */
+    0x3E /* PATABLE, 8 octets de contrôle PA */
 #define CC1101_FIFO \
     0x3F /* FIFO combinable avec WRITE/BURST */
 #define CC1101_IOCFG_INV (1 << 6)
@@ -133,23 +133,23 @@ typedef enum {
     CC1101IocfgSerialDataOutput = 0x0D,
     CC1101IocfgCarrierSense = 0x0E,
     CC1101IocfgCrcOk = 0x0F,
-    /* Réservé : 0x10..0x15 */
+    /* Réservé 0x10..0x15 */
     CC1101IocfgRxHardData1 = 0x16,
     CC1101IocfgRxHardData0 = 0x17,
-    /* Réservé : 0x18..0x1A */
+    /* Réservé 0x18..0x1A */
     CC1101IocfgPaPd = 0x1B,
     CC1101IocfgLnaPd = 0x1C,
     CC1101IocfgRxSymbolTick = 0x1D,
-    /* Réservé : 0x1E..0x23 */
+    /* Réservé 0x1E..0x23 */
     CC1101IocfgWorEvnt0 = 0x24,
     CC1101IocfgWorEvnt1 = 0x25,
     CC1101IocfgClk256 = 0x26,
     CC1101IocfgClk32k = 0x27,
-    /* Réservé : 0x28 */
+    /* Réservé 0x28 */
     CC1101IocfgChpRdyN = 0x29,
-    /* Réservé : 0x2A */
+    /* Réservé 0x2A */
     CC1101IocfgXoscStable = 0x2B,
-    /* Réservé : 0x2C..0x2D */
+    /* Réservé 0x2C..0x2D */
     CC1101IocfgHighImpedance = 0x2E,
     CC1101IocfgHW = 0x2F,
     /* Un seul CC1101IocfgClkXoscN en sortie simultanément */
@@ -179,8 +179,8 @@ typedef enum {
     CC1101StateCALIBRATE = 0b100,
     CC1101StateSETTLING = 0b101,
     CC1101StateRXFIFO_OVERFLOW =
-        0b110, /* RX overflow : lire données utiles puis flush SFRX */
-    CC1101StateTXFIFO_UNDERFLOW = 0b111, /* TX underflow : acquitter SFTX */
+        0b110, /* RX overflow, lire données utiles puis flush SFRX */
+    CC1101StateTXFIFO_UNDERFLOW = 0b111, /* TX underflow, acquitter SFTX */
 } CC1101State;
 
 typedef struct {

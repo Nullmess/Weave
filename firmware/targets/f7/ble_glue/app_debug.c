@@ -38,47 +38,47 @@ static SHCI_C2_DEBUG_GeneralConfig_t APPD_GeneralConfig =
     {BLE_DTB_CFG, SYS_DBG_CFG1, {0, 0}, 0, 0, 0, 0, 0};
 
 /* Debug GPIO CPU2 uniquement sur demande support ST */
-/* Timing CPU2 ; port/pin configurables selon disponibilité */
+/* Timing CPU2, port/pin configurables selon dispo */
 
 static const APPD_GpioConfig_t aGpioConfigList[GPIO_CFG_NBR_OF_FEATURES] = {
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_ISR : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_7, 1, 0}, /* BLE_STACK_TICK : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_CMD_PROCESS : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_ACL_DATA_PROCESS : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* SYS_CMD_PROCESS : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* RNG_PROCESS : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVM_PROCESS : actif à l’entrée, inactif à la sortie */
-    {GPIOB, LL_GPIO_PIN_3, 1, 0}, /* IPCC_GENERAL : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_BLE_CMD_RX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_BLE_EVT_TX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_BLE_ACL_DATA_RX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_SYS_CMD_RX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_SYS_EVT_TX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_CLI_CMD_RX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_OT_CMD_RX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_OT_ACK_TX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_CLI_ACK_TX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_MEM_MANAGER_RX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_TRACES_TX : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_6, 1, 0}, /* HARD_FAULT : actif à l’entrée, inactif à la sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_ISR, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_7, 1, 0}, /* BLE_STACK_TICK, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_CMD_PROCESS, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_ACL_DATA_PROCESS, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* SYS_CMD_PROCESS, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* RNG_PROCESS, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVM_PROCESS, actif entrée, inactif sortie */
+    {GPIOB, LL_GPIO_PIN_3, 1, 0}, /* IPCC_GENERAL, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_BLE_CMD_RX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_BLE_EVT_TX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_BLE_ACL_DATA_RX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_SYS_CMD_RX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_SYS_EVT_TX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_CLI_CMD_RX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_OT_CMD_RX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_OT_ACK_TX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_CLI_ACK_TX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_MEM_MANAGER_RX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* IPCC_TRACES_TX, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_6, 1, 0}, /* HARD_FAULT, actif entrée, inactif sortie */
     /* Depuis v1.1.1 */
-    {GPIOC, LL_GPIO_PIN_1, 1, 0}, /* IP_CORE_LP_STATUS : actif à l’entrée, inactif à la sortie */
+    {GPIOC, LL_GPIO_PIN_1, 1, 0}, /* IP_CORE_LP_STATUS, actif entrée, inactif sortie */
     /* Depuis v1.2.0 */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* END_OF_CONNECTION_EVENT : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* TIMER_SERVER_CALLBACK : inversion à l’entrée */
-    {GPIOA, LL_GPIO_PIN_4, 1, 0}, /* PES_ACTIVITY : actif à l’entrée, inactif à la sortie */
-    {GPIOC, LL_GPIO_PIN_0, 1, 0}, /* MB_BLE_SEND_EVT : actif à l’entrée, inactif à la sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* END_OF_CONNECTION_EVENT, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* TIMER_SERVER_CALLBACK, inversion à l'entrée */
+    {GPIOA, LL_GPIO_PIN_4, 1, 0}, /* PES_ACTIVITY, actif entrée, inactif sortie */
+    {GPIOC, LL_GPIO_PIN_0, 1, 0}, /* MB_BLE_SEND_EVT, actif entrée, inactif sortie */
     /* Depuis v1.3.0 */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_NO_DELAY : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_STACK_STORE_NVM_CB : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_WRITE_ONGOING : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_WRITE_COMPLETE : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_CLEANUP : actif à l’entrée, inactif à la sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_NO_DELAY, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* BLE_STACK_STORE_NVM_CB, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_WRITE_ONGOING, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_WRITE_COMPLETE, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_CLEANUP, actif entrée, inactif sortie */
     /* Depuis v1.4.0 */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_START : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* FLASH_EOP : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* FLASH_WRITE : actif à l’entrée, inactif à la sortie */
-    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* FLASH_ERASE : actif à l’entrée, inactif à la sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* NVMA_START, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* FLASH_EOP, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* FLASH_WRITE, actif entrée, inactif sortie */
+    {GPIOA, LL_GPIO_PIN_0, 0, 0}, /* FLASH_ERASE, actif entrée, inactif sortie */
 };
 
 /* Debug GPIO BLE RF uniquement sur demande support ST */
@@ -87,15 +87,15 @@ static const APPD_GpioConfig_t aGpioConfigList[GPIO_CFG_NBR_OF_FEATURES] = {
 
 #if(BLE_DTB_CFG == 7)
 static const APPD_GpioConfig_t aRfConfigList[GPIO_NBR_OF_RF_SIGNALS] = {
-    {GPIOB, LL_GPIO_PIN_2, 0, 0}, /* DTB10 : Tx/Rx SPI */
-    {GPIOB, LL_GPIO_PIN_7, 0, 0}, /* DTB11 : Tx/Tx SPI clock */
-    {GPIOA, LL_GPIO_PIN_8, 0, 0}, /* DTB12 : Tx/Rx ready et SPI select */
-    {GPIOA, LL_GPIO_PIN_9, 0, 0}, /* DTB13 : début Tx/Rx */
-    {GPIOA, LL_GPIO_PIN_10, 0, 0}, /* DTB14 : FSM0 */
-    {GPIOA, LL_GPIO_PIN_11, 0, 0}, /* DTB15 : FSM1 */
-    {GPIOB, LL_GPIO_PIN_8, 0, 0}, /* DTB16 : FSM2 */
-    {GPIOB, LL_GPIO_PIN_11, 0, 0}, /* DTB17 : FSM3 */
-    {GPIOB, LL_GPIO_PIN_10, 0, 0}, /* DTB18 : FSM4 */
+    {GPIOB, LL_GPIO_PIN_2, 0, 0}, /* DTB10, Tx/Rx SPI */
+    {GPIOB, LL_GPIO_PIN_7, 0, 0}, /* DTB11, Tx/Tx SPI clock */
+    {GPIOA, LL_GPIO_PIN_8, 0, 0}, /* DTB12, Tx/Rx ready et SPI select */
+    {GPIOA, LL_GPIO_PIN_9, 0, 0}, /* DTB13, début Tx/Rx */
+    {GPIOA, LL_GPIO_PIN_10, 0, 0}, /* DTB14, FSM0 */
+    {GPIOA, LL_GPIO_PIN_11, 0, 0}, /* DTB15, FSM1 */
+    {GPIOB, LL_GPIO_PIN_8, 0, 0}, /* DTB16, FSM2 */
+    {GPIOB, LL_GPIO_PIN_11, 0, 0}, /* DTB17, FSM3 */
+    {GPIOB, LL_GPIO_PIN_10, 0, 0}, /* DTB18, FSM4 */
 };
 #endif
 

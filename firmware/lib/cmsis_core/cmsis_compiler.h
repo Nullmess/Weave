@@ -1,9 +1,4 @@
-/**************************************************************************//**
- * @file     cmsis_compiler.h
- * @brief    CMSIS compiler generic header file
- * @version  V5.3.0
- * @date     04. April 2023
- ******************************************************************************/
+/** Header CMSIS compiler générique */
 /*
  * Copyright (c) 2009-2023 Arm Limited. All rights reserved.
  *
@@ -120,7 +115,7 @@
 
 /* Compiler TASKING */
 #elif defined ( __TASKING__ )
-  /* Intrinsics CMSIS : liste disponible via carm -?i */
+  /* Intrinsics CMSIS, liste dispo via carm -?i */
 
   #ifndef   __ASM
     #define __ASM                                  __asm

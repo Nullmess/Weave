@@ -106,9 +106,9 @@ void u8x8_DrawGlyph(u8x8_t* u8x8, uint8_t x, uint8_t y, uint8_t encoding) {
     } while(y < tv);
 }
 
-/* Source : http://graphics.stanford.edu/~seander/bithacks.html */
-/* Entrelacement via Binary Magic Numbers ; x/y initialement <65536 */
-/* Bits x pairs, bits y impairs : nombre Morton 32 bits */
+/* Réf http://graphics.stanford.edu/~seander/bithacks.html */
+/* Entrelacement via Binary Magic Numbers ; x/y <65536 */
+/* Bits x pairs, bits y impairs = Morton 32 bits */
 
 uint16_t u8x8_upscale_byte(uint8_t x) {
     uint16_t y = x;
@@ -216,11 +216,11 @@ void u8x8_Draw1x2Glyph(u8x8_t* u8x8, uint8_t x, uint8_t y, uint8_t encoding) {
     } while(y < tv);
 }
 
-/* UTF-8 : 1..6 octets selon le format historique */
-/* 0..7F : 0xxxxxxx ; 80..7FF : 110xxxxx + continuation */
-/* 800..FFFF : 1110xxxx ; 10000..1FFFFF : 11110xxx */
-/* Séquences historiques 5/6 octets : 111110xx/1111110x */
-/* Continuation : 10xxxxxx */
+/* UTF-8 = 1..6 octets selon format historique */
+/* UTF-8 0..7F 0xxxxxxx 80..7FF 110xxxxx + continuation */
+/* UTF-8 800..FFFF 1110xxxx 10000..1FFFFF 11110xxx */
+/* Séquences historiques 5/6 octets 111110xx 1111110x */
+/* Continuation = 10xxxxxx */
 
 void u8x8_utf8_init(u8x8_t* u8x8) {
     u8x8->utf8_state = 0; /* Également reset par u8x8_SetupDefaults */
@@ -237,7 +237,7 @@ uint16_t u8x8_ascii_next(U8X8_UNUSED u8x8_t* u8x8, uint8_t b) {
 
 uint16_t u8x8_utf8_next(u8x8_t* u8x8, uint8_t b) {
     if(b == 0 || b == '\n') /* LF termine la string pour gestion des listes */
-        return 0x0ffff; /* Fin string : séquence UTF-8 incomplète ignorée */
+        return 0x0ffff; /* Fin string séquence UTF-8 incomplète ignorée */
     if(u8x8->utf8_state == 0) {
         if(b >= 0xfc) /* Séquence de six octets */
         {

@@ -51,16 +51,12 @@
 #include "u8g2.h"
 #include <assert.h>
 
-/*
-  u8g2_ll_hvline_vertical_top_lsb
-    SSD13xx
-    UC1701    
-*/
+/* u8g2_ll_hvline_vertical_top_lsb SSD13xx UC1701 */
 
 #ifdef U8G2_WITH_HVLINE_SPEED_OPTIMIZATION
 
 /* x/y locaux au buffer ; len en pixels, non nul */
-/* dir : 0 horizontal ; 1 vertical ; clipping déjà effectué */
+/* dir = 0 horizontal ; 1 vertical ; clipping déjà fait */
 
 void u8g2_ll_hvline_vertical_top_lsb(
     u8g2_t* u8g2,
@@ -77,7 +73,7 @@ void u8g2_ll_hvline_vertical_top_lsb(
                        u8g2_GetU8x8(u8g2)->display_info->tile_width * u8g2->tile_buf_height * 8;
 #endif
 
-    /* Octets verticaux : LSB en haut, MSB en bas */
+    /* Octets verticaux = LSB en haut, MSB en bas */
     bit_pos = y; /* Troncature overflow acceptable ici */
     bit_pos &= 7; /* Seuls les trois bits inférieurs requis */
     mask = 1;
@@ -88,7 +84,7 @@ void u8g2_ll_hvline_vertical_top_lsb(
     if(u8g2->draw_color <= 1) or_mask = mask;
     if(u8g2->draw_color != 1) xor_mask = mask;
 
-    offset = y; /* y peut être 8 bits ; calcul en 16 bits requis */
+    offset = y; /* y peut être 8 bits ; calcul 16 bits requis */
     offset &= ~7;
     offset *= u8g2_GetU8x8(u8g2)->display_info->tile_width;
     ptr = u8g2->tile_buf_ptr;
@@ -141,13 +137,13 @@ static void u8g2_draw_pixel_vertical_top_lsb(u8g2_t* u8g2, u8g2_uint_t x, u8g2_u
     uint8_t* ptr;
     uint8_t bit_pos, mask;
 
-    /* Octets verticaux : LSB en haut, MSB en bas */
+    /* Octets verticaux = LSB en haut, MSB en bas */
     bit_pos = y; /* Troncature overflow acceptable ici */
     bit_pos &= 7; /* Seuls les trois bits inférieurs requis */
     mask = 1;
     mask <<= bit_pos;
 
-    offset = y; /* y peut être 8 bits ; calcul en 16 bits requis */
+    offset = y; /* y peut être 8 bits ; calcul 16 bits requis */
     offset &= ~7;
     offset *= u8g2_GetU8x8(u8g2)->display_info->tile_width;
     ptr = u8g2->tile_buf_ptr;
@@ -159,7 +155,7 @@ static void u8g2_draw_pixel_vertical_top_lsb(u8g2_t* u8g2, u8g2_uint_t x, u8g2_u
 }
 
 /* x/y locaux au buffer ; len en pixels, non nul */
-/* dir : 0 horizontal ; 1 vertical ; clipping déjà effectué */
+/* dir = 0 horizontal ; 1 vertical ; clipping déjà fait */
 
 void u8g2_ll_hvline_vertical_top_lsb(
     u8g2_t* u8g2,
@@ -184,15 +180,12 @@ void u8g2_ll_hvline_vertical_top_lsb(
 
 #endif
 
-/*
-  u8g2_ll_hvline_horizontal_right_lsb
-    ST7920
-*/
+/* u8g2_ll_hvline_horizontal_right_lsb ST7920 */
 
 #ifdef U8G2_WITH_HVLINE_SPEED_OPTIMIZATION
 
 /* x/y locaux au buffer ; len en pixels, non nul */
-/* dir : 0 horizontal ; 1 vertical ; clipping déjà effectué */
+/* dir = 0 horizontal ; 1 vertical ; clipping déjà fait */
 
 /* SH1122, LD7032, ST7920, ST7986, LC7981, T6963, SED1330, RA8835, MAX7219, LS0 */
 void u8g2_ll_hvline_horizontal_right_lsb(
@@ -212,7 +205,7 @@ void u8g2_ll_hvline_horizontal_right_lsb(
     mask = 128;
     mask >>= bit_pos;
 
-    offset = y; /* y peut être 8 bits ; calcul en 16 bits requis */
+    offset = y; /* y peut être 8 bits ; calcul 16 bits requis */
     offset *= tile_width;
     offset += x >> 3;
     ptr = u8g2->tile_buf_ptr;
@@ -253,14 +246,14 @@ static void u8g2_draw_pixel_horizontal_right_lsb(u8g2_t* u8g2, u8g2_uint_t x, u8
     uint8_t* ptr;
     uint8_t bit_pos, mask;
 
-    /* Octets verticaux : LSB en haut, MSB en bas */
+    /* Octets verticaux = LSB en haut, MSB en bas */
     bit_pos = x; /* Troncature overflow acceptable ici */
     bit_pos &= 7; /* Seuls les trois bits inférieurs requis */
     mask = 128;
     mask >>= bit_pos;
     x >>= 3;
 
-    offset = y; /* y peut être 8 bits ; calcul en 16 bits requis */
+    offset = y; /* y peut être 8 bits ; calcul 16 bits requis */
     offset *= u8g2_GetU8x8(u8g2)->display_info->tile_width;
     offset += x;
     ptr = u8g2->tile_buf_ptr;
@@ -271,7 +264,7 @@ static void u8g2_draw_pixel_horizontal_right_lsb(u8g2_t* u8g2, u8g2_uint_t x, u8
 }
 
 /* x/y locaux au buffer ; len en pixels, non nul */
-/* dir : 0 horizontal ; 1 vertical ; clipping déjà effectué */
+/* dir = 0 horizontal ; 1 vertical ; clipping déjà fait */
 
 /* SH1122, LD7032, ST7920, ST7986, LC7981, T6963, SED1330, RA8835, MAX7219, LS0 */
 void u8g2_ll_hvline_horizontal_right_lsb(

@@ -1,4 +1,4 @@
-/* Buffers pleins transmis par pointeur, puis rendus au pool après lecture */
+/* Buffers pleins passés par pointeur, rendus au pool après lecture */
 
 #pragma once
 #include <furi.h>
@@ -21,7 +21,7 @@ BufferStream* buffer_stream_alloc(size_t buffer_size, size_t buffers_count);
 
 void buffer_stream_free(BufferStream* buffer_stream);
 
-/* ISR : buffer transmis uniquement une fois plein */
+/* ISR = buffer transmis seulement une fois plein */
 
 bool buffer_stream_send_from_isr(BufferStream* buffer_stream, const uint8_t* data, size_t size);
 

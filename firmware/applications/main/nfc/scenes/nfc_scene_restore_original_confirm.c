@@ -48,6 +48,6 @@ bool nfc_scene_restore_original_confirm_on_event(void* context, SceneManagerEven
 void nfc_scene_restore_original_confirm_on_exit(void* context) {
     NfcApp* nfc = context;
 
-    // Clean view
+    // Vue clean
     dialog_ex_reset(nfc->dialog_ex);
 }

@@ -116,7 +116,7 @@ let views = {
 eventLoop.subscribe(views.demos.chosen, function (_sub, index, gui, eventLoop, views) {
     if (index === 0) {
         gui.viewDispatcher.switchTo(views.loading);
-        // Loading consomme Back, empêchant callback navigation
+        // Loading consomme Back, bloque callback navigation
 
         eventLoop.subscribe(eventLoop.timer("oneshot", 1000), function (_sub, _, gui, views) {
             gui.viewDispatcher.switchTo(views.demos);

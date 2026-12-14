@@ -143,7 +143,7 @@ void subghz_protocol_decoder_kia_feed(void* context, bool level, uint32_t durati
         if(level) {
             if(duration >=
                (subghz_protocol_kia_const.te_long + subghz_protocol_kia_const.te_delta * 2UL)) {
-                //Found stop bit
+                // Stop bit trouvé
                 instance->decoder.parser_step = KIADecoderStepReset;
                 if(instance->decoder.decode_count_bit ==
                    subghz_protocol_kia_const.min_count_bit_for_found) {
@@ -206,14 +206,7 @@ uint8_t subghz_protocol_kia_crc8(uint8_t* data, size_t len) {
 
 /* Décodage des données reçues */
 static void subghz_protocol_kia_check_remote_controller(SubGhzBlockGeneric* instance) {
-    /*
-    *   0x0F 0112 43B04EC 1 7D
-    *   0x0F 0113 43B04EC 1 DF
-    *   0x0F 0114 43B04EC 1 30
-    *   0x0F 0115 43B04EC 2 13
-    *   0x0F 0116 43B04EC 3 F5
-    *         CNT  Serial K CRC8 Kia (CRC8, poly 0x7f, start_crc 0x08)
-    */
+    /* Exemples Kia CNT Serial K CRC8 poly 0x7f start_crc 0x08 */
 
     instance->serial = (uint32_t)((instance->data >> 12) & 0x0FFFFFFF);
     instance->btn = (instance->data >> 8) & 0x0F;

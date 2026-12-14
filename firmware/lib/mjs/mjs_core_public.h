@@ -25,14 +25,14 @@ extern "C" {
 #define MJS_ENABLE_DEBUG 0
 #endif
 
-/* IEEE754 : 64 bits, signe 1, exposant 11, mantisse 52 */
-/* Exposant tout 1 : mantisse zéro infinity ; MSB mantisse 1 quiet NaN */
-/* Packing mJS : marqueur 0xFFF, tag 4 bits non nul, valeur 48 bits */
-/* Pointeurs 64 bits limités à 48 bits, sign extension requise */
+/* IEEE754, 64 bits, signe 1, exposant 11, mantisse 52 */
+/* Exposant tout 1, mantisse zéro infinity, MSB mantisse 1 quiet NaN */
+/* Packing mJS, marqueur 0xFFF, tag 4 bits non nul, valeur 48 bits */
+/* Pointeurs 64 bits limités à 48 bits, sign extension */
 
 typedef uint64_t mjs_val_t;
 
-/* Tag signe+4 bits ; combinaison (1,0) inutilisée pour éviter infinity */
+/* Tag signe+4 bits, combinaison (1,0) inutilisée pour éviter infinity */
 
 #define MAKE_TAG(s, t) ((uint64_t)(s) << 63 | (uint64_t)0x7ff0 << 48 | (uint64_t)(t) << 48)
 
@@ -41,8 +41,8 @@ typedef uint64_t mjs_val_t;
 #define MJS_TAG_UNDEFINED MAKE_TAG(1, 3)
 #define MJS_TAG_BOOLEAN MAKE_TAG(1, 4)
 #define MJS_TAG_NAN MAKE_TAG(1, 5)
-#define MJS_TAG_STRING_I MAKE_TAG(1, 6) /* String inline : longueur <5 */
-#define MJS_TAG_STRING_5 MAKE_TAG(1, 7) /* String inline : longueur 5 */
+#define MJS_TAG_STRING_I MAKE_TAG(1, 6) /* String inline, longueur <5 */
+#define MJS_TAG_STRING_5 MAKE_TAG(1, 7) /* String inline, longueur 5 */
 #define MJS_TAG_STRING_O MAKE_TAG(1, 8) /* String possédée */
 #define MJS_TAG_STRING_F MAKE_TAG(1, 9) /* String externe */
 #define MJS_TAG_STRING_C MAKE_TAG(1, 10)
@@ -57,7 +57,7 @@ typedef uint64_t mjs_val_t;
 
 #define MJS_TAG_MASK MAKE_TAG(1, 15)
 
-/* Bloc if-0 conservé pour indexation etags de struct mjs */
+/* Bloc if-0 gardé pour indexation etags de struct mjs */
 #if 0
 
 struct mjs {
@@ -81,7 +81,7 @@ enum mjs_type {
     MJS_TYPE_OBJECT_GENERIC,
     MJS_TYPE_OBJECT_ARRAY,
     MJS_TYPE_OBJECT_FUNCTION,
-    /* TODO(dfrank): ajouter éléments pour prototypes si supportés */
+    /* TODO(dfrank) ajouter éléments pour prototypes si supportés */
 
     MJS_TYPES_CNT
 };
@@ -112,13 +112,13 @@ void mjs_destroy(struct mjs* mjs);
 
 mjs_val_t mjs_get_global(struct mjs* mjs);
 
-/* mjs_own requis pour valeurs survivant exec/call ou callback C */
-/* Initialiser mjs_val_t avant own ; sinon comportement indéfini */
-/* Registration protège contre GC ; disown avant fin de vie/libération */
+/* mjs_own requis si valeur survit à exec/call ou callback C */
+/* Initialiser mjs_val_t avant own, sinon comportement indéfini */
+/* Registration protège du GC, disown avant fin de vie/libération */
 
 void mjs_own(struct mjs* mjs, mjs_val_t* v);
 
-/* Renvoie 1 si valeur trouvée ; sinon 0 */
+/* Renvoie 1 si valeur trouvée, sinon 0 */
 
 int mjs_disown(struct mjs* mjs, mjs_val_t* v);
 
@@ -130,29 +130,29 @@ void mjs_set_exec_flags_poller(struct mjs* mjs, mjs_flags_poller_t poller);
 
 void* mjs_get_context(struct mjs* mjs);
 
-/* Préfixe nouveau message avec deux-points ; code erreur initial conservé */
+/* Préfixe nouveau message avec deux-points, code erreur initial gardé */
 
 mjs_err_t mjs_prepend_errorf(struct mjs* mjs, mjs_err_t err, const char* fmt, ...);
 
-/* msg=NULL : MJS error ; print_stack_trace non nul ajoute trace */
+/* msg=NULL MJS error, print_stack_trace non nul ajoute trace */
 
 void mjs_print_error(struct mjs* mjs, FILE* fp, const char* msg, int print_stack_trace);
 
-/* String erreur susceptible d’être remplacée par set_errorf */
+/* String erreur remplaçable par set_errorf */
 
 const char* mjs_strerror(struct mjs* mjs, enum mjs_err err);
 
 const char* mjs_get_stack_trace(struct mjs* mjs);
 
-/* Génération jsc désactivée par défaut ; nécessite GENERATE_JSC et MMAP */
+/* Génération jsc désactivée par défaut, nécessite GENERATE_JSC et MMAP */
 
 void mjs_set_generate_jsc(struct mjs* mjs, int generate_jsc);
 
-/* Depuis cfunction : nombre arguments JS courants */
+/* Depuis cfunction, nb args JS courants */
 
 int mjs_nargs(struct mjs* mjs);
 
-/* Depuis cfunction : argument JS d’index n */
+/* Depuis cfunction, argument JS d'index n */
 
 mjs_val_t mjs_arg(struct mjs* mjs, int n);
 

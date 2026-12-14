@@ -27,18 +27,18 @@ typedef struct {
     CyfralState state;
     CyfralBitState bit_state;
 
-    // high + low period time
+    // Durée période high + low
     uint32_t period_time;
-    // temporary nibble storage
+    // Stockage nibble temporaire
     uint8_t nibble;
-    // data valid flag
+    // Flag data valide
     /* Vérifier uniquement en état READ_STOP_NIBBLE */
     bool data_valid;
-    // nibble index, we expect 8 nibbles
+    // Idx nibble, 8 nibbles attendus
     uint8_t index;
-    /* Index dans nibble : 4 bits */
+    /* Index dans nibble 4 bits */
     uint8_t bit_index;
-    // max period, 230us x clock per us
+    // Période max, 230us x clock per us
     uint32_t max_period;
 } ProtocolCyfralDecoder;
 
@@ -150,7 +150,7 @@ static bool protocol_cyfral_decoder_feed(ProtocolCyfral* proto, bool level, uint
 
         break;
     case CYFRAL_READ_NIBBLE:
-        // read nibbles
+        // Lecture nibbles
         if(protocol_cyfral_decoder_process_bit(cyfral, level, duration, &bit_ready, &bit_value)) {
             if(bit_ready) {
                 cyfral->nibble = (cyfral->nibble << 1) | bit_value;
@@ -182,7 +182,7 @@ static bool protocol_cyfral_decoder_feed(ProtocolCyfral* proto, bool level, uint
                     cyfral->index++;
                 }
 
-                // successfully read 8 nibbles
+                // 8 nibbles lus avec succès
                 if(cyfral->index == 8) {
                     cyfral->state = CYFRAL_READ_STOP_NIBBLE;
                 }
@@ -192,7 +192,7 @@ static bool protocol_cyfral_decoder_feed(ProtocolCyfral* proto, bool level, uint
         }
         break;
     case CYFRAL_READ_STOP_NIBBLE:
-        // read stop nibble
+        // Lecture stop nibble
         if(protocol_cyfral_decoder_process_bit(cyfral, level, duration, &bit_ready, &bit_value)) {
             if(bit_ready) {
                 cyfral->nibble = ((cyfral->nibble << 1) | bit_value) & 0x0F;
@@ -206,7 +206,7 @@ static bool protocol_cyfral_decoder_feed(ProtocolCyfral* proto, bool level, uint
                     break;
                 case 4:
                     if(cyfral->nibble == 0b0001) {
-                        // validate data
+                        // Valider data
                         if(cyfral->data_valid) {
                             decoded = true;
                         } else {

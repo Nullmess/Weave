@@ -12,7 +12,7 @@ struct FuriTimer {
     void* cb_context;
 };
 
-/* Container obligatoirement premier membre */
+/* Container en premier membre obligatoire */
 static_assert(offsetof(FuriTimer, container) == 0);
 
 #define TIMER_DELETED_EVENT (1U << 0)
@@ -29,7 +29,7 @@ static void furi_timer_flush_epilogue(void* context, uint32_t arg) {
 
     EventGroupHandle_t hEvent = context;
 
-    /* FreeRTOS : https://github.com/FreeRTOS/FreeRTOS-Kernel/issues/1142 */
+    /* FreeRTOS, github.com/FreeRTOS/FreeRTOS-Kernel/issues/1142 */
     vTaskSuspendAll();
     xEventGroupSetBits(hEvent, TIMER_DELETED_EVENT);
     (void)xTaskResumeAll();

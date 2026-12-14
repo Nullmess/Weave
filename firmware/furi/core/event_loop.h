@@ -8,19 +8,19 @@
 extern "C" {
 #endif
 
-/* Un abonnement par direction ; flags combinables par OR */
+/* Un abonnement par direction, flags combinables par OR */
 typedef enum {
-    /* In : queue non vide, trigger stream atteint */
-    /* In : semaphore ou mutex libéré */
+    /* In, queue non vide, trigger stream atteint */
+    /* In, semaphore ou mutex libéré */
     FuriEventLoopEventIn = 0x00000001U,
-    /* Out : item retiré ou données stream lues */
-    /* Out : semaphore ou mutex acquis */
+    /* Out, item retiré ou données stream lues */
+    /* Out, semaphore ou mutex acquis */
     FuriEventLoopEventOut = 0x00000002U,
     FuriEventLoopEventMask = 0x00000003U,
-    /* Par défaut : level-triggered, répété tant que niveau non nul */
-    /* In : données disponibles ou primitive libre */
-    /* Out : espace disponible ou primitive acquise */
-    /* Edge-triggered : uniquement les changements dans la direction choisie */
+    /* Défaut level-triggered, répété tant que niveau non nul */
+    /* In, données dispo ou primitive libre */
+    /* Out, espace dispo ou primitive acquise */
+    /* Edge-triggered, seulement changements dans la direction choisie */
     FuriEventLoopEventFlagEdge = 0x00000004U,
     /* Désabonnement automatique après le premier événement */
     FuriEventLoopEventFlagOnce = 0x00000008U,
@@ -31,8 +31,8 @@ typedef enum {
 
 typedef struct FuriEventLoop FuriEventLoop;
 
-/* Une event loop par thread ; usage par son créateur */
-/* Aucune API bloquante sur les objets confiés à l’event loop */
+/* Une event loop par thread, usage par son créateur */
+/* Pas d'API bloquante sur objets confiés à event loop */
 FuriEventLoop* furi_event_loop_alloc(void);
 
 void furi_event_loop_free(FuriEventLoop* instance);
@@ -44,8 +44,8 @@ void furi_event_loop_stop(FuriEventLoop* instance);
 
 typedef void (*FuriEventLoopTickCallback)(void* context);
 
-/* Tick après inactivité, inférieur aux primitives et timers */
-/* Non monotone : ticks ignorés si loop occupée */
+/* Tick après inactivité, < primitives et timers */
+/* Non monotone, ticks ignorés si loop occupée */
 void furi_event_loop_tick_set(
     FuriEventLoop* instance,
     uint32_t interval,

@@ -49,16 +49,16 @@ void HW_IPCC_Tx_Handler(void) {
 }
 
 void HW_IPCC_Enable(void) {
-    /* FUS CPU2 actif : conserver clock IPCC pendant deep sleep CPU1 */
+    /* FUS CPU2 actif, garder clock IPCC en deep sleep CPU1 */
 
-    /* Sortie standby : wakeup CPU2 via EXTI obligatoire */
+    /* Sortie standby, wakeup CPU2 via EXTI obligatoire */
 
     LL_C2_EXTI_EnableEvent_32_63(LL_EXTI_LINE_41);
     LL_EXTI_EnableRisingTrig_32_63(LL_EXTI_LINE_41);
 
-    /* C2BOOT déjà actif via SBSFU : SHCI_C2_Reinit avant saut application */
+    /* C2BOOT déjà actif via SBSFU, SHCI_C2_Reinit avant saut app */
     /* Après premier C2BOOT, clear/set sans effet */
-    /* Sans Reinit, event CPU2 sans effet ; app fixe event flag et C2BOOT */
+    /* Sans Reinit, event CPU2 sans effet, app fixe flag et C2BOOT */
 
     __SEV(); /* Flag interne puis event CPU2 */
     __WFE();

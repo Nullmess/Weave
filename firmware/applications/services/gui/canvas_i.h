@@ -1,7 +1,4 @@
-/**
- * @file canvas_i.h
- * GUI: internal Canvas API
- */
+/** API Canvas interne GUI */
 
 #pragma once
 
@@ -35,8 +32,7 @@ ARRAY_DEF(CanvasCallbackPairArray, CanvasCallbackPair, M_POD_OPLIST); //-V658
 
 ALGO_DEF(CanvasCallbackPairArray, CanvasCallbackPairArray_t);
 
-/** Canvas structure
- */
+/** Struct Canvas */
 struct Canvas {
     u8g2_t fb;
     CanvasOrientation orientation;
@@ -66,16 +62,7 @@ void canvas_set_orientation(Canvas* canvas, CanvasOrientation orientation);
 
 CanvasOrientation canvas_get_orientation(const Canvas* canvas);
 
-/** Draw a u8g2 bitmap
- *
- * @param      u8g2     u8g2 instance
- * @param      x        x coordinate
- * @param      y        y coordinate
- * @param      width    width
- * @param      height   height
- * @param      bitmap   bitmap
- * @param      rotation rotation
- */
+/** Dessine bitmap u8g2 */
 void canvas_draw_u8g2_bitmap(
     u8g2_t* u8g2,
     int32_t x,
@@ -89,12 +76,7 @@ void canvas_draw_u8g2_bitmap(
 
 void canvas_add_framebuffer_callback(Canvas* canvas, CanvasCommitCallback callback, void* context);
 
-/** Remove canvas commit callback.
- *
- * @param      canvas    Canvas instance
- * @param      callback  CanvasCommitCallback
- * @param      context   CanvasCommitCallback context
- */
+/** Retire callback commit canvas */
 void canvas_remove_framebuffer_callback(
     Canvas* canvas,
     CanvasCommitCallback callback,

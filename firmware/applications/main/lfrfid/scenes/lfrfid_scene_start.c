@@ -31,7 +31,7 @@ void lfrfid_scene_start_on_enter(void* context) {
     submenu_set_selected_item(
         submenu, scene_manager_get_scene_state(app->scene_manager, LfRfidSceneStart));
 
-    // clear key
+    // Efface clé
     furi_string_reset(app->file_name);
     app->protocol_id = PROTOCOL_NO;
     app->read_type = LFRFIDWorkerReadTypeAuto;
@@ -51,7 +51,7 @@ bool lfrfid_scene_start_on_event(void* context, SceneManagerEvent event) {
             dolphin_deed(DolphinDeedRfidRead);
             consumed = true;
         } else if(event.event == LfRfidMenuIndexSaved) {
-            /* Sauver état scène dans chaque branche pour gérer annulation chargement */
+            /* Sauve état scène par branche, gère annulation chargement */
 
             scene_manager_set_scene_state(
                 app->scene_manager, LfRfidSceneStart, LfRfidMenuIndexSaved);

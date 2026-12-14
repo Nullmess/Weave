@@ -140,7 +140,7 @@ void view_port_enabled_set(ViewPort* view_port, bool enabled) {
     furi_check(view_port);
 
     /* Notifier sans bloquer système */
-    /* Aucun appel viewport sous un mutex utilisé pour draw */
+    /* Aucun appel viewport sous mutex utilisé pour draw */
     if(furi_mutex_acquire(view_port->mutex, 2) != FuriStatusOk) {
         FURI_LOG_W(TAG, "ViewPort lockup: see %s:%d", __FILE__, __LINE__ - 3);
     }
@@ -182,7 +182,7 @@ void view_port_update(ViewPort* view_port) {
     furi_check(view_port);
 
     /* Notifier sans bloquer système */
-    /* Aucun appel viewport sous un mutex utilisé pour draw */
+    /* Aucun appel viewport sous mutex utilisé pour draw */
     if(furi_mutex_acquire(view_port->mutex, 2) != FuriStatusOk) {
         FURI_LOG_W(TAG, "ViewPort lockup: see %s:%d", __FILE__, __LINE__ - 3);
     }
@@ -203,7 +203,7 @@ void view_port_draw(ViewPort* view_port, Canvas* canvas) {
     furi_check(canvas);
 
     /* Notifier sans bloquer système */
-    /* Aucun appel viewport sous un mutex utilisé pour draw */
+    /* Aucun appel viewport sous mutex utilisé pour draw */
     if(furi_mutex_acquire(view_port->mutex, 2) != FuriStatusOk) {
         FURI_LOG_W(TAG, "ViewPort lockup: see %s:%d", __FILE__, __LINE__ - 3);
     }
@@ -242,7 +242,7 @@ void view_port_set_orientation(ViewPort* view_port, ViewPortOrientation orientat
 ViewPortOrientation view_port_get_orientation(const ViewPort* view_port) {
     furi_check(view_port);
     /* Notifier sans bloquer système */
-    /* Aucun appel viewport sous un mutex utilisé pour draw */
+    /* Aucun appel viewport sous mutex utilisé pour draw */
     if(furi_mutex_acquire(view_port->mutex, 2) != FuriStatusOk) {
         FURI_LOG_W(TAG, "ViewPort lockup: see %s:%d", __FILE__, __LINE__ - 3);
     }

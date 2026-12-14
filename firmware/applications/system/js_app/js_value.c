@@ -143,7 +143,7 @@ static JsValueParseStatus js_value_parse_va(
     if(type_noflags != JsValueTypeObject) destination = va_arg(*out_pointers, void*);
 
     switch(type_noflags) {
-    // Literal terms
+    // Termes littéraux
     case JsValueTypeAny:
         *(mjs_val_t*)destination = *source;
         break;
@@ -155,7 +155,7 @@ static JsValueParseStatus js_value_parse_va(
         return js_value_parse_literal(
             mjs, flags, destination, source, mjs_is_function, "function");
 
-    // Primitive types
+    // Types primitifs
     case JsValueTypeRawPointer: {
         if(js_value_maybe_assign_default(value_decl, source, destination, sizeof(void*))) break;
         if(!mjs_is_foreign(*source)) PREPEND_JS_EXPECTED_ERROR_AND_RETURN(mjs, flags, "pointer");

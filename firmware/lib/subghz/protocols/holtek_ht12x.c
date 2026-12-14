@@ -6,11 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://www.holtek.com/documents/10179/116711/HT12A_Ev130.pdf
- *
- */
+/* Réf https://www.holtek.com/documents/10179/116711/HT12A_Ev130.pdf */
 
 #define TAG "SubGhzProtocolHoltekHt12x"
 
@@ -231,8 +227,7 @@ void subghz_protocol_decoder_holtek_th12x_feed(void* context, bool level, uint32
     case Holtek_HT12XDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short * 28) <
                         subghz_protocol_holtek_th12x_const.te_delta * 20)) {
-            // 18720 us old max value
-            // 12960 us corrected max value
+            // 18720 us ancienne max ; 12960 us max corrigée
             /* Préambule détecté */
             instance->decoder.parser_step = Holtek_HT12XDecoderStepFoundStartBit;
         }
@@ -240,7 +235,7 @@ void subghz_protocol_decoder_holtek_th12x_feed(void* context, bool level, uint32
     case Holtek_HT12XDecoderStepFoundStartBit:
         if((level) && (DURATION_DIFF(duration, subghz_protocol_holtek_th12x_const.te_short) <
                        subghz_protocol_holtek_th12x_const.te_delta)) {
-            //Found StartBit
+            // StartBit trouvé
             instance->decoder.parser_step = Holtek_HT12XDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

@@ -7,14 +7,14 @@
 #define TAG "SubghzFrequencyAnalyzerWorker"
 
 static const uint8_t subghz_preset_ook_58khz[][2] = {
-    {CC1101_MDMCFG4, 0b11110111}, /* Bande passante RX : 58.035714 kHz */
-    /* End  */
+    {CC1101_MDMCFG4, 0b11110111}, /* Bande passante RX, 58.035714 kHz */
+    /* Fin */
     {0, 0},
 };
 
 static const uint8_t subghz_preset_ook_650khz[][2] = {
-    {CC1101_MDMCFG4, 0b00010111}, /* Bande passante RX : 650 kHz */
-    /* End  */
+    {CC1101_MDMCFG4, 0b00010111}, /* Bande passante RX, 650 kHz */
+    /* Fin */
     {0, 0},
 };
 
@@ -75,19 +75,19 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
     cc1101_flush_tx(&furi_hal_spi_bus_handle_subghz);
     cc1101_write_reg(&furi_hal_spi_bus_handle_subghz, CC1101_IOCFG0, CC1101IocfgHW);
     cc1101_write_reg(&furi_hal_spi_bus_handle_subghz, CC1101_MDMCFG3,
-                     0b01111111); // symbol rate
+                     0b01111111); // Symbol rate
     cc1101_write_reg(
         &furi_hal_spi_bus_handle_subghz,
         CC1101_AGCCTRL2,
-        0b00000111); // 00 - DVGA all; 000 - MAX LNA+LNA2; 111 - MAGN_TARGET 42 dB
+        0b00000111); // 00 DVGA all, 000 MAX LNA+LNA2, 111 MAGN_TARGET 42 dB
     cc1101_write_reg(
         &furi_hal_spi_bus_handle_subghz,
         CC1101_AGCCTRL1,
-        0b00001000); /* LNA2 minimum avant LNA ; carrier sense relatif 00 off, absolu 1000 off */
+        0b00001000); /* LNA2 min avant LNA, carrier sense relatif 00 off, absolu 1000 off */
     cc1101_write_reg(
         &furi_hal_spi_bus_handle_subghz,
         CC1101_AGCCTRL0,
-        0b00110000); // 00 - No hysteresis, medium asymmetric dead zone, medium gain ; 11 - 64 samples agc; 00 - Normal AGC, 00 - 4dB boundary
+        0b00110000); // Hysteresis 00, dead zone medium, gain medium, agc 64 samples
 
     furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
 
@@ -105,7 +105,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
         furi_hal_subghz_idle();
         subghz_frequency_analyzer_worker_load_registers(subghz_preset_ook_650khz);
 
-        // First stage: coarse scan
+        // Première étape, scan grossier
         for(size_t i = 0; i < subghz_setting_get_frequency_count(instance->setting); i++) {
             if(furi_hal_subghz_is_frequency_valid(
                    subghz_setting_get_frequency(instance->setting, i))) {
@@ -149,11 +149,11 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
             frequency_rssi.frequency_coarse,
             (double)rssi_min);
 
-        // Second stage: fine scan
+        // Deuxième étape, scan fin
         if(frequency_rssi.rssi_coarse > SUBGHZ_FREQUENCY_ANALYZER_THRESHOLD) {
             furi_hal_subghz_idle();
             subghz_frequency_analyzer_worker_load_registers(subghz_preset_ook_58khz);
-            /* Exemple : -0,3 à +0,3 autour de 433,92 ; pas 20 kHz */
+            /* Exemple -0,3 à +0,3 autour de 433,92, pas 20 kHz */
             for(uint32_t i = frequency_rssi.frequency_coarse - 300000;
                 i < frequency_rssi.frequency_coarse + 300000;
                 i += 20000) {
@@ -184,7 +184,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
             }
         }
 
-        // Deliver results fine
+        // Délivre résultats fins
         if(frequency_rssi.rssi_fine > SUBGHZ_FREQUENCY_ANALYZER_THRESHOLD) {
             FURI_LOG_D(
                 TAG, "=:%lu:%f", frequency_rssi.frequency_fine, (double)frequency_rssi.rssi_fine);
@@ -198,12 +198,12 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
                     subghz_frequency_analyzer_worker_expRunningAverageAdaptive(
                         instance, frequency_rssi.frequency_fine);
             }
-            // Deliver callback
+            // Callback de délivrance
             if(instance->pair_callback) {
                 instance->pair_callback(
                     instance->context, frequency_rssi.frequency_fine, rssi_temp, true);
             }
-        } else if( // Deliver results coarse
+        } else if( // Délivre résultats grossiers
             (frequency_rssi.rssi_coarse > SUBGHZ_FREQUENCY_ANALYZER_THRESHOLD) &&
             (instance->sample_hold_counter < 10)) {
             FURI_LOG_D(
@@ -220,7 +220,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
                     subghz_frequency_analyzer_worker_expRunningAverageAdaptive(
                         instance, frequency_rssi.frequency_coarse);
             }
-            // Deliver callback
+            // Callback de délivrance
             if(instance->pair_callback) {
                 instance->pair_callback(
                     instance->context, frequency_rssi.frequency_coarse, rssi_temp, true);
@@ -245,9 +245,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
     }
 
     furi_hal_subghz_idle();
-    /* Frequency analysis modifies AGC/IOCFG and isolates the RF path.
-     * Restore the CC1101 boot register state before releasing the radio,
-     * otherwise direct-HAL callers inherit a degraded receiver. */
+    /* Restaure registres CC1101 au boot avant libération radio, sinon récepteur dégradé */
     furi_hal_subghz_reset();
     furi_hal_subghz_sleep();
 

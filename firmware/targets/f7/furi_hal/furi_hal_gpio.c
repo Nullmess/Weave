@@ -149,9 +149,9 @@ void furi_hal_gpio_init_ex(
             LL_EXTI_DisableFallingTrig_0_31(exti_line);
         }
 
-        // Prepare alternative part if any
+        // Prépare la partie alternative si besoin
         if(mode == GpioModeAltFunctionPushPull || mode == GpioModeAltFunctionOpenDrain) {
-            // set alternate function
+            // Définit la fonction alternative
             if(furi_hal_gpio_get_pin_num(gpio) < 8) {
                 LL_GPIO_SetAFPin_0_7(gpio->port, gpio->pin, alt_fn);
             } else {
@@ -251,7 +251,7 @@ FURI_ALWAYS_INLINE static void furi_hal_gpio_int_call(uint16_t pin_num) {
     }
 }
 
-/* Interrupt handlers */
+/* Handlers d'interruption */
 void EXTI0_IRQHandler(void) {
     if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_0)) {
         LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_0);

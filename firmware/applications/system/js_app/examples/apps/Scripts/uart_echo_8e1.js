@@ -1,5 +1,4 @@
-// UART 8E1 : huit bits, parité paire, un stop
-// Contrairement au défaut 8N1 sans parité
+// UART 8E1, 8 bits, parité paire, 1 stop, vs 8N1 sans parité
 
 
 let serial = require("serial");

@@ -12,7 +12,7 @@ const api = {
     onUsb: (callback:(frame:number[])=>void) => { const listener = (_:Electron.IpcRendererEvent,data:number[])=>callback(data); ipcRenderer.on('weave:usb:data',listener); return () => ipcRenderer.off('weave:usb:data',listener); },
     onStatus: (callback:(status:string)=>void) => { const listener = (_:Electron.IpcRendererEvent,status:string)=>callback(status); ipcRenderer.on('weave:status',listener); return () => ipcRenderer.off('weave:status',listener); },
 };
-// File and catalog operations use narrow, validated Electron IPC routes.
+// Opés fichier et catalogue via routes IPC Electron étroites et validées
 Object.assign(api, {
     saveFile: (name:string, data:number[]) => ipcRenderer.invoke('weave:file:save',name,data) as Promise<boolean>,
     openFile: () => ipcRenderer.invoke('weave:file:open') as Promise<{name:string;bytes:number[]}|null>,

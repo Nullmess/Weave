@@ -122,10 +122,10 @@ static const IdMapping muni_zones[] = {
     {.id = 0x0006, .name = "Montgomery"},
     {.id = 0x0007, .name = "Powell"},
     {.id = 0x0008, .name = "Civic Center"},
-    {.id = 0x0009, .name = "Van Ness"}, // Guessed
+    {.id = 0x0009, .name = "Van Ness"}, // Deviné
     {.id = 0x000a, .name = "Church"},
     {.id = 0x000b, .name = "Castro"},
-    {.id = 0x000c, .name = "Forest Hill"}, // Guessed
+    {.id = 0x000c, .name = "Forest Hill"}, // Deviné
     {.id = 0x000d, .name = "West Portal"},
     {.id = 0x0019, .name = "Union Square/Market Street"},
     {.id = 0x001a, .name = "Chinatown - Rose Pak"},
@@ -151,7 +151,7 @@ static const IdMapping caltrain_zones[] = {
 
 static const size_t kNumCaltrainZones = COUNT(caltrain_zones);
 
-// Full agency+zone mapping.
+// Mapping complet agence+zone
 
 static const struct {
     uint16_t agency_id;
@@ -205,17 +205,17 @@ static bool dump_ride_history(
     FuriString* parsed_data);
 static bool dump_ride_event(const uint8_t* record, FuriString* parsed_data);
 
-// Unmarshal a 32-bit integer, big endian, unsigned
+// Unmarshal entier 32 bits big endian non signé
 static inline uint32_t get_u32be(const uint8_t* field) {
     return bit_lib_bytes_to_num_be(field, 4);
 }
 
-// Unmarshal a 16-bit integer, big endian, unsigned
+// Unmarshal entier 16 bits big endian non signé
 static uint16_t get_u16be(const uint8_t* field) {
     return bit_lib_bytes_to_num_be(field, 2);
 }
 
-// Unmarshal a 16-bit integer, big endian, signed, two's-complement
+// Unmarshal entier 16 bits big endian signé, complément à deux
 static int16_t get_i16be(const uint8_t* field) {
     uint16_t raw = get_u16be(field);
     if(raw > 0x7fff)
@@ -242,7 +242,7 @@ static bool clipper_parse(const NfcDevice* device, FuriString* parsed_data) {
             if(app != NULL) break;
         }
 
-        /* Sans application compatible : parser abandonné */
+        /* Sans appli compatible parser abandonné */
         if(app == NULL) break;
 
         ClipperCardInfo info;
@@ -325,9 +325,9 @@ static bool get_file_contents(
 }
 
 static bool decode_id_file(const uint8_t* ef8_data, ClipperCardInfo* info) {
-    // Identity file (8)
+    // Fichier identité (8)
 
-    // Byte view
+    // Vue octets
 
     //       0    1    2    3    4    5    6    7    8
     //       +----+----.----.----.----+----.----.----+
@@ -337,19 +337,18 @@ static bool decode_id_file(const uint8_t* ef8_data, ClipperCardInfo* info) {
     //       +----.----.----.----.----.----.----.----+
     // 0x10    ...
 
-    // Field          Datatype   Description
+    // Champ, type, description
 
-    // uk             ?8??       Unknown, 8-bit byte
-    // card_id        U32BE      Card identifier
+    // Champs uk ?8?? 8 bits card_id U32BE identifiant carte
 
     info->serial_number = bit_lib_bytes_to_num_be(&ef8_data[1], 4);
     return true;
 }
 
 static bool decode_cash_file(const uint8_t* ef2_data, ClipperCardInfo* info) {
-    // ECash file (2)
+    // Fichier ECash (2)
 
-    // Byte view
+    // Vue octets
 
     //       0    1    2    3    4    5    6    7    8
     //       +----.----+----.----+----.----.----.----+
@@ -361,18 +360,17 @@ static bool decode_cash_file(const uint8_t* ef2_data, ClipperCardInfo* info) {
     //       +----.----+----.----+----.----.----.----+
     // 0x18  |               unknown                 |
 
-    // Field          Datatype Description
+    // Champ, type, description
 
-    // unk00          U8[2]     Unknown bytes
-    /* counter U16BE : compteur présumé */
-    /* timestamp_1900 U32BE : dernière transaction, secondes */
-    //                          since 1900-01-01 GMT.
-    // unk01          U8[6]     Unknown bytes
-    /* txn_id U16BE : identifiant transaction */
-    /* balance S16BE : solde en centimes */
-    /* Solde signé, négatif possible ; maximum 327.67 USD */
+    // unk00 U8[2], octets inconnus
+    /* counter U16BE, compteur présumé */
+    /* timestamp_1900 U32BE, dernière transaction en secondes */
+    // Depuis 1900-01-01 GMT, unk01 U8[6] octets inconnus
+    /* txn_id U16BE, identifiant transaction */
+    /* balance S16BE, solde en centimes */
+    /* Solde signé, négatif possible, max 327.67 USD */
 
-    // unk02          U8[12]    Unknown bytes.
+    // unk02 U8[12], octets inconnus
 
     info->counter = get_u16be(&ef2_data[2]);
     info->last_updated_tm_1900 = get_u32be(&ef2_data[4]);
@@ -405,7 +403,7 @@ static bool dump_ride_history(
 }
 
 static bool dump_ride_event(const uint8_t* record, FuriString* parsed_data) {
-    // Ride record
+    // Record trajet
 
     //       0    1    2    3    4    5    6    7    8
     //       +----+----+----.----+----.----+----.----+
@@ -418,27 +416,23 @@ static bool dump_ride_event(const uint8_t* record, FuriString* parsed_data) {
     // 0x18  | ?  | ?                 | ?  | ?  | ?  |
     //       +----+----.----.----.----+----+----+----+
 
-    // Field          Datatype Description
+    // Champ, type, description
 
-    // agency         U16BE    Transportation agency identifier.
-    //                         Known ids:
-    //                         1  == AC Transit
-    //                         4  == BART
-    //                         18 == SF MUNI
-    /* fare I16BE : prix déduit, centimes */
-    /* Vehicle ID U16BE ; 0 si absent */
-    /* time_on U32BE : secondes depuis 1900-01-01 GMT */
-    /* time_off U32BE : descente, secondes, si présente */
-    /* Secondes depuis 1900-01-01 GMT ; zéro si sortie absente */
+    // agency U16BE, id agence (1 AC Transit, 4 BART, 18 SF MUNI)
+    /* fare I16BE, prix déduit, centimes */
+    /* Vehicle ID U16BE, 0 si absent */
+    /* time_on U32BE, secondes depuis 1900-01-01 GMT */
+    /* time_off U32BE, descente en secondes si présente */
+    /* Secondes depuis 1900-01-01 GMT, 0 si sortie absente */
 
-    /* zone_on U16BE : zone/station selon agence */
-    /* zone_off U16BE : zone/station de descente selon agence */
-    //                         specific.
+    /* zone_on U16BE, zone/station selon agence */
+    /* zone_off U16BE, zone/station descente selon agence */
+    // Spécifique
     if(record[0] != 0x10) return false;
 
     uint16_t agency_id = get_u16be(&record[2]);
     if(agency_id == 0)
-        // Likely empty record. Skip.
+        // Probablement record vide, skip
         return false;
     const char* agency_name;
     bool ok = get_map_item(agency_id, agency_names, kNumAgencies, &agency_name);
@@ -513,7 +507,7 @@ static bool get_agency_zone_name(uint16_t agency_id, uint16_t zone_id, const cha
     return false;
 }
 
-/* Séparer dollars/cents ; cents toujours positifs */
+/* Sépare dollars/cents, cents toujours positifs */
 
 static void
     decode_usd(int16_t amount_cents, bool* out_is_negative, int16_t* out_usd, uint16_t* out_cents) {
@@ -561,12 +555,12 @@ static void furi_string_cat_timestamp(
 static void epoch_1900_datetime_to_furi(uint32_t seconds, DateTime* out) {
     uint16_t year, month, day, hour, minute, second;
 
-    /* Jours depuis epoch 1900 ; reste pour heure */
+    /* Jours depuis epoch 1900, reste pour heure */
 
     uint32_t absolute_days = seconds / 86400;
     uint32_t seconds_within_day = seconds % 86400;
 
-    /* 1900-01-01 : lundi, jour de semaine 1 */
+    /* 1900-01-01 lundi, jour de semaine 1 */
     uint8_t dow = (absolute_days + 1) % 7;
 
     for(year = 1900;; year++) {
@@ -617,7 +611,7 @@ static const FlipperAppPluginDescriptor clipper_plugin_descriptor = {
     .entry_point = &clipper_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* clipper_plugin_ep(void) {
     return &clipper_plugin_descriptor;
 }

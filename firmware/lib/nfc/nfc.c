@@ -116,7 +116,7 @@ static int32_t nfc_worker_listener(void* context) {
     NfcEvent nfc_event = {.data = event_data};
     NfcCommand command = NfcCommandContinue;
 
-    /* Publish running only after the abort flag target is installed. */
+    /* Publier running seulement après install de la cible abort flag */
     instance->state = NfcStateRunning;
     while(true) {
         FuriHalNfcEvent event = furi_hal_nfc_listener_wait_event(FURI_HAL_NFC_EVENT_WAIT_FOREVER);
@@ -204,7 +204,7 @@ bool nfc_worker_poller_stop_handler(Nfc* instance) {
     instance->config_state = NfcConfigurationStateIdle;
 
     furi_hal_nfc_low_power_mode_start();
-    /* Attendre après field off pour reset alimentation tag */
+    /* Attendre après field off pour reset tag */
     furi_delay_ms(10);
     instance->poller_state = NfcPollerStateStart;
 
@@ -256,8 +256,7 @@ Nfc* nfc_alloc(void) {
     return nfc_alloc_acquired();
 }
 
-/* Internal library API, independent of application-specific SRV_* defines.
- * Caller must free on the same owner thread. */
+/* API interne, indépendante des defines SRV_*, free sur même thread */
 extern bool furi_hal_nfc_try_acquire(uint32_t timeout);
 Nfc* nfc_try_alloc(uint32_t timeout) {
     if(!furi_hal_nfc_try_acquire(timeout)) return NULL;
@@ -333,8 +332,7 @@ void nfc_start(Nfc* instance, NfcEventCallback callback, void* context) {
     }
     instance->comm_state = NfcCommStateIdle;
     furi_thread_start(instance->worker_thread);
-    /* The listener may be stopped immediately after start (e.g. an orphaned
-     * lease). Do not send abort before the worker has installed its target. */
+    /* Listener peut stopper juste après start, pas d'abort avant install cible worker */
     if(instance->mode == NfcModeListener) {
         while(instance->state != NfcStateRunning) furi_delay_tick(1);
     }

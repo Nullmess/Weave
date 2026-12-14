@@ -137,9 +137,7 @@ def verify_cross_windows_native_bindings(directory: Path) -> None:
 
 
 def windows_build_options(host: str, target: str) -> list[str]:
-    # On Linux, Electron Builder would download winCodeSign just to modify the
-    # executable resources. Avoid that optional external dependency for an
-    # unsigned development ZIP. Native Windows packaging retains resource edits.
+    # Linux, évite winCodeSign (optionnel) pour un ZIP dev non signé
     if target == 'windows' and host != 'windows':
         return ['--config.win.signAndEditExecutable=false']
     return []
@@ -151,8 +149,7 @@ def desktop_native_build() -> tuple[list[str], str]:
         return [], 'Disabled via WEAVE_SKIP_DESKTOP'
     from bootstrap_tools import node_tools, ToolUnavailable
     from release_asset import package_desktop
-    # Native first. Linux may also produce Windows unpacked builds; the native
-    # serialport binding must be built for the target or that target is rejected.
+    # Natif d'abord, binding serialport doit cibler la plateforme
     platform = host_platform()
     targets = (["linux", "windows"] if platform == "linux" else
                ["windows", "linux"] if platform == "windows" else ["macos"])
@@ -164,11 +161,10 @@ def desktop_native_build() -> tuple[list[str], str]:
     env = os.environ.copy()
     env['PATH'] = str(Path(node).parent) + os.pathsep + env.get('PATH', '')
     env['npm_config_cache'] = str(USER_CACHE / 'tools' / 'npm-cache')
-    # electron-builder cache is also kept under build/. This can be reused.
+    # Cache electron-builder sous build/, réutilisable
     env['ELECTRON_CACHE'] = str(USER_CACHE / 'tools' / 'electron-cache')
     env['ELECTRON_BUILDER_CACHE'] = str(USER_CACHE / 'tools' / 'electron-builder-cache')
-    # npm 11.10+ refuses git dependencies by default. The lockfile pins one
-    # transitive electron-builder dependency to a commit, so allow it here only.
+    # npm 11.10+ refuse les deps git par défaut, autorisé ici seulement
     env['npm_config_allow_git'] = 'all'
     env['npm_config_fetch_retries'] = '5'
     env['npm_config_fetch_retry_mintimeout'] = '2500'
@@ -189,8 +185,7 @@ def desktop_native_build() -> tuple[list[str], str]:
         )
 
     try:
-        # An interrupted `npm install` can leave node_modules/.bin behind while
-        # react-dom or other modules are missing. Verify concrete dependencies.
+        # npm interrompu peut laisser node_modules/.bin sans react-dom, vérifier les deps
         if not installed():
             if os.environ.get('WEAVE_NO_INSTALL') == '1':
                 return [], 'npm dependencies incomplete (WEAVE_NO_INSTALL=1)'
@@ -288,7 +283,7 @@ def main() -> int:
                 print('Weave: current OS desktop build missing; check npm/network logs.', file=sys.stderr)
                 return 1
             return 0
-        # Do not let previous-version or previous-attempt files masquerade as new builds.
+        # Pas de fichiers d'anciennes versions passés pour des builds neufs
         names = filenames(VERSION)
         OUT.mkdir(parents=True, exist_ok=True)
         for name in names.values():
@@ -315,13 +310,11 @@ def main() -> int:
         if len(built) != len(KINDS):
             print("Weave: remaining native OS builds are available from the manual GitHub Actions workflow.")
             print("Weave: no GH_TOKEN or GitHub repository configuration is required for local builds.")
-        # A six-asset build is complete only when all six release files
-        # have been built. macOS/Windows native bindings require native runners.
+        # Build 6 assets complet seulement si les 6 existent, natifs macOS/Windows requis
         if not options.firmware_only and len(built) != len(KINDS):
             print('Weave: incomplete six-asset build; use the GitHub Actions native runners for missing targets.', file=sys.stderr)
             return 1
-        # A missing macOS binary is expected on non-macOS hosts, but an APK
-        # setup failure must not be reported as a successful full build.
+        # Binaire macOS absent normal hors macOS, mais échec APK = pas un succès
         if not options.firmware_only and os.environ.get('WEAVE_SKIP_ANDROID') != '1' and 'android' not in built:
             print('Weave: Android APK was not produced. Build failed; see Android error above.',
                   file=sys.stderr)

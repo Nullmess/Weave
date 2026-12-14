@@ -27,21 +27,19 @@ static bool native_sha256(const uint8_t* in, size_t size, uint8_t out[32]) {
 }
 WeaveMpuSvcResult weave_mpu_svc_dispatch_native(const WeaveMpuLayout* layout, WeaveMpuRange arena,
     const WeaveMpuSvcContext* context, uint32_t capabilities) {
-    /* SVC exception number is 11. Do not accept calls from other handlers. */
+    /* Numéro d'exception SVC = 11, pas d'appels depuis autres handlers */
     if(!context || __get_IPSR() != 11U || !__get_PRIMASK() ||
        context->frame_address != __get_PSP() || !(__get_CONTROL() & CONTROL_nPRIV_Msk) ||
        arena.base < SRAM1_BASE || (uint64_t)arena.base + arena.size >
        (uint64_t)SRAM1_BASE + SRAM1_SIZE || !weave_dma_guard_valid(arena.base,arena.size)) return WeaveMpuSvcInvalidFrame;
-    /* Lazy FPU stacking must be resolved by the trusted exception entry
-     * before invoking C code that may use floating-point registers. */
+    /* Lazy FPU stacking résolu par l'entrée d'exception de confiance avant code C flottant */
     if(FPU->FPCCR & FPU_FPCCR_LSPACT_Msk) return WeaveMpuSvcInvalidFrame;
     const WeaveMpuCallBackend backend = {NULL, native_read, native_write, native_sha256,
         capabilities, weave_security_hmac_sha256, weave_security_hkdf_sha256, WEAVE_DEFERRED_BACKEND};
     return weave_mpu_svc_complete(layout, arena, context, &backend);
 }
 
-/* Private snapshot, never a pointer into the application's memory. The
- * scheduler is responsible for mapping/unmapping and for exclusive ownership. */
+/* Snapshot privé, jamais un ptr vers mémoire app, scheduler gère mapping et ownership */
 static WeaveMpuLayout active_layout;
 static WeaveMpuRange active_arena;
 static unsigned active_first;

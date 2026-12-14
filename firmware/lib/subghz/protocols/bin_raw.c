@@ -13,7 +13,7 @@
 
 #define TAG "SubGhzProtocolBinRaw"
 
-/* Modifier prudemment : marge RAM limitée */
+/* Modifier prudemment ; marge RAM limitée */
 #define BIN_RAW_BUF_RAW_SIZE  2048
 #define BIN_RAW_BUF_DATA_SIZE 512
 
@@ -162,7 +162,7 @@ void subghz_protocol_encoder_bin_raw_free(void* context) {
 static bool subghz_protocol_encoder_bin_raw_get_upload(SubGhzProtocolEncoderBinRAW* instance) {
     furi_assert(instance);
 
-    /* Segments regroupés en séquence alignée à gauche */
+    /* Segments regroupés, séquence alignée à gauche */
     /* Données upload alignées à droite */
 
     bin_raw_debug_tag(TAG, "Recovery of offset bits in sequences\r\n");
@@ -412,7 +412,7 @@ static bool
         ind = 512;
     }
 
-    /* Durées triées pour intervalle corrélé minimal */
+    /* Durées triées pour intervalle corrélé min */
     for(size_t i = 0; i < ind; i++) {
         for(size_t k = 0; k < BIN_RAW_SEARCH_CLASSES; k++) {
             if(classes[k].count == 0) {
@@ -421,9 +421,9 @@ static bool
                 break;
             } else if(
                 DURATION_DIFF((float)(abs(instance->data_raw[i])), (classes[k].data)) <
-                (classes[k].data / 4)) { /* Tolérance valeur test : 25% */
+                (classes[k].data / 4)) { /* Tolérance valeur test = 25% */
                 classes[k].data += ((float)(abs(instance->data_raw[i])) - classes[k].data) *
-                                   0.05f; //running average k=0.05
+                                   0.05f; // Moyenne glissante k=0.05
                 classes[k].count++;
                 break;
             }
@@ -431,11 +431,11 @@ static bool
     }
 
     // if(classes[BIN_RAW_SEARCH_CLASSES - 1].count != 0) {
-    /* Classifier rempli : signal bruité */
+    /* Classifier rempli = signal bruité */
     //     return false;
     // }
 
-    /* TE minimal avec occurrences >BIN_RAW_TE_MIN_COUNT */
+    /* TE min avec occurrences >BIN_RAW_TE_MIN_COUNT */
     instance->te = subghz_protocol_bin_raw_const.te_long * 2;
 
     bool te_ok = false;
@@ -475,7 +475,7 @@ static bool
         te_ok = true;
         gap = 0; //gap no
     } else {
-        /* Retenir deux durées les plus fréquentes */
+        /* Retenir 2 durées les plus fréquentes */
 
         if((classes[0].count < BIN_RAW_TE_MIN_COUNT) ||
            (classes[1].count < (BIN_RAW_TE_MIN_COUNT >> 1)))
@@ -495,7 +495,7 @@ static bool
             if((delta < 0.20f) || (delta > 0.80f)) {
                 instance->te = (uint32_t)classes[0].data / k;
                 bin_raw_debug_tag(TAG, "K= %d\r\n", k);
-                te_ok = true; //found a correlated duration
+                te_ok = true; // Durée corrélée trouvée
                 break;
             }
         }
@@ -513,7 +513,7 @@ static bool
         }
 
         if((gap / instance->te) <
-           10) { /* Hypothèse : plus grand gap >10 TE */
+           10) { /* Hypothèse = plus grand gap >10 TE */
             gap = 0; /* Gap signal obligatoirement >10 TE */
             bin_raw_type = BinRAWTypeNoGap;
         } else {
@@ -554,7 +554,7 @@ static bool
                         false, instance->data, ind, BIN_RAW_BUF_DATA_SIZE);
                 }
             }
-            /* Gap trouvé : découper en octets complets */
+            /* Gap trouvé = découper en octets complets */
             if(DURATION_DIFF(abs(instance->data_raw[gap_ind]), (int32_t)gap) < gap_delta) {
                 instance->data_markup[data_markup_ind].byte_bias = ind >> 3;
                 instance->data_markup[data_markup_ind++].bit_count = bit_count;
@@ -635,7 +635,7 @@ static bool
             for(uint16_t i = 0; i < data_markup_ind - 1; i++) {
                 if((instance->data_markup[i].bit_count == data_temp) &&
                    (instance->data_markup[i + 1].bit_count == data_temp)) {
-                    /* Parcelles adjacentes de taille identique : comparer data */
+                    /* Parcelles adjacentes même taille = comparer data */
                     bin_raw_debug_tag(
                         TAG,
                         "Comparison of neighboring sequences ind_1=%d ind_2=%d %02X=%02X .... %02X=%02X\r\n",
@@ -666,7 +666,7 @@ static bool
                         /* Premier élément contient offset data valide */
                         instance->data_markup[0].bit_count = instance->data_markup[i].bit_count;
                         instance->data_markup[0].byte_bias = instance->data_markup[i].byte_bias;
-                        //markup end sign
+                        // Signe fin de markup
                         instance->data_markup[1].bit_count = 0;
                         instance->data_markup[1].byte_bias = 0;
 
@@ -799,7 +799,7 @@ static bool
         ind = 0;
         for(size_t i = 0; i < instance->data_raw_ind; i++) {
             int data_temp = (int)(roundf((float)(instance->data_raw[i]) / instance->te));
-            if(data_temp == 0) break; /* Intervalle TE/2 : bruit */
+            if(data_temp == 0) break; /* Intervalle TE/2 = bruit */
             bin_raw_debug("%d  ", data_temp);
 
             for(size_t k = 0; k < (size_t)abs(data_temp); k++) {
@@ -819,7 +819,7 @@ static bool
 
         if(ind != 0) {
             bin_raw_type = BinRAWTypeNoGap;
-            //right alignment
+            // Alignement à droite
             uint8_t bit_bias = (subghz_protocol_bin_raw_get_full_byte(ind) << 3) - ind;
 #ifdef BIN_RAW_DEBUG
             bin_raw_debug(
@@ -885,7 +885,7 @@ void subghz_protocol_decoder_bin_raw_data_input_rssi(
             instance->decoder.parser_step = BinRAWDecoderStepWrite;
             bin_raw_debug_tag(TAG, "RSSI\r\n");
         } else {
-            //adaptive noise level adjustment
+            // Ajustement adaptatif du niveau de bruit
             instance->adaptive_threshold_rssi += (rssi - instance->adaptive_threshold_rssi) * 0.2f;
         }
         break;
@@ -943,7 +943,7 @@ void subghz_protocol_decoder_bin_raw_data_input_rssi(
         break;
 
     default:
-        /* États NoParse et autres : restaurer état initial */
+        /* États NoParse et autres = restaure état initial */
         if(rssi < instance->adaptive_threshold_rssi + BIN_RAW_DELTA_RSSI) {
             instance->decoder.parser_step = BinRAWDecoderStepReset;
         }

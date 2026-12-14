@@ -1,4 +1,4 @@
-/* On-device CLI benchmark. Fixed public test vectors, never real secrets. */
+/* Benchmark CLI sur device, vecteurs de test publics fixes, jamais de vrais secrets */
 #include "weave_security.h"
 #include <furi.h>
 #include <stdio.h>
@@ -35,7 +35,7 @@ void weave_security_bench(bool full) {
         weave_security_equal(result, expected, sizeof(result));
     report("PBKDF2-SHA256", ok, start, heap);
     weave_security_wipe(result, sizeof(result));
-    /* Compare caller-scheduled jobs with the same public KAT. */
+    /* Compare jobs planifiés avec le même KAT public */
     WeaveSecurityJob job;
     heap = memmgr_get_free_heap(); start = furi_get_tick();
     bool job_ok = weave_security_job_begin_pbkdf2(&job, (const uint8_t*)"password", 8,
@@ -65,7 +65,7 @@ void weave_security_bench(bool full) {
     ok = weave_security_aead_hw_selftest();
     report("AES-GCM hardware KAT", ok, start, heap);
     if(!ok) return;
-    /* Nonzero inputs and AAD, software/hardware interoperability. */
+    /* Entrées et AAD non nuls, interopérabilité logiciel/matériel */
     uint8_t key[32], nonce[12], aad[16], plain[128], a[128], b[128], ta[16], tb[16];
     memset(key, 0x42, sizeof(key)); memset(nonce, 0x23, sizeof(nonce));
     memset(aad, 0x17, sizeof(aad)); memset(plain, 0x91, sizeof(plain));

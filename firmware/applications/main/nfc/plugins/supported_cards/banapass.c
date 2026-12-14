@@ -157,18 +157,18 @@ static bool banapass_parse(const NfcDevice* device, FuriString* parsed_data) {
             parsed_data, "::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::");
         furi_string_cat_str(parsed_data, "\nBandai Namco Passport\n");
 
-        /* Banapass magic : bloc 1, octets 2..7 */
+        /* Banapass magic, bloc 1, octets 2..7 */
         uint8_t magic_bytes[6];
         for(int i = 0; i < 6; i++) {
             magic_bytes[i] = data->block[1].data[2 + i];
         }
 
-        // verify banapass magic
+        // Vérifie banapass magic
         if(magic_bytes[0] != 'N' || magic_bytes[1] != 'B' || magic_bytes[2] != 'G' ||
            magic_bytes[3] != 'I' || magic_bytes[4] != 'C')
             break;
 
-        /* Checksum banapass : bloc 1, octets 8..15 */
+        /* Checksum banapass, bloc 1, octets 8..15 */
         uint8_t check_sum[8];
         for(int i = 0; i < 8; i++) {
             check_sum[i] = data->block[1].data[8 + i];
@@ -196,7 +196,7 @@ static bool banapass_parse(const NfcDevice* device, FuriString* parsed_data) {
                 int32_t value = 0;
                 uint8_t addr = 0;
                 bool value_found = mf_classic_block_to_value(
-                    &data->block[2], &value, &addr); /* Bloc 2 : value block */
+                    &data->block[2], &value, &addr); /* Bloc 2, value block */
                 if(value_found) {
                     furi_string_cat_printf(parsed_data, "\nValue: %08lX", value);
                 } else {
@@ -210,7 +210,7 @@ static bool banapass_parse(const NfcDevice* device, FuriString* parsed_data) {
                 break;
 
             case banapass_key_b_access_code:
-                /* Banapass access code : bloc 2, offset 6, dix octets decimal-hex */
+                /* Banapass access code, bloc 2, offset 6, 10 octets decimal-hex */
                 uint8_t access_code[10];
 
                 furi_string_cat_printf(parsed_data, "\nAccess Code:\n");
@@ -276,7 +276,7 @@ static const FlipperAppPluginDescriptor banapass_plugin_descriptor = {
     .entry_point = &banapass_plugin,
 };
 
-/* Entrée plugin : pointeur vers descriptor const */
+/* Entrée plugin, pointeur vers descriptor const */
 const FlipperAppPluginDescriptor* banapass_plugin_ep(void) {
     return &banapass_plugin_descriptor;
 }

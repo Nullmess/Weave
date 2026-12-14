@@ -6,12 +6,11 @@
 extern "C" {
 #endif
 
-/* OS helpers : configurer et démarrer tick timer */
+/* Helpers OS, config et démarrage du tick timer */
 
 void furi_hal_os_init(void);
 
-/* Advance OS tick counter
- */
+/* Avance le compteur de ticks OS */
 void furi_hal_os_tick(void);
 
 #ifdef __cplusplus

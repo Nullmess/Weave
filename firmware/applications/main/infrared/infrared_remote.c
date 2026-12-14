@@ -228,7 +228,7 @@ static InfraredErrorCode infrared_remote_batch_start(
     } while(false);
 
     if(INFRARED_ERROR_PRESENT(error)) {
-        /* Supprimer données temporaires et restaurer noms signaux */
+        /* Supprime données tmp et restaure noms signaux */
         flipper_format_buffered_file_close(batch_context.ff_out);
         flipper_format_buffered_file_close(batch_context.ff_in);
         status = storage_common_stat(storage, path_out, NULL);
@@ -325,7 +325,7 @@ static InfraredErrorCode infrared_remote_delete_signal_callback(
         StringArray_remove_v(
             batch->remote->signal_names, batch->signal_index, batch->signal_index + 1);
     } else {
-        // Pass other signals through
+        // Laisse passer les autres signaux
         return infrared_signal_save(
             batch->signal, batch->ff_out, furi_string_get_cstr(batch->signal_name));
     }

@@ -122,7 +122,7 @@ bool path_contains_only_ascii(const char* path) {
         const char c = *name_pos;
 
         const bool is_out_of_range = (c < ' ') || (c > '~');
-        // Cross-platform forbidden character set
+        // Jeu de caractères interdits cross-platform
         const bool is_forbidden = strchr("\\<>*|\":?", c);
 
         if(is_out_of_range || is_forbidden) {

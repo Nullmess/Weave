@@ -51,7 +51,7 @@ void protocol_indala224_decoder_start(ProtocolIndala224* protocol) {
 }
 
 static bool protocol_indala224_check_preamble(uint8_t* data, size_t bit_index) {
-    // Normal preamble: 1 followed by 29 zeros
+    // Préambule normal, 1 suivi de 29 zéros
     if(bit_lib_get_bits(data, bit_index, 8) != 0b10000000) return false;
     if(bit_lib_get_bits(data, bit_index + 8, 8) != 0) return false;
     if(bit_lib_get_bits(data, bit_index + 16, 8) != 0) return false;
@@ -60,7 +60,7 @@ static bool protocol_indala224_check_preamble(uint8_t* data, size_t bit_index) {
 }
 
 static bool protocol_indala224_check_inverted_preamble(uint8_t* data, size_t bit_index) {
-    // Inverted preamble: 0 followed by 29 ones (phase-alternating PSK2 cards)
+    // Préambule inversé, 0 suivi de 29 uns (PSK2 alterné)
     if(bit_lib_get_bits(data, bit_index, 8) != 0b01111111) return false;
     if(bit_lib_get_bits(data, bit_index + 8, 8) != 0xFF) return false;
     if(bit_lib_get_bits(data, bit_index + 16, 8) != 0xFF) return false;
@@ -70,7 +70,7 @@ static bool protocol_indala224_check_inverted_preamble(uint8_t* data, size_t bit
 
 static bool protocol_indala224_can_be_decoded(uint8_t* data) {
     if(!protocol_indala224_check_preamble(data, 0)) return false;
-    /* Seconde frame : préambule identique/inversé, alternance phase PSK2 */
+    /* Seconde frame, préambule identique/inversé, phase PSK2 alternée */
     if(!protocol_indala224_check_preamble(data, INDALA224_ENCODED_BIT_SIZE) &&
        !protocol_indala224_check_inverted_preamble(data, INDALA224_ENCODED_BIT_SIZE)) {
         return false;
@@ -84,8 +84,8 @@ static bool protocol_indala224_decoder_feed_internal(bool polarity, uint32_t tim
     size_t bit_count = (time / INDALA224_US_PER_BIT);
     bool result = false;
 
-    /* Payload zéro : phase PSK2 constante pendant frame complète */
-    /* Run de INDALA224_ENCODED_BIT_SIZE bits légitime, à conserver */
+    /* Payload zéro, phase PSK2 constante sur frame */
+    /* Run de INDALA224_ENCODED_BIT_SIZE bits légitime, à garder */
     if(bit_count <= INDALA224_ENCODED_BIT_SIZE) {
         for(size_t i = 0; i < bit_count; i++) {
             bit_lib_push_bit(data, INDALA224_ENCODED_DATA_SIZE, polarity);
@@ -100,9 +100,9 @@ static bool protocol_indala224_decoder_feed_internal(bool polarity, uint32_t tim
 }
 
 static void protocol_indala224_decoder_save(uint8_t* data_to, const uint8_t* data_from) {
-    /* PSK2 différentiel : registre contient phases, pas données */
-    /* T5577 PSK2 : data[n] = phase[n] XOR phase[n+1] */
-    /* Bit 224 fournit phase suivante pour dernier bit data */
+    /* PSK2 différentiel, registre = phases, pas données */
+    /* T5577 PSK2, data[n] = phase[n] XOR phase[n+1] */
+    /* Bit 224 fournit phase suivante du dernier bit data */
     for(size_t i = 0; i < INDALA224_DECODED_BIT_SIZE; i++) {
         bool phase_current = bit_lib_get_bit(data_from, i);
         bool phase_next = bit_lib_get_bit(data_from, i + 1);
@@ -134,7 +134,7 @@ bool protocol_indala224_decoder_feed(ProtocolIndala224* protocol, bool level, ui
 }
 
 bool protocol_indala224_encoder_start(ProtocolIndala224* protocol) {
-    /* Data raw pour émulation PSK2 ; modulation assurée par yield */
+    /* Data raw pour émulation PSK2, modulation via yield */
     memcpy(protocol->encoded_data, protocol->data, INDALA224_DECODED_DATA_SIZE);
 
     protocol->encoder.data_index = 0;
@@ -160,7 +160,7 @@ LevelDuration protocol_indala224_encoder_yield(ProtocolIndala224* protocol) {
         if(encoder->bit_clock_index >= INDALA224_ENCODER_PULSES_PER_BIT) {
             encoder->bit_clock_index = 0;
 
-            /* PSK2 : inversion phase carrier si bit data=1 */
+            /* PSK2, inversion phase carrier si bit data=1 */
             bool current_bit = bit_lib_get_bit(protocol->encoded_data, encoder->data_index);
             if(current_bit) {
                 encoder->current_polarity = !encoder->current_polarity;
@@ -241,8 +241,8 @@ bool protocol_indala224_write_data(ProtocolIndala224* protocol, void* data) {
     bool result = false;
 
     if(request->write_type == LFRFIDWriteTypeT5577) {
-        // Config: PSK2, RF/32, 7 data blocks (matches Proxmark3 T55X7_INDALA_224_CONFIG_BLOCK)
-        /* T5577 : blocs data bruts, modulation PSK2 par chip */
+        // Config PSK2, RF/32, 7 data blocks (cf Proxmark3 T55X7_INDALA_224_CONFIG_BLOCK)
+        /* T5577, blocs data bruts, modulation PSK2 par chip */
         request->t5577.block[0] = LFRFID_T5577_BITRATE_RF_32 | LFRFID_T5577_MODULATION_PSK2 |
                                   (7 << LFRFID_T5577_MAXBLOCK_SHIFT);
         request->t5577.block[1] = bit_lib_get_bits_32(protocol->data, 0, 32);

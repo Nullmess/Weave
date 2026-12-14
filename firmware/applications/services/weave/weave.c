@@ -34,9 +34,7 @@ void weave_queue_release_if_idle_locked(Weave* weave) {
     }
 }
 
-/* Queues a best-effort remote CLOSE for sockets owned by an unloaded FAP.
- * Call only while holding the Weave mutex. The worker never runs FAP code
- * for these cleanup requests. */
+/* Queue CLOSE distant best-effort pour sockets d'un FAP déchargé, appeler sous mutex Weave */
 void weave_flush_cleanup_locked(Weave* weave) {
     if(weave->closing_count && weave->queue_count < WEAVE_QUEUE_MAX &&
        weave->transport != WeaveTransportNone &&
@@ -60,8 +58,7 @@ void weave_flush_cleanup_locked(Weave* weave) {
     }
 }
 
-/* Release may race with a callback already selected for invocation.
- * Accounting happens under weave->mutex before the callback is dispatched. */
+/* Release peut courir avec callback déjà sélectionné, comptage sous weave->mutex */
 void weave_callback_started_locked(Weave* weave, void* context, const char* appid) {
     WeaveActiveCallback* free_slot = NULL;
     for(size_t i = 0; i < COUNT_OF(weave->callbacks_by_context); i++) {
@@ -97,9 +94,7 @@ void weave_callback_finished(Weave* weave, void* context, const char* appid) {
     furi_mutex_release(weave->mutex);
 }
 
-/* appid scopes even NULL/reused contexts to the submitting application.
- * Keep a dispatched request until its reply/timeout, so a late OPEN success
- * can still be closed remotely without calling into an unloaded FAP. */
+/* appid cible contextes NULL/réutilisés, garder requête jusqu'à reply/timeout */
 static bool owner_matches(const char* owner, void* value, const char* appid,
                           void* context, bool all) {
     return !strcmp(owner, appid) && (all || value == context);
@@ -126,7 +121,7 @@ static void detach_locked(Weave* weave, const char* appid, void* context, bool a
     for(size_t i = 0; i < COUNT_OF(weave->sessions); i++) {
         WeaveTrackedSession* session = &weave->sessions[i];
         if(session->id && owner_matches(session->appid, session->owner, appid, context, all)) {
-            /* OPEN admission reserves one slot for every live/pending socket. */
+            /* Admission OPEN réserve un slot par socket vivant ou en attente */
             furi_check(weave->closing_count < COUNT_OF(weave->closing_sessions));
             WeaveTrackedSession* closing = &weave->closing_sessions[weave->closing_count++];
             *closing = *session;
@@ -204,7 +199,7 @@ static bool http_method(const char* method) {
         !strcmp(method, "PUT") || !strcmp(method, "PATCH") ||
         !strcmp(method, "DELETE") || !strcmp(method, "HEAD"));
 }
-/* Remove the completed request and advance the bounded FIFO. */
+/* Retire requête terminée, avance la FIFO bornée */
 void weave_reset(Weave* weave) {
     if(!weave->queue_count) return;
     for(size_t i = 1; i < weave->queue_count; i++)
@@ -296,7 +291,7 @@ static WeaveStatus submit_ex(Weave* weave, const char* verb, const char* target,
     if(!weave || !cb || !safe_field(verb, sizeof(((WeaveRequest*)0)->method)) ||
        !safe_field(target, WEAVE_URL_MAX) || size > WEAVE_RESPONSE_MAX || (size && !data))
         return WeaveStatusInvalid;
-    /* Permission check is outside the queue mutex: user consent is blocking. */
+    /* Check permission hors mutex queue, consent user bloquant */
     const bool socket = !strncmp(verb, "TCP_", 4) || !strncmp(verb, "UDP_", 4) ||
                         !strncmp(verb, "WS_", 3);
 #ifndef WEAVE_RESTRICTED_FAP
@@ -314,8 +309,7 @@ static WeaveStatus submit_ex(Weave* weave, const char* verb, const char* target,
     else if(weave->transport == WeaveTransportNone) status = WeaveStatusOffline;
     else if(weave->queue_count >= WEAVE_QUEUE_MAX) status = WeaveStatusBusy;
     else {
-        /* Socket operations are scoped to their creator's callback context.
-         * There is no separate-process memory protection on Flipper. */
+        /* Ops socket scoped au contexte callback créateur, pas de protection mémoire process */
         const bool is_socket = !strncmp(verb, "TCP_", 4) ||
                                !strncmp(verb, "UDP_", 4) ||
                                !strncmp(verb, "WS_", 3);
@@ -373,8 +367,7 @@ WeaveStatus weave_http_request(Weave* w, const char* method, const char* url,
 WeaveStatus weave_http_get(Weave* w, const char* url, WeaveCallback cb, void* ctx) {
     return weave_http_request(w, "GET", url, NULL, 0, cb, ctx);
 }
-/* SD paths an app may upload: not the Weave mailbox folder, not another app's
- * data, no dot segments (FAT is case-insensitive, so compare accordingly). */
+/* Chemins SD uploadables, pas mailbox Weave, pas data d'autre app, pas de dot segments */
 static bool upload_path_ok(const char* path) {
     const size_t n = strlen(path);
     if(n < 6 || strncmp(path, "/ext/", 5) || path[n-1] == '/' || strstr(path, "/../") ||
@@ -397,11 +390,7 @@ WeaveStatus weave_http_upload_file(Weave* w, const char* method, const char* url
        !upload_path_ok(sd_path)) return WeaveStatusInvalid;
     return submit(w, method, url, NULL, 0, sd_path, cb, ctx);
 }
-/* HTTPX payload: "HX1" + method length + method + header count +
- * (name length, 16-bit value length, name, value)* + raw entity bytes.
- * The metadata remains in a bounded 512-byte frame; file uploads append
- * their content from the SD directly without retaining it in SRAM.
- */
+/* Payload HTTPX 'HX1' + méthode + headers + corps brut, metadata dans frame 512 octets */
 static bool http_header_name(const char* name, size_t* len) {
     if(!name) return false;
     size_t n = strnlen(name, 65);
@@ -515,9 +504,7 @@ WeaveStatus weave_socket_open(Weave* w, WeaveSocketType type, const char* host,
         if(strncmp(host, "wss://", 6) && strncmp(host, "ws://", 5)) return WeaveStatusInvalid;
         return submit(w, verb, host, NULL, 0, NULL, cb, ctx);
     }
-    /* TCP/UDP accept hostnames, IPv4, or IPv6 literals. IPv6 literals are
-     * framed as [address]:port on WN2, without changing its protocol version.
-     * The companion performs full IP syntax validation before connecting. */
+    /* TCP/UDP acceptent hostnames, IPv4, IPv6 littéraux, IPv6 framés [addr]port sur WN2 */
     const bool ipv6 = strchr(host, ':') != NULL;
     if(!port || strchr(host, '/') || strchr(host, '[') || strchr(host, ']') ||
        strchr(host, '%') || strlen(host) > WEAVE_URL_MAX - (ipv6 ? 10 : 8))
@@ -560,10 +547,7 @@ WeaveStatus weave_socket_watch(Weave* w, WeaveSocketType type,
 }
 
 #ifndef WEAVE_RESTRICTED_FAP
-/* Remote input. One request at a time; the X25519 secret lives only in this slot
- * and is wiped as soon as the reply (or an error) is delivered or the request
- * disappears from the queue. Reply: version 1, companion public key (32),
- * nonce (12), AES-256-GCM ciphertext, tag (16). */
+/* Remote input, une requête à la fois, secret X25519 effacé après reply ou erreur */
 #define INPUT_HEAD (1U + 32U + 12U)
 static struct {
     uint32_t id;
@@ -645,8 +629,7 @@ WeaveStatus weave_input_request(Weave* weave, const char* prompt, WeaveInputKind
     return status;
 }
 #else
-/* The restricted MPU profile has no spare flash for this API: it always
- * answers Invalid there, so apps must keep their own keyboard. */
+/* Profil MPU restreint sans flash pour cette API, répond toujours Invalid */
 WeaveStatus weave_input_request(Weave* weave, const char* prompt, WeaveInputKind kind,
     size_t max_length, WeaveCallback cb, void* ctx) {
     (void)weave; (void)prompt; (void)kind; (void)max_length; (void)cb; (void)ctx;

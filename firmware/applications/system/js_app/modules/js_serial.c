@@ -207,10 +207,10 @@ static size_t js_serial_receive(JsSerialInst* serial, char* buf, size_t len, uin
         }
         if(flags == 0) { // Timeout
             break;
-        } else if(flags & ThreadEventStop) { // Exit flag
+        } else if(flags & ThreadEventStop) { // Flag exit
             bytes_read = 0;
             break;
-        } else if(flags & ThreadEventCustomDataRx) { // New data received
+        } else if(flags & ThreadEventCustomDataRx) { // Nouvelles données reçues
             size_t rx_len = furi_stream_buffer_receive(
                 serial->rx_stream, &buf[bytes_read], len - bytes_read, 0);
             bytes_read += rx_len;
@@ -312,7 +312,7 @@ static char* js_serial_receive_any(JsSerialInst* serial, size_t* len, uint32_t t
     if(furi_stream_buffer_is_empty(serial->rx_stream)) {
         flags = js_flags_wait(serial->mjs, ThreadEventCustomDataRx, timeout);
     }
-    if(flags & ThreadEventCustomDataRx) { // New data received
+    if(flags & ThreadEventCustomDataRx) { // Nouvelles données reçues
         *len = furi_stream_buffer_bytes_available(serial->rx_stream);
         if(!*len) return NULL;
         char* buf = malloc(*len);
@@ -403,7 +403,7 @@ static bool
         return false;
     }
     mjs_val_t patterns_arg = mjs_arg(mjs, 0);
-    if(mjs_is_string(patterns_arg)) { // Single string pattern
+    if(mjs_is_string(patterns_arg)) { // Pattern string unique
         if(!js_serial_expect_parse_string(mjs, patterns_arg, patterns)) {
             return false;
         }
@@ -414,11 +414,11 @@ static bool
         }
         mjs_val_t array_arg = mjs_array_get(mjs, patterns_arg, 0);
 
-        if(mjs_is_number(array_arg)) { // Binary array pattern
+        if(mjs_is_number(array_arg)) { // Pattern array binaire
             if(!js_serial_expect_parse_array(mjs, patterns_arg, patterns)) {
                 return false;
             }
-        } else if((mjs_is_string(array_arg)) || (mjs_is_array(array_arg))) { // Multiple patterns
+        } else if((mjs_is_string(array_arg)) || (mjs_is_array(array_arg))) { // Patterns multiples
             for(size_t i = 0; i < array_len; i++) {
                 mjs_val_t arg = mjs_array_get(mjs, patterns_arg, i);
 
@@ -499,7 +499,7 @@ static void js_serial_expect(struct mjs* mjs) {
 
     while(1) {
         if(buf_len == 0) {
-            /* Buffer vide : lire octet par octet pour trouver début */
+            /* Buffer vide lire octet par octet pour trouver début */
             size_t bytes_read = js_serial_receive(serial, &compare_buf[0], 1, timeout);
             if(bytes_read != 1) {
                 is_timeout = true;
@@ -550,7 +550,7 @@ static void js_serial_expect(struct mjs* mjs) {
         if(pattern_candidate >= 0) {
             continue;
         }
-        // Nothing found - reset buffer
+        // Rien trouvé, reset buffer
         buf_len = 0;
     }
 

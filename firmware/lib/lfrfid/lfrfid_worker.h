@@ -1,7 +1,4 @@
-/** @file lfrfid_worker.h
- * 
- * LFRFID worker
- */
+/** Worker LFRFID */
 
 #pragma once
 #include <toolbox/protocols/protocol_dict.h>
@@ -25,8 +22,8 @@ typedef enum {
 } LFRFIDWorkerReadType;
 
 typedef enum {
-    LFRFIDWorkerReadSenseStart, /* TODO FL-3516: implémenter */
-    LFRFIDWorkerReadSenseEnd, /* TODO FL-3516: implémenter */
+    LFRFIDWorkerReadSenseStart, /* TODO FL-3516 implémenter */
+    LFRFIDWorkerReadSenseEnd, /* TODO FL-3516 implémenter */
     LFRFIDWorkerReadSenseCardStart,
     LFRFIDWorkerReadSenseCardEnd,
     LFRFIDWorkerReadStartASK,

@@ -25,7 +25,7 @@ def display_build_status():
     Here you could do all kinds of complicated things."""
     bf = GetBuildFailures()
     if bf:
-        # None dans build failures : target inconnu de SCons
+        # None ds build failures, target inconnu de SCons
 
         failures_message = "\n".join([bf_to_str(x) for x in bf if x is not None])
         print()

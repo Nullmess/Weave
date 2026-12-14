@@ -6,10 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-//https://phreakerclub.com/72
-//https://phreakerclub.com/forum/showthread.php?t=7&page=2
-//https://phreakerclub.com/forum/showthread.php?t=274&highlight=magicar
-//!!!  https://phreakerclub.com/forum/showthread.php?t=489&highlight=magicar&page=5
+// Réf https://phreakerclub.com/72 https://phreakerclub.com/forum/showthread.php?t=7&page=2 https://phreakerclub.com/forum/showthread.php?t=274&highlight=magicar https://phreakerclub.com/forum/showthread.php?t=489&highlight=magicar&page=5
 
 #define TAG "SubGhzProtocolScherKhan"
 
@@ -153,7 +150,7 @@ void subghz_protocol_decoder_scher_khan_feed(void* context, bool level, uint32_t
         if(level) {
             if(duration >= (subghz_protocol_scher_khan_const.te_delta * 2UL +
                             subghz_protocol_scher_khan_const.te_long)) {
-                //Found stop bit
+                // Stop bit trouvé
                 instance->decoder.parser_step = ScherKhanDecoderStepReset;
                 if(instance->decoder.decode_count_bit >=
                    subghz_protocol_scher_khan_const.min_count_bit_for_found) {
@@ -205,14 +202,7 @@ void subghz_protocol_decoder_scher_khan_feed(void* context, bool level, uint32_t
 static void subghz_protocol_scher_khan_check_remote_controller(
     SubGhzBlockGeneric* instance,
     const char** protocol_name) {
-    /* 
-    * MAGICAR 51 bit 00000001A99121DE83C3 MAGIC CODE, Dynamic
-    * 0E8C1619E830C -> 000011101000110000010110 0001 1001 1110 1000001100001100
-    * 0E8C1629D830D -> 000011101000110000010110 0010 1001 1101 1000001100001101
-    * 0E8C1649B830E -> 000011101000110000010110 0100 1001 1011 1000001100001110
-    * 0E8C16897830F -> 000011101000110000010110 1000 1001 0111 1000001100001111
-    *                             Serial         Key  Ser ~Key   CNT
-    */
+    /* MAGICAR 51 bits magic code dynamique Serial Key Ser Key CNT */
 
     switch(instance->data_count_bit) {
     case 35: //MAGIC CODE, Static

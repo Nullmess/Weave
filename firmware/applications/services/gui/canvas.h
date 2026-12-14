@@ -23,7 +23,7 @@ typedef enum {
     FontKeyboard,
     FontBigNumbers,
 
-    /* Dernier élément requis pour compter les fonts */
+    /* Dernier élément, sert à compter les fonts */
     FontTotalNumber,
 } Font;
 
@@ -106,11 +106,11 @@ void canvas_invert_color(Canvas* canvas);
 
 void canvas_set_font(Canvas* canvas, Font font);
 
-/* Font u8g2 : tableau const uint8_t */
+/* Font u8g2, tableau const uint8_t */
 
 void canvas_set_custom_u8g2_font(Canvas* canvas, const uint8_t* font);
 
-/* x/y désignent le point baseline */
+/* x/y = point baseline */
 
 void canvas_draw_str(Canvas* canvas, int32_t x, int32_t y, const char* str);
 
@@ -186,7 +186,7 @@ void canvas_draw_circle(Canvas* canvas, int32_t x, int32_t y, size_t radius);
 
 void canvas_draw_disc(Canvas* canvas, int32_t x, int32_t y, size_t radius);
 
-/* x/y : intersection base et hauteur du triangle */
+/* x/y = intersection base et hauteur du triangle */
 
 void canvas_draw_triangle(
     Canvas* canvas,

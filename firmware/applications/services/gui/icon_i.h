@@ -1,7 +1,4 @@
-/**
- * @file icon_i.h
- * GUI: internal Icon API
- */
+/** API Icon interne GUI */
 
 #pragma once
 #include <stdint.h>

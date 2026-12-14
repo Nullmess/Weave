@@ -11,7 +11,7 @@ from flipper.utils.cdc import resolve_port
 
 
 class Main(App):
-    # Sans sous-commandes : reboot/poweroff uniquement, pas wrapper CLI complet
+    # Sans sous-commandes, reboot/poweroff seulement, pas de wrapper CLI
     def init(self):
         self.parser.add_argument("-p", "--port", help="CDC Port", default="auto")
 

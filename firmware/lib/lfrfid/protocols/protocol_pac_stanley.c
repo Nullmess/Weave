@@ -98,7 +98,7 @@ bool protocol_pac_stanley_decoder_feed(ProtocolPACStanley* protocol, bool level,
 
     uint8_t pulses = (uint8_t)roundf((float)duration / PAC_STANLEY_CYCLE_LENGTH);
 
-    // Handle last stopbit & preamble (1 sb, 8 bit preamble)
+    // Gère dernier stopbit + préambule (1 sb, 8 bits)
     if(pulses >= 9 && !protocol->got_preamble) {
         pulses = 8;
         protocol->got_preamble = true;

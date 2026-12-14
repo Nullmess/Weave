@@ -18,8 +18,7 @@ void bt_settings_load(BtSettings* bt_settings) {
     const bool load_success = saved_struct_load(
         BT_SETTINGS_PATH, bt_settings, sizeof(BtSettings), BT_SETTINGS_MAGIC, BT_SETTINGS_VERSION);
 
-    // Weave keeps Bluetooth available at every normal boot, including when the
-    // previously saved settings had Bluetooth switched off.
+    // Weave garde Bluetooth disponible à chaque boot normal, même si réglage sauvé OFF
     if(!load_success || !bt_settings->enabled) {
         if(!load_success) {
             FURI_LOG_W(TAG, "Failed to load settings, enabling Bluetooth by default");

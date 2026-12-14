@@ -6,12 +6,7 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://pdf1.alldatasheet.com/datasheet-pdf/view/82103/HOLTEK/HT640.html
- * https://fccid.io/OJM-CMD-HHLR-XXXA
- *
- */
+/* Réf https://pdf1.alldatasheet.com/datasheet-pdf/view/82103/HOLTEK/HT640.html https://fccid.io/OJM-CMD-HHLR-XXXA */
 
 #define TAG "SubGhzProtocolHoltek"
 
@@ -222,7 +217,7 @@ void subghz_protocol_decoder_holtek_feed(void* context, bool level, uint32_t dur
     case HoltekDecoderStepFoundStartBit:
         if((level) && (DURATION_DIFF(duration, subghz_protocol_holtek_const.te_short) <
                        subghz_protocol_holtek_const.te_delta)) {
-            //Found StartBit
+            // StartBit trouvé
             instance->decoder.parser_step = HoltekDecoderStepSaveDuration;
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;

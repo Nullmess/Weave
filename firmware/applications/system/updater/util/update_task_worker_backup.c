@@ -201,7 +201,7 @@ int32_t update_task_worker_backup_restore(void* context) {
 
     FuriHalRtcBootMode boot_mode = update_task->boot_mode;
     if((boot_mode != FuriHalRtcBootModePreUpdate) && (boot_mode != FuriHalRtcBootModePostUpdate)) {
-        /* no idea how we got here. Do nothing */
+        /* Aucune idée comment on arrive ici, ne rien faire */
         return UPDATE_TASK_NOERR;
     }
 

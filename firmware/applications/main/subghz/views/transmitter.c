@@ -120,7 +120,7 @@ void subghz_view_transmitter_draw(Canvas* canvas, SubGhzViewTransmitterModel* mo
             elements_button_center(canvas, "Send");
             elements_button_right(canvas, "Save");
         } else {
-            //default type SubGhzViewTransmitterModelTypeTx
+            // Type par défaut SubGhzViewTransmitterModelTypeTx
             subghz_view_transmitter_button_right(canvas, "Send");
         }
 

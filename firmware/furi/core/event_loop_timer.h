@@ -13,7 +13,7 @@ typedef enum {
     FuriEventLoopTimerTypePeriodic = 1,
 } FuriEventLoopTimerType;
 
-/* Callback : démarrage/arrêt, création/libération de timers permis */
+/* Callback, démarrage/arrêt et création/libération timers permis */
 typedef void (*FuriEventLoopTimerCallback)(void* context);
 
 typedef struct FuriEventLoopTimer FuriEventLoopTimer;
@@ -33,10 +33,10 @@ void furi_event_loop_timer_start(FuriEventLoopTimer* timer, uint32_t interval);
 
 void furi_event_loop_timer_restart(FuriEventLoopTimer* timer);
 
-/* Aucun callback ; timer déjà arrêté : aucune opération */
+/* Aucun callback, timer déjà arrêté, rien à faire */
 void furi_event_loop_timer_stop(FuriEventLoopTimer* timer);
 
-/* Ticks restants ; 0 si timer arrêté ou expiré */
+/* Ticks restants, 0 si timer arrêté ou expiré */
 uint32_t furi_event_loop_timer_get_remaining_time(const FuriEventLoopTimer* timer);
 
 /* Intervalle en ticks */

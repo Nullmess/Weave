@@ -49,7 +49,7 @@ void console_view_push_line(JsConsoleView* console_view, const char* text, bool 
             if(!line_trimmed) {
                 furi_string_printf(str_temp, "%.*s", LINE_LEN_MAX, text);
             } else {
-                /* Réserver espace pour points de suspension */
+                /* Réserve espace pour points de suspension */
                 furi_string_printf(str_temp, "%.*s  ", LINE_LEN_MAX - 1, text);
             }
             model->text[CONSOLE_LINES - 1] = str_temp;

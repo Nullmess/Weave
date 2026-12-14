@@ -13,7 +13,7 @@ const FuriHalNfcTechBase* const furi_hal_nfc_tech[FuriHalNfcTechNum] = {
     [FuriHalNfcTechIso14443b] = &furi_hal_nfc_iso14443b,
     [FuriHalNfcTechIso15693] = &furi_hal_nfc_iso15693,
     [FuriHalNfcTechFelica] = &furi_hal_nfc_felica,
-    // Add new technologies here
+    // Ajouter les nouvelles technologies ici
 };
 
 FuriHalNfc furi_hal_nfc;
@@ -99,11 +99,11 @@ FuriHalNfcError furi_hal_nfc_init(void) {
             furi_hal_nfc_release();
             break;
         }
-        /* Effacement interrupts */
+        /* Efface les interruptions */
         st25r3916_get_irq(handle);
-        // Mask all interrupts
+        // Masque toutes les interruptions
         st25r3916_mask_irq(handle, ST25R3916_IRQ_MASK_ALL);
-        /* Activation interrupts */
+        /* Active les interruptions */
         furi_hal_nfc_init_gpio_isr();
         /* Désactiver protection surchauffe interne */
         st25r3916_change_test_reg_bits(handle, 0x04, 0x10, 0x10);
@@ -115,7 +115,7 @@ FuriHalNfcError furi_hal_nfc_init(void) {
             break;
         }
 
-        // Measure voltage
+        // Mesure de tension
 
         st25r3916_change_reg_bits(
             handle,
@@ -157,10 +157,10 @@ FuriHalNfcError furi_hal_nfc_init(void) {
             ST25R3916_REG_IO_CONF2,
             ST25R3916_REG_IO_CONF2_miso_pd1 | ST25R3916_REG_IO_CONF2_miso_pd2,
             0x00);
-        /* Résistance driver TX : 1 ohm */
+        /* Résistance driver TX, 1 ohm */
         st25r3916_change_reg_bits(
             handle, ST25R3916_REG_TX_DRIVER, ST25R3916_REG_TX_DRIVER_d_res_mask, 0x00);
-        // Use minimum non-overlap
+        // Non-overlap minimum
         st25r3916_change_reg_bits(
             handle,
             ST25R3916_REG_RES_AM_MOD,
@@ -200,7 +200,7 @@ FuriHalNfcError furi_hal_nfc_init(void) {
             ST25R3916_REG_AUX_MOD,
             ST25R3916_REG_AUX_MOD_lm_dri,
             ST25R3916_REG_AUX_MOD_lm_dri);
-        // Adjust FDT
+        // Ajuste FDT
         st25r3916_change_reg_bits(
             handle,
             ST25R3916_REG_PASSIVE_TARGET,
@@ -227,7 +227,7 @@ FuriHalNfcError furi_hal_nfc_init(void) {
             ST25R3916_REG_OP_CONTROL_en_fd_mask,
             ST25R3916_REG_OP_CONTROL_en_fd_auto_efd);
 
-        // Perform calibration
+        // Lance la calibration
         if(st25r3916_check_reg(
                handle,
                ST25R3916_REG_REGULATOR_CONTROL,
@@ -268,8 +268,7 @@ FuriHalNfcError furi_hal_nfc_acquire(void) {
     return error;
 }
 
-/* Broker-only acquisition. Unlike the public HAL function, a busy shared
- * radio SPI bus is reported without waiting forever. */
+/* Acquisition broker seule, bus SPI radio occupé remonté sans attente infinie */
 extern bool furi_hal_spi_try_acquire_radio(const FuriHalSpiBusHandle* handle, uint32_t timeout);
 bool furi_hal_nfc_try_acquire(uint32_t timeout) {
     if(!furi_hal_nfc.mutex || !furi_hal_spi_try_acquire_radio(&furi_hal_spi_bus_handle_nfc, timeout))
@@ -493,7 +492,7 @@ FuriHalNfcError furi_hal_nfc_poller_tx_common(
 
     FuriHalNfcError err = FuriHalNfcErrorNone;
 
-    // Prepare tx
+    // Prépare TX
     st25r3916_direct_cmd(handle, ST25R3916_CMD_CLEAR_FIFO);
     st25r3916_clear_reg_bits(
         handle, ST25R3916_REG_TIMER_EMV_CONTROL, ST25R3916_REG_TIMER_EMV_CONTROL_nrt_emv);
@@ -506,9 +505,9 @@ FuriHalNfcError furi_hal_nfc_poller_tx_common(
         (ST25R3916_IRQ_MASK_FWL | ST25R3916_IRQ_MASK_TXE | ST25R3916_IRQ_MASK_RXS |
          ST25R3916_IRQ_MASK_RXE | ST25R3916_IRQ_MASK_PAR | ST25R3916_IRQ_MASK_CRC |
          ST25R3916_IRQ_MASK_ERR1 | ST25R3916_IRQ_MASK_ERR2 | ST25R3916_IRQ_MASK_NRE);
-    /* Effacement interrupts */
+    /* Efface les interruptions */
     st25r3916_get_irq(handle);
-    /* Activation interrupts */
+    /* Active les interruptions */
     st25r3916_mask_irq(handle, ~interrupts);
 
     st25r3916_write_fifo(handle, tx_data, tx_bits);

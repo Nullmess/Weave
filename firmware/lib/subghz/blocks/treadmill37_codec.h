@@ -4,8 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* QH-433 / Treadmill37 static OOK: 37 bits, 300/900 us pulses, 6 ms gap.
- * A small transport-independent codec allows host-side regression tests. */
+/* QH-433 / Treadmill37 OOK statique, 37 bits, 300/900 us, gap 6 ms */
 typedef struct {
     uint64_t data;
     uint8_t bits;
@@ -19,13 +18,13 @@ typedef struct {
 } SubGhzTreadmill37Pulse;
 
 void subghz_treadmill37_codec_reset(SubGhzTreadmill37Codec* codec);
-/* Returns true only on a complete, valid frame. */
+/* Vrai seulement si frame complète et valide */
 bool subghz_treadmill37_codec_feed(
     SubGhzTreadmill37Codec* codec,
     bool level,
     uint32_t duration,
     uint64_t* result);
-/* Writes 74 pulse entries; returns zero for invalid key/size/capacity. */
+/* Écrit 74 pulses ; 0 si key/size/capacity invalide */
 size_t subghz_treadmill37_codec_encode(
     uint64_t key,
     uint8_t bits,

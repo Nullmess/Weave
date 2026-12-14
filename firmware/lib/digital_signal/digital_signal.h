@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-// DigitalSignal uses 10 picosecond time units (1 tick = 10 ps).
+// DigitalSignal, unité 10 ps (1 tick = 10 ps)
 /* Convertir unités via macros suivantes */
 
 #define DIGITAL_SIGNAL_MS(x) ((x) * 100000000UL)
@@ -19,7 +19,7 @@ extern "C" {
 
 typedef struct DigitalSignal DigitalSignal;
 
-/* max_size : nombre maximal périodes */
+/* max_size, nb max de périodes */
 
 DigitalSignal* digital_signal_alloc(uint32_t max_size);
 
@@ -29,7 +29,7 @@ void digital_signal_free(DigitalSignal* signal);
 
 void digital_signal_add_period(DigitalSignal* signal, uint32_t ticks);
 
-/* Même niveau final : prolonger période ; ticks unités 10 ps */
+/* Même niveau final, prolonge période, ticks en 10 ps */
 
 void digital_signal_add_period_with_level(DigitalSignal* signal, uint32_t ticks, bool level);
 

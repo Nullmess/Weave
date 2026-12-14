@@ -5,11 +5,11 @@
 
 typedef struct {
     uint32_t id;
-    char method[16]; /* HTTP method or socket operation */
+    char method[16]; /* Méthode HTTP ou opération socket */
     char target[WEAVE_URL_MAX];
     uint8_t body[WEAVE_RESPONSE_MAX];
     uint16_t body_size;
-    char file_path[WEAVE_URL_MAX]; /* optional /ext/ upload source */
+    char file_path[WEAVE_URL_MAX]; /* Source upload /ext/ optionnelle */
 } WeaveRequest;
 
 #define WEAVE_OWNER_SIZE 64
@@ -18,7 +18,7 @@ typedef struct {
     WeaveCallback callback;
     void* context;
     bool dispatched;
-    bool detached; /* In-flight operation retained only for remote cleanup. */
+    bool detached; /* Opération en vol gardée seulement pour nettoyage distant */
     char appid[WEAVE_OWNER_SIZE];
 } WeaveOperation;
 typedef struct {
@@ -31,8 +31,7 @@ typedef struct {
     void* context;
     char appid[WEAVE_OWNER_SIZE];
 } WeaveSocketEventListener;
-/* Companion sessions are ephemeral and scoped to the opening FAP context.
- * This filters unsolicited events; it is not an application sandbox. */
+/* Sessions companion éphémères, scoped au contexte FAP ouvrant, filtre sans être un sandbox */
 typedef struct {
     void* context;
     uint16_t count;
@@ -49,9 +48,7 @@ typedef struct {
 struct Weave {
     FuriMutex* mutex;
     WeaveTransport transport;
-    /* Keep the network request buffer out of RAM while idle. NFC is a large
-     * external FAP and must be able to preload without an unused ~5 KiB FIFO
-     * permanently occupying the heap. Allocations are protected by mutex. */
+    /* Buffer requête réseau hors RAM au repos, NFC doit précharger sans FIFO 5 KiB permanente */
     WeaveOperation* queue;
     uint8_t queue_count;
     WeaveTransportListener listeners[4];
@@ -59,15 +56,15 @@ struct Weave {
     WeaveTrackedSession sessions[WEAVE_TRACKED_SESSIONS];
     WeaveTrackedSession closing_sessions[WEAVE_TRACKED_SESSIONS];
     uint8_t closing_count;
-    char draining_app[WEAVE_OWNER_SIZE]; /* Loader owns the single FAP unload path. */
+    char draining_app[WEAVE_OWNER_SIZE]; /* Loader possède l'unique chemin de déchargement FAP */
     uint32_t next_id;
-    uint32_t callbacks_active; /* total active callbacks (diagnostics) */
-    /* At most 4 queued replies + 4 transport + 4 socket listeners. */
+    uint32_t callbacks_active; /* Total callbacks actifs (diagnostic) */
+    /* Max 4 replies en file, 4 transport, 4 listeners socket */
     WeaveActiveCallback callbacks_by_context[12];
 };
 
 void weave_reset(Weave* weave);
-/* Internal helpers; call only while holding weave->mutex. */
+/* Helpers internes, appeler seulement sous weave->mutex */
 bool weave_queue_reserve_locked(Weave* weave);
 void weave_queue_release_if_idle_locked(Weave* weave);
 void weave_callback_started_locked(Weave* weave, void* context, const char* appid);
@@ -76,7 +73,7 @@ void weave_flush_cleanup_locked(Weave* weave);
 void weave_gateway_attach(Weave* weave, WeaveTransport transport);
 bool weave_gateway_poll(Weave* weave, WeaveRequest* request);
 bool weave_gateway_active(Weave* weave, uint32_t id);
-/* True when the owner released the request while it was in flight. */
+/* True si owner a relâché la requête pendant le vol */
 bool weave_gateway_detached(Weave* weave, uint32_t id);
 void weave_gateway_socket_event(Weave* weave, const WeaveSocketEvent* event);
 bool weave_gateway_reply(Weave* weave, const WeaveResponse* response);

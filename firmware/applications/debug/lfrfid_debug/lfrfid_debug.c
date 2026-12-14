@@ -30,7 +30,7 @@ static LfRfidDebug* lfrfid_debug_alloc(void) {
     view_dispatcher_add_view(
         app->view_dispatcher, LfRfidDebugViewSubmenu, submenu_get_view(app->submenu));
 
-    // Tune view
+    // View Tune
     app->tune_view = lfrfid_debug_view_tune_alloc();
     view_dispatcher_add_view(
         app->view_dispatcher,
@@ -46,7 +46,7 @@ static void lfrfid_debug_free(LfRfidDebug* app) {
     view_dispatcher_remove_view(app->view_dispatcher, LfRfidDebugViewSubmenu);
     submenu_free(app->submenu);
 
-    // Tune view
+    // View Tune
     view_dispatcher_remove_view(app->view_dispatcher, LfRfidDebugViewTune);
     lfrfid_debug_view_tune_free(app->tune_view);
 

@@ -1,7 +1,4 @@
-/**
- * @file button_panel.h
- * GUI: ButtonPanel view module API
- */
+/** API module ButtonPanel GUI */
 
 #pragma once
 
@@ -11,7 +8,7 @@
 extern "C" {
 #endif
 
-/** Button panel module descriptor */
+/** Descriptor module button panel */
 typedef struct ButtonPanel ButtonPanel;
 
 typedef void (*ButtonItemCallback)(void* context, uint32_t index, InputType type);
@@ -29,7 +26,7 @@ void button_panel_reset(ButtonPanel* button_panel);
 void button_panel_reserve(ButtonPanel* button_panel, size_t reserve_x, size_t reserve_y);
 
 /* Position matrix dans limites X/Y allouées */
-/* Matrix guide navigation ; x/y positionnent dessin ; sélection par OK */
+/* Matrix guide navigation, x/y positionnent, sélection par OK */
 void button_panel_add_item(
     ButtonPanel* button_panel,
     uint32_t index,

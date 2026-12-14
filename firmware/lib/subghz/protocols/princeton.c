@@ -6,16 +6,12 @@
 #include "../blocks/generic.h"
 #include "../blocks/math.h"
 
-/*
- * Help
- * https://phreakerclub.com/447
- *
- */
+/* Réf https://phreakerclub.com/447 */
 
 #define TAG "SubGhzProtocolPrinceton"
 
 #define PRINCETON_GUARD_TIME_DEFALUT 30 //GUARD_TIME = PRINCETON_GUARD_TIME_DEFALUT * TE
-/* Guard time dans [15,72], sinon valeur par défaut */
+/* Guard time dans [15,72], sinon défaut */
 
 static const SubGhzBlockConst subghz_protocol_princeton_const = {
     .te_short = 390,
@@ -170,7 +166,7 @@ SubGhzProtocolStatus
                flipper_format, "Guard_time", (uint32_t*)&instance->guard_time, 1)) {
             instance->guard_time = PRINCETON_GUARD_TIME_DEFALUT;
         } else {
-            /* Guard time dans [15,72], sinon valeur par défaut */
+            /* Guard time dans [15,72], sinon défaut */
             if((instance->guard_time < 15) || (instance->guard_time > 72)) {
                 instance->guard_time = PRINCETON_GUARD_TIME_DEFALUT;
             }
@@ -270,7 +266,7 @@ void subghz_protocol_decoder_princeton_feed(void* context, bool level, uint32_t 
                         instance->generic.data = instance->decoder.decode_data;
                         instance->generic.data_count_bit = instance->decoder.decode_count_bit;
                         instance->guard_time = roundf((float)duration / instance->te);
-                        /* Guard time dans [15,72], sinon valeur par défaut */
+                        /* Guard time dans [15,72], sinon défaut */
                         if((instance->guard_time < 15) || (instance->guard_time > 72)) {
                             instance->guard_time = PRINCETON_GUARD_TIME_DEFALUT;
                         }
@@ -373,7 +369,7 @@ SubGhzProtocolStatus
                flipper_format, "Guard_time", (uint32_t*)&instance->guard_time, 1)) {
             instance->guard_time = PRINCETON_GUARD_TIME_DEFALUT;
         } else {
-            /* Guard time dans [15,72], sinon valeur par défaut */
+            /* Guard time dans [15,72], sinon défaut */
             if((instance->guard_time < 15) || (instance->guard_time > 72)) {
                 instance->guard_time = PRINCETON_GUARD_TIME_DEFALUT;
             }

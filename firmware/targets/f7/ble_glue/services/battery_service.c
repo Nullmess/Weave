@@ -12,19 +12,19 @@
 #define TAG "BtBatterySvc"
 
 enum {
-    /* Common states */
+    /* États communs */
     BatterySvcPowerStateUnknown = 0b00,
     BatterySvcPowerStateUnsupported = 0b01,
-    /* Level states */
+    /* États de niveau */
     BatterySvcPowerStateGoodLevel = 0b10,
     BatterySvcPowerStateCriticallyLowLevel = 0b11,
-    /* Charging states */
+    /* États de charge */
     BatterySvcPowerStateNotCharging = 0b10,
     BatterySvcPowerStateCharging = 0b11,
-    /* Discharging states */
+    /* États de décharge */
     BatterySvcPowerStateNotDischarging = 0b10,
     BatterySvcPowerStateDischarging = 0b11,
-    /* Battery states */
+    /* États batterie */
     BatterySvcPowerStateBatteryNotPresent = 0b10,
     BatterySvcPowerStateBatteryPresent = 0b11,
 };
@@ -78,7 +78,7 @@ struct BleServiceBattery {
 
 LIST_DEF(BatterySvcInstanceList, BleServiceBattery*, M_POD_OPLIST);
 
-/* Suivre instances battery pour mettre à jour toutes au changement power */
+/* Suit les instances battery, maj au changement power */
 
 static BatterySvcInstanceList_t instances;
 static bool instances_initialized = false;
@@ -136,7 +136,7 @@ void ble_svc_battery_stop(BleServiceBattery* battery_svc) {
 
 bool ble_svc_battery_update_level(BleServiceBattery* battery_svc, uint8_t battery_charge) {
     furi_check(battery_svc);
-    /* Update battery level characteristic */
+    /* Maj caractéristique niveau batterie */
     return ble_gatt_characteristic_update(
         battery_svc->svc_handle,
         &battery_svc->chars[BatterySvcGattCharacteristicBatteryLevel],
@@ -146,7 +146,7 @@ bool ble_svc_battery_update_level(BleServiceBattery* battery_svc, uint8_t batter
 bool ble_svc_battery_update_power_state(BleServiceBattery* battery_svc, bool charging) {
     furi_check(battery_svc);
 
-    /* Update power state characteristic */
+    /* Maj caractéristique état power */
     BattrySvcPowerState power_state = {
         .level = BatterySvcPowerStateUnsupported,
         .present = BatterySvcPowerStateBatteryPresent,

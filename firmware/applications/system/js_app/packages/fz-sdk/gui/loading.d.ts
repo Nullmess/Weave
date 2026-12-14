@@ -1,4 +1,4 @@
-// Ordre imports event_loop→gui→loading ; Back navigation supprimée
+// Ordre imports event_loop→gui→loading, Back navigation supprimée
 
 
 

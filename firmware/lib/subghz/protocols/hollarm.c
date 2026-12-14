@@ -90,7 +90,7 @@ void subghz_protocol_encoder_hollarm_free(void* context) {
 static void subghz_protocol_encoder_hollarm_get_upload(SubGhzProtocolEncoderHollarm* instance) {
     furi_assert(instance);
 
-    // Generate new key
+    // Génère new key
     uint64_t new_key = (instance->generic.data >> 12) << 12 | (instance->generic.btn << 8);
 
     uint8_t bytesum = ((new_key >> 32) & 0xFF) + ((new_key >> 24) & 0xFF) +
@@ -102,7 +102,7 @@ static void subghz_protocol_encoder_hollarm_get_upload(SubGhzProtocolEncoderHoll
 
     /* Clé émise, GAP entre paquets */
     for(uint8_t i = instance->generic.data_count_bit; i > 0; i--) {
-        /* Décaler gauche deux bits stockés pour reproduire transmission remote */
+        /* Décalage gauche 2 bits pour reproduire transmission remote */
         if(bit_read((instance->generic.data << 2), i - 1)) {
             /* Émission bit 1 */
             instance->encoder.upload[index++] =
@@ -139,20 +139,12 @@ static void subghz_protocol_hollarm_remote_controller(SubGhzBlockGeneric* instan
     instance->btn = (instance->data >> 8) & 0xF;
     instance->serial = (instance->data & 0xFFFFFFF0000) >> 16;
 
-    // Hollarm Decoder
-    // 09.2024 - @xMasterX (MMX)
-    // Thanks @Skorpionm for support!
+    // Hollarm Decoder 09.2024 - @xMasterX (MMX) - @Skorpionm
 
-    // F0B93422FF = FF 8bit Sum
-    // F0B93421FE = FE 8bit Sum
-    // F0B9342401 = 01 8bit Sum
-    // F0B9342805 = 05 8bit Sum
+    // Exemples Hollarm checksum 8 bits Sum
 
     /* Serial décalé 2 bits droite | bouton | somme 8 bits des 4 octets */
-    // 00001111000010111001001101000010 0010  11111111 btn = (0x2)
-    // 00001111000010111001001101000010 0001  11111110 btn = (0x1)
-    // 00001111000010111001001101000010 0100  00000001 btn = (0x4)
-    // 00001111000010111001001101000010 1000  00000101 btn = (0x8)
+    // Exemples Hollarm btn 0x1 0x2 0x4 0x8
 }
 
 SubGhzProtocolStatus
@@ -247,7 +239,7 @@ void subghz_protocol_decoder_hollarm_feed(void* context, bool level, volatile ui
     case HollarmDecoderStepReset:
         if((!level) && (DURATION_DIFF(duration, subghz_protocol_hollarm_const.te_short * 12) <
                         subghz_protocol_hollarm_const.te_delta * 2)) {
-            //Found GAP between parcels
+            // GAP entre parcelles trouvé
             instance->decoder.decode_data = 0;
             instance->decoder.decode_count_bit = 0;
             instance->decoder.parser_step = HollarmDecoderStepSaveDuration;
@@ -264,14 +256,14 @@ void subghz_protocol_decoder_hollarm_feed(void* context, bool level, volatile ui
         break;
     case HollarmDecoderStepCheckDuration:
         if(!level) {
-            /* Bit0 : HIGH200 µs + LOW1000 µs */
+            /* Bit0 = HIGH200 µs + LOW1000 µs */
             if((DURATION_DIFF(instance->decoder.te_last, subghz_protocol_hollarm_const.te_short) <
                 subghz_protocol_hollarm_const.te_delta) &&
                (DURATION_DIFF(duration, subghz_protocol_hollarm_const.te_long) <
                 subghz_protocol_hollarm_const.te_delta)) {
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
                 instance->decoder.parser_step = HollarmDecoderStepSaveDuration;
-                /* Bit1 : HIGH200 µs + LOW1600 µs */
+                /* Bit1 = HIGH200 µs + LOW1600 µs */
             } else if(
                 (DURATION_DIFF(instance->decoder.te_last, subghz_protocol_hollarm_const.te_short) <
                  subghz_protocol_hollarm_const.te_delta) &&
@@ -283,8 +275,8 @@ void subghz_protocol_decoder_hollarm_feed(void* context, bool level, volatile ui
                 /* Fin de clé */
                 DURATION_DIFF(duration, subghz_protocol_hollarm_const.te_short * 12) <
                 subghz_protocol_hollarm_const.te_delta) {
-                /* Gap suivant : bit 0 puis contrôle fin lecture */
-                /* 42 pulses hauts : start/stop potentiel traité comme zéro */
+                /* Gap suivant = bit 0 puis check fin lecture */
+                /* 42 pulses hauts = start/stop potentiel traité comme 0 */
                 subghz_protocol_blocks_add_bit(&instance->decoder, 0);
 
                 /* Lecture terminée à 42 bits */
@@ -300,7 +292,7 @@ void subghz_protocol_decoder_hollarm_feed(void* context, bool level, volatile ui
                                       ((instance->generic.data >> 8) & 0xFF);
 
                     if(bytesum != (instance->generic.data & 0xFF)) {
-                        /* Valider clé par somme */
+                        /* Valide key par somme */
                         instance->generic.data = 0;
                         instance->generic.data_count_bit = 0;
                         instance->decoder.decode_data = 0;

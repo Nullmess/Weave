@@ -81,9 +81,7 @@ static bool subghz_keystore_process_line(SubGhzKeystore* instance, char* line) {
 static void subghz_keystore_mess_with_iv(uint8_t* iv) {
     /* Alignement requis par instruction ldrd */
     furi_assert(((uint32_t)iv) % 4 == 0);
-    // Please do not share decrypted manufacture keys
-    // Sharing them will bring some discomfort to legal owners
-    // And potential legal action against you
+    // Ne pas partager clés fabricant déchiffrées - risque légal
 
     asm volatile("nani%=:                  \n"
                  "ldrd  r0, r2, [%0, #0x0] \n"
@@ -127,7 +125,7 @@ static bool subghz_keystore_read_file(SubGhzKeystore* instance, Stream* stream, 
             ret = stream_read(stream, buffer, FILE_BUFFER_SIZE);
             for(uint16_t i = 0; i < ret; i++) {
                 if(buffer[i] == '\n' && encrypted_line_cursor > 0) {
-                    // Process line
+                    // Traite la ligne
                     if(iv) {
                         /* Alignement 32 plutôt que 16 pour encodage hex */
                         size_t len = strlen(encrypted_line);
@@ -156,7 +154,7 @@ static bool subghz_keystore_read_file(SubGhzKeystore* instance, Stream* stream, 
                     } else {
                         subghz_keystore_process_line(instance, encrypted_line);
                     }
-                    // reset line buffer
+                    // Reset line buffer
                     memset(decrypted_line, 0, SUBGHZ_KEYSTORE_FILE_DECRYPTED_LINE_SIZE);
                     memset(encrypted_line, 0, SUBGHZ_KEYSTORE_FILE_ENCRYPTED_LINE_SIZE);
                     encrypted_line_cursor = 0;
@@ -286,7 +284,7 @@ bool subghz_keystore_save(SubGhzKeystore* instance, const char* file_name, uint8
                 /* Wipe buffer avant packing */
                 memset(decrypted_line, 0, SUBGHZ_KEYSTORE_FILE_DECRYPTED_LINE_SIZE);
                 memset(encrypted_line, 0, SUBGHZ_KEYSTORE_FILE_ENCRYPTED_LINE_SIZE);
-                // Form unecreypted line
+                // Forme ligne non chiffrée
                 int len = snprintf(
                     decrypted_line,
                     SUBGHZ_KEYSTORE_FILE_DECRYPTED_LINE_SIZE,
@@ -302,13 +300,13 @@ bool subghz_keystore_save(SubGhzKeystore* instance, const char* file_name, uint8
                 }
                 furi_assert(len % 16 == 0);
                 furi_assert(len <= SUBGHZ_KEYSTORE_FILE_DECRYPTED_LINE_SIZE);
-                // Form encrypted line
+                // Forme ligne chiffrée
                 if(!furi_hal_crypto_encrypt(
                        (uint8_t*)decrypted_line, (uint8_t*)encrypted_line, len)) {
                     FURI_LOG_E(TAG, "Encryption failed");
                     break;
                 }
-                // HEX Encode encrypted line
+                // HEX encode ligne chiffrée
                 const char xx[] = "0123456789ABCDEF";
                 for(int i = 0; i < len; i++) {
                     size_t cursor = len - i - 1;
@@ -446,7 +444,7 @@ bool subghz_keystore_raw_encrypted_save(
             }
 
             memset(encrypted_line, 0, SUBGHZ_KEYSTORE_FILE_ENCRYPTED_LINE_SIZE);
-            // Form encrypted line
+            // Forme ligne chiffrée
             if(!furi_hal_crypto_encrypt(
                    (uint8_t*)buffer, (uint8_t*)encrypted_line, FILE_BUFFER_SIZE / 2)) {
                 FURI_LOG_E(TAG, "Encryption failed");
@@ -454,7 +452,7 @@ bool subghz_keystore_raw_encrypted_save(
                 break;
             }
 
-            // HEX Encode encrypted line
+            // HEX encode ligne chiffrée
             const char xx[] = "0123456789ABCDEF";
             for(size_t i = 0; i < FILE_BUFFER_SIZE / 2; i++) {
                 size_t cursor = FILE_BUFFER_SIZE / 2 - i - 1;

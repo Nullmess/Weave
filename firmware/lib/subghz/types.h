@@ -31,7 +31,7 @@
 typedef struct SubGhzProtocolRegistry SubGhzProtocolRegistry;
 typedef struct SubGhzEnvironment SubGhzEnvironment;
 
-// Radio Preset
+// Preset radio
 typedef struct {
     FuriString* name;
     uint32_t frequency;
@@ -41,25 +41,25 @@ typedef struct {
 
 typedef enum {
     SubGhzProtocolStatusOk = 0,
-    // Errors
-    SubGhzProtocolStatusError = (-1), ///< General unclassified error
+    // Erreurs
+    SubGhzProtocolStatusError = (-1), ///< Erreur générique
     // Serialize/De-serialize
     SubGhzProtocolStatusErrorParserHeader = (-2), /* Header fichier absent ou invalide */
-    SubGhzProtocolStatusErrorParserFrequency = (-3), ///< Missing `Frequency`
-    SubGhzProtocolStatusErrorParserPreset = (-4), ///< Missing `Preset`
-    SubGhzProtocolStatusErrorParserCustomPreset = (-5), ///< Missing `Custom_preset_module`
-    SubGhzProtocolStatusErrorParserProtocolName = (-6), ///< Missing `Protocol` name
-    SubGhzProtocolStatusErrorParserBitCount = (-7), ///< Missing `Bit`
-    SubGhzProtocolStatusErrorParserKey = (-8), ///< Missing `Key`
-    SubGhzProtocolStatusErrorParserTe = (-9), ///< Missing `Te`
-    SubGhzProtocolStatusErrorParserOthers = (-10), ///< Missing some other mandatory keys
-    // Invalid data
-    SubGhzProtocolStatusErrorValueBitCount = (-11), ///< Invalid bit count value
-    // Encoder issue
-    SubGhzProtocolStatusErrorEncoderGetUpload = (-12), ///< Payload encoder failure
-    // Special Values
+    SubGhzProtocolStatusErrorParserFrequency = (-3), ///< `Frequency` manquant
+    SubGhzProtocolStatusErrorParserPreset = (-4), ///< `Preset` manquant
+    SubGhzProtocolStatusErrorParserCustomPreset = (-5), ///< `Custom_preset_module` manquant
+    SubGhzProtocolStatusErrorParserProtocolName = (-6), ///< Nom `Protocol` manquant
+    SubGhzProtocolStatusErrorParserBitCount = (-7), ///< `Bit` manquant
+    SubGhzProtocolStatusErrorParserKey = (-8), ///< `Key` manquant
+    SubGhzProtocolStatusErrorParserTe = (-9), ///< `Te` manquant
+    SubGhzProtocolStatusErrorParserOthers = (-10), ///< Autres clés obligatoires manquantes
+    // Données invalides
+    SubGhzProtocolStatusErrorValueBitCount = (-11), ///< Nb de bits invalide
+    // Problème encoder
+    SubGhzProtocolStatusErrorEncoderGetUpload = (-12), ///< Échec encodage payload
+    // Valeurs spéciales
     SubGhzProtocolStatusErrorProtocolNotFound = (-13), /* Protocole absent */
-    SubGhzProtocolStatusReserved = 0x7FFFFFFF, ///< Prevents enum down-size compiler optimization.
+    SubGhzProtocolStatusReserved = 0x7FFFFFFF, ///< Évite réduction taille enum par le compilo
 } SubGhzProtocolStatus;
 
 typedef void* (*SubGhzAlloc)(SubGhzEnvironment* environment);
@@ -69,13 +69,13 @@ typedef SubGhzProtocolStatus (
     *SubGhzSerialize)(void* context, FlipperFormat* flipper_format, SubGhzRadioPreset* preset);
 typedef SubGhzProtocolStatus (*SubGhzDeserialize)(void* context, FlipperFormat* flipper_format);
 
-// Decoder specific
+// Spécifique decoder
 typedef void (*SubGhzDecoderFeed)(void* decoder, bool level, uint32_t duration);
 typedef void (*SubGhzDecoderReset)(void* decoder);
 typedef uint8_t (*SubGhzGetHashData)(void* decoder);
 typedef void (*SubGhzGetString)(void* decoder, FuriString* output);
 
-// Encoder specific
+// Spécifique encoder
 typedef void (*SubGhzEncoderStop)(void* encoder);
 typedef LevelDuration (*SubGhzEncoderYield)(void* context);
 
