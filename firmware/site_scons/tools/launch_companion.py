@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import platform
 from pathlib import Path, PurePosixPath
 import shutil
 import stat
@@ -52,6 +54,11 @@ def dev():
                    '--prefer-offline', '--no-audit', '--no-fund']
         result = subprocess.run(command, cwd=DESKTOP, env=env, check=False)
         if result.returncode: return result.returncode
+    try:
+        ensure_electron(npm, env)
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
+        print(f'Weave dev: Electron install failed: {error}', file=sys.stderr)
+        return 1
     print('Weave dev: launching native Electron + Vite (USB CDC supported).', flush=True)
     print('On Linux, /dev/ttyACM* must be accessible to your user.', flush=True)
     print('Ctrl+C closes the native development session.', flush=True)
@@ -59,6 +66,42 @@ def dev():
         return subprocess.run([npm, 'run', 'dev'], cwd=DESKTOP, env=env, check=False).returncode
     except KeyboardInterrupt:
         return 130
+
+
+def electron_zip(version: str, env: dict) -> Path | None:
+    plat = {'win32': 'win32', 'darwin': 'darwin'}.get(sys.platform, 'linux')
+    arch = {'x86_64': 'x64', 'amd64': 'x64', 'aarch64': 'arm64', 'arm64': 'arm64'}.get(platform.machine().lower(), 'x64')
+    name = f'electron-v{version}-{plat}-{arch}.zip'
+    roots = [env.get('ELECTRON_CACHE'), Path.home() / '.cache' / 'electron',
+             Path.home() / 'Library' / 'Caches' / 'electron', Path(os.environ.get('LOCALAPPDATA', '')) / 'electron' / 'Cache']
+    for root in roots:
+        if root and Path(root).is_dir():
+            found = sorted(Path(root).rglob(name))
+            if found: return found[0]
+    return None
+
+
+def ensure_electron(npm: str, env: dict):
+    """Extrait le binaire Electron si son postinstall l'a laissé incomplet."""
+    package = DESKTOP / 'node_modules' / 'electron'
+    version = json.loads((package / 'package.json').read_text(encoding='utf-8'))['version']
+    exe = {'win32': 'electron.exe', 'darwin': 'Electron.app/Contents/MacOS/Electron'}.get(sys.platform, 'electron')
+    dist = package / 'dist'
+    stamp = dist / 'version'
+    if (stamp.is_file() and stamp.read_text(encoding='utf-8').strip().lstrip('v') == version
+            and (dist / exe).exists() and (package / 'path.txt').is_file()):
+        return
+    # extract-zip s'arrête au 1er fichier sur Node récent, extraction faite ici
+    archive = electron_zip(version, env)
+    if archive is None:
+        subprocess.run(['node', str(package / 'install.js')], cwd=package, env=env, check=False)
+        archive = electron_zip(version, env)
+    if archive is None: raise ValueError(f'electron v{version} archive not downloaded')
+    shutil.rmtree(dist, ignore_errors=True)
+    dist.mkdir(parents=True)
+    with zipfile.ZipFile(archive) as data:
+        safe_extract(data, dist)
+    (package / 'path.txt').write_text(exe, encoding='utf-8')
 
 
 def safe_extract(archive: zipfile.ZipFile, destination: Path):
