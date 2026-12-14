@@ -4206,6 +4206,10 @@ public final class MainActivity extends Activity {
         syncing = true;
         lightSwitch.setChecked(prefs.getBoolean(WeaveService.KEY_LIGHT, true));
         syncing = false;
+        // Comme Find my Device : grisé sans liaison active avec le Flipper.
+        boolean lightAvailable = flipperIsConnected();
+        lightSwitch.setEnabled(lightAvailable);
+        ((View) lightSwitch.getParent()).setAlpha(lightAvailable ? 1f : 0.44f);
         divider(settings);
         LinearLayout finder = new LinearLayout(this);
         finder.setGravity(Gravity.CENTER_VERTICAL);
